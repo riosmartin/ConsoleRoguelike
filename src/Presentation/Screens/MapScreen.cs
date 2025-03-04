@@ -1,0 +1,96 @@
+﻿using SadConsole.Input;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Maps.MapObjects;
+using ConsoleRoguelike.Screens.Utils;
+
+namespace ConsoleRoguelike.Screens;
+
+public class MapScreen : ScreenSurface
+{
+    private TileMap _map;
+
+    private ScreenSurface _tileMapScreen;
+    private ScreenSurface _charactersScreen;
+    private Point _cameraOrigin;
+
+    public delegate void OnTileMouseNotification(Point point);
+    public event OnTileMouseNotification OnTileMouseOver;
+
+    public MapScreen(TileMap map, int screenWidth, int screenHeight) : base(screenWidth, screenHeight)
+    {
+        _map = map;
+        _tileMapScreen = new ScreenSurface(screenWidth, screenHeight);
+        _charactersScreen = new ScreenSurface(screenWidth, screenHeight);
+        Children.Add(_tileMapScreen);
+        Children.Add(_charactersScreen);
+        _charactersScreen.UseMouse = false;
+        _tileMapScreen.UseMouse = true;
+        UseMouse = false;
+        _tileMapScreen.MouseMove += OnMouseMoved;
+        _tileMapScreen.MouseExit += OnMouseExit;
+    }
+    
+    public void SetMap(TileMap map)
+    {
+        _map = map;
+    }
+
+    private bool IsOutsideScreen(Point screenPosition)
+    {
+        return screenPosition.X < 0 || screenPosition.Y < 0 || screenPosition.X >= Width  || screenPosition.Y >= Height;
+    }
+
+    public void DrawMap()
+    {
+        for (int col = 0; col < Width; col++)
+        {
+            for (int row = 0; row < Height; row++)
+            {
+                _map.Tiles[col + _cameraOrigin.X, row + _cameraOrigin.Y].GetGlyph().CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
+            }
+        }
+    }
+
+    public void DrawInhabitants()
+    {
+        _charactersScreen.Clear();
+        
+        foreach (MapObject<TileInhabitant> inhabitantMapObject in _map.Inhabitants)
+        {
+            Point screenPosition = inhabitantMapObject.Position - _cameraOrigin;
+            if (IsOutsideScreen(screenPosition))
+                continue;
+
+            inhabitantMapObject.Object.GetGlyph().CopyAppearanceTo(_charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
+        }
+    }
+
+    
+
+    private void OnMouseMoved(object sender, MouseScreenObjectState state)
+    {
+        if (state.IsOnScreenObject)
+        {
+            OnTileMouseOver.Invoke(state.CellPosition + _cameraOrigin);
+        }
+    }
+
+    public  void OnMouseExit(object sender, MouseScreenObjectState state)
+    {
+        base.LostMouse(state);
+        OnTileMouseOver.Invoke(Point.None);
+    }
+
+    public override void Update(TimeSpan delta)
+    {
+        base.Update(delta);
+        Point playerPosition = _map.Inhabitants.Single(x => x.Object is Hero).Position;
+        _cameraOrigin = new Point(Math.Min(Math.Max(playerPosition.X - Width / 2, 0), _map.Width - Width),
+                                  Math.Min(Math.Max(playerPosition.Y - Height / 2, 0), _map.Height - Height));
+        DrawMap();
+        DrawInhabitants();
+        _charactersScreen.IsDirty = true;
+        _tileMapScreen.IsDirty = true;
+    }
+}

@@ -1,0 +1,17 @@
+﻿using SadConsole.UI;
+
+namespace ConsoleRoguelike.Screens;
+
+public class LogScreen : ControlsConsole
+{
+    public LogScreen(int width, int height) : base(width, height)
+    {
+        
+    }
+
+    public void PrintMessage(string message)
+    {
+        this.ShiftUp();
+        this.Print(1, Height - 1, $"- {message}");
+    }
+}

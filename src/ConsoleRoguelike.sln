@@ -1,0 +1,37 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.3.32819.101
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Presentation", "Presentation\Presentation.csproj", "{911D6B51-EC9C-46E1-82E8-D8CCCA4277BF}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GameRules", "Game\GameRules.csproj", "{1FC481F4-FA54-43D9-8077-3902F790E3C8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shared", "Shared\Shared.csproj", "{7EBC068F-BD57-46EB-B42F-A635931785D0}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{911D6B51-EC9C-46E1-82E8-D8CCCA4277BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{911D6B51-EC9C-46E1-82E8-D8CCCA4277BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{911D6B51-EC9C-46E1-82E8-D8CCCA4277BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{911D6B51-EC9C-46E1-82E8-D8CCCA4277BF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1FC481F4-FA54-43D9-8077-3902F790E3C8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1FC481F4-FA54-43D9-8077-3902F790E3C8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1FC481F4-FA54-43D9-8077-3902F790E3C8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1FC481F4-FA54-43D9-8077-3902F790E3C8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7EBC068F-BD57-46EB-B42F-A635931785D0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7EBC068F-BD57-46EB-B42F-A635931785D0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7EBC068F-BD57-46EB-B42F-A635931785D0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7EBC068F-BD57-46EB-B42F-A635931785D0}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {54A35DC2-9234-4622-BB7B-E93EEBC5BF28}
+	EndGlobalSection
+EndGlobal
