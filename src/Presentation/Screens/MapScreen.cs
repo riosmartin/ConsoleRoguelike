@@ -93,6 +93,10 @@ public class MapScreen : ScreenSurface
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);
+    }
+
+    public void UpdateView()
+    {
         Point playerPosition = _map.Inhabitants.Single(x => x.Object is Hero).Position;
         _cameraOrigin = new Point(Math.Min(Math.Max(playerPosition.X - Width / 2, 0), _map.Width - Width),
                                   Math.Min(Math.Max(playerPosition.Y - Height / 2, 0), _map.Height - Height));

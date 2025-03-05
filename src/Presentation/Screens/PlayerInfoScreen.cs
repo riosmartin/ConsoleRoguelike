@@ -69,7 +69,10 @@ public class PlayerInfoScreen : ScreenSurface
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);
+    }
 
+    public void UpdateView() 
+    {
         UpdateResourceBar(_hpBar, _currentCharacter.Hp.CurrentValue, _currentCharacter.Hp.MaxValue);
         UpdateResourceBar(_mpBar, _currentCharacter.Mp.CurrentValue, _currentCharacter.Mp.MaxValue);
         UpdateResourceBar(_spBar, _currentCharacter.Sp.CurrentValue, _currentCharacter.Sp.MaxValue);

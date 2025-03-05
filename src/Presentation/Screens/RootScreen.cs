@@ -74,21 +74,19 @@ public class RootScreen : ScreenObject
         base.Update(delta);
         if (!EventPresentationEngine.IsPresenting)
         {
-            UpdateUI(delta);
             EventBag eventBag = new EventBag();
             Engine.Next(eventBag);
             if (eventBag.HasEvents())
                 EventPresentationEngine.AddEvents(eventBag);
+            UpdateUI(delta);
         }
-
         EventPresentationEngine.Update(delta);
-        
     }
 
     private void UpdateUI(TimeSpan delta)
     {
-        PlayerInfoScreen.Update(delta);
-        MapScreen.Update(delta);
+        PlayerInfoScreen.UpdateView();
+        MapScreen.UpdateView();
         LogScreen.Update(delta);
     }
 
