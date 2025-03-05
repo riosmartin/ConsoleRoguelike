@@ -25,6 +25,7 @@ public class GameEngine
         if (currentCharacter.TurnState is TurnState.WaitingForTurn)
         {
             currentCharacter.StartTurn(GameState, eventBag);
+            
         } 
 
         while (currentCharacter.TurnState is TurnState.PlayingTurn)

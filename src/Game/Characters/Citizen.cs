@@ -10,7 +10,7 @@ public class Citizen : Npc
 
     private List<Point> _currentPath = new List<Point>();
 
-    public Citizen(string name) : base(name, new ResourceI(10, 10), new ResourceI(0, 0), new ResourceI(2, 2), new ResourceI(1000, 1000))
+    public Citizen(string name) : base(name, new ResourceI(10, 10), new ResourceI(0, 0), new ResourceI(1, 1, true), new ResourceI(1000, 1000))
     {
 
     }

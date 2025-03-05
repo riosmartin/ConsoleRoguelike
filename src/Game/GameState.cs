@@ -15,4 +15,10 @@ public class GameState
         Hero = hero;
         TurnQueue = new TurnQueue(CurrentMap.Inhabitants.Where(x => x.Object is Character).Select(x => x.Object as Character).ToList(), 0);
     }
+
+    public void RemoveCharacter(Character character)
+    {
+        TurnQueue.RemoveCharacter(character);
+        CurrentMap.RemoveInhabitant(character);
+    }
 }

@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.Shared;
 using GameRules.Combat;
+using GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -25,13 +26,16 @@ public abstract class BaseCharacter : Character
         Mp = mp;
         Food = food;
         Sp = sp;
+
         BlocksVision = false;
         AllowsItemBeneath = true;
     }
 
-    public AttackResult ReceiveAttack(Attack attack, GameState gamestate, EventBag eventBag)
+    public AttackResult ReceiveAttack(Attack attack, GameState gameState, EventBag eventBag)
     {
         Hp.AlterCurrentValue(-attack.Damage);
+        if (Hp.CurrentValue == 0)
+            gameState.RemoveCharacter(this);
         return new AttackResult(attack.Damage);
     }
 
@@ -48,6 +52,7 @@ public abstract class BaseCharacter : Character
     {
         //Trigger start of turn buffs & effects
         Sp.AlterCurrentValue(Sp.MaxValue);
+        eventBag.AddEvent(new CharacterSpChangedEvent(this, Sp.MaxValue, Sp.CurrentValue));
         TurnState = TurnState.PlayingTurn;
     }
 

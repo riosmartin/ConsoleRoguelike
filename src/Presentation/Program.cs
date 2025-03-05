@@ -23,7 +23,7 @@ Game.Instance.Dispose();
 
 IScreenObject CreateStartingScreen(GameHost host)
 {
-    Game.Instance.ToggleFullScreen();
+    //Game.Instance.ToggleFullScreen();
     MapGenerator mapGenerator = new MapGenerator();
     TileMap tileMap = mapGenerator.Generate(160, 70);
     tileMap.AddInhabitant(new Citizen("Karl"), tileMap.GetRandomTilePosition(x => x is Tile.StoneFloor));

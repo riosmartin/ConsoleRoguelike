@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Items;
+﻿using AStar;
+using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 
 namespace ConsoleRoguelike.GameRules.Maps;
@@ -97,6 +98,12 @@ public class TileMap
             throw new Exception("Tried to add an already existing character in Map");
 
         Inhabitants.Add(new BaseMapObject<TileInhabitant>(position, inhabitant));
+    }
+
+    public void RemoveInhabitant(TileInhabitant inhabitant)
+    {
+        MapObject<TileInhabitant> inhabitantMapObject = Inhabitants.Single(x => x.Object.Id == inhabitant.Id);
+        Inhabitants.Remove(inhabitantMapObject);
     }
 
     public void AddItem(Item item, Point position)

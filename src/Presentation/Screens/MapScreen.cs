@@ -52,6 +52,16 @@ public class MapScreen : ScreenSurface
         }
     }
 
+    public bool OutOfBounds(Point position)
+    {
+        return position.X < 0 || position.Y < 0 || position.X >= Width || position.Y >= Height;
+    }
+
+    public Point WorldToScreenPosition(Point position)
+    {
+        return position - _cameraOrigin;
+    }
+
     public void DrawInhabitants()
     {
         _charactersScreen.Clear();
@@ -65,8 +75,6 @@ public class MapScreen : ScreenSurface
             inhabitantMapObject.Object.GetGlyph().CopyAppearanceTo(_charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
         }
     }
-
-    
 
     private void OnMouseMoved(object sender, MouseScreenObjectState state)
     {

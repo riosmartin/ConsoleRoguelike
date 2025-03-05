@@ -39,7 +39,6 @@ public class PlayerInfoScreen : ScreenSurface
         Label barBackground = new Label(16);
         barBackground.Position = barPosition;
         barBackground.TextColor = color;
-        barBackground.DisplayText = "±±±±±±±±±±±±±±±±";
 
         bar.BackgroundGlyph = 177;
         bar.BarGlyph = 219;
@@ -48,7 +47,6 @@ public class PlayerInfoScreen : ScreenSurface
         bar.Position = barPosition;
         bar.CanFocus = false;
         bar.FocusOnMouseClick = false;
-        bar.DisplayText = "123/258";
 
         controls.Add(barTitle);
         controls.Add(barBackground);

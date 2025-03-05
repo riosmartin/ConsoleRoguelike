@@ -7,7 +7,7 @@ public static class PointExtensions
     public static bool IsAdjacent(this Point a, Point b)
     {
         Point delta = b - a;
-        return delta.X + delta.Y == 1;
+        return Math.Abs(delta.X + delta.Y) == 1;
     }
 
     public static double Distance(this Point a, Point b)

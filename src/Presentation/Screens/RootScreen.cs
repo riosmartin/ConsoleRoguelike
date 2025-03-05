@@ -5,6 +5,8 @@ using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.Application.Commands;
+using Presentation.EventPresentation;
+using ConsoleRoguelike.GameRules.Characters;
 
 namespace ConsoleRoguelike.Screens;
 
@@ -12,6 +14,7 @@ public class RootScreen : ScreenObject
 {
     public static readonly Point ScreenSize = new Point(160, 45);
     public GameEngine Engine { get; private set; }
+    public EventPresentationEngine EventPresentationEngine { get; private set; }
     public MapScreen MapScreen { get; private set; }
     public PlayerInfoScreen PlayerInfoScreen { get; private set; }
     public LogScreen LogScreen { get; private set; }
@@ -26,6 +29,8 @@ public class RootScreen : ScreenObject
     {
         UseMouse = true;
         GameState = gameState;
+        EventPresentationEngine = new EventPresentationEngine(this);
+
         Engine = new GameEngine(GameState);
         Engine.OnInvalidActionResult += PresentInvalidActionResult;
 
@@ -39,6 +44,7 @@ public class RootScreen : ScreenObject
         mapContainer.Position = new Point(0, 0);
 
         PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, GameState.Hero);
+        //PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, GameState.CurrentMap.Inhabitants.Where(x => x.Object is Character).Select(x => x.Object as Character).Single(x =>  x.Name == "Julius"));
         MarginContainer playerInfoContainer = new MarginContainer("PLAYER INFO", PlayerInfoScreen);
         playerInfoContainer.Position = new(mapContainer.Position.X + mapContainer.Width + 1, 0);
 
@@ -66,13 +72,17 @@ public class RootScreen : ScreenObject
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);
-        EventBag eventBag = new EventBag();
-        Engine.Next(eventBag);
-        if (eventBag.HasEvents())
+        if (!EventPresentationEngine.IsPresenting)
         {
-            //Present Events
+            UpdateUI(delta);
+            EventBag eventBag = new EventBag();
+            Engine.Next(eventBag);
+            if (eventBag.HasEvents())
+                EventPresentationEngine.AddEvents(eventBag);
         }
-        UpdateUI(delta);
+
+        EventPresentationEngine.Update(delta);
+        
     }
 
     private void UpdateUI(TimeSpan delta)
