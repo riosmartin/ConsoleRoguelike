@@ -19,10 +19,12 @@ public class MeleeAttackAction : CharacterAction
 
     public void Perform(Character performer, GameState gameState, EventBag eventBag)
     {
+        
         TileInhabitant inhabitant = gameState.CurrentMap.GetInhabitantAt(_target);
         Attack attack = new Attack(4);
+        int eventIndex = eventBag.Events.Count;
         AttackResult attackResult = inhabitant.ReceiveAttack(attack, gameState, eventBag);
-        eventBag.AddEvent(new MeleeAttackEvent(performer, inhabitant, attackResult));
+        eventBag.InsertEvent(new MeleeAttackEvent(performer, inhabitant, attackResult), eventIndex);
     }
 
     public ActionResult Validate(Character performer, GameState gameState)

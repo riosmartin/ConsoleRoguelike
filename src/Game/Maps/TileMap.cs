@@ -1,6 +1,6 @@
-﻿using AStar;
-using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
+using System.Collections.Generic;
 
 namespace ConsoleRoguelike.GameRules.Maps;
 
@@ -9,13 +9,18 @@ public class TileMap
     private readonly Random _random = new Random();
     private readonly TileMapPathfinder _tileMapPathfinder;
     public Tile[,] Tiles { get; private set; }
-    public List<MapObject<TileInhabitant>> Inhabitants { get; private set; }
+    public Dictionary<Guid, MapObject<TileInhabitant>> Inhabitants { get; private set; }
     public List<MapObject<Item>> Items { get; private set; }
 
-    public TileMap(Tile[,] tiles, List<MapObject<TileInhabitant>> characters, List<MapObject<Item>> items)
+    public TileMap(Tile[,] tiles) : this(tiles, new Dictionary <Guid, MapObject<TileInhabitant>>() , new List<MapObject<Item>>())
+    {
+        
+    }
+
+    public TileMap(Tile[,] tiles, Dictionary<Guid, MapObject<TileInhabitant>> inhabitants, List<MapObject<Item>> items)
     {
         Tiles = tiles ?? throw new ArgumentNullException(nameof(tiles));
-        Inhabitants = characters ?? throw new ArgumentNullException(nameof(characters));
+        Inhabitants = inhabitants ?? throw new ArgumentNullException(nameof(inhabitants));
         Items = items ?? throw new ArgumentNullException(nameof(items));
         _tileMapPathfinder = new TileMapPathfinder(this);
     }
@@ -40,12 +45,12 @@ public class TileMap
 
     public Point GetInhabitantPosition(TileInhabitant inhabitant)
     {
-        return Inhabitants.Single(x => x.Object.Id == inhabitant.Id).Position;
+        return Inhabitants[inhabitant.Id].Position;
     }
 
     public TileInhabitant GetInhabitantAt(Point position)
     {
-        return Inhabitants.SingleOrDefault(x => x.Position.Equals(position))?.Object;
+        return Inhabitants.Values.SingleOrDefault(x => x.Position.Equals(position))?.Object;
     }
 
     public List<Point> FindPath(Point origin, Point destination)
@@ -53,25 +58,22 @@ public class TileMap
         return _tileMapPathfinder.FindPath(origin, destination, Tiles);
     }
 
-    public void MoveInhabitant(TileInhabitant inhabitant, Point delta)
+    public void MoveInhabitant(TileInhabitant inhabitant, Point newPosition)
     {
-        MapObject<TileInhabitant> inhabitantMapObject = Inhabitants.Single(x => x.Object.Id == inhabitant.Id);
-        Point newPosition = inhabitantMapObject.Position + delta;
-
         if (IsOutOfBounds(newPosition))
             return;
 
-        inhabitantMapObject.Move(delta.X, delta.Y);
+        Inhabitants[inhabitant.Id].Move(newPosition);
     }
 
     public bool IsOccupied(Point point)
     {
-        return Inhabitants.Any(x => x.Position.Equals(point));
+        return Inhabitants.Values.Any(x => x.Position.Equals(point));
     }
 
     public bool IsOccupied(int col, int row)
     {
-        return Inhabitants.Any(x => x.Position.X == col && x.Position.Y == row);
+        return Inhabitants.Values.Any(x => x.Position.X == col && x.Position.Y == row);
     }
 
     public Tile GetTile(int col, int row)
@@ -91,19 +93,18 @@ public class TileMap
 
     public void AddInhabitant(TileInhabitant inhabitant, Point position)
     {
-        if (Inhabitants.Any(x => x.Position.Equals(position)))
+        if (Inhabitants.Values.Any(x => x.Position.Equals(position)))
             throw new Exception("Tried to add a character in an occupied Tile");
 
-        if (Inhabitants.Any(x => x.Object.Id.Equals(inhabitant.Id)))
+        if (Inhabitants.ContainsKey(inhabitant.Id))
             throw new Exception("Tried to add an already existing character in Map");
 
-        Inhabitants.Add(new BaseMapObject<TileInhabitant>(position, inhabitant));
+        Inhabitants.Add(inhabitant.Id, new BaseMapObject<TileInhabitant>(position, inhabitant));
     }
 
     public void RemoveInhabitant(TileInhabitant inhabitant)
     {
-        MapObject<TileInhabitant> inhabitantMapObject = Inhabitants.Single(x => x.Object.Id == inhabitant.Id);
-        Inhabitants.Remove(inhabitantMapObject);
+        Inhabitants.Remove(inhabitant.Id);
     }
 
     public void AddItem(Item item, Point position)

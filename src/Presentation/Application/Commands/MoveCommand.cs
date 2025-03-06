@@ -18,12 +18,12 @@ public class MoveCommand : Command
     {
         Point targetPosition = gameState.CurrentMap.GetInhabitantPosition(performer) + _delta;
         if (gameState.CurrentMap.IsOutOfBounds(targetPosition))
-            return new MoveAction(_delta);
+            return new WalkAction(_delta);
 
         if (gameState.CurrentMap.GetInhabitantAt(targetPosition) is not null)
             return new MeleeAttackAction(targetPosition);
 
-        return new MoveAction(_delta);
+        return new WalkAction(_delta);
     }
 
 }

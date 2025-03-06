@@ -55,6 +55,7 @@ public class EventPresentationEngine
     {
         if (_currentEventPresenter is null)
         {
+
             if (!HasPendingEvents)
                 return;
 
@@ -78,6 +79,8 @@ public class EventPresentationEngine
         {
             _currentEventPresenter.Dispose();
             _currentEventPresenter = null;
+            Update(delta);
         }
+
     }
 }

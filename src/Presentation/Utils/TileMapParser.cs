@@ -28,7 +28,7 @@ public class TileMapParser
             }   
         }
 
-        return new TileMap(tiles, new List<MapObject<TileInhabitant>>(), new List<MapObject<Item>>());
+        return new TileMap(tiles);
     }
 
     private Tile TileFromCharacter(char character)

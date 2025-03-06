@@ -7,6 +7,7 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.Application.Commands;
 using Presentation.EventPresentation;
 using ConsoleRoguelike.GameRules.Characters;
+using System.Diagnostics;
 
 namespace ConsoleRoguelike.Screens;
 
@@ -69,18 +70,31 @@ public class RootScreen : ScreenObject
         LogScreen.PrintMessage($"{action.GetType().Name} failed with result {result.GetType().Name}");
     }
 
+    private List<long> frameDurations = new List<long>();
+
     public override void Update(TimeSpan delta)
     {
+        Stopwatch sw = new Stopwatch();
+        
         base.Update(delta);
         if (!EventPresentationEngine.IsPresenting)
         {
+            if (!sw.IsRunning)
+                sw.Start();
             EventBag eventBag = new EventBag();
             Engine.Next(eventBag);
             if (eventBag.HasEvents())
                 EventPresentationEngine.AddEvents(eventBag);
             UpdateUI(delta);
+            sw.Stop();
+
+
         }
         EventPresentationEngine.Update(delta);
+        
+        
+            
+
     }
 
     private void UpdateUI(TimeSpan delta)

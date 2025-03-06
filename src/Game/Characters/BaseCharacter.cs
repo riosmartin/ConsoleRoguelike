@@ -35,8 +35,15 @@ public abstract class BaseCharacter : Character
     {
         Hp.AlterCurrentValue(-attack.Damage);
         if (Hp.CurrentValue == 0)
-            gameState.RemoveCharacter(this);
+            OnDied(gameState, eventBag);
+        
         return new AttackResult(attack.Damage);
+    }
+
+    private void OnDied(GameState gameState, EventBag eventBag)
+    {
+        gameState.RemoveCharacter(this);
+        eventBag.AddEvent(new CharacterDiedEvent(this));
     }
 
     public void PerformAction(CharacterAction action, GameState gameState, EventBag eventBag)

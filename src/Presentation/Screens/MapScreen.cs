@@ -3,6 +3,7 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.Screens.Utils;
+using System.Collections.Generic;
 
 namespace ConsoleRoguelike.Screens;
 
@@ -10,16 +11,17 @@ public class MapScreen : ScreenSurface
 {
     private TileMap _map;
 
-    private ScreenSurface _tileMapScreen;
-    private ScreenSurface _charactersScreen;
+    private readonly ScreenSurface _tileMapScreen;
+    private readonly ScreenSurface _charactersScreen;
     private Point _cameraOrigin;
-
+    private Dictionary<Guid, MapObject<TileInhabitant>> _inhabitants;
     public delegate void OnTileMouseNotification(Point point);
     public event OnTileMouseNotification OnTileMouseOver;
 
     public MapScreen(TileMap map, int screenWidth, int screenHeight) : base(screenWidth, screenHeight)
     {
         _map = map;
+        LoadInhabitants(_map.Inhabitants);
         _tileMapScreen = new ScreenSurface(screenWidth, screenHeight);
         _charactersScreen = new ScreenSurface(screenWidth, screenHeight);
         Children.Add(_tileMapScreen);
@@ -34,6 +36,31 @@ public class MapScreen : ScreenSurface
     public void SetMap(TileMap map)
     {
         _map = map;
+        LoadInhabitants(_map.Inhabitants);
+    }
+
+    public void RemoveInhabitant(TileInhabitant inhabitant)
+    {
+        _inhabitants.Remove(inhabitant.Id);
+    }
+
+    public Point GetInhabitantPosition(TileInhabitant inhabitant)
+    {
+        return _inhabitants[inhabitant.Id].Position;
+    }
+
+    private void LoadInhabitants(Dictionary<Guid, MapObject<TileInhabitant>> inhabitants)
+    {
+        _inhabitants = new Dictionary<Guid, MapObject<TileInhabitant>>();
+        foreach (KeyValuePair<Guid, MapObject<TileInhabitant>> inhabitant in inhabitants)
+        {
+            _inhabitants.Add(inhabitant.Key, new BaseMapObject<TileInhabitant>(inhabitant.Value.Position, inhabitant.Value.Object));
+        }
+    }
+
+    public void MoveInhabitant(TileInhabitant inhabitant, Point newPosition)
+    {
+        _inhabitants[inhabitant.Id].Move(newPosition);
     }
 
     private bool IsOutsideScreen(Point screenPosition)
@@ -66,7 +93,7 @@ public class MapScreen : ScreenSurface
     {
         _charactersScreen.Clear();
         
-        foreach (MapObject<TileInhabitant> inhabitantMapObject in _map.Inhabitants)
+        foreach (MapObject<TileInhabitant> inhabitantMapObject in _inhabitants.Values)
         {
             Point screenPosition = inhabitantMapObject.Position - _cameraOrigin;
             if (IsOutsideScreen(screenPosition))
@@ -97,7 +124,7 @@ public class MapScreen : ScreenSurface
 
     public void UpdateView()
     {
-        Point playerPosition = _map.Inhabitants.Single(x => x.Object is Hero).Position;
+        Point playerPosition = _inhabitants.Values.Single(x => x.Object is Hero).Position;
         _cameraOrigin = new Point(Math.Min(Math.Max(playerPosition.X - Width / 2, 0), _map.Width - Width),
                                   Math.Min(Math.Max(playerPosition.Y - Height / 2, 0), _map.Height - Height));
         DrawMap();

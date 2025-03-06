@@ -51,7 +51,7 @@ public class MapGenerator
             }
         }
 
-        return new TileMap(tiles, new List<MapObject<TileInhabitant>>(), new List<MapObject<Item>>());
+        return new TileMap(tiles);
     }
 
     private bool TryBuildHouse(Tile[,] tiles, Point mapSize, Point size)

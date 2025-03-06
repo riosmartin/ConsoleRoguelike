@@ -11,8 +11,8 @@ public class BaseMapObject<T> : MapObject<T>
         Object = @object;
     }
 
-    public void Move(int deltaX, int deltaY)
+    public void Move(Point newPosition)
     {
-        Position = new Point(Position.X + deltaX, Position.Y + deltaY);
+        Position = newPosition;
     }
 }

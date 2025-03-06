@@ -14,6 +14,11 @@ public class EventBag
         Events.Add(evt);
     }
 
+    public void InsertEvent(Event evt, int index)
+    {
+        Events.Insert(index, evt);
+    }
+
     public bool HasEvents()
     {
         return Events.Count > 0;

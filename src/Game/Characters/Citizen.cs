@@ -23,7 +23,7 @@ public class Citizen : Npc
         if (!_currentPath.Any())
             return new PassAction();
 
-        CharacterAction action = new MoveAction(_currentPath.First() - gameState.CurrentMap.GetInhabitantPosition(this));
+        CharacterAction action = new WalkAction(_currentPath.First() - gameState.CurrentMap.GetInhabitantPosition(this));
 
         if (action.Validate(this, gameState) is not SuccessfulActionResult)
         {
