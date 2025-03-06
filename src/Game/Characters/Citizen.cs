@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.Shared;
+using GameRules.Combat;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -34,5 +35,10 @@ public class Citizen : Npc
         _currentPath.RemoveAt(0);
 
         return action;
+    }
+
+    public override Attack GetMeleeAttack()
+    {
+        return new Attack(2);
     }
 }

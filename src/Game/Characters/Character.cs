@@ -15,6 +15,7 @@ public interface Character : Entity, TileInhabitant
     public ResourceI Food { get; }
     public TurnState TurnState { get; }
 
+    public Attack GetMeleeAttack();
     public void PerformAction(CharacterAction action, GameState gamestate, EventBag eventBag);
     public void EndTurn(GameState gameState, EventBag eventBag);
     public void StartTurn(GameState gameState, EventBag eventBag);

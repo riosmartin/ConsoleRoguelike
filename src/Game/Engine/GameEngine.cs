@@ -20,35 +20,39 @@ public class GameEngine
 
     public void Next(EventBag eventBag)
     {
-        Character currentCharacter = GameState.TurnQueue.Current;
-
-        if (currentCharacter.TurnState is TurnState.WaitingForTurn)
+        int iterations = 0;
+        while(iterations++ < 50)
         {
-            currentCharacter.StartTurn(GameState, eventBag);
-        } 
+            Character currentCharacter = GameState.TurnQueue.Current;
 
-        while (currentCharacter.TurnState is TurnState.PlayingTurn)
-        {
-            if (currentCharacter.Sp.CurrentValue <= 0)
+            if (currentCharacter.TurnState is TurnState.WaitingForTurn)
             {
-                currentCharacter.Pass(GameState, eventBag);
-                continue;
+                currentCharacter.StartTurn(GameState, eventBag);
             }
 
-            CharacterAction action = currentCharacter.GetAction(GameState);
+            while (currentCharacter.TurnState is TurnState.PlayingTurn)
+            {
+                if (currentCharacter.Sp.CurrentValue <= 0)
+                {
+                    currentCharacter.Pass(GameState, eventBag);
+                    continue;
+                }
 
-            if (action is null)
-                return;
+                CharacterAction action = currentCharacter.GetAction(GameState);
 
-            ExecuteAction(currentCharacter, action, eventBag);
-        } 
-        
-        if (currentCharacter.TurnState is TurnState.EndingTurn)
-        {
-            currentCharacter.EndTurn(GameState, eventBag);
-            GameState.TurnQueue.Advance();
-            Next(eventBag);
+                if (action is null)
+                    return;
+
+                ExecuteAction(currentCharacter, action, eventBag);
+            }
+
+            if (currentCharacter.TurnState is TurnState.EndingTurn)
+            {
+                currentCharacter.EndTurn(GameState, eventBag);
+                GameState.TurnQueue.Advance();
+            }
         }
+        
     }
 
     private void ExecuteAction(Character performer, CharacterAction action, EventBag eventBag)

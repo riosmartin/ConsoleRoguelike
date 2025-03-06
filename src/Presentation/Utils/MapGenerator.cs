@@ -60,7 +60,7 @@ public class MapGenerator
 
         for (int col = position.X - 1; col < position.X + size.X + 1; col++)
         {
-            for (int row = position.Y; row < position.Y + size.Y; row++)
+            for (int row = position.Y - 1; row < position.Y + size.Y + 1; row++)
             {
                 if (tiles[col, row] == Tile.Wall || tiles[col, row] == Tile.StoneFloor)
                     return false;

@@ -17,7 +17,7 @@ public class EventPresentationEngine
         RegisterPresenters();
     }
 
-    public bool IsPresenting => HasPendingEvents || _currentEventPresenter is not null;
+    public bool IsPresenting => _currentEventPresenter is not null;
 
     public void AddEvents(EventBag eventBag)
     {
@@ -51,11 +51,10 @@ public class EventPresentationEngine
     }
 
 
-    public void Update(TimeSpan delta)
+    public void Update(TimeSpan delta, bool chainPresentations)
     {
         if (_currentEventPresenter is null)
         {
-
             if (!HasPendingEvents)
                 return;
 
@@ -79,7 +78,10 @@ public class EventPresentationEngine
         {
             _currentEventPresenter.Dispose();
             _currentEventPresenter = null;
-            Update(delta);
+            if (!chainPresentations)
+                return;
+            
+            Update(delta, true);
         }
 
     }

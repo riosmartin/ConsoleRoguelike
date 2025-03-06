@@ -124,9 +124,13 @@ public class MapScreen : ScreenSurface
 
     public void UpdateView()
     {
-        Point playerPosition = _inhabitants.Values.Single(x => x.Object is Hero).Position;
-        _cameraOrigin = new Point(Math.Min(Math.Max(playerPosition.X - Width / 2, 0), _map.Width - Width),
-                                  Math.Min(Math.Max(playerPosition.Y - Height / 2, 0), _map.Height - Height));
+        MapObject<TileInhabitant> hero = _inhabitants.Values.SingleOrDefault(x => x.Object is Hero);
+        if (hero is not null)
+        {
+            _cameraOrigin = new Point(Math.Min(Math.Max(hero.Position.X - Width / 2, 0), _map.Width - Width),
+                                  Math.Min(Math.Max(hero.Position.Y - Height / 2, 0), _map.Height - Height));
+        }
+        
         DrawMap();
         DrawInhabitants();
         _charactersScreen.IsDirty = true;

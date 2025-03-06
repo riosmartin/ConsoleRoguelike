@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.Shared;
+using GameRules.Combat;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -17,6 +18,11 @@ public class Hero : BaseCharacter
         CharacterAction action = _nextAction;
         _nextAction = null;
         return action;
+    }
+
+    public override Attack GetMeleeAttack()
+    {
+        return new Attack(4);
     }
 
     public void SetNextAction(CharacterAction action)

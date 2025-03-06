@@ -74,27 +74,17 @@ public class RootScreen : ScreenObject
 
     public override void Update(TimeSpan delta)
     {
-        Stopwatch sw = new Stopwatch();
-        
         base.Update(delta);
         if (!EventPresentationEngine.IsPresenting)
         {
-            if (!sw.IsRunning)
-                sw.Start();
             EventBag eventBag = new EventBag();
             Engine.Next(eventBag);
             if (eventBag.HasEvents())
                 EventPresentationEngine.AddEvents(eventBag);
             UpdateUI(delta);
-            sw.Stop();
-
-
         }
-        EventPresentationEngine.Update(delta);
-        
-        
-            
 
+        EventPresentationEngine.Update(delta, GameState.CurrentMap.InhabitantExists(GameState.Hero));
     }
 
     private void UpdateUI(TimeSpan delta)
@@ -131,7 +121,11 @@ public class RootScreen : ScreenObject
         else if (keyboard.IsKeyPressed(Keys.D))
         {
             command = new MoveCommand(new Point(1, 0));
-        } 
+        }
+        else if (keyboard.IsKeyPressed(Keys.Space))
+        {
+            command = new PassCommand();
+        }
         else if (keyboard.IsKeyPressed(Keys.Escape))
         {
             Game.Instance.MonoGameInstance.Exit();

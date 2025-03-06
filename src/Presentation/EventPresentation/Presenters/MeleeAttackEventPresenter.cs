@@ -7,18 +7,20 @@ namespace Presentation.EventPresentation.Presenters;
 public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
 {
     private AnimatedScreenObject _animation;
+    private bool _ended;
 
     public MeleeAttackEventPresenter(Event evt) : base(evt)
     {
 
     }
 
-    private bool _ended;
+    
     public override bool Ended => _ended;
 
     public override void Dispose()
     {
-        _rootScreen.MapScreen.Children.Remove(_animation);
+        if (_animation is not null)
+            _rootScreen.MapScreen.Children.Remove(_animation);
     }
 
     public override void Update(TimeSpan delta)

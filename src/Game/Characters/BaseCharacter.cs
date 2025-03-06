@@ -76,4 +76,5 @@ public abstract class BaseCharacter : Character
     }
 
     public abstract CharacterAction GetAction(GameState gameState);
+    public abstract Attack GetMeleeAttack();
 }

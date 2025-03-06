@@ -21,7 +21,7 @@ public class MeleeAttackAction : CharacterAction
     {
         
         TileInhabitant inhabitant = gameState.CurrentMap.GetInhabitantAt(_target);
-        Attack attack = new Attack(4);
+        Attack attack = performer.GetMeleeAttack();
         int eventIndex = eventBag.Events.Count;
         AttackResult attackResult = inhabitant.ReceiveAttack(attack, gameState, eventBag);
         eventBag.InsertEvent(new MeleeAttackEvent(performer, inhabitant, attackResult), eventIndex);

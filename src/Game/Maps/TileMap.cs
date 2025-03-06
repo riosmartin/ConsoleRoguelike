@@ -28,15 +28,22 @@ public class TileMap
     public int Width => Tiles.GetLength(0);
     public int Height => Tiles.GetLength(1);
 
-    public Point GetRandomTilePosition(Func<Tile, bool> predicate)
+    public bool InhabitantExists(TileInhabitant inhabitant)
+    {
+        return Inhabitants.ContainsKey(inhabitant.Id);
+    }
+    public Point GetRandomTilePosition(Func<Tile, bool> predicate, Func<Point, bool> positionPredicate = null)
     {
         int tries = 0;
 
         while (tries < 1000)
         {
             Point position = new Point(_random.Next(0, Width), _random.Next(0, Height));
-            if (predicate.Invoke(Tiles[position.X, position.Y]))
+            if (predicate.Invoke(Tiles[position.X, position.Y]) && (positionPredicate is null || positionPredicate.Invoke(position)))
+            {
                 return position;
+            }
+                
             tries++;
         }
 
