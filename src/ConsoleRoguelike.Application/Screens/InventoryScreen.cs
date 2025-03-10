@@ -1,56 +1,116 @@
-﻿using ConsoleRoguelike.Application.Screens.Components;
-using ConsoleRoguelike.Demo.Items;
+﻿using ConsoleRoguelike.Application.Commands;
+using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Items;
-using SadConsole.UI;
-using SadConsole.UI.Controls;
+using SadConsole.Input;
+using SadConsole.StringParser;
+using System.Reflection.PortableExecutable;
+using System.Text;
 
 namespace ConsoleRoguelike.Application.Screens;
 
 public class InventoryScreen : ScreenSurface
 {
-    private readonly ListBox _items;
+    public delegate void OnCloseSignalEvent();
+    public event OnCloseSignalEvent OnCloseSignal;
+    
+    private readonly ScreenSurface _header;
+    private readonly ScreenSurface _contents;
+    private readonly ScreenSurface _selectorSurface;
+    private int _selectedItemIndex = -1;
+    private List<Item> _items;
     public InventoryScreen(int screenWidth, int screenHeight) : base(screenWidth, screenHeight)
     {
-        UseMouse = true;
-        ControlHost controls = new();
-        SadComponents.Add(controls);
-        ListBoxItemTheme theme = new ListBoxItemTheme();
-        theme.Selected = new ColoredGlyph(Color.Black, Color.White);
-        theme.MouseOver = new ColoredGlyph(Color.Black, Color.White);
-        theme.MouseOver = new ColoredGlyph(Color.Black, Color.White);
-        _items = new ListBox(screenWidth, screenHeight, theme);
-        _items.Items.Add(new ItemRow(new ShortSword()));
-        _items.Items.Add("Probando");
-        _items.Items.Add("Filas");
-        controls.Add(_items);
+        UseMouse = false;
+        _header = new ScreenSurface(Width, 2);
+        _header.Position = new(0, 0);
+        _header.UseMouse = false;
+
+        PrintHeader();
+
+        _contents = new Console(Width - 1, Height - 2);
+        _contents.Position = new(1, 2);
+        _contents.UseMouse = true;
+
+        _selectorSurface = new Console(1, Height - 2);
+        _selectorSurface.Position = new(0, 2);
+        _selectorSurface.UseMouse = false;
+
+        Children.Add(_header);
+        Children.Add(_contents);
+        Children.Add(_selectorSurface);
+
+        _contents.MouseMove += OnContentsMouseMoved;
     }
 
-    private string CreateItemString(Item item)
+    private void PrintHeader()
+    {
+        //_header.Print(0, 0, $"{(char)179}");
+        _header.Print(0, 0, StringAlignment.Center("Item", 99));
+        _header.Print(99, 0, $"{(char)179}");
+        _header.Print(100, 0, StringAlignment.Center("Weight", 10));
+        _header.Print(110, 0, $"{(char)179}");
+        _header.Print(111, 0, StringAlignment.Center("Cond.", 10));
+        //_header.Print(121, 0, $"{(char)179}");
+
+        _header.Print(0, 1, $"{(char)196}");
+        _header.Print(1, 1, new string((char)196, 98));
+        _header.Print(99, 1, $"{(char)197}");
+        _header.Print(100, 1, new string((char)196, 10));
+        _header.Print(110, 1, $"{(char)197}");
+        _header.Print(111, 1, new string((char)196, 10));
+        //_header.Print(121, 1, $"{(char)197}");
+    }
+
+    private void OnContentsMouseMoved(object sender, MouseScreenObjectState state)
+    {
+        if (state.IsOnScreenObject)
+        {
+            if (state.CellPosition.Y < _items.Count && _selectedItemIndex != state.CellPosition.Y)
+                SelectItem(state.CellPosition.Y);
+        }
+    }
+
+    private void SelectItem(int index)
+    {
+        if (_selectedItemIndex != -1)
+            //_selectorSurface.Print(0, _selectedItemIndex, $"{(char)179}");
+            _selectorSurface.Print(0, _selectedItemIndex, $" ");
+
+        _selectedItemIndex = index;
+        _selectorSurface.Print(0, index, ">");
+    }
+
+    public void LoadItems(IEnumerable<Item> items)
+    {
+        _items = new List<Item>(items);
+        /*_selectorSurface.Clear();
+        for (int i = 0; i < _items.Count; i++)
+        {
+            _selectorSurface.Print(0, i, $"{(char)179}");
+        }*/
+        PrintItems();
+    }
+
+    private void PrintItems()
+    {
+        _contents.Clear();
+        for (int i = 0; i < _items.Count; i++)
+        {
+            _contents.Print(0, i, CreateItemString(_items[i]));
+        }
+    }
+
+    private ColoredString CreateItemString(Item item)
     {
         string conditionValue = $"{item.Condition.CurrentValue}/{item.Condition.MaxValue}";
         int conditionRatio = item.Condition.CurrentValue / item.Condition.MaxValue;
-        string backgroundColor = ColorFromCondition(item.Condition.CurrentValue);
-        int conditionMarginWidth = 10 - conditionValue.Length;
-        int filledGlyphCount = conditionRatio * 10;
-        for (int i = 0; i < conditionMarginWidth / 2; i++)
-        {
-            // Building this on my own is so fucking annoying.
-            // We should find each side margin, prepend and append those to the text.
-
-            //For the bar, we can multiply the ratio by the bar size (10 in this case)
-            //And add that amount of background colors. Then the remnant should be added as 'empty' bar glyphs.
-            // In order to avoid layering, we might also change the background color of the later glyphs.
-            // Because it seems to have some layering implemented.
-
-            //We can also just put the text in order to avoid quilombo and have a fucking working inventory.
-        }
-
-        string consumedBarString = "";
-
-        string 
-
-        string str = $"[c:r f:ansiwhite] [c:r b:{backgroundColor}] {conditionValue} [c:u] [c:r b:transparent] {consumedBarString}";
-        return "";
+        string nameString = $"{StringAlignment.Left(item.GetType().Name, 98)}{(char)179}";
+        string weightString = $"{StringAlignment.Center(item.Weight + "kg", 10)}{(char)179}";
+        string conditionString = $"[c:r f:{ColorFromCondition(item.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, 10)}[c:u]";
+        
+        IParser parser = new Default();
+        return parser.Parse($"{nameString}{weightString}{conditionString}");
     }
 
     private static string ColorFromCondition(int conditionPercentage)
@@ -67,4 +127,14 @@ public class InventoryScreen : ScreenSurface
         return "ansired";
     }
 
+    public override bool ProcessKeyboard(Keyboard keyboard)
+    {
+        if (keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.I))
+        {
+            OnCloseSignal.Invoke();
+            return true;
+        }
+
+        return false;
+    }
 }

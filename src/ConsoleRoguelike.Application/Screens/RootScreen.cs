@@ -63,6 +63,7 @@ public class RootScreen : ScreenObject
         InventoryContainer = new MarginContainer("INVENTORY", InventoryScreen);
         InventoryContainer.Position = new Point(0, 0);
         InventoryContainer.IsVisible = false;
+        InventoryScreen.OnCloseSignal += OnInventoryClosing;
 
         mainSurface.Children.Add(MapContainer);
         mainSurface.Children.Add(InventoryContainer);
@@ -71,6 +72,11 @@ public class RootScreen : ScreenObject
         mainSurface.Children.Add(targetContainer);
 
         Children.Add(mainContainer);
+    }
+
+    private void OnInventoryClosing()
+    {
+        CloseInventory();
     }
 
     public void PresentInvalidActionResult(CharacterAction action, ActionResult result)
@@ -105,9 +111,18 @@ public class RootScreen : ScreenObject
         TargetScreen.SetTarget(tilePosition);
     }
 
-    private void ToggleInventory()
+    private void CloseInventory()
     {
-        InventoryContainer.IsVisible = !InventoryContainer.IsVisible;
+        InventoryContainer.IsVisible = false;
+        MapContainer.IsVisible = !MapContainer.IsVisible;
+        IsFocused = true;
+    }
+
+    private void OpenInventory()
+    {
+        InventoryScreen.LoadItems(GameState.Hero.Inventory.GetItems(x => true));
+        InventoryContainer.IsVisible = true;
+        InventoryScreen.IsFocused = true;
         MapContainer.IsVisible = !MapContainer.IsVisible;
     }
 
@@ -145,7 +160,7 @@ public class RootScreen : ScreenObject
         }
         else if (keyboard.IsKeyPressed(Keys.I))
         {
-            ToggleInventory();
+            OpenInventory();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.Escape))

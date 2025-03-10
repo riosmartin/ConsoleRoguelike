@@ -5,6 +5,7 @@ using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Demo.Items;
 
 Settings.WindowTitle = "SadConsole Game";
 
@@ -44,6 +45,12 @@ IScreenObject CreateStartingScreen(GameHost host)
     tileMap.AddInhabitant(new Bandit("Rocko"), GetRandomEmptyPosition(tileMap));
     tileMap.AddInhabitant(new Bandit("Malakian"), GetRandomEmptyPosition(tileMap));
     Hero hero = new Hero(new ResourceI(8, 10), new ResourceI(5, 5), new ResourceI(2, 2), new ResourceI(500, 500));
+    hero.AddItem(new ShortSword(100));
+    hero.AddItem(new ShortSword(80));
+    hero.AddItem(new ShortSword(60));
+    hero.AddItem(new ShortSword(40)); 
+    hero.AddItem(new ShortSword(20));
+    hero.AddItem(new LeatherArmor());
     GameState gameState = new GameState(tileMap, hero);
     return new RootScreen(gameState);
 }

@@ -4,6 +4,8 @@ using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using System.Collections.Generic;
 using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.Application.Commands;
+using ConsoleRoguelike.GameRules;
 
 namespace ConsoleRoguelike.Application.Screens;
 

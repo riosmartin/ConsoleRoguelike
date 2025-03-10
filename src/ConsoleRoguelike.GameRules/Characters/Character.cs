@@ -28,6 +28,7 @@ public interface Character : Entity, TileInhabitant
     public int Detection { get; }
     public TurnState TurnState { get; }
 
+    public void AddItem(Item item);
     public int GetSkill(Skill skill);
     public int GetSkillXp(Skill skill);
     public void AlterSkill(Skill skill, int delta, EventBag eventBag);

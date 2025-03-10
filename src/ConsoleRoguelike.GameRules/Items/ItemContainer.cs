@@ -4,6 +4,10 @@ public class ItemContainer
 {
     public List<Item> Items { get; }
 
+    public ItemContainer()
+    {
+        Items = new List<Item>();
+    }
 
     public List<Item> GetItems(Func<Item, bool> predicate)
     {

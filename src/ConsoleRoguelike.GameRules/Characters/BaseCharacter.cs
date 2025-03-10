@@ -22,7 +22,7 @@ public abstract class BaseCharacter : Character
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
 
-    public ItemContainer Inventory => throw new NotImplementedException();
+    public ItemContainer Inventory { get; private set; }
 
     public int Strength => throw new NotImplementedException();
 
@@ -59,6 +59,13 @@ public abstract class BaseCharacter : Character
             _skillsXp[skill] = 0;
         }
 
+        Inventory = new ItemContainer();
+
+    }
+
+    public void AddItem(Item item)
+    {
+        Inventory.AddItem(item);
     }
 
     public int GetSkill(Skill skill)
