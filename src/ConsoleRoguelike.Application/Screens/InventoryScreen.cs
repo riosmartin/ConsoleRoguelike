@@ -34,13 +34,15 @@ public class InventoryScreen : ScreenSurface
 
         _selectorSurface = new Console(1, Height - 2);
         _selectorSurface.Position = new(0, 2);
-        _selectorSurface.UseMouse = false;
+        _selectorSurface.UseMouse = true;
 
         Children.Add(_header);
         Children.Add(_contents);
         Children.Add(_selectorSurface);
 
         _contents.MouseMove += OnContentsMouseMoved;
+        _selectorSurface.MouseMove += OnSelectorMouseMoved;
+        
     }
 
     private void PrintHeader()
@@ -71,6 +73,15 @@ public class InventoryScreen : ScreenSurface
         }
     }
 
+    private void OnSelectorMouseMoved(object sender, MouseScreenObjectState state)
+    {
+        if (state.IsOnScreenObject)
+        {
+            if (state.CellPosition.Y < _items.Count && _selectedItemIndex != state.CellPosition.Y)
+                SelectItem(state.CellPosition.Y);
+        }
+    }
+
     private void SelectItem(int index)
     {
         if (_selectedItemIndex != -1)
@@ -78,7 +89,7 @@ public class InventoryScreen : ScreenSurface
             _selectorSurface.Print(0, _selectedItemIndex, $" ");
 
         _selectedItemIndex = index;
-        _selectorSurface.Print(0, index, ">");
+        _selectorSurface.Print(0, index, $"{(char)175}");
     }
 
     public void LoadItems(IEnumerable<Item> items)
