@@ -12,6 +12,11 @@ namespace ConsoleRoguelike.Application.Screens;
 public class RootScreen : ScreenObject
 {
     public static readonly Point ScreenSize = new Point(160, 45);
+    private static readonly Point MapSize = new Point(ScreenSize.X - 37, 33);
+    private static readonly Point InventorySize = new Point(ScreenSize.X - 37, 33);
+    private static readonly Point PlayerInfoSize = new Point(24, 27);
+    private static readonly Point TargetSize = new Point(24, 12);
+
     public GameEngine Engine { get; private set; }
     public EventPresentationEngine EventPresentationEngine { get; private set; }
     public MapScreen MapScreen { get; private set; }
@@ -19,12 +24,9 @@ public class RootScreen : ScreenObject
     public LogScreen LogScreen { get; private set; }
     public TargetScreen TargetScreen { get; private set; }
     public InventoryScreen InventoryScreen { get; private set; }
+    public MarginContainer InventoryContainer { get; private set; }
+    public MarginContainer MapContainer { get; private set; }
     public GameState GameState { get; private set; }
-
-    private static readonly Point MapSize = new Point(ScreenSize.X - 37, 33);
-    private static readonly Point InventorySize = new Point(ScreenSize.X - 37, 33);
-    private static readonly Point PlayerInfoSize = new Point(24, 27);
-    private static readonly Point TargetSize = new Point(24, 12);
 
     public RootScreen(GameState gameState)
     {
@@ -41,31 +43,29 @@ public class RootScreen : ScreenObject
 
         MapScreen = new MapScreen(gameState.CurrentMap, MapSize.X, MapSize.Y);
         MapScreen.OnTileMouseOver += OnTileMouseOver;
-        MarginContainer mapContainer = new MarginContainer("MAP", MapScreen);
-        mapContainer.Position = new Point(0, 0);
+        MapContainer = new MarginContainer("MAP", MapScreen);
+        MapContainer.Position = new Point(0, 0);
 
         PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, GameState.Hero);
         //PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, GameState.CurrentMap.Inhabitants.Where(x => x.Object is Character).Select(x => x.Object as Character).Single(x =>  x.Name == "Julius"));
         MarginContainer playerInfoContainer = new MarginContainer("PLAYER", PlayerInfoScreen);
-        playerInfoContainer.Position = new(mapContainer.Position.X + mapContainer.Width + 1, 0);
+        playerInfoContainer.Position = new(MapContainer.Position.X + MapContainer.Width + 1, 0);
 
-        LogScreen = new LogScreen(mapContainer.Width - 4, 6);
+        LogScreen = new LogScreen(MapContainer.Width - 4, 6);
         MarginContainer logContainer = new MarginContainer("LOGS", LogScreen);
-        logContainer.Position = new(0, mapContainer.Position.Y + mapContainer.Height);
+        logContainer.Position = new(0, MapContainer.Position.Y + MapContainer.Height);
 
         TargetScreen = new TargetScreen(TargetSize.X, TargetSize.Y, GameState.CurrentMap);
         MarginContainer targetContainer = new MarginContainer("TARGET", TargetScreen);
         targetContainer.Position = new(logContainer.Position.X + logContainer.Width + 1, playerInfoContainer.Position.Y + playerInfoContainer.Height);
 
         InventoryScreen = new InventoryScreen(InventorySize.X, InventorySize.Y);
-        MarginContainer inventoryContainer = new MarginContainer("INVENTORY", InventoryScreen);
-        inventoryContainer.Position = new Point(0, 0);
-        inventoryContainer.IsVisible = false;
+        InventoryContainer = new MarginContainer("INVENTORY", InventoryScreen);
+        InventoryContainer.Position = new Point(0, 0);
+        InventoryContainer.IsVisible = false;
 
-        
-
-        mainSurface.Children.Add(mapContainer);
-        mainSurface.Children.Add(inventoryContainer);
+        mainSurface.Children.Add(MapContainer);
+        mainSurface.Children.Add(InventoryContainer);
         mainSurface.Children.Add(playerInfoContainer);
         mainSurface.Children.Add(logContainer);
         mainSurface.Children.Add(targetContainer);
@@ -105,11 +105,12 @@ public class RootScreen : ScreenObject
         TargetScreen.SetTarget(tilePosition);
     }
 
-    private void OpenInventory()
+    private void ToggleInventory()
     {
-        InventoryScreen.IsVisible = true;
-        MapScreen.IsVisible = false;
+        InventoryContainer.IsVisible = !InventoryContainer.IsVisible;
+        MapContainer.IsVisible = !MapContainer.IsVisible;
     }
+
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
         /*
@@ -144,7 +145,7 @@ public class RootScreen : ScreenObject
         }
         else if (keyboard.IsKeyPressed(Keys.I))
         {
-            OpenInventory();
+            ToggleInventory();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.Escape))

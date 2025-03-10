@@ -36,20 +36,14 @@ public class PlayerInfoScreen : ScreenSurface
         barTitle.TextColor = color;
         barTitle.Position = new Point(x, y);
 
-        Label barBackground = new Label(16);
-        barBackground.Position = barPosition;
-        barBackground.TextColor = color;
-
         bar.BackgroundGlyph = 177;
         bar.BarGlyph = 219;
         bar.BarColor = color;
-        bar.Progress = 0.75f;
         bar.Position = barPosition;
         bar.CanFocus = false;
         bar.FocusOnMouseClick = false;
 
         controls.Add(barTitle);
-        controls.Add(barBackground);
         controls.Add(bar);
 
         return bar;
