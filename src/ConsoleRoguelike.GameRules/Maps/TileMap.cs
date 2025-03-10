@@ -1,0 +1,129 @@
+﻿using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Maps.MapObjects;
+using System.Collections.Generic;
+
+namespace ConsoleRoguelike.GameRules.Maps;
+
+public class TileMap
+{
+    private readonly Random _random = new Random();
+    private readonly TileMapPathfinder _tileMapPathfinder;
+    public Tile[,] Tiles { get; private set; }
+    public Dictionary<Guid, MapObject<TileInhabitant>> Inhabitants { get; private set; }
+    public List<MapObject<ItemContainer>> ItemContainers { get; private set; }
+
+    public TileMap(Tile[,] tiles) : this(tiles, new Dictionary <Guid, MapObject<TileInhabitant>>() , new List<MapObject<ItemContainer>>())
+    {
+        
+    }
+
+    public TileMap(Tile[,] tiles, Dictionary<Guid, MapObject<TileInhabitant>> inhabitants, List<MapObject<ItemContainer>> itemContaineirs)
+    {
+        Tiles = tiles ?? throw new ArgumentNullException(nameof(tiles));
+        Inhabitants = inhabitants ?? throw new ArgumentNullException(nameof(inhabitants));
+        ItemContainers = itemContaineirs ?? throw new ArgumentNullException(nameof(itemContaineirs));
+        _tileMapPathfinder = new TileMapPathfinder(this);
+    }
+
+    public int Width => Tiles.GetLength(0);
+    public int Height => Tiles.GetLength(1);
+
+    public bool InhabitantExists(TileInhabitant inhabitant)
+    {
+        return Inhabitants.ContainsKey(inhabitant.Id);
+    }
+    public Point GetRandomTilePosition(Func<Tile, bool> predicate, Func<Point, bool> positionPredicate = null)
+    {
+        int tries = 0;
+
+        while (tries < 1000)
+        {
+            Point position = new Point(_random.Next(0, Width), _random.Next(0, Height));
+            if (predicate.Invoke(Tiles[position.X, position.Y]) && (positionPredicate is null || positionPredicate.Invoke(position)))
+            {
+                return position;
+            }
+                
+            tries++;
+        }
+
+        return Point.None;
+    }
+
+    public Point GetInhabitantPosition(TileInhabitant inhabitant)
+    {
+        return Inhabitants[inhabitant.Id].Position;
+    }
+
+    public TileInhabitant GetInhabitantAt(Point position)
+    {
+        return Inhabitants.Values.SingleOrDefault(x => x.Position.Equals(position))?.Object;
+    }
+
+    public List<Point> FindPath(Point origin, Point destination)
+    {
+        return _tileMapPathfinder.FindPath(origin, destination, Tiles);
+    }
+
+    public void MoveInhabitant(TileInhabitant inhabitant, Point newPosition)
+    {
+        if (IsOutOfBounds(newPosition))
+            return;
+
+        Inhabitants[inhabitant.Id].Move(newPosition);
+    }
+
+    public bool IsOccupied(Point point)
+    {
+        return Inhabitants.Values.Any(x => x.Position.Equals(point));
+    }
+
+    public bool IsOccupied(int col, int row)
+    {
+        return Inhabitants.Values.Any(x => x.Position.X == col && x.Position.Y == row);
+    }
+
+    public Tile GetTile(int col, int row)
+    {
+        return Tiles[col, row];
+    }
+
+    public Tile GetTile(Point position)
+    {
+        return Tiles[position.X, position.Y];
+    }
+
+    public bool IsOutOfBounds(Point point)
+    {
+        return point.X < 0 || point.Y < 0 || point.X >= Width || point.Y >= Height;
+    }
+
+    public void AddInhabitant(TileInhabitant inhabitant, Point position)
+    {
+        if (Inhabitants.Values.Any(x => x.Position.Equals(position)))
+            throw new Exception("Tried to add a character in an occupied Tile");
+
+        if (Inhabitants.ContainsKey(inhabitant.Id))
+            throw new Exception("Tried to add an already existing character in Map");
+
+        Inhabitants.Add(inhabitant.Id, new BaseMapObject<TileInhabitant>(position, inhabitant));
+    }
+
+    public void RemoveInhabitant(TileInhabitant inhabitant)
+    {
+        Inhabitants.Remove(inhabitant.Id);
+    }
+
+    public void AddItem(Item item, Point position)
+    {
+        ItemContainer itemContainer = ItemContainers.SingleOrDefault(x => x.Position.Equals(position))?.Object;
+
+        if (itemContainer is null)
+        {
+            itemContainer = new ItemContainer();
+            ItemContainers.Add(new BaseMapObject<ItemContainer>(position, itemContainer));
+        }
+
+        itemContainer.AddItem(item);
+    }
+}
