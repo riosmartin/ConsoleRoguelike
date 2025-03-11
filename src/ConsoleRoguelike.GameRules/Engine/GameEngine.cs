@@ -32,7 +32,7 @@ public class GameEngine
 
             while (currentCharacter.TurnState is TurnState.PlayingTurn)
             {
-                if (currentCharacter.Sp.CurrentValue <= 0)
+                if (currentCharacter.GetResourceCurrentValue(CharacterResource.Sp) <= 0)
                 {
                     currentCharacter.Pass(GameState, eventBag);
                     continue;

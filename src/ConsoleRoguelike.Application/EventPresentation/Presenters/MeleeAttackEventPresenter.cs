@@ -22,7 +22,7 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
     public override void Dispose()
     {
         if (_animation is not null)
-            _rootScreen.MapScreen.Children.Remove(_animation);
+            _rootScreen.MainScreen.MapScreen.Children.Remove(_animation);
     }
 
     public override void Update(TimeSpan delta)
@@ -38,9 +38,9 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
 
     protected override void Start()
     {
-        Point screenPosition = _rootScreen.MapScreen.WorldToScreenPosition(_rootScreen.MapScreen.GetInhabitantPosition(_evt.Target));
+        Point screenPosition = _rootScreen.MainScreen.MapScreen.WorldToScreenPosition(_rootScreen.MainScreen.MapScreen.GetInhabitantPosition(_evt.Target));
 
-        if (_rootScreen.MapScreen.OutOfBounds(screenPosition))
+        if (_rootScreen.MainScreen.MapScreen.OutOfBounds(screenPosition))
         {
             _ended = true;
             return;
@@ -53,13 +53,13 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
         _animation = new AnimatedScreenObject("Animation", surfaces);
         _animation.Position = screenPosition;
         _animation.AnimationDuration = TimeSpan.FromSeconds(0.15);
-        _rootScreen.MapScreen.Children.Add(_animation);
+        _rootScreen.MainScreen.MapScreen.Children.Add(_animation);
         _animation.AnimationStateChanged += OnAnimationStateChanged;
         _animation.Start();
 
         if (_evt.Attacker is Hero)
-            _rootScreen.LogScreen.PrintMessage($"You attacked dealt {_evt.AttackResult.DamageDealt} Damage");
+            _rootScreen.MainScreen.LogScreen.PrintMessage($"You attacked dealt {_evt.AttackResult.DamageDealt} Damage");
         else if (_evt.Target is Hero)
-            _rootScreen.LogScreen.PrintMessage($"Character {_evt.Attacker.Name} Attacked you for {_evt.AttackResult.DamageDealt} Damage");
+            _rootScreen.MainScreen.LogScreen.PrintMessage($"Character {_evt.Attacker.Name} Attacked you for {_evt.AttackResult.DamageDealt} Damage");
     }
 }

@@ -1,6 +1,6 @@
 ﻿using SadConsole.UI;
 
-namespace ConsoleRoguelike.Application.Screens;
+namespace ConsoleRoguelike.Application.Screens.Main;
 
 public class LogScreen : ControlsConsole
 {

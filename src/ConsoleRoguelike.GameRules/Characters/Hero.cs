@@ -8,7 +8,7 @@ public class Hero : BaseCharacter
 {
     private CharacterAction _nextAction;
 
-    public Hero(ResourceI hp, ResourceI mp, ResourceI sp, ResourceI food) : base("Potamia", hp, mp, sp, food)
+    public Hero(int maxHp, int maxSp) : base("Potamia", maxHp, maxSp)
     {
         _nextAction = null;
     }

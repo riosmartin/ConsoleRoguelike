@@ -67,7 +67,7 @@ public class EventPresentationEngine
             }
             else
             {
-                _rootScreen.LogScreen.PrintMessage($"Evt {evt.GetType().Name} could not be presented");
+                _rootScreen.MainScreen.LogScreen.PrintMessage($"Evt {evt.GetType().Name} could not be presented");
                 return;
             }
         }

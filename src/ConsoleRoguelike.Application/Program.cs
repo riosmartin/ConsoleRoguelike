@@ -6,6 +6,7 @@ using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
 
 Settings.WindowTitle = "SadConsole Game";
 
@@ -44,8 +45,11 @@ IScreenObject CreateStartingScreen(GameHost host)
     tileMap.AddInhabitant(new Bandit("Vladimir"), GetRandomEmptyPosition(tileMap));
     tileMap.AddInhabitant(new Bandit("Rocko"), GetRandomEmptyPosition(tileMap));
     tileMap.AddInhabitant(new Bandit("Malakian"), GetRandomEmptyPosition(tileMap));
-    Hero hero = new Hero(new ResourceI(8, 10), new ResourceI(5, 5), new ResourceI(2, 2), new ResourceI(500, 500));
-    hero.AddItem(new ShortSword(100));
+    Hero hero = new Hero(10, 2);
+    ShortSword sword1 = new ShortSword(100);
+    sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
+    sword1.AddMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));
+    hero.AddItem(sword1);
     hero.AddItem(new ShortSword(80));
     hero.AddItem(new ShortSword(60));
     hero.AddItem(new ShortSword(40)); 

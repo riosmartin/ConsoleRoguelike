@@ -1,24 +1,24 @@
-﻿using ConsoleRoguelike.GameRules.Combat;
+﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.Shared;
 
 namespace ConsoleRoguelike.Demo.Items;
 
-public class ShortSword : Item, MeleeWeapon
+public class ShortSword : BaseEquipment, Item, MeleeWeapon
 {
-    public Guid Id { get; private set; }
-    public ResourceI Condition { get; private set; }
-    public float Weight { get; private set; }
+    private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.MainHand, BodyPart.OffHand };
+    public int MeleeDamage { get; private set; }
+    public override BodyPart[] BodyParts => _bodyParts;
 
-    public ShortSword(int condition = 100)
+    public ShortSword(int condition = 100) : base(Guid.NewGuid(), new ResourceI(condition, 100), 2)
     {
-        Id = Guid.NewGuid();
-        Condition = new ResourceI(condition, 100, false);
-        Weight = 1;
+        MeleeDamage = 4;
     }
 
     public Attack GetMeleeAttack()
     {
-        return new Attack(4);
+        return new Attack(MeleeDamage);
     }
 }

@@ -11,7 +11,7 @@ namespace ConsoleRoguelike.GameRules.Characters;
 public abstract class BaseHumanoid : BaseCharacter, Humanoid
 {
     private readonly Dictionary<BodyPart, Item> _equipment;
-    protected BaseHumanoid(string name, ResourceI hp, ResourceI mp, ResourceI sp, ResourceI food) : base(name, hp, mp, sp, food)
+    protected BaseHumanoid(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
     {
         _equipment = new Dictionary<BodyPart, Item>();
         foreach (BodyPart bodyPart in Enum.GetValues(typeof(BodyPart)))
@@ -27,7 +27,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
 
     public void EquipItem(Item item, BodyPart bodyPart, EventBag eventBag)
     {
-        if (item is not Equippable equippableItem)
+        if (item is not Equipment equippableItem)
             throw new Exception($"Tried equipping a non equippable item ({item.GetType()})");
 
         if (!equippableItem.BodyParts.Any(x => x == bodyPart))
@@ -46,7 +46,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
             throw new Exception($"Tried unequipping a null equipped item on {bodyPart}");
 
         Item item = _equipment[bodyPart];
-        Equippable equippableItem = (Equippable)item;
+        Equipment equippableItem = (Equipment)item;
 
         equippableItem.OnUnequipped(this, eventBag);
         _equipment[bodyPart] = null;

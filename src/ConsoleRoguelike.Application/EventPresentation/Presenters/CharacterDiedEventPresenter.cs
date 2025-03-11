@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.EventPresentation.Presenters;
 
@@ -24,7 +23,7 @@ public class CharacterDiedEventPresenter : EventPresenter<CharacterDiedEvent>
 
     protected override void Start()
     {
-        _rootScreen.MapScreen.RemoveInhabitant(_evt.Character);
-        _rootScreen.LogScreen.PrintMessage($"{_evt.Character.Name} died!");
+        _rootScreen.MainScreen.MapScreen.RemoveInhabitant(_evt.Character);
+        _rootScreen.MainScreen.LogScreen.PrintMessage($"{_evt.Character.Name} died!");
     }
 }

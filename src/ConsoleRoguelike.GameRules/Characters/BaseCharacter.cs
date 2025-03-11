@@ -1,59 +1,54 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.Shared;
-using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.Shared;
+using System;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class BaseCharacter : Character
 {
-    private readonly Dictionary<Skill, int> _skills;
-    private readonly Dictionary<Skill, int> _skillsXp;
+    private readonly Dictionary<CharacterSkill, int> _skills;
+    private readonly Dictionary<CharacterSkill, int> _skillsXp;
+    private readonly Dictionary<CharacterResource, ResourceI> _resources;
+    private readonly Dictionary<CharacterAttribute, int> _attributes;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
-    public ResourceI Hp { get; private set; }
-    public ResourceI Mp { get; private set; }
-    public ResourceI Sp {get; private set; }
-    public ResourceI Food { get; private set; }
     public TurnState TurnState { get; private set; }
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
 
     public ItemContainer Inventory { get; private set; }
 
-    public int Strength => throw new NotImplementedException();
-
-    public int Dexterity => throw new NotImplementedException();
-
-    public int Agility => throw new NotImplementedException();
-
-    public int Vitality => throw new NotImplementedException();
-
-    public int Intelligence => throw new NotImplementedException();
-
-    public int Dodge => throw new NotImplementedException();
-
-    public int Detection => throw new NotImplementedException();
-
-    public BaseCharacter(string name, ResourceI hp, ResourceI mp, ResourceI sp, ResourceI food)
+    public BaseCharacter(string name, int maxHp, int maxSp)
     {
         Id = Guid.NewGuid();
         Name = name;
-        Hp = hp;
-        Mp = mp;
-        Food = food;
-        Sp = sp;
 
         BlocksVision = false;
         AllowsItemBeneath = true;
 
-        _skills = new Dictionary<Skill, int>();
-        _skillsXp = new Dictionary<Skill, int>();
+        _resources = new Dictionary<CharacterResource, ResourceI>();
+        _attributes = new Dictionary<CharacterAttribute, int>();
+        _skills = new Dictionary<CharacterSkill, int>();
+        _skillsXp = new Dictionary<CharacterSkill, int>();
 
-        foreach (Skill skill in Enum.GetValues(typeof(Skill)))
+        _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
+        _resources[CharacterResource.Sp] = new ResourceI(maxSp, maxSp, true);
+        _resources[CharacterResource.Food] = new ResourceI(1000, 1000, false);
+        _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
+        _resources[CharacterResource.RedMana] = new ResourceI(0, 0, false);
+        _resources[CharacterResource.BlueMana] = new ResourceI(0, 0, false);
+        _resources[CharacterResource.GreenMana] = new ResourceI(0, 0, false);
+        _resources[CharacterResource.BlackMana] = new ResourceI(0, 0, false);
+
+        foreach (CharacterAttribute attribute in Enum.GetValues(typeof(CharacterAttribute)))
+        {
+            _attributes[attribute] = 0;
+        }
+
+        foreach (CharacterSkill skill in Enum.GetValues(typeof(CharacterSkill)))
         {
             _skills[skill] = 0;
             _skillsXp[skill] = 0;
@@ -68,23 +63,56 @@ public abstract class BaseCharacter : Character
         Inventory.AddItem(item);
     }
 
-    public int GetSkill(Skill skill)
+    public int GetResourceCurrentValue(CharacterResource resource)
+    {
+        return _resources[resource].CurrentValue;
+    }
+
+    public int GetResourceMaxValue(CharacterResource resource)
+    {
+        return _resources[resource].MaxValue;
+    }
+
+    public void AlterResourceCurrentValue(CharacterResource resource, int delta, EventBag eventBag)
+    {
+        _resources[resource].AlterCurrentValue(delta);
+        eventBag.AddEvent(new CharacterResourceCurrentValueChangedEvent(this, resource, delta));
+    }
+
+    public void AlterResourceMaxValue(CharacterResource resource, int delta, EventBag eventBag)
+    {
+        _resources[resource].AlterMaxValue(delta);
+        eventBag.AddEvent(new CharacterResourceMaxValueChangedEvent(this, resource, delta));
+    }
+
+    public int GetAttribute(CharacterAttribute attribute)
+    {
+        return _attributes[attribute];
+    }
+
+    public void AlterAttribute(CharacterAttribute attribute, int delta, EventBag eventBag)
+    {
+        _attributes[attribute] += delta;
+        eventBag.AddEvent(new CharacterAttributeChangedEvent(this, attribute, delta));
+    }
+
+    public int GetSkill(CharacterSkill skill)
     {
         return _skills[skill];
     }
 
-    public void AlterSkill(Skill skill, int delta, EventBag eventBag)
+    public void AlterSkill(CharacterSkill skill, int delta, EventBag eventBag)
     {
         _skills[skill] += delta;
         eventBag.AddEvent(new CharacterSkillChangedEvent(this, skill, delta));
     }
 
-    public int GetSkillXp(Skill skill)
+    public int GetSkillXp(CharacterSkill skill)
     {
         return _skillsXp[skill];
     }
 
-    public void AlterSkillXp(Skill skill, int delta, EventBag eventBag)
+    public void AlterSkillXp(CharacterSkill skill, int delta, EventBag eventBag)
     {
         _skillsXp[skill] += delta;
         while (_skillsXp[skill] > 100)
@@ -97,8 +125,8 @@ public abstract class BaseCharacter : Character
 
     public AttackResult ReceiveAttack(Attack attack, GameState gameState, EventBag eventBag)
     {
-        Hp.AlterCurrentValue(-attack.Damage);
-        if (Hp.CurrentValue == 0)
+        _resources[CharacterResource.Hp].AlterCurrentValue(-attack.Damage);
+        if (_resources[CharacterResource.Hp].CurrentValue == 0)
             OnDied(gameState, eventBag);
         
         return new AttackResult(attack.Damage);
@@ -112,18 +140,18 @@ public abstract class BaseCharacter : Character
 
     public void PerformAction(CharacterAction action, GameState gameState, EventBag eventBag)
     {
-        if (Sp.CurrentValue <= 0)
+        if (_resources[CharacterResource.Sp].CurrentValue <= 0)
             throw new Exception("Tried to execute an action without any available SP");
 
         action.Perform(this, gameState, eventBag);
-        Sp.AlterCurrentValue(-action.SpCost);
+        _resources[CharacterResource.Sp].AlterCurrentValue(-action.SpCost);
     }
 
     public void StartTurn(GameState gameState, EventBag eventBag)
     {
         //Trigger start of turn buffs & effects
-        Sp.AlterCurrentValue(Sp.MaxValue);
-        eventBag.AddEvent(new CharacterSpChangedEvent(this, Sp.MaxValue, Sp.CurrentValue));
+        _resources[CharacterResource.Sp].AlterCurrentValue(_resources[CharacterResource.Sp].MaxValue);
+        eventBag.AddEvent(new CharacterSpChangedEvent(this, _resources[CharacterResource.Sp].MaxValue, _resources[CharacterResource.Sp].CurrentValue));
         TurnState = TurnState.PlayingTurn;
     }
 
@@ -135,7 +163,7 @@ public abstract class BaseCharacter : Character
     public void EndTurn(GameState gameState, EventBag eventBag)
     {
         //Trigger end of turn buffs & effects
-        Food.AlterCurrentValue(-1);
+        _resources[CharacterResource.Food].AlterCurrentValue(-1);
         TurnState = TurnState.WaitingForTurn;
     }
 

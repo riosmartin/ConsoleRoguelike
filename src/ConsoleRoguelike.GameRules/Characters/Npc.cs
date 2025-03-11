@@ -4,7 +4,7 @@ namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class Npc : BaseCharacter
 {
-    protected Npc(string name, ResourceI hp, ResourceI mp, ResourceI sp, ResourceI food) : base(name, hp, mp, sp, food)
+    protected Npc(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
     {
 
     }

@@ -1,6 +1,6 @@
-﻿namespace ConsoleRoguelike.GameRules.Characters.Skills;
+﻿namespace ConsoleRoguelike.GameRules.Characters;
 
-public enum Skill
+public enum CharacterSkill
 {
     RedMagic,
     BlueMagic,

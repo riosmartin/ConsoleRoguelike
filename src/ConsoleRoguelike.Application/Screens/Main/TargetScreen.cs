@@ -4,7 +4,7 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.Application.Screens.Utils;
 
-namespace ConsoleRoguelike.Application.Screens;
+namespace ConsoleRoguelike.Application.Screens.Main;
 
 public class TargetScreen : ScreenSurface
 {
