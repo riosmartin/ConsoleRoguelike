@@ -77,18 +77,19 @@ public class InventoryScreen : ScreenSurface
 
     private void OnSelectorMouseMoved(object sender, MouseScreenObjectState state)
     {
-        if (state.IsOnScreenObject)
+        if (state.IsOnScreenObject &&
+            state.CellPosition.Y < _items.Count &&
+            _selectedItemIndex != state.CellPosition.Y &&
+            state.Mouse.ScreenPosition != LastMousePosition)
         {
-            if (state.CellPosition.Y < _items.Count && _selectedItemIndex != state.CellPosition.Y)
-                SelectItem(state.CellPosition.Y);
-
+            LastMousePosition = state.Mouse.ScreenPosition;
+            SelectItem(state.CellPosition.Y);
         }
     }
 
     private void SelectItem(int index)
     {
         if (_selectedItemIndex != -1)
-            //_selectorSurface.Print(0, _selectedItemIndex, $"{(char)179}");
             _selectorSurface.Print(0, _selectedItemIndex, $" ");
 
         _selectedItemIndex = index;
@@ -152,6 +153,15 @@ public class InventoryScreen : ScreenSurface
         {
             SelectItem((_selectedItemIndex + 1).Modulo(_items.Count));
             return true;
+        }
+        else if (keyboard.IsKeyPressed(Keys.D)) //Drop
+        {
+            if (_selectedItemIndex != -1) 
+            {
+                GameState
+                return true;
+            }
+            
         }
 
         return false;
