@@ -1,6 +1,8 @@
-﻿namespace ConsoleRoguelike.GameRules.Combat;
+﻿using ConsoleRoguelike.GameRules.Characters.Equipments;
 
-public interface Armor
+namespace ConsoleRoguelike.GameRules.Combat;
+
+public interface Armor : Equipment
 {
     public int ArmorValue { get; }
 }

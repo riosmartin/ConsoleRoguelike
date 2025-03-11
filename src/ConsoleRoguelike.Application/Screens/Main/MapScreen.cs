@@ -7,7 +7,7 @@ using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Commands;
 using ConsoleRoguelike.GameRules;
 
-namespace ConsoleRoguelike.Application.Screens;
+namespace ConsoleRoguelike.Application.Screens.Main;
 
 public class MapScreen : ScreenSurface
 {

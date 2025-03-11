@@ -1,4 +1,6 @@
 ﻿using ConsoleRoguelike.Application.EventPresentation;
+using ConsoleRoguelike.Application.Screens.Inventories;
+using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Engine;
 using SadConsole.Input;
@@ -8,7 +10,7 @@ namespace ConsoleRoguelike.Application.Screens;
 public class RootScreen : ScreenObject
 {
     public static readonly Point ScreenSize = new Point(160, 45);
-    private static readonly Point InventorySize = new Point(RootScreen.ScreenSize.X - 37, 33);
+    
     public GameState GameState { get; private set; }
     public GameEngine Engine { get; private set; }
     public EventPresentationEngine EventPresentationEngine { get; private set; }
@@ -28,16 +30,20 @@ public class RootScreen : ScreenObject
         MainScreen = new MainScreen(GameState, this);
         MainScreen.Position = new Point(0, 0);
 
-
         Engine.OnInvalidActionResult += MainScreen.PresentInvalidActionResult;
 
-
         
-        InventoryScreen = new InventoryScreen(InventorySize.X, InventorySize.Y);
-        InventoryContainer = new MarginContainer("INVENTORY", InventoryScreen);
+
+
+        InventoryScreen = new InventoryScreen();
+        InventoryContainer = new MarginContainer("", InventoryScreen);
         InventoryContainer.Position = new Point(0, 0);
         InventoryContainer.IsVisible = false;
         InventoryScreen.OnCloseSignal += OnInventoryClosing;
+
+
+
+
 
         Children.Add(InventoryContainer);
         Children.Add(MainScreen);

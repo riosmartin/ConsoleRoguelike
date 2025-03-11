@@ -11,7 +11,7 @@ public class Bandit : Npc
     private static readonly int AggroDistance = 7;
     private List<Point> _currentPath = new List<Point>();
     private MapObject<TileInhabitant> _currentTarget;
-    public Bandit(string name) : base(name, new ResourceI(10, 10), new ResourceI(0, 0), new ResourceI(2, 2, true), new ResourceI(1000, 1000))
+    public Bandit(string name) : base(name, 8, 2)
     {
 
     }
