@@ -24,7 +24,7 @@ namespace ConsoleRoguelike.Application.EventPresentation.Presenters
 
         protected override void Start()
         {
-            _rootScreen.MapScreen.MoveInhabitant(_evt.Character, _evt.NewPosition);
+            _rootScreen.MainScreen.MapScreen.MoveInhabitant(_evt.Character, _evt.NewPosition);
         }
     }
 }

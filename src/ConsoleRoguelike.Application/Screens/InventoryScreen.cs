@@ -1,11 +1,8 @@
-﻿using ConsoleRoguelike.Application.Commands;
-using ConsoleRoguelike.Application.Utils;
-using ConsoleRoguelike.GameRules;
+﻿using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
 using SadConsole.StringParser;
-using System.Reflection.PortableExecutable;
-using System.Text;
 
 namespace ConsoleRoguelike.Application.Screens;
 
@@ -19,6 +16,7 @@ public class InventoryScreen : ScreenSurface
     private readonly ScreenSurface _selectorSurface;
     private int _selectedItemIndex = -1;
     private List<Item> _items;
+    private Point LastMousePosition = Point.None;
     public InventoryScreen(int screenWidth, int screenHeight) : base(screenWidth, screenHeight)
     {
         UseMouse = false;
@@ -42,7 +40,6 @@ public class InventoryScreen : ScreenSurface
 
         _contents.MouseMove += OnContentsMouseMoved;
         _selectorSurface.MouseMove += OnSelectorMouseMoved;
-        
     }
 
     private void PrintHeader()
@@ -66,12 +63,17 @@ public class InventoryScreen : ScreenSurface
 
     private void OnContentsMouseMoved(object sender, MouseScreenObjectState state)
     {
-        if (state.IsOnScreenObject)
+        if (state.IsOnScreenObject && 
+            state.CellPosition.Y < _items.Count && 
+            _selectedItemIndex != state.CellPosition.Y &&
+            state.Mouse.ScreenPosition != LastMousePosition)
         {
-            if (state.CellPosition.Y < _items.Count && _selectedItemIndex != state.CellPosition.Y)
-                SelectItem(state.CellPosition.Y);
+            LastMousePosition = state.Mouse.ScreenPosition;
+            SelectItem(state.CellPosition.Y);
         }
     }
+
+    
 
     private void OnSelectorMouseMoved(object sender, MouseScreenObjectState state)
     {
@@ -79,6 +81,7 @@ public class InventoryScreen : ScreenSurface
         {
             if (state.CellPosition.Y < _items.Count && _selectedItemIndex != state.CellPosition.Y)
                 SelectItem(state.CellPosition.Y);
+
         }
     }
 
@@ -95,11 +98,6 @@ public class InventoryScreen : ScreenSurface
     public void LoadItems(IEnumerable<Item> items)
     {
         _items = new List<Item>(items);
-        /*_selectorSurface.Clear();
-        for (int i = 0; i < _items.Count; i++)
-        {
-            _selectorSurface.Print(0, i, $"{(char)179}");
-        }*/
         PrintItems();
     }
 
@@ -143,6 +141,16 @@ public class InventoryScreen : ScreenSurface
         if (keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.I))
         {
             OnCloseSignal.Invoke();
+            return true;
+        }
+        else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
+        {
+            SelectItem((_selectedItemIndex - 1).Modulo(_items.Count));
+            return true;
+        }
+        else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
+        {
+            SelectItem((_selectedItemIndex + 1).Modulo(_items.Count));
             return true;
         }
 

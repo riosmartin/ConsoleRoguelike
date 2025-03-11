@@ -9,7 +9,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConsoleRoguelike.GameRules"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConsoleRoguelike.Shared", "ConsoleRoguelike.Shared\ConsoleRoguelike.Shared.csproj", "{7EBC068F-BD57-46EB-B42F-A635931785D0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConsoleRoguelike.Demo", "ConsoleRoguelike.Demo\ConsoleRoguelike.Demo.csproj", "{68E8D1C5-FFF1-4196-AC29-139E812386B6}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ConsoleRoguelike.Demo", "ConsoleRoguelike.Demo\ConsoleRoguelike.Demo.csproj", "{68E8D1C5-FFF1-4196-AC29-139E812386B6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
