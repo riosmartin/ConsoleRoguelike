@@ -1,38 +1,55 @@
-﻿using SadConsole.Input;
+﻿using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
-using System.Collections.Generic;
-using ConsoleRoguelike.Application.Screens.Utils;
-using ConsoleRoguelike.Application.Commands;
-using ConsoleRoguelike.GameRules;
+using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
 public class MapScreen : ScreenSurface
 {
+    private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
     private TileMap _map;
-
     private readonly ScreenSurface _tileMapScreen;
     private readonly ScreenSurface _charactersScreen;
+    private readonly ScreenSurface _itemContainersScreen;
     private Point _cameraOrigin;
     private Dictionary<Guid, MapObject<TileInhabitant>> _inhabitants;
+    private Dictionary<Point,ItemContainer> _itemContainers;
     public delegate void OnTileMouseNotification(Point point);
     public event OnTileMouseNotification OnTileMouseOver;
-
+    
     public MapScreen(TileMap map, int screenWidth, int screenHeight) : base(screenWidth, screenHeight)
     {
         _map = map;
         LoadInhabitants(_map.Inhabitants);
+        LoadItemContainers(_map.ItemContainers);
         _tileMapScreen = new ScreenSurface(screenWidth, screenHeight);
         _charactersScreen = new ScreenSurface(screenWidth, screenHeight);
+        _itemContainersScreen = new ScreenSurface(screenWidth, screenHeight);
         Children.Add(_tileMapScreen);
+        Children.Add(_itemContainersScreen);
         Children.Add(_charactersScreen);
         _charactersScreen.UseMouse = false;
+        _itemContainersScreen.UseMouse = false;
         _tileMapScreen.UseMouse = true;
         UseMouse = false;
         _tileMapScreen.MouseMove += OnMouseMoved;
         _tileMapScreen.MouseExit += OnMouseExit;
+    }
+
+    public void AddItemContainer(Point position, ItemContainer itemContainer)
+    {
+        if (_itemContainers.ContainsKey(position))
+            throw new Exception($"There is already an ItemContainer at position {position}");
+
+        _itemContainers.Add(position, itemContainer);
+    }
+
+    public void RemoveItemContainer(Point position)
+    {
+        _itemContainers.Remove(position);
     }
 
     public void SetMap(TileMap map)
@@ -57,6 +74,15 @@ public class MapScreen : ScreenSurface
         foreach (KeyValuePair<Guid, MapObject<TileInhabitant>> inhabitant in inhabitants)
         {
             _inhabitants.Add(inhabitant.Key, new BaseMapObject<TileInhabitant>(inhabitant.Value.Position, inhabitant.Value.Object));
+        }
+    }
+
+    private void LoadItemContainers(Dictionary<Point, ItemContainer> itemContainers)
+    {
+        _itemContainers = new Dictionary<Point, ItemContainer>();
+        foreach (KeyValuePair<Point, ItemContainer> itemContainer in itemContainers)
+        {
+            _itemContainers.Add(itemContainer.Key, itemContainer.Value);
         }
     }
 
@@ -105,6 +131,20 @@ public class MapScreen : ScreenSurface
         }
     }
 
+    public void DrawItemContainers()
+    {
+        _itemContainersScreen.Clear();
+
+        foreach (KeyValuePair<Point, ItemContainer> itemContainer in _itemContainers)
+        {
+            Point screenPosition = itemContainer.Key - _cameraOrigin;
+            if (IsOutsideScreen(screenPosition))
+                continue;
+
+            _itemContainerGlyph.CopyAppearanceTo(_itemContainersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
+        }
+    }
+
     private void OnMouseMoved(object sender, MouseScreenObjectState state)
     {
         if (state.IsOnScreenObject)
@@ -135,7 +175,9 @@ public class MapScreen : ScreenSurface
 
         DrawMap();
         DrawInhabitants();
+        DrawItemContainers();
         _charactersScreen.IsDirty = true;
         _tileMapScreen.IsDirty = true;
+        _itemContainersScreen.IsDirty = true;
     }
 }

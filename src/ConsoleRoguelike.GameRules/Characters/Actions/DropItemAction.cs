@@ -18,9 +18,9 @@ public class DropItemAction : CharacterAction
     public void Perform(Character performer, GameState gameState, EventBag eventBag)
     {
         Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(performer);
-        gameState.CurrentMap.AddItem(Item, performerPosition);
+        performer.Inventory.RemoveItem(Item);
+        gameState.CurrentMap.AddItem(Item, performerPosition, eventBag);
         eventBag.AddEvent(new CharacterDroppedItemEvent(performer, Item, performerPosition));
-
     }
 
     public ActionResult Validate(Character performer, GameState gameState)

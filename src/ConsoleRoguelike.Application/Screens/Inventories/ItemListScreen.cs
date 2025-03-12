@@ -155,13 +155,21 @@ public class ItemListScreen : ScreenSurface
 
     public void LoadItems(IEnumerable<Item> items)
     {
+        Clear();
         _items = new List<Item>(items);
         PrintItems();
     }
 
-    private void PrintItems()
+    private void Clear()
     {
         _contents.Clear();
+        _selectorSurface.Clear();
+        _selectedItemIndex = -1;
+        _highlightedItemIndex = -1;
+    }
+
+    private void PrintItems()
+    {
         for (int i = 0; i < _items.Count; i++)
         {
             PrintItem(i);

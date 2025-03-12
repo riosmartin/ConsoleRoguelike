@@ -32,18 +32,11 @@ public class RootScreen : ScreenObject
 
         Engine.OnInvalidActionResult += MainScreen.PresentInvalidActionResult;
 
-        
-
-
-        InventoryScreen = new InventoryScreen();
+        InventoryScreen = new InventoryScreen(GameState);
         InventoryContainer = new MarginContainer("", InventoryScreen);
         InventoryContainer.Position = new Point(0, 0);
         InventoryContainer.IsVisible = false;
         InventoryScreen.OnCloseSignal += OnInventoryClosing;
-
-
-
-
 
         Children.Add(InventoryContainer);
         Children.Add(MainScreen);

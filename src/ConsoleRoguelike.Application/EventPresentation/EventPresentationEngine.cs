@@ -62,14 +62,9 @@ public class EventPresentationEngine
 
             _currentEventPresenter = GetEventPresenter(evt);
             if (_currentEventPresenter != null)
-            {
                 _currentEventPresenter.Start(_rootScreen);
-            }
             else
-            {
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"Evt {evt.GetType().Name} could not be presented");
                 return;
-            }
         }
 
         _currentEventPresenter.Update(delta);

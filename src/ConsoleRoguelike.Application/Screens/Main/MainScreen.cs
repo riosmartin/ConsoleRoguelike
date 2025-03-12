@@ -116,6 +116,10 @@ public class MainScreen : MarginContainer
             RootScreen.OpenInventory();
             return true;
         }
+        else if (keyboard.IsKeyPressed(Keys.G))
+        {
+            command = new PickUpItemCommand();
+        }
         else if (keyboard.IsKeyPressed(Keys.Escape))
         {
             Game.Instance.MonoGameInstance.Exit();

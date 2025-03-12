@@ -9,6 +9,16 @@ public class ItemContainer
         Items = new List<Item>();
     }
 
+    public int Count()
+    {
+        return Items.Count;
+    }
+
+    public List<Item> GetItems()
+    {
+        return Items;
+    }
+
     public List<Item> GetItems(Func<Item, bool> predicate)
     {
         return Items.Where(predicate)

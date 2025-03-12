@@ -1,18 +1,22 @@
-﻿using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.GameRules;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
 public class InventoryScreen : ScreenSurface
 {
+    private readonly GameState _gameState;
     private readonly ItemListScreen _itemListScreen;
     private readonly ItemDetailsScreen _itemDetailsScreen;
 
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
 
-    public InventoryScreen() : base(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2)
+    public InventoryScreen(GameState gameState) : base(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2)
     {
+        _gameState = gameState;
         UseMouse = false;
 
         _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41);
@@ -37,11 +41,16 @@ public class InventoryScreen : ScreenSurface
         _itemDetailsScreen.UpdateView(item);
     }
 
+    private void Close()
+    {
+        OnCloseSignal.Invoke();
+    }
+
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
         if (keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.I))
         {
-            OnCloseSignal.Invoke();
+            Close();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
@@ -56,12 +65,12 @@ public class InventoryScreen : ScreenSurface
         }
         else if (keyboard.IsKeyPressed(Keys.D)) //Drop
         {
-            /*
-            if (_selectedItemIndex != -1)
+            if (_itemListScreen.GetSelectedItem() is not null)
             {
-                //GameState
+                _gameState.Hero.SetNextAction(new DropItemAction(_itemListScreen.GetSelectedItem()));
+                Close();
                 return true;
-            }*/
+            }
         }
         else if (keyboard.IsKeyPressed(Keys.E)) //Equip
         {

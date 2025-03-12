@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 
 namespace ConsoleRoguelike.GameRules.Maps;
@@ -9,18 +10,18 @@ public class TileMap
     private readonly TileMapPathfinder _tileMapPathfinder;
     public Tile[,] Tiles { get; private set; }
     public Dictionary<Guid, MapObject<TileInhabitant>> Inhabitants { get; private set; }
-    public List<MapObject<ItemContainer>> ItemContainers { get; private set; }
+    public Dictionary<Point, ItemContainer> ItemContainers { get; private set; }
 
-    public TileMap(Tile[,] tiles) : this(tiles, new Dictionary <Guid, MapObject<TileInhabitant>>() , new List<MapObject<ItemContainer>>())
+    public TileMap(Tile[,] tiles) : this(tiles, new Dictionary <Guid, MapObject<TileInhabitant>>() , new Dictionary<Point, ItemContainer>())
     {
         
     }
 
-    public TileMap(Tile[,] tiles, Dictionary<Guid, MapObject<TileInhabitant>> inhabitants, List<MapObject<ItemContainer>> itemContaineirs)
+    public TileMap(Tile[,] tiles, Dictionary<Guid, MapObject<TileInhabitant>> inhabitants, Dictionary<Point, ItemContainer> itemContainers)
     {
         Tiles = tiles ?? throw new ArgumentNullException(nameof(tiles));
         Inhabitants = inhabitants ?? throw new ArgumentNullException(nameof(inhabitants));
-        ItemContainers = itemContaineirs ?? throw new ArgumentNullException(nameof(itemContaineirs));
+        ItemContainers = itemContainers ?? throw new ArgumentNullException(nameof(itemContainers));
         _tileMapPathfinder = new TileMapPathfinder(this);
     }
 
@@ -113,16 +114,33 @@ public class TileMap
         Inhabitants.Remove(inhabitant.Id);
     }
 
-    public void AddItem(Item item, Point position)
+    public void AddItem(Item item, Point position, EventBag eventBag)
     {
-        ItemContainer itemContainer = ItemContainers.SingleOrDefault(x => x.Position.Equals(position))?.Object;
-
-        if (itemContainer is null)
+        if (!ItemContainers.ContainsKey(position))
         {
-            itemContainer = new ItemContainer();
-            ItemContainers.Add(new BaseMapObject<ItemContainer>(position, itemContainer));
+            ItemContainers.Add(position, new ItemContainer());
+            eventBag.AddEvent(new ItemContainerAddedToMapEvent(this, position, ItemContainers[position]));
         }
+            
 
-        itemContainer.AddItem(item);
+        ItemContainers[position].AddItem(item);
+    }
+
+    public void RemoveItem(Item item, Point position, EventBag eventBag)
+    {
+        ItemContainers[position].RemoveItem(item);
+        if (ItemContainers[position].Count() == 0)
+        {
+            ItemContainers.Remove(position);
+            eventBag.AddEvent(new ItemContainerRemovedFromMapEvent(this, position));
+        }
+    }
+
+    public ItemContainer GetItemContainerAt(Point position)
+    {
+        if (!ItemContainers.ContainsKey(position))
+            return null;
+
+        return ItemContainers[position];
     }
 }
