@@ -140,11 +140,18 @@ public abstract class BaseCharacter : Character
 
     public void PerformAction(CharacterAction action, GameState gameState, EventBag eventBag)
     {
-        if (_resources[CharacterResource.Sp].CurrentValue <= 0)
-            throw new Exception("Tried to execute an action without any available SP");
+        foreach (KeyValuePair<CharacterResource, int> actionCost in action.ActionCosts)
+        {
+            if (actionCost.Key != CharacterResource.Sp && _resources[actionCost.Key].CurrentValue < actionCost.Value)
+                throw new Exception($"Tried to execute an action without any enough resources! (Required {actionCost.Key}: {actionCost.Value}. Current: {_resources[actionCost.Key]}");
+        }
+
+        foreach (KeyValuePair<CharacterResource, int> actionCost in action.ActionCosts)
+        {
+            AlterResourceCurrentValue(actionCost.Key, -actionCost.Value, eventBag);
+        }
 
         action.Perform(this, gameState, eventBag);
-        _resources[CharacterResource.Sp].AlterCurrentValue(-action.SpCost);
     }
 
     public void StartTurn(GameState gameState, EventBag eventBag)

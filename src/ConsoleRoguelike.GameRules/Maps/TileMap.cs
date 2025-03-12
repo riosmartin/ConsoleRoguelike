@@ -1,6 +1,5 @@
 ﻿using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
-using System.Collections.Generic;
 
 namespace ConsoleRoguelike.GameRules.Maps;
 

@@ -5,10 +5,16 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class PassAction : CharacterAction
 {
-    public int SpCost => 0;
+    public Dictionary<CharacterResource, int> ActionCosts { get; }
+
+    public PassAction()
+    {
+        ActionCosts = new Dictionary<CharacterResource, int>();
+    }
 
     public void Perform(Character performer, GameState gameState, EventBag eventBag)
     {
+        
         performer.Pass(gameState, eventBag);
     }
 

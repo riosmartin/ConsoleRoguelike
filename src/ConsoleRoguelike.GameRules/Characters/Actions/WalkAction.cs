@@ -1,17 +1,17 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
-using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class WalkAction : CharacterAction
 {
-    public int SpCost => 2;
+    public Dictionary<CharacterResource, int> ActionCosts { get; }
     public Point Direction { get; private set; }
 
     public WalkAction(Point direction)
     {
+        ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 } };
         //TODO Validate direction?
         Direction = direction;
     }

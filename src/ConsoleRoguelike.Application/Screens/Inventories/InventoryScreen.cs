@@ -62,7 +62,15 @@ public class InventoryScreen : ScreenSurface
                 //GameState
                 return true;
             }*/
-
+        }
+        else if (keyboard.IsKeyPressed(Keys.E)) //Equip
+        {
+            /*
+            if (_selectedItemIndex != -1)
+            {
+                //GameState
+                return true;
+            }*/
         }
 
         return false;

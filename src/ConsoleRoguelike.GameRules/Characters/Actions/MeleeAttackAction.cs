@@ -1,19 +1,19 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.Shared;
-using ConsoleRoguelike.GameRules.Combat;
-using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class MeleeAttackAction : CharacterAction
 {
+    public Dictionary<CharacterResource, int> ActionCosts { get; private set; }
     private readonly Point _target;
-    public int SpCost => 2;
 
     public MeleeAttackAction(Point target)
     {
+        ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 } };
         _target = target;
     }
 

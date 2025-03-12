@@ -169,8 +169,9 @@ public class ItemDetailsScreen : MarginContainer
                 label.Position = new Point(0, i);
                 _equipmentMutatorsPanel.Add(label);
             }
+            currentRow++;
         }
-        currentRow++;
+        
     }
 
 }

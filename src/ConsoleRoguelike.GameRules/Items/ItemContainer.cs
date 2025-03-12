@@ -15,6 +15,16 @@ public class ItemContainer
                     .ToList();
     }
 
+    public bool Contains(Item item)
+    {
+        return Items.Contains(item);
+    }
+
+    public void RemoveItem(Item item)
+    {
+        Items.Remove(item);
+    }
+
     public void AddItem(Item item)
     {
         //TODO : Implement Stacking

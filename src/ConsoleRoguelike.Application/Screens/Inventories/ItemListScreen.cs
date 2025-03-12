@@ -21,6 +21,7 @@ public class ItemListScreen : ScreenSurface
 
     private List<Item> _items;
     private int _selectedItemIndex = -1;
+    private int _highlightedItemIndex = -1;
     private Point LastMousePosition = Point.None;
 
     public ItemListScreen(int width, int height) : base(width, height)
@@ -47,6 +48,7 @@ public class ItemListScreen : ScreenSurface
 
         _contents.MouseMove += OnContentsMouseMoved;
         _selectorSurface.MouseMove += OnSelectorMouseMoved;
+        _contents.MouseButtonClicked += OnContentsMouseClicked;
     }
 
     private void PrintHeader()
@@ -77,6 +79,14 @@ public class ItemListScreen : ScreenSurface
         return parser.Parse($"{nameString}{weightString}{conditionString}");
     }
 
+    private void OnContentsMouseClicked(object sender, MouseScreenObjectState state)
+    {
+        if (state.IsOnScreenObject && state.CellPosition.Y < _items.Count)
+        {
+            SelectItem(state.CellPosition.Y);
+        }
+    }
+
     private void OnContentsMouseMoved(object sender, MouseScreenObjectState state)
     {
         if (state.IsOnScreenObject &&
@@ -85,7 +95,8 @@ public class ItemListScreen : ScreenSurface
             state.Mouse.ScreenPosition != LastMousePosition)
         {
             LastMousePosition = state.Mouse.ScreenPosition;
-            SelectItem(state.CellPosition.Y);
+            HighlightItem(state.CellPosition.Y);
+            
         }
     }
 
@@ -97,7 +108,7 @@ public class ItemListScreen : ScreenSurface
             state.Mouse.ScreenPosition != LastMousePosition)
         {
             LastMousePosition = state.Mouse.ScreenPosition;
-            SelectItem(state.CellPosition.Y);
+            HighlightItem(state.CellPosition.Y);
         }
     }
 
@@ -117,6 +128,19 @@ public class ItemListScreen : ScreenSurface
             return null;
 
         return _items[_selectedItemIndex];
+    }
+
+    public void HighlightItem(int index)
+    {
+        if (_highlightedItemIndex != -1 && _highlightedItemIndex != _selectedItemIndex)
+            _selectorSurface.Print(0, _highlightedItemIndex, $" ");
+
+        _highlightedItemIndex = index;
+
+        if (index == _selectedItemIndex)
+            return;
+
+        _selectorSurface.Print(0, index, "-");
     }
 
     public void SelectItem(int index)
@@ -140,8 +164,13 @@ public class ItemListScreen : ScreenSurface
         _contents.Clear();
         for (int i = 0; i < _items.Count; i++)
         {
-            _contents.Print(0, i, CreateItemString(_items[i]));
+            PrintItem(i);
         }
+    }
+
+    private void PrintItem(int index)
+    {
+        _contents.Print(0, index, CreateItemString(_items[index]));
     }
 
     private static string ColorFromCondition(int conditionPercentage)
