@@ -59,7 +59,7 @@ public class RootScreen : ScreenObject
 
     public void OpenInventory()
     {
-        InventoryScreen.LoadItems(GameState.Hero.Inventory.GetItems(x => true));
+        InventoryScreen.SetOwner(GameState.Hero);
         InventoryContainer.IsVisible = true;
         InventoryScreen.IsFocused = true;
         MainScreen.IsVisible = false;

@@ -19,6 +19,7 @@ public abstract class BaseEquipment : BaseItem, Equipment
 
     public void AddMutator(CharacterMutator mutator)
     {
+        //TODO : Identify existing (matching) mutator and add value instead of duplicating.
         Mutators.Add(mutator);
     }
 

@@ -5,12 +5,16 @@ using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.Shared;
+using SadConsole.StringParser.BBCode;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class BaseHumanoid : BaseCharacter, Humanoid
 {
     private readonly Dictionary<BodyPart, Item> _equipment;
+
+    public List<BodyPart> AttackableBodyParts => throw new NotImplementedException();
+
     protected BaseHumanoid(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
     {
         _equipment = new Dictionary<BodyPart, Item>();
@@ -18,6 +22,23 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         {
             _equipment[bodyPart] = null;
         }
+    }
+
+    public BodyPart? LocateEquipment(Equipment equipment)
+    {
+        foreach (BodyPart bodyPart in equipment.BodyParts)
+        {
+            Item equippedItem = GetEquipment(bodyPart);
+            if (equippedItem is not null && equippedItem.Id == ((Item)equipment).Id)
+                return bodyPart;
+        }
+        return null;
+    }
+
+    public bool CanEquip(Item item, BodyPart bodyPart)
+    {
+        //TODO : See item equipping restrictions
+        return true;
     }
 
     public Item GetEquipment(BodyPart bodyPart)

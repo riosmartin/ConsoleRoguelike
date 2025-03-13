@@ -4,7 +4,7 @@ using ConsoleRoguelike.GameRules.Combat;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public class Hero : BaseCharacter
+public class Hero : BaseHumanoid, Humanoid
 {
     private CharacterAction _nextAction;
 

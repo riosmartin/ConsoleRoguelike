@@ -1,7 +1,11 @@
 ﻿using ConsoleRoguelike.GameRules;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
+using SadConsole.StringParser.BBCode;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
@@ -10,7 +14,7 @@ public class InventoryScreen : ScreenSurface
     private readonly GameState _gameState;
     private readonly ItemListScreen _itemListScreen;
     private readonly ItemDetailsScreen _itemDetailsScreen;
-
+    private Humanoid _owner;
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
 
@@ -31,9 +35,10 @@ public class InventoryScreen : ScreenSurface
         Children.Add(itemListContainer);
     }
 
-    public void LoadItems(IEnumerable<Item> items)
+    public void SetOwner(Humanoid owner)
     {
-        _itemListScreen.LoadItems(items);
+        _owner = owner;
+        _itemListScreen.SetOwner(owner);
     }
 
     public void OnItemSelected(Item item)
@@ -74,12 +79,23 @@ public class InventoryScreen : ScreenSurface
         }
         else if (keyboard.IsKeyPressed(Keys.E)) //Equip
         {
-            /*
-            if (_selectedItemIndex != -1)
+            Item selectedItem = _itemListScreen.GetSelectedItem();
+            if (selectedItem is not null && selectedItem is Equipment equipment)
             {
-                //GameState
+                BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
+                if (equippedBodyPart is not null)
+                {
+                    _gameState.Hero.SetNextAction(new UnequipItemAction(equippedBodyPart.Value));
+                    Close();
+                    return true;
+                } 
+                
+                _gameState.Hero.SetNextAction(new EquipItemAction(_itemListScreen.GetSelectedItem(), equipment.BodyParts.First()));
+                Close();
                 return true;
-            }*/
+                
+                
+            }
         }
 
         return false;

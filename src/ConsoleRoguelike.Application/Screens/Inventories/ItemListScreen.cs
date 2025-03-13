@@ -1,7 +1,11 @@
 ﻿using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
 using SadConsole.StringParser;
+using SadConsole.StringParser.BBCode;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
@@ -20,6 +24,7 @@ public class ItemListScreen : ScreenSurface
     
 
     private List<Item> _items;
+    private Humanoid _owner;
     private int _selectedItemIndex = -1;
     private int _highlightedItemIndex = -1;
     private Point LastMousePosition = Point.None;
@@ -51,6 +56,22 @@ public class ItemListScreen : ScreenSurface
         _contents.MouseButtonClicked += OnContentsMouseClicked;
     }
 
+    public void SetOwner(Humanoid owner)
+    {
+        Clear();
+        _owner = owner;
+        _items = new List<Item>(_owner.Inventory.GetItems());
+        PrintItems();
+    }
+
+    private void Clear()
+    {
+        _contents.Clear();
+        _selectorSurface.Clear();
+        _selectedItemIndex = -1;
+        _highlightedItemIndex = -1;
+    }
+
     private void PrintHeader()
     {
         _header.Print(0, 0, StringAlignment.Center("Item", _nameLength));
@@ -70,8 +91,8 @@ public class ItemListScreen : ScreenSurface
     private ColoredString CreateItemString(Item item)
     {
         string conditionValue = $"{item.Condition.CurrentValue}/{item.Condition.MaxValue}";
-        int conditionRatio = item.Condition.CurrentValue / item.Condition.MaxValue;
-        string nameString = $"{StringAlignment.Left(item.GetType().Name, _nameLength - 1)}{(char)179}";
+        string equippedString = $"{(item is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E)" : "")}";
+        string nameString = $"{StringAlignment.Left($"{equippedString} {item.GetType().Name}", _nameLength - 1)}{(char)179}";
         string weightString = $"{StringAlignment.Center(item.Weight + "kg", _weightLength)}{(char)179}";
         string conditionString = $"[c:r f:{ColorFromCondition(item.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, _conditionLength)}[c:u]";
 
@@ -151,21 +172,6 @@ public class ItemListScreen : ScreenSurface
         _selectedItemIndex = index;
         _selectorSurface.Print(0, index, $"{(char)175}");
         OnItemSelectedEvent.Invoke(_items[index]);
-    }
-
-    public void LoadItems(IEnumerable<Item> items)
-    {
-        Clear();
-        _items = new List<Item>(items);
-        PrintItems();
-    }
-
-    private void Clear()
-    {
-        _contents.Clear();
-        _selectorSurface.Clear();
-        _selectedItemIndex = -1;
-        _highlightedItemIndex = -1;
     }
 
     private void PrintItems()
