@@ -3,6 +3,7 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Ansi;
+using SadConsole.Host;
 using SadConsole.Input;
 using SadConsole.StringParser;
 using System;
@@ -12,8 +13,8 @@ namespace ConsoleRoguelike.Application.Screens.Inventories;
 
 public class ItemListScreen : ScreenSurface
 {
-    public delegate void ItemNotification(Item item);
-    public event ItemNotification OnItemSelectedEvent;
+    public delegate void RowsNotification(List<Item> selectedRows);
+    public event RowsNotification OnSelectedRowsUpdated;
 
     private readonly ScreenSurface _header;
     private readonly ScreenSurface _contents;
@@ -23,16 +24,22 @@ public class ItemListScreen : ScreenSurface
     private readonly int _weightLength = 10;
     private readonly int _conditionLength = 10;
 
-    private List<ItemContainerRow> _rows;
+    private readonly List<ItemContainerRow> _selectedRows;
+    private readonly List<ItemContainerRow> _rows;
+    
     private List<ItemStack> _itemStacks;
     private Humanoid _owner;
-    private int _selectedItemIndex = -1;
-    private int _highlightedItemIndex = -1;
+    
     private Point LastMousePosition = Point.None;
     private int TopVisibleRow = 0;
 
     public ItemListScreen(int width, int height) : base(width, height)
     {
+        _rows = new List<ItemContainerRow>();
+        _selectedRows = new List<ItemContainerRow>();
+        
+        FocusOnMouseClick = false;
+
         _header = new ScreenSurface(Width, 2);
         _header.Position = new(0, 0);
         _header.UseMouse = false;
@@ -87,7 +94,7 @@ public class ItemListScreen : ScreenSurface
 
     private void CreateRows()
     {
-        _rows = new List<ItemContainerRow>();
+        _rows.Clear();
         foreach (ItemStack stack in _itemStacks)
         {
             _rows.Add(new ItemStackItemContainerRow(stack, false));
@@ -102,6 +109,8 @@ public class ItemListScreen : ScreenSurface
         foreach (Item item in stackRow.ItemStack.Items)
         {
             _rows.Insert(currentRow, new ItemItemContainerRow(item));
+            if (stackRow.IsSelected)
+                SelectRow(currentRow);
         }
     }
 
@@ -116,8 +125,8 @@ public class ItemListScreen : ScreenSurface
     {
         _contents.Clear();
         _selectorSurface.Clear();
-        _selectedItemIndex = -1;
-        _highlightedItemIndex = -1;
+        _selectedRows.Clear();
+        //_highlightedItemIndex = -1;
     }
 
     private void PrintHeader()
@@ -138,11 +147,10 @@ public class ItemListScreen : ScreenSurface
 
     private void OnContentsMouseClicked(object sender, MouseScreenObjectState state)
     {
-        /*
-        if (state.IsOnScreenObject && state.CellPosition.Y < _items.Count)
+        if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count)
         {
-            SelectItem(state.CellPosition.Y);
-        }*/
+            OnRowManuallySelected(state.CellPosition.Y + TopVisibleRow);
+        }
     }
 
     private void OnSelectorMouseClicked(object sender, MouseScreenObjectState state)
@@ -152,6 +160,7 @@ public class ItemListScreen : ScreenSurface
             int rowIndex = state.CellPosition.Y + TopVisibleRow;
             if (_rows[rowIndex] is ItemStackItemContainerRow stackRow && stackRow.Count() > 1)
             {
+                
                 if (stackRow.IsExpanded)
                     CollapseRow(rowIndex);
                 else
@@ -212,26 +221,117 @@ public class ItemListScreen : ScreenSurface
 
     public void HighlightItem(int index)
     {
-        if (_highlightedItemIndex != -1 && _highlightedItemIndex != _selectedItemIndex)
+        /*
+        if (_highlightedItemIndex != -1 && _highlightedItemIndex != _selectedRows)
             _selectorSurface.Print(0, _highlightedItemIndex, $" ");
 
         _highlightedItemIndex = index;
 
-        if (index == _selectedItemIndex)
+        if (index == _selectedRows)
             return;
 
-        _selectorSurface.Print(0, index, "-");
+        _selectorSurface.Print(0, index, "-");*/
     }
 
-    public void SelectItem(int index)
+    private void OnRowManuallySelected(int rowIndex)
     {
-        /*
-        if (_selectedItemIndex != -1)
-            _selectorSurface.Print(0, _selectedItemIndex, $" ");
+        ToggleRowSelection(rowIndex);
+        if (_rows[rowIndex] is ItemStackItemContainerRow stackRow && stackRow.IsExpanded)
+        {
+            if (stackRow.IsSelected)
+            {
+                for (int i = rowIndex + 1; i <= rowIndex + stackRow.Count(); i++)
+                {
+                    if (!_rows[i].IsSelected)
+                        SelectRow(i);
+                }
+            } 
+            else
+            {
+                for (int i = rowIndex + 1; i <= rowIndex + stackRow.Count(); i++)
+                {
+                    UnselectRow(i);
+                }
+            }
+        } 
+        else if(_rows[rowIndex] is ItemItemContainerRow itemRow)
+        {
+            if (!itemRow.IsSelected)
+            {
+                int parentRowIndex = GetParentRowIndex(rowIndex);
+                if (_rows[parentRowIndex].IsSelected)
+                    UnselectRow(parentRowIndex);
+            }
+        }
 
-        _selectedItemIndex = index;
-        _selectorSurface.Print(0, index, $"{(char)175}");
-        OnItemSelectedEvent.Invoke(_items[index]);*/
+        OnSelectedRowsUpdated.Invoke(GetSelectedItems());
+    }
+
+    public int GetParentRowIndex(int rowIndex)
+    {
+        if (_rows[rowIndex] is ItemStackItemContainerRow)
+            throw new Exception("Can't search for a stack row's parent");
+
+        while (_rows[rowIndex] is not ItemStackItemContainerRow)
+        {
+            rowIndex--;
+            if (_rows[rowIndex] is ItemStackItemContainerRow)
+                return rowIndex;
+        }
+
+        throw new Exception("Could not find parent");
+    }
+
+    private void ToggleRowSelection(int rowIndex)
+    {
+        if (_rows[rowIndex].IsSelected)
+            UnselectRow(rowIndex);
+        else
+            SelectRow(rowIndex);
+    }
+
+    private List<Item> GetSelectedItems()
+    {
+        List<Item> selectedItems = new List<Item>();
+        foreach (ItemContainerRow row in _selectedRows)
+        {
+            selectedItems.AddRange(row.GetItems());
+        }
+        return selectedItems.Distinct().ToList();
+    }
+
+    public void UnselectRow(int rowIndex)
+    {
+        _selectedRows.Remove(_rows[rowIndex]);
+        _rows[rowIndex].Unselect();
+        RestoreRowColors(rowIndex - TopVisibleRow);
+    }
+
+    public void SelectRow(int rowIndex)
+    {
+        if (_rows[rowIndex].IsSelected)
+            throw new Exception("Tried to select an already selected item");
+        _selectedRows.Add(_rows[rowIndex]);
+        _rows[rowIndex].Select();
+        InvertRowColors(rowIndex - TopVisibleRow);
+    }
+
+    private void InvertRowColors(int index)
+    {
+        for (int i = 0; i < _contents.Width; i++)
+        {
+            _contents.SetBackground(i, index, Color.AnsiWhite);
+            _contents.SetForeground(i, index, Color.White);
+        }
+    }
+
+    private void RestoreRowColors(int index)
+    {
+        for (int i = 0; i < _contents.Width; i++)
+        {
+            _contents.SetBackground(i, index, Color.Black);
+            _contents.SetForeground(i, index, Color.White);
+        }
     }
 
     private void RedrawRows()
@@ -252,9 +352,13 @@ public class ItemListScreen : ScreenSurface
                 string prefix = nextRowIndex >= _rows.Count || _rows[nextRowIndex] is ItemStackItemContainerRow ? $"{(char)192} " : $"{(char)195} ";
                 PrintItemRow(itemRow, i, prefix);
             }
+
+            if (row.IsSelected)
+                InvertRowColors(i);
+            else
+                RestoreRowColors(i);
         }
     }
-
 
     private void PrintItemStackRow(ItemStackItemContainerRow row, int y)
     {
@@ -272,7 +376,7 @@ public class ItemListScreen : ScreenSurface
         }
     }
 
-    private void PrintItemRow(ItemItemContainerRow row, int y,string prefix)
+    private void PrintItemRow(ItemItemContainerRow row, int y, string prefix)
     {
         _contents.Print(0, y, CreateItemString(row.Item, prefix));
     }

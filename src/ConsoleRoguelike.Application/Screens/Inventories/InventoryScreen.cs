@@ -5,7 +5,6 @@ using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
-using SadConsole.StringParser.BBCode;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
@@ -29,7 +28,7 @@ public class InventoryScreen : ScreenSurface
         _itemDetailsScreen = new ItemDetailsScreen();
         _itemDetailsScreen.Position = new Point(itemListContainer.Width, 0);
 
-        _itemListScreen.OnItemSelectedEvent += OnItemSelected;
+        _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
 
         Children.Add(_itemDetailsScreen);
         Children.Add(itemListContainer);
@@ -41,9 +40,9 @@ public class InventoryScreen : ScreenSurface
         _itemListScreen.SetOwner(owner);
     }
 
-    public void OnItemSelected(Item item)
+    public void OnItemRowsSelected(List<Item> selectedItems)
     {
-        _itemDetailsScreen.UpdateView(item);
+        _itemDetailsScreen.UpdateView(selectedItems);
     }
 
     private void Close()

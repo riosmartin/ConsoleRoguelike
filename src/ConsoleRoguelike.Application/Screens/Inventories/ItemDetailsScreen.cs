@@ -26,11 +26,14 @@ public class ItemDetailsScreen : MarginContainer
 
     public ItemDetailsScreen() : base("DETAILS", new ScreenSurface(50, 41))
     {
-        //Consider replacing MouseMove with MouseClick for selecting items, so you can select something and move the mouse.
+        //TODO : Consider replacing MouseMove with MouseClick for selecting items, so you can select something and move the mouse.
         //Add the possible operations to the Item Details? Or create a specific panel for it?
 
         _controls = new();
         ContainedScreen.SadComponents.Add(_controls);
+
+        ContainedScreen.UseMouse = false;
+        UseMouse = false;
 
         _itemNameLabel = CreateLabel();
         _meleeTitleLabel = CreateLabel();
@@ -41,6 +44,7 @@ public class ItemDetailsScreen : MarginContainer
         _conditionLabel = CreateLabel();
         _equipmentTitleLabel = CreateLabel();
         _equipmentMutatorsPanel = new Panel(46, 1);
+        _equipmentMutatorsPanel.UseMouse = false;
 
         _itemNameLabel.TextColor = Color.AnsiWhiteBright;
         _meleeTitleLabel.TextColor = Color.AnsiWhiteBright;
@@ -56,18 +60,20 @@ public class ItemDetailsScreen : MarginContainer
         _controls.Add(_armorValueLabel);
         _controls.Add(_equipmentTitleLabel);
         _controls.Add(_equipmentMutatorsPanel);
+
+        UpdateView(new List<Item>());
     }
 
     private Label CreateLabel()
     {
         Label label = new Label(46);
         label.Alignment = HorizontalAlignment.Center;
+        label.FocusOnMouseClick = false;
         return label;
     }
 
     public void ClearControls()
     {
-        
         foreach (Label label in _controls.Where(x => x is Label).Cast<Label>())
         {
             label.IsVisible = false;
@@ -76,33 +82,53 @@ public class ItemDetailsScreen : MarginContainer
         _equipmentMutatorsPanel.IsVisible = false;
     }
 
-    public void UpdateView(Item item)
+    public void UpdateView(List<Item> items)
     {
         ClearControls();
 
-        int currentRow = 1;
+        if (items.Count == 0)
+        {
+            _itemNameLabel.IsVisible = true;
+            _itemNameLabel.Position = new Point(1, 1);
+            _itemNameLabel.DisplayText = $"No Item selected";
+            return;
+        }
+
+
+        if (items.Count == 1)
+        {
+            Item item = items.First();
+            int currentRow = 1;
+            _itemNameLabel.IsVisible = true;
+            _itemNameLabel.Position = new Point(1, currentRow++);
+            _itemNameLabel.DisplayText = item.GetType().Name;
+
+            currentRow++;
+
+            _weightLabel.IsVisible = true;
+            _weightLabel.Position = new Point(1, currentRow++);
+            _weightLabel.DisplayText = $"Weight: {item.Weight}kg";
+
+            _conditionLabel.IsVisible = true;
+            _conditionLabel.Position = new Point(1, currentRow++);
+            _conditionLabel.DisplayText = $"Condition : {item.Condition.CurrentValue}/{item.Condition.MaxValue}";
+
+            if (item is Equipment equippable)
+                DisplayEquippableProperties(equippable, ref currentRow);
+
+            if (item is MeleeWeapon meleeWeapon)
+                DisplayMeleeWeaponProperties(meleeWeapon, ref currentRow);
+
+            if (item is Armor armor)
+                DisplayArmorProperties(armor, ref currentRow);
+
+            return;
+        }
+
         _itemNameLabel.IsVisible = true;
-        _itemNameLabel.Position = new Point(1, currentRow++);
-        _itemNameLabel.DisplayText = item.GetType().Name;
+        _itemNameLabel.Position = new Point(1, 1);
+        _itemNameLabel.DisplayText = $"{items.Count} Items selected";
 
-        currentRow++;
-
-        _weightLabel.IsVisible = true;
-        _weightLabel.Position = new Point(1, currentRow++);
-        _weightLabel.DisplayText = $"Weight: {item.Weight}kg";
-
-        _conditionLabel.IsVisible = true;
-        _conditionLabel.Position = new Point(1, currentRow++);
-        _conditionLabel.DisplayText = $"Condition : {item.Condition.CurrentValue}/{item.Condition.MaxValue}";
-
-        if (item is Equipment equippable)
-            DisplayEquippableProperties(equippable, ref currentRow);
-
-        if (item is MeleeWeapon meleeWeapon)
-            DisplayMeleeWeaponProperties(meleeWeapon, ref currentRow);
-        
-        if (item is Armor armor)
-            DisplayArmorProperties(armor, ref currentRow);
     }
 
     private void DisplayMeleeWeaponProperties(MeleeWeapon meleeWeapon, ref int currentRow)
