@@ -2,12 +2,8 @@
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
-using SadConsole.Ansi;
-using SadConsole.Host;
 using SadConsole.Input;
 using SadConsole.StringParser;
-using System;
-using System.Reflection;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 

@@ -22,20 +22,22 @@ public class ItemDetailsScreen : MarginContainer
     private readonly Label _equipmentTitleLabel;
     private readonly Panel _equipmentMutatorsPanel;
     private readonly Panel _actionsPanel;
-
     private readonly ControlHost _controls;
+
+    private int _currentRow;
 
     public ItemDetailsScreen() : base("DETAILS", new ScreenSurface(50, 41))
     {
         //TODO : Consider replacing MouseMove with MouseClick for selecting items, so you can select something and move the mouse.
         //Add the possible operations to the Item Details? Or create a specific panel for it?
+        _currentRow = 0;
 
         _controls = new();
         ContainedScreen.SadComponents.Add(_controls);
 
         ContainedScreen.UseMouse = false;
         UseMouse = false;
-
+        
         _itemNameLabel = CreateLabel();
         _meleeTitleLabel = CreateLabel();
         _meleeDamageLabel = CreateLabel();
@@ -113,74 +115,69 @@ public class ItemDetailsScreen : MarginContainer
         }
 
         Item item = itemStacks.First().First();
-        int currentRow = 1;
+        _currentRow = 1;
         _itemNameLabel.IsVisible = true;
-        _itemNameLabel.Position = new Point(1, currentRow++);
+        _itemNameLabel.Position = new Point(1, _currentRow++);
         _itemNameLabel.DisplayText = item.GetType().Name;
 
-        currentRow++;
+        _currentRow++;
 
         _weightLabel.IsVisible = true;
-        _weightLabel.Position = new Point(1, currentRow++);
+        _weightLabel.Position = new Point(1, _currentRow++);
         _weightLabel.DisplayText = $"Weight: {item.Weight}kg";
 
         _conditionLabel.IsVisible = true;
-        _conditionLabel.Position = new Point(1, currentRow++);
+        _conditionLabel.Position = new Point(1, _currentRow++);
         _conditionLabel.DisplayText = $"Condition : {item.Condition.CurrentValue}/{item.Condition.MaxValue}";
 
         if (item is Equipment equippable)
-            DisplayEquippableProperties(equippable, ref currentRow);
+            DisplayEquippableProperties(equippable, ref _currentRow);
 
         if (item is MeleeWeapon meleeWeapon)
-            DisplayMeleeWeaponProperties(meleeWeapon, ref currentRow);
+            DisplayMeleeWeaponProperties(meleeWeapon, ref _currentRow);
 
         if (item is Armor armor)
-            DisplayArmorProperties(armor, ref currentRow);
-
-
-
-        
-
+            DisplayArmorProperties(armor, ref _currentRow);
     }
 
-    private void DisplayMeleeWeaponProperties(MeleeWeapon meleeWeapon, ref int currentRow)
+    private void DisplayMeleeWeaponProperties(MeleeWeapon meleeWeapon, ref int _currentRow)
     {
         _meleeTitleLabel.IsVisible = true;
         _meleeDamageLabel.IsVisible = true;
-        currentRow++;
+        _currentRow++;
 
-        _meleeTitleLabel.Position = new Point(1, currentRow++);
-        currentRow++;
-        _meleeDamageLabel.Position = new Point(1, currentRow++);
+        _meleeTitleLabel.Position = new Point(1, _currentRow++);
+        _currentRow++;
+        _meleeDamageLabel.Position = new Point(1, _currentRow++);
 
         _meleeTitleLabel.DisplayText = "[Melee]";
         _meleeDamageLabel.DisplayText = $"Damage: {meleeWeapon.MeleeDamage}";
 
-        currentRow++;
+        _currentRow++;
     }
 
-    private void DisplayArmorProperties(Armor armor, ref int currentRow)
+    private void DisplayArmorProperties(Armor armor, ref int _currentRow)
     {
         _armorTitleLabel.IsVisible = true;
         _armorValueLabel.IsVisible = true;
 
-        currentRow++;
+        _currentRow++;
 
-        _armorTitleLabel.Position = new Point(1, currentRow++);
-        currentRow++;
-        _armorValueLabel.Position = new Point(1, currentRow++);
+        _armorTitleLabel.Position = new Point(1, _currentRow++);
+        _currentRow++;
+        _armorValueLabel.Position = new Point(1, _currentRow++);
 
         _armorTitleLabel.DisplayText = "[Armor]";
         _armorValueLabel.DisplayText = $"Armor Value: {armor.ArmorValue}";
 
-        currentRow++;
+        _currentRow++;
     }
 
-    private void DisplayEquippableProperties(Equipment equipment, ref int currentRow)
+    private void DisplayEquippableProperties(Equipment equipment, ref int _currentRow)
     {
         _equipmentTitleLabel.IsVisible = true;
-        currentRow++;
-        _equipmentTitleLabel.Position = new Point(1, currentRow++);
+        _currentRow++;
+        _equipmentTitleLabel.Position = new Point(1, _currentRow++);
 
         string equippableBodyParts = string.Empty;
         foreach (BodyPart bodyPart in equipment.BodyParts)
@@ -195,8 +192,8 @@ public class ItemDetailsScreen : MarginContainer
 
         if (equipment.Mutators.Count > 0)
         {
-            currentRow++;
-            _equipmentMutatorsPanel.Position = new Point(1, currentRow++);
+            _currentRow++;
+            _equipmentMutatorsPanel.Position = new Point(1, _currentRow++);
             _equipmentMutatorsPanel.IsVisible = true;
             _equipmentMutatorsPanel.Resize(_equipmentMutatorsPanel.Width, equipment.Mutators.Count);
 
@@ -207,7 +204,7 @@ public class ItemDetailsScreen : MarginContainer
                 label.Position = new Point(0, i);
                 _equipmentMutatorsPanel.Add(label);
             }
-            currentRow++;
+            _currentRow++;
         }
         
     }
@@ -216,8 +213,8 @@ public class ItemDetailsScreen : MarginContainer
     {/*
         if (actions.Count > 0)
         {
-            currentRow++;
-            _actionsPanel.Position = new Point(1, currentRow++);
+            _currentRow++;
+            _actionsPanel.Position = new Point(1, _currentRow++);
             _actionsPanel.IsVisible = true;
             _actionsPanel.Resize(_equipmentMutatorsPanel.Width, equipment.Mutators.Count);
 
@@ -228,7 +225,7 @@ public class ItemDetailsScreen : MarginContainer
                 label.Position = new Point(0, i);
                 _equipmentMutatorsPanel.Add(label);
             }
-            currentRow++;
+            _currentRow++;
         }*/
 
     }
