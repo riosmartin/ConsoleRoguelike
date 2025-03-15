@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
@@ -25,7 +26,22 @@ public class InventoryScreen : ScreenSurface
         _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41);
         MarginContainer itemListContainer = new MarginContainer("ITEMS", _itemListScreen);
 
-        _itemDetailsScreen = new ItemDetailsScreen();
+        List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
+        {
+            new CommonItemPropertiesWriter(),
+            new EquipmentItemDetailsWriter(),
+            new MeleeItemDetailsWriter(),
+            new ArmorItemDetailsWriter(),
+            new InventoryActionsSingleItemWriter(gameState.Hero)
+        };
+
+        List<MultipleItemDetailsWriter> multipleItemDetailsWriters = new List<MultipleItemDetailsWriter>()
+        {
+            new DefaultMultipleItemWriter(),
+            new InventoryActionsMultipleItemWriter()
+        };
+
+        _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters);
         _itemDetailsScreen.Position = new Point(itemListContainer.Width, 0);
 
         _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
@@ -67,14 +83,17 @@ public class InventoryScreen : ScreenSurface
             _itemListScreen.SelectNextItem();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.D)) //Drop
+        else if (keyboard.IsKeyPressed(Keys.Q)) //Drop
         {
-            /*if (_itemListScreen.GetSelectedItem() is not null)
+            List<Item> selectedItems = _itemListScreen.GetSelectedItems();
+
+            if (selectedItems.Count > 0)
             {
-                _gameState.Hero.SetNextAction(new DropItemAction(_itemListScreen.GetSelectedItem()));
+                _gameState.Hero.SetNextAction(new DropItemsAction(selectedItems));
                 Close();
                 return true;
-            }*/
+            }
+                
         }
         else if (keyboard.IsKeyPressed(Keys.E)) //Equip
         {

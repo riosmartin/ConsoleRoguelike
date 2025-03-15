@@ -1,0 +1,19 @@
+﻿using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Items;
+using SadConsole.UI;
+
+namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+
+public class ArmorItemDetailsWriter : SingleItemDetailsWriter
+{
+    public void Write(Item item, ref int row, ControlHost controls)
+    {
+        if (item is not Armor armor)
+            return;
+
+        ItemDetailsWriterUtils.CreateLabel("[Armor]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        row++;
+        ItemDetailsWriterUtils.CreateLabel($"Armor Value: {armor.ArmorValue}", new Point(1, row++), Color.AnsiWhite, controls);
+        row++;
+    }
+}

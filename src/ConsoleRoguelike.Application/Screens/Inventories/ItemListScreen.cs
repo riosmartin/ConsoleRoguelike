@@ -305,7 +305,7 @@ public class ItemListScreen : ScreenSurface
             SelectRow(rowIndex);
     }
 
-    private List<Item> GetSelectedItems()
+    public List<Item> GetSelectedItems()
     {
         List<Item> selectedItems = new List<Item>();
         foreach (ItemContainerRow row in _rows)
