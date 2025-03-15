@@ -19,13 +19,12 @@ Builder configuration = new Builder()
 
 // Setup the engine and start the game
 Game.Create(configuration);
-
 Game.Instance.Run();
 Game.Instance.Dispose();
 
 IScreenObject CreateStartingScreen(GameHost host)
 {
-    //Game.Instance.ToggleFullScreen();
+    Game.Instance.ToggleFullScreen();
     MapGenerator mapGenerator = new MapGenerator();
     TileMap tileMap = mapGenerator.Generate(160, 70);
     tileMap.AddInhabitant(new Citizen("Karl"), GetRandomEmptyPosition(tileMap));

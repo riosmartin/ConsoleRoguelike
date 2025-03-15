@@ -21,6 +21,7 @@ public class ItemDetailsScreen : MarginContainer
     private readonly Label _armorValueLabel;
     private readonly Label _equipmentTitleLabel;
     private readonly Panel _equipmentMutatorsPanel;
+    private readonly Panel _actionsPanel;
 
     private readonly ControlHost _controls;
 
@@ -45,6 +46,8 @@ public class ItemDetailsScreen : MarginContainer
         _equipmentTitleLabel = CreateLabel();
         _equipmentMutatorsPanel = new Panel(46, 1);
         _equipmentMutatorsPanel.UseMouse = false;
+        _actionsPanel = new Panel(46, 1);
+        _actionsPanel.UseMouse = false;
 
         _itemNameLabel.TextColor = Color.AnsiWhiteBright;
         _meleeTitleLabel.TextColor = Color.AnsiWhiteBright;
@@ -60,8 +63,9 @@ public class ItemDetailsScreen : MarginContainer
         _controls.Add(_armorValueLabel);
         _controls.Add(_equipmentTitleLabel);
         _controls.Add(_equipmentMutatorsPanel);
+        _controls.Add(_actionsPanel);
 
-        UpdateView(new List<Item>());
+        UpdateView(new List<ItemStack>());
     }
 
     private Label CreateLabel()
@@ -82,11 +86,11 @@ public class ItemDetailsScreen : MarginContainer
         _equipmentMutatorsPanel.IsVisible = false;
     }
 
-    public void UpdateView(List<Item> items)
+    public void UpdateView(List<ItemStack> itemStacks)
     {
         ClearControls();
 
-        if (items.Count == 0)
+        if (itemStacks.Count == 0)
         {
             _itemNameLabel.IsVisible = true;
             _itemNameLabel.Position = new Point(1, 1);
@@ -95,39 +99,47 @@ public class ItemDetailsScreen : MarginContainer
         }
 
 
-        if (items.Count == 1)
+        if (itemStacks.Count > 1 || itemStacks[0].Count() > 1)
         {
-            Item item = items.First();
-            int currentRow = 1;
             _itemNameLabel.IsVisible = true;
-            _itemNameLabel.Position = new Point(1, currentRow++);
-            _itemNameLabel.DisplayText = item.GetType().Name;
-
-            currentRow++;
-
-            _weightLabel.IsVisible = true;
-            _weightLabel.Position = new Point(1, currentRow++);
-            _weightLabel.DisplayText = $"Weight: {item.Weight}kg";
-
-            _conditionLabel.IsVisible = true;
-            _conditionLabel.Position = new Point(1, currentRow++);
-            _conditionLabel.DisplayText = $"Condition : {item.Condition.CurrentValue}/{item.Condition.MaxValue}";
-
-            if (item is Equipment equippable)
-                DisplayEquippableProperties(equippable, ref currentRow);
-
-            if (item is MeleeWeapon meleeWeapon)
-                DisplayMeleeWeaponProperties(meleeWeapon, ref currentRow);
-
-            if (item is Armor armor)
-                DisplayArmorProperties(armor, ref currentRow);
-
+            _itemNameLabel.Position = new Point(1, 1);
+            int itemCount = 0;
+            foreach(ItemStack itemStack in itemStacks)
+            {
+                itemCount += itemStack.Count();
+            }
+            _itemNameLabel.DisplayText = $"{itemCount} Items selected";
             return;
         }
 
+        Item item = itemStacks.First().First();
+        int currentRow = 1;
         _itemNameLabel.IsVisible = true;
-        _itemNameLabel.Position = new Point(1, 1);
-        _itemNameLabel.DisplayText = $"{items.Count} Items selected";
+        _itemNameLabel.Position = new Point(1, currentRow++);
+        _itemNameLabel.DisplayText = item.GetType().Name;
+
+        currentRow++;
+
+        _weightLabel.IsVisible = true;
+        _weightLabel.Position = new Point(1, currentRow++);
+        _weightLabel.DisplayText = $"Weight: {item.Weight}kg";
+
+        _conditionLabel.IsVisible = true;
+        _conditionLabel.Position = new Point(1, currentRow++);
+        _conditionLabel.DisplayText = $"Condition : {item.Condition.CurrentValue}/{item.Condition.MaxValue}";
+
+        if (item is Equipment equippable)
+            DisplayEquippableProperties(equippable, ref currentRow);
+
+        if (item is MeleeWeapon meleeWeapon)
+            DisplayMeleeWeaponProperties(meleeWeapon, ref currentRow);
+
+        if (item is Armor armor)
+            DisplayArmorProperties(armor, ref currentRow);
+
+
+
+        
 
     }
 
@@ -200,4 +212,24 @@ public class ItemDetailsScreen : MarginContainer
         
     }
 
+    private void SetAvailableActions(List<string> actions)
+    {/*
+        if (actions.Count > 0)
+        {
+            currentRow++;
+            _actionsPanel.Position = new Point(1, currentRow++);
+            _actionsPanel.IsVisible = true;
+            _actionsPanel.Resize(_equipmentMutatorsPanel.Width, equipment.Mutators.Count);
+
+            for (int i = 0; i < equipment.Mutators.Count; i++)
+            {
+                Label label = CreateLabel();
+                label.DisplayText = equipment.Mutators[i].GetString();
+                label.Position = new Point(0, i);
+                _equipmentMutatorsPanel.Add(label);
+            }
+            currentRow++;
+        }*/
+
+    }
 }

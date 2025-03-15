@@ -40,9 +40,9 @@ public class InventoryScreen : ScreenSurface
         _itemListScreen.SetOwner(owner);
     }
 
-    public void OnItemRowsSelected(List<Item> selectedItems)
+    public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)
     {
-        _itemDetailsScreen.UpdateView(selectedItems);
+        _itemDetailsScreen.UpdateView(selectedItemStacks);
     }
 
     private void Close()
@@ -69,15 +69,16 @@ public class InventoryScreen : ScreenSurface
         }
         else if (keyboard.IsKeyPressed(Keys.D)) //Drop
         {
-            if (_itemListScreen.GetSelectedItem() is not null)
+            /*if (_itemListScreen.GetSelectedItem() is not null)
             {
                 _gameState.Hero.SetNextAction(new DropItemAction(_itemListScreen.GetSelectedItem()));
                 Close();
                 return true;
-            }
+            }*/
         }
         else if (keyboard.IsKeyPressed(Keys.E)) //Equip
         {
+            /*
             Item selectedItem = _itemListScreen.GetSelectedItem();
             if (selectedItem is not null && selectedItem is Equipment equipment)
             {
@@ -94,7 +95,7 @@ public class InventoryScreen : ScreenSurface
                 return true;
                 
                 
-            }
+            }*/
         }
 
         return false;
