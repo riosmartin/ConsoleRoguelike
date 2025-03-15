@@ -149,7 +149,7 @@ public class ItemListScreen : ScreenSurface
 
     private void OnContentsMouseClicked(object sender, MouseScreenObjectState state)
     {
-        if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count)
+        if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count )
         {
             bool shiftPressed = SadConsole.Game.Instance.Keyboard.IsKeyDown(Keys.LeftShift);
             OnRowManuallySelected(state.CellPosition.Y + TopVisibleRow, shiftPressed);

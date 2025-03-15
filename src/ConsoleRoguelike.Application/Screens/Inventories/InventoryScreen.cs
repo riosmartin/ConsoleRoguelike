@@ -97,9 +97,9 @@ public class InventoryScreen : ScreenSurface
         }
         else if (keyboard.IsKeyPressed(Keys.E)) //Equip
         {
-            /*
-            Item selectedItem = _itemListScreen.GetSelectedItem();
-            if (selectedItem is not null && selectedItem is Equipment equipment)
+            
+            List<Item> selectedItems = _itemListScreen.GetSelectedItems();
+            if (selectedItems.Count == 1 && selectedItems.First() is Equipment equipment)
             {
                 BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
                 if (equippedBodyPart is not null)
@@ -109,12 +109,10 @@ public class InventoryScreen : ScreenSurface
                     return true;
                 } 
                 
-                _gameState.Hero.SetNextAction(new EquipItemAction(_itemListScreen.GetSelectedItem(), equipment.BodyParts.First()));
+                _gameState.Hero.SetNextAction(new EquipItemAction(selectedItems.First(), equipment.BodyParts.First()));
                 Close();
                 return true;
-                
-                
-            }*/
+            }
         }
 
         return false;
