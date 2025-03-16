@@ -1,11 +1,11 @@
-﻿using ConsoleRoguelike.GameRules;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
-using SadConsole.StringParser.BBCode;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
@@ -26,10 +26,25 @@ public class InventoryScreen : ScreenSurface
         _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41);
         MarginContainer itemListContainer = new MarginContainer("ITEMS", _itemListScreen);
 
-        _itemDetailsScreen = new ItemDetailsScreen();
+        List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
+        {
+            new CommonItemPropertiesWriter(),
+            new EquipmentItemDetailsWriter(),
+            new MeleeItemDetailsWriter(),
+            new ArmorItemDetailsWriter(),
+            new InventoryActionsSingleItemWriter(gameState.Hero)
+        };
+
+        List<MultipleItemDetailsWriter> multipleItemDetailsWriters = new List<MultipleItemDetailsWriter>()
+        {
+            new DefaultMultipleItemWriter(),
+            new InventoryActionsMultipleItemWriter()
+        };
+
+        _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters);
         _itemDetailsScreen.Position = new Point(itemListContainer.Width, 0);
 
-        _itemListScreen.OnItemSelectedEvent += OnItemSelected;
+        _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
 
         Children.Add(_itemDetailsScreen);
         Children.Add(itemListContainer);
@@ -41,9 +56,9 @@ public class InventoryScreen : ScreenSurface
         _itemListScreen.SetOwner(owner);
     }
 
-    public void OnItemSelected(Item item)
+    public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)
     {
-        _itemDetailsScreen.UpdateView(item);
+        _itemDetailsScreen.UpdateView(selectedItemStacks);
     }
 
     private void Close()
@@ -68,19 +83,23 @@ public class InventoryScreen : ScreenSurface
             _itemListScreen.SelectNextItem();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.D)) //Drop
+        else if (keyboard.IsKeyPressed(Keys.Q)) //Drop
         {
-            if (_itemListScreen.GetSelectedItem() is not null)
+            List<Item> selectedItems = _itemListScreen.GetSelectedItems();
+
+            if (selectedItems.Count > 0)
             {
-                _gameState.Hero.SetNextAction(new DropItemAction(_itemListScreen.GetSelectedItem()));
+                _gameState.Hero.SetNextAction(new DropItemsAction(selectedItems));
                 Close();
                 return true;
             }
+                
         }
         else if (keyboard.IsKeyPressed(Keys.E)) //Equip
         {
-            Item selectedItem = _itemListScreen.GetSelectedItem();
-            if (selectedItem is not null && selectedItem is Equipment equipment)
+            
+            List<Item> selectedItems = _itemListScreen.GetSelectedItems();
+            if (selectedItems.Count == 1 && selectedItems.First() is Equipment equipment)
             {
                 BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
                 if (equippedBodyPart is not null)
@@ -90,11 +109,9 @@ public class InventoryScreen : ScreenSurface
                     return true;
                 } 
                 
-                _gameState.Hero.SetNextAction(new EquipItemAction(_itemListScreen.GetSelectedItem(), equipment.BodyParts.First()));
+                _gameState.Hero.SetNextAction(new EquipItemAction(selectedItems.First(), equipment.BodyParts.First()));
                 Close();
                 return true;
-                
-                
             }
         }
 

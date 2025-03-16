@@ -19,7 +19,6 @@ Builder configuration = new Builder()
 
 // Setup the engine and start the game
 Game.Create(configuration);
-
 Game.Instance.Run();
 Game.Instance.Dispose();
 
@@ -49,12 +48,24 @@ IScreenObject CreateStartingScreen(GameHost host)
     ShortSword sword1 = new ShortSword(100);
     sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
     sword1.AddMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));
+    sword1.AddMutator(new AttributeMutator(CharacterAttribute.Agility, -1));
     hero.AddItem(sword1);
+    hero.AddItem(new Apple());
+    hero.AddItem(new Apple());
+    hero.AddItem(new Apple());
     hero.AddItem(new ShortSword(80));
     hero.AddItem(new ShortSword(60));
     hero.AddItem(new ShortSword(40)); 
     hero.AddItem(new ShortSword(20));
     hero.AddItem(new LeatherArmor());
+    hero.AddItem(new LongSword(40));
+    hero.AddItem(new PlateArmor());
+    hero.AddItem(new PlateArmor());
+    hero.AddItem(new Apple());
+    hero.AddItem(new Apple());
+    hero.AddItem(new PlateArmor());
+    hero.AddItem(new LongSword(50));
+    hero.AddItem(new LongSword(75));
     GameState gameState = new GameState(tileMap, hero);
     return new RootScreen(gameState);
 }

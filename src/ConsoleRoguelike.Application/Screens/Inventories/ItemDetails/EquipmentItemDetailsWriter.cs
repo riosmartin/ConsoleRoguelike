@@ -1,0 +1,46 @@
+﻿using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Items;
+using SadConsole.UI;
+using SadConsole.UI.Controls;
+
+namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+
+public class EquipmentItemDetailsWriter : SingleItemDetailsWriter
+{
+    public void Write(Item item, ref int row, ControlHost controls)
+    {
+        if (item is not Equipment equipment)
+            return;
+
+        string equippableBodyParts = string.Empty;
+        foreach (BodyPart bodyPart in equipment.BodyParts)
+        {
+            if (string.IsNullOrEmpty(equippableBodyParts))
+                equippableBodyParts = $"{bodyPart}";
+            else
+                equippableBodyParts += $", {bodyPart}";
+        }
+
+        ItemDetailsWriterUtils.CreateLabel($"[Can be Equipped on {equippableBodyParts}]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        
+
+        if (equipment.Mutators.Count > 0)
+        {
+            row++;
+            Panel panel = ItemDetailsWriterUtils.CreatePanel(equipment.Mutators.Count, new Point(1, row++), controls);
+            
+            for (int i = 0; i < equipment.Mutators.Count; i++)
+            {
+                Color textColor = equipment.Mutators[i].GetTextColor();
+                Label label = ItemDetailsWriterUtils.CreateLabel(equipment.Mutators[i].GetString(), new Point(0, i), textColor, null);
+                panel.Add(label);
+                row++;
+            }
+        }
+
+        row++;
+    }
+}

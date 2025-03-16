@@ -4,29 +4,37 @@ using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
-public class DropItemAction : CharacterAction
+public class DropItemsAction : CharacterAction
 {
     public Dictionary<CharacterResource, int> ActionCosts { get; }
-    public Item Item { get; private set; }
+    public List<Item> Items { get; private set; }
 
-    public DropItemAction(Item item)
+    public DropItemsAction(List<Item> items)
     {
         ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1} };
-        Item = item;
+        Items = items;
     }
 
     public void Perform(Character performer, GameState gameState, EventBag eventBag)
     {
         Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(performer);
-        performer.Inventory.RemoveItem(Item);
-        gameState.CurrentMap.AddItem(Item, performerPosition, eventBag);
-        eventBag.AddEvent(new CharacterDroppedItemEvent(performer, Item, performerPosition));
+        foreach(Item item in Items)
+        {
+            performer.Inventory.RemoveItem(item);
+            gameState.CurrentMap.AddItem(item, performerPosition, eventBag);
+            eventBag.AddEvent(new CharacterDroppedItemEvent(performer, item, performerPosition));
+        }
+        
     }
 
     public ActionResult Validate(Character performer, GameState gameState)
     {
-        if (!performer.Inventory.Contains(Item))
-            return new ItemNotFoundResult(Item);
+        foreach (Item item in Items)
+        {
+            if (!performer.Inventory.Contains(item))
+                return new ItemNotFoundResult(item);
+        }
+        
 
         return new SuccessfulActionResult();
     }
