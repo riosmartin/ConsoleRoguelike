@@ -63,9 +63,14 @@ public class ItemListScreen : ScreenSurface
     {
         Clear();
         _owner = owner;
-        List<ItemStack> itemStacks = CreateItemStacks(new List<Item>(_owner.Inventory.GetItems()));
+        List<ItemStack> itemStacks = CreateItemStacks(new List<Item>(GetOwnerItems()));
         CreateRows(itemStacks);
-        RedrawRows();
+        RedrawScreen();
+    }
+
+    private List<Item> GetOwnerItems()
+    {
+        return _owner.Inventory.GetItems();
     }
 
     private List<ItemStack> CreateItemStacks(List<Item> items)
@@ -149,9 +154,9 @@ public class ItemListScreen : ScreenSurface
 
     private void OnContentsMouseClicked(object sender, MouseScreenObjectState state)
     {
-        if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count )
+        if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count)
         {
-            bool shiftPressed = SadConsole.Game.Instance.Keyboard.IsKeyDown(Keys.LeftShift);
+            bool shiftPressed = Game.Instance.Keyboard.IsKeyDown(Keys.LeftShift);
             OnRowManuallySelected(state.CellPosition.Y + TopVisibleRow, shiftPressed);
         }
     }
@@ -164,7 +169,7 @@ public class ItemListScreen : ScreenSurface
             if (_rows[rowIndex] is ItemStackItemContainerRow stackRow && stackRow.Count() > 1)
             {
                 ToggleCollapseRow(rowIndex);
-                RedrawRows();
+                RedrawScreen();
             }
         }
     }
@@ -228,7 +233,7 @@ public class ItemListScreen : ScreenSurface
             if (_rows[rowIndex] is ItemStackItemContainerRow stackRow2 && stackRow2.Count() > 1)
             {
                 ToggleCollapseRow(rowIndex);
-                RedrawRows();
+                RedrawScreen();
                 return;
             }
 
@@ -352,11 +357,17 @@ public class ItemListScreen : ScreenSurface
         }
     }
 
+    private void RedrawScreen()
+    {
+        RedrawRows();
+        RedrawFooter();
+    }
+
     private void RedrawRows()
     {
         Clear();
         //TODO : implement Scrolling
-        for (int i = 0; i < Math.Min(_rows.Count, Height); i++)
+        for (int i = 0; i < Math.Min(_rows.Count, Height - 1); i++)
         {
             ItemContainerRow row = _rows[i + TopVisibleRow];
 
@@ -376,6 +387,24 @@ public class ItemListScreen : ScreenSurface
             else
                 RestoreRowColors(i);
         }
+    }
+
+    private void RedrawFooter()
+    {
+        _contents.Print(0, _contents.Height - 1, CreateFooterString(GetOwnerItems()));
+    }
+
+    private ColoredString CreateFooterString(List<Item> items)
+    {
+        List<Item> selectedItems = GetSelectedItems();
+
+        int totalWeight = (int)items.Sum(x => x.Weight);
+        int itemCount = items.Count;
+
+        string text = $"[c:r b:AnsiWhite][c:r f:AnsiBlack]{StringAlignment.Center($"{(char)179} Total Weight : {totalWeight}kg {(char)179}", _nameLength + _weightLength + _conditionLength)}";
+
+        IParser parser = new Default();
+        return parser.Parse($"{text}");
     }
 
     private void PrintItemStackRow(ItemStackItemContainerRow row, int y)

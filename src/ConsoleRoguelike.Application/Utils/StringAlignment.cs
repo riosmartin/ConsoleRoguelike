@@ -11,4 +11,9 @@ public static class StringAlignment
     {
         return string.Format("{0,-" + totalLength + "}", str);
     }
+
+    public static string Right(string str, int totalLength)
+    {
+        return string.Format("{0," + totalLength + "}", str);
+    }
 }
