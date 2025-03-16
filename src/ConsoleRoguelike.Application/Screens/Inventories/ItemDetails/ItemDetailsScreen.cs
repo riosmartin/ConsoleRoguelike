@@ -1,17 +1,8 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
-using ConsoleRoguelike.Application.Screens.Utils;
-using ConsoleRoguelike.GameRules.Characters.Bodies;
-using ConsoleRoguelike.GameRules.Characters.Equipments;
-using ConsoleRoguelike.GameRules.Characters.Mutators;
-using ConsoleRoguelike.GameRules.Combat;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.GameRules.Items;
-using SadConsole;
 using SadConsole.UI;
-using SadConsole.UI.Controls;
-using System;
-using System.Collections.Generic;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories;
+namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class ItemDetailsScreen : MarginContainer
 {
@@ -47,7 +38,7 @@ public class ItemDetailsScreen : MarginContainer
 
     private void PrintMultipleItems(List<ItemStack> itemStacks)
     {
-        foreach(MultipleItemDetailsWriter writer in _multipleItemWriters)
+        foreach (MultipleItemDetailsWriter writer in _multipleItemWriters)
         {
             writer.Write(itemStacks, ref _currentRow, _controls);
         }

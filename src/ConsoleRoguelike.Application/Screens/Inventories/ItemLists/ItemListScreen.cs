@@ -1,11 +1,15 @@
-﻿using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
+using SadConsole;
 using SadConsole.Input;
 using SadConsole.StringParser;
+using System.Data.Common;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories;
+namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 
 public class ItemListScreen : ScreenSurface
 {
@@ -16,21 +20,28 @@ public class ItemListScreen : ScreenSurface
     private readonly ScreenSurface _contents;
     private readonly ScreenSurface _selectorSurface;
 
+    private readonly List<ItemListColumn> _columns;
+
     private readonly int _nameLength;
     private readonly int _weightLength = 10;
     private readonly int _conditionLength = 10;
 
     private readonly List<ItemContainerRow> _rows;
-    
+
     private Humanoid _owner;
-    
+
     private Point LastMousePosition = Point.None;
     private int TopVisibleRow = 0;
 
-    public ItemListScreen(int width, int height) : base(width, height)
+
+    public ItemListScreen(int width, int height, List<ItemListColumn> columns) : base(width, height)
     {
+        if (columns.Sum(x => x.Width) + columns.Count - 1> Width)
+            throw new ArgumentException("Sum of columns' width exceedes ItemListScreen's Width");
+
         _rows = new List<ItemContainerRow>();
-        
+        _columns = columns;
+
         FocusOnMouseClick = false;
 
         _header = new ScreenSurface(Width, 2);
@@ -76,14 +87,15 @@ public class ItemListScreen : ScreenSurface
     private List<ItemStack> CreateItemStacks(List<Item> items)
     {
         List<ItemStack> itemStacks = new List<ItemStack>();
-        foreach(Item item in items)
+        foreach (Item item in items)
         {
             ItemStack itemStack = itemStacks.SingleOrDefault(x => x.BaseItemType == item.GetType());
             if (itemStack is null)
             {
                 itemStack = new ItemStack(item);
                 itemStacks.Add(itemStack);
-            } else
+            }
+            else
             {
                 itemStack.AddItem(item);
             }
@@ -138,6 +150,22 @@ public class ItemListScreen : ScreenSurface
 
     private void PrintHeader()
     {
+        int x = 0;
+        for (int i = 0; i < _columns.Count; i++)
+        {
+            ItemListColumn column = _columns[i];
+            _header.Print(x, 0, column.GetHeader());
+            _header.Print(x, 1, new string((char)196, column.Width));
+            if (i < _columns.Count - 1)
+            {
+                _header.Print(x + column.Width, 0, $"{(char)179}");
+                _header.Print(x + column.Width, 1, $"{(char)197}");
+            }
+
+            x += column.Width + 1;
+        }
+
+        /*
         _header.Print(0, 0, StringAlignment.Center("Item", _nameLength));
         _header.Print(_nameLength, 0, $"{(char)179}");
         _header.Print(_nameLength + 1, 0, StringAlignment.Center("Weight", _weightLength));
@@ -149,7 +177,7 @@ public class ItemListScreen : ScreenSurface
         _header.Print(_nameLength, 1, $"{(char)197}");
         _header.Print(_nameLength + 1, 1, new string((char)196, _weightLength));
         _header.Print(_nameLength + 1 + _weightLength, 1, $"{(char)197}");
-        _header.Print(_nameLength + 2 + _weightLength, 1, new string((char)196, _conditionLength));
+        _header.Print(_nameLength + 2 + _weightLength, 1, new string((char)196, _conditionLength));*/
     }
 
     private void OnContentsMouseClicked(object sender, MouseScreenObjectState state)
@@ -237,7 +265,7 @@ public class ItemListScreen : ScreenSurface
                 return;
             }
 
-            foreach(int selectedRowIndex in GetSelectedRowIndexes())
+            foreach (int selectedRowIndex in GetSelectedRowIndexes())
             {
                 UnselectRow(selectedRowIndex);
             }
@@ -254,7 +282,7 @@ public class ItemListScreen : ScreenSurface
                     if (!_rows[i].IsSelected)
                         SelectRow(i);
                 }
-            } 
+            }
             else
             {
                 for (int i = rowIndex + 1; i <= rowIndex + stackRow.Count(); i++)
@@ -262,8 +290,8 @@ public class ItemListScreen : ScreenSurface
                     UnselectRow(i);
                 }
             }
-        } 
-        else if(_rows[rowIndex] is ItemItemContainerRow itemRow)
+        }
+        else if (_rows[rowIndex] is ItemItemContainerRow itemRow)
         {
             if (!itemRow.IsSelected)
             {
@@ -334,7 +362,7 @@ public class ItemListScreen : ScreenSurface
     {
         if (_rows[rowIndex].IsSelected)
             throw new Exception("Tried to select an already selected item");
-        
+
         _rows[rowIndex].Select();
         InvertRowColors(rowIndex - TopVisibleRow);
     }
@@ -391,17 +419,18 @@ public class ItemListScreen : ScreenSurface
 
     private void RedrawFooter()
     {
-        _contents.Print(0, _contents.Height - 1, CreateFooterString(GetOwnerItems()));
+        ColoredString footerText = CreateFooterString(GetOwnerItems());
+        _contents.Print(Width / 2 - footerText.Length / 2, _contents.Height - 1, footerText);
     }
 
     private ColoredString CreateFooterString(List<Item> items)
     {
         List<Item> selectedItems = GetSelectedItems();
 
-        int totalWeight = (int)items.Sum(x => x.Weight);
+        float totalWeight = items.Sum(x => x.Weight);
         int itemCount = items.Count;
 
-        string text = $"[c:r b:AnsiWhite][c:r f:AnsiBlack]{StringAlignment.Center($"{(char)179} Total Weight : {totalWeight}kg {(char)179}", _nameLength + _weightLength + _conditionLength)}";
+        string text = $"[c:r b:AnsiWhite][c:r f:AnsiBlack]< {itemCount} Items ({totalWeight}kg) >";
 
         IParser parser = new Default();
         return parser.Parse($"{text}");
@@ -412,7 +441,7 @@ public class ItemListScreen : ScreenSurface
         if (row.Count() == 1)
         {
             _contents.Print(0, y, CreateItemString(row.ItemStack.First()));
-        } 
+        }
         else
         {
             _contents.Print(0, y, CreateItemStackString(row.ItemStack));

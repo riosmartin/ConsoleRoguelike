@@ -1,4 +1,5 @@
-﻿using SadConsole.UI;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using SadConsole.UI;
 using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;

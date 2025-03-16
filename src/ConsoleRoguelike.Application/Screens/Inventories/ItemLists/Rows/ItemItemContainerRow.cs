@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories;
+namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
 
 public class ItemItemContainerRow : ItemContainerRow
 {

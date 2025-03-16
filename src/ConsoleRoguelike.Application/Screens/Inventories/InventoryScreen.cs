@@ -1,4 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
@@ -23,8 +25,15 @@ public class InventoryScreen : ScreenSurface
         _gameState = gameState;
         UseMouse = false;
 
-        _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41);
-        MarginContainer itemListContainer = new MarginContainer("ITEMS", _itemListScreen);
+        List<ItemListColumn> listColumns = new List<ItemListColumn>()
+        {
+            new DefaultItemNameColumn(76),
+            new WeightColumn(10),
+            new ConditionColumn(10)
+        };
+
+        _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41, listColumns);
+        MarginContainer itemListContainer = new MarginContainer("INVENTORY", _itemListScreen);
 
         List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
         {
