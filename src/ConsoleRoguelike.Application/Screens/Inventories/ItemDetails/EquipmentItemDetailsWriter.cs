@@ -34,7 +34,8 @@ public class EquipmentItemDetailsWriter : SingleItemDetailsWriter
             
             for (int i = 0; i < equipment.Mutators.Count; i++)
             {
-                Label label = ItemDetailsWriterUtils.CreateLabel(equipment.Mutators[i].GetString(), new Point(0, i), Color.AnsiWhite, null);
+                Color textColor = equipment.Mutators[i].GetTextColor();
+                Label label = ItemDetailsWriterUtils.CreateLabel(equipment.Mutators[i].GetString(), new Point(0, i), textColor, null);
                 panel.Add(label);
                 row++;
             }

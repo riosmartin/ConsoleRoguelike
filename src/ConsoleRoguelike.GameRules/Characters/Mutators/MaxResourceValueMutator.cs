@@ -9,6 +9,8 @@ public class MaxResourceValueMutator : CharacterMutator
 
     public MaxResourceValueMutator(CharacterResource resource, int value)
     {
+        if (value == 0)
+            throw new ArgumentException($"Mutator value must be nonzero");
         Resource = resource;
         Value = value;
     }

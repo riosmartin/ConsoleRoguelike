@@ -9,6 +9,8 @@ public class SkillMutator : CharacterMutator
 
     public SkillMutator(CharacterSkill skill, int value)
     {
+        if (value == 0)
+            throw new ArgumentException($"Mutator value must be nonzero");
         Skill = skill;
         Value = value;
     }

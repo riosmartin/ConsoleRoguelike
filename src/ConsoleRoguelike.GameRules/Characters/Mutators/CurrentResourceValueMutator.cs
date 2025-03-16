@@ -9,6 +9,8 @@ public class CurrentResourceValueMutator : CharacterMutator
 
     public CurrentResourceValueMutator(CharacterResource resource, int value)
     {
+        if (value == 0)
+            throw new ArgumentException($"Mutator value must be nonzero");
         Resource = resource;
         Value = value;
     }

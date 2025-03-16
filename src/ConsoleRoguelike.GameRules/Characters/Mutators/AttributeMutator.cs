@@ -9,6 +9,8 @@ public class AttributeMutator : CharacterMutator
 
     public AttributeMutator(CharacterAttribute attribute, int value)
     {
+        if (value == 0)
+            throw new ArgumentException($"Mutator value must be nonzero");
         Attribute = attribute;
         Value = value;
     }

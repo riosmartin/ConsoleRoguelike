@@ -20,4 +20,22 @@ public static class CharacterMutatorExtensions
 
         throw new Exception($"Mutator {mutator.GetType()} could not be found");
     }
+
+    public static Color GetTextColor(this CharacterMutator mutator)
+    {
+        if (mutator is SkillMutator skillMutator)
+            return skillMutator.Value > 0 ? Color.AnsiGreenBright : Color.AnsiRedBright;
+
+        if (mutator is AttributeMutator attributeMutator)
+            return attributeMutator.Value > 0 ? Color.AnsiGreenBright : Color.AnsiRedBright;
+
+        if (mutator is CurrentResourceValueMutator currentResourceValueMutator)
+            return currentResourceValueMutator.Value > 0 ? Color.AnsiGreenBright : Color.AnsiRedBright;
+
+        if (mutator is MaxResourceValueMutator maxResourceValueMutator)
+            return maxResourceValueMutator.Value > 0 ? Color.AnsiGreenBright : Color.AnsiRedBright;
+
+        throw new Exception($"Mutator {mutator.GetType()} could not be found");
+    }
+
 }

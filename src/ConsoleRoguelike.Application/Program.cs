@@ -48,6 +48,7 @@ IScreenObject CreateStartingScreen(GameHost host)
     ShortSword sword1 = new ShortSword(100);
     sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
     sword1.AddMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));
+    sword1.AddMutator(new AttributeMutator(CharacterAttribute.Agility, -1));
     hero.AddItem(sword1);
     hero.AddItem(new Apple());
     hero.AddItem(new Apple());
