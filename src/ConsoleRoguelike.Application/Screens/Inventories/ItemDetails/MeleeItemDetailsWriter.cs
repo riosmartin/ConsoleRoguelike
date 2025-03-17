@@ -11,9 +11,9 @@ public class MeleeItemDetailsWriter : SingleItemDetailsWriter
         if (item is not MeleeWeapon meleeWeapon)
             return;
 
-        ItemDetailsWriterUtils.CreateLabel("[Melee]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        ItemDetailsWriterUtils.CreateDefaultLabel("[Melee]", new Point(1, row++), Color.AnsiWhiteBright, controls);
         row++;
-        ItemDetailsWriterUtils.CreateLabel($"Damage: {meleeWeapon.MeleeDamage}", new Point(1, row++), Color.AnsiWhite, controls);
+        ItemDetailsWriterUtils.CreateDefaultLabel($"Damage: {meleeWeapon.MeleeDamage}", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
     }
 }

@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Combat;
 

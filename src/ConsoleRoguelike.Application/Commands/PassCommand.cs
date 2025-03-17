@@ -1,7 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.Commands;
 

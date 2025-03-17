@@ -5,6 +5,7 @@ public class ResourceI
     public int MaxValue { get; private set; }   
     public int CurrentValue { get; private set; }
     public bool AllowNegative { get; private set; }
+    
     public int AvailableCapacity => MaxValue - CurrentValue;
     public ResourceI(int currentValue,
                      int maxValue,
@@ -22,6 +23,11 @@ public class ResourceI
         MaxValue = maxValue;
         CurrentValue = currentValue;
         AllowNegative = allowNegative;
+    }
+
+    public float Ratio()
+    {
+        return (float)CurrentValue / MaxValue;
     }
 
     public bool IsFull()

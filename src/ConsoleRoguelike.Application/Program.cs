@@ -2,7 +2,6 @@
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Maps;
-using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Demo.Items;

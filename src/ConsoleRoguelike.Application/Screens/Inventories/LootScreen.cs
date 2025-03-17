@@ -3,10 +3,6 @@ using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Characters.Bodies;
-using ConsoleRoguelike.GameRules.Characters.Equipments;
-using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;

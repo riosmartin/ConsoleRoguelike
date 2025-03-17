@@ -1,6 +1,4 @@
-﻿using ConsoleRoguelike.Shared;
-
-namespace ConsoleRoguelike.GameRules.Characters;
+﻿namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class Npc : BaseCharacter
 {

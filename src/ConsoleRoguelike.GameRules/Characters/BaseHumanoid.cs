@@ -4,8 +4,6 @@ using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.Shared;
-using SadConsole.StringParser.BBCode;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 

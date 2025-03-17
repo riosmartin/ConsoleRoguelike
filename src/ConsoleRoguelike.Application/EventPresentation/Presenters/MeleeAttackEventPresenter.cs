@@ -1,6 +1,4 @@
-﻿using ConsoleRoguelike.Application.EventPresentation;
-using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Events;
+﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 using static SadConsole.AnimatedScreenObject;
 

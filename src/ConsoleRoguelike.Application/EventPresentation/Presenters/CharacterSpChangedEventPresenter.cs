@@ -1,6 +1,4 @@
-﻿using ConsoleRoguelike.Application.EventPresentation;
-using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.GameRules.Events;
+﻿using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.EventPresentation.Presenters;
 

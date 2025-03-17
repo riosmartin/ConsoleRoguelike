@@ -27,9 +27,10 @@ public class InventoryScreen : ScreenSurface
 
         List<ItemListColumn> listColumns = new List<ItemListColumn>()
         {
-            new InventoryItemNameColumn(75, gameState.Hero),
+            new InventoryItemNameColumn(64, gameState.Hero),
             new WeightColumn(10),
-            new ConditionColumn(10)
+            new ConditionColumn(10),
+            new ValueColumn(10)
         };
 
         _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41, listColumns);

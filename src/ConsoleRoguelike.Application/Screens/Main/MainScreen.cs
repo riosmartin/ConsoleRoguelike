@@ -3,7 +3,6 @@ using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.Application.Commands;
 using SadConsole.Input;
-using ConsoleRoguelike.Application.EventPresentation;
 using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.Screens.Main;

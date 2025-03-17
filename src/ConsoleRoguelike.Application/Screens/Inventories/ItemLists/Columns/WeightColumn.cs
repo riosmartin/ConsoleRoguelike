@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
-using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
 

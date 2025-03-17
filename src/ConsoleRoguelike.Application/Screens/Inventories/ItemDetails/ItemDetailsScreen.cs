@@ -33,7 +33,7 @@ public class ItemDetailsScreen : MarginContainer
 
     private void PrintNullSelection()
     {
-        ItemDetailsWriterUtils.CreateLabel($"No Item selected", new Point(1, 1), Color.AnsiWhite, _controls);
+        ItemDetailsWriterUtils.CreateDefaultLabel($"No Item selected", new Point(1, 1), Color.AnsiWhite, _controls);
     }
 
     private void PrintMultipleItems(List<ItemStack> itemStacks)

@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.GameRules;
-using ConsoleRoguelike.GameRules.Events;
+﻿using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Combat;
 

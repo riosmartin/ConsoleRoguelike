@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
+﻿using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
@@ -24,26 +24,12 @@ public class ConditionColumn : ItemListColumn
     public ColoredString GetItemContent(Item item, bool shortVersion)
     {
         string conditionValue = $"{item.Condition.CurrentValue}/{item.Condition.MaxValue}";
-        return _parser.Parse($"[c:r f:{ColorFromCondition(item.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
+        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(item.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 
     public ColoredString GetStackContent(ItemStack itemStack)
     {
         string conditionValue = $"{itemStack.AverageCondition}/{itemStack.MaxCondition}";
-        return _parser.Parse($"[c:r f:{ColorFromCondition(itemStack.AverageCondition)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
-    }
-
-    private static string ColorFromCondition(int conditionPercentage)
-    {
-        if (conditionPercentage > 75)
-            return "ansigreen";
-
-        if (conditionPercentage > 50)
-            return "ansiyellowbright";
-
-        if (conditionPercentage > 25)
-            return "ansiyellow";
-
-        return "ansired";
+        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(itemStack.AverageCondition)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 }

@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.GameRules.Combat;
 
 namespace ConsoleRoguelike.GameRules.Characters;

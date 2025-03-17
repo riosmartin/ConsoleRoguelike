@@ -1,6 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Maps;
-using ConsoleRoguelike.GameRules.Maps.MapObjects;
+﻿using ConsoleRoguelike.GameRules.Maps;
 using System.Reflection;
 
 namespace ConsoleRoguelike.Application.Utils;

@@ -1,7 +1,5 @@
 ﻿using ConsoleRoguelike.Application.EventPresentation.Audiovisuals;
 using ConsoleRoguelike.Application.Screens;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace ConsoleRoguelike.Application.EventPresentation.Coreographies;
 

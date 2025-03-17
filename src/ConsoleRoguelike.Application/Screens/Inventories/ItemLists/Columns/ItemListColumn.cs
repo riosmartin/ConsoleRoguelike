@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
-using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 

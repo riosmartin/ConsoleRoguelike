@@ -8,6 +8,7 @@ public class ItemStack
     public List<Item> Items { get; }
     public string Name => BaseItemType.Name;
     public float Weight => Items.Sum(x => x.Weight);
+    public int Value => Items.Sum(x => x.Value);
     public int AverageCondition => (int)Items.Average(x => x.Condition.CurrentValue);
     public int MaxCondition => Items.First().Condition.MaxValue;
 

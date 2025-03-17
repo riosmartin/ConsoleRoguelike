@@ -2,12 +2,9 @@
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
-using SadConsole;
 using SadConsole.Input;
 using SadConsole.StringParser;
-using System.Data.Common;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 
@@ -21,11 +18,6 @@ public class ItemListScreen : ScreenSurface
     private readonly ScreenSurface _selectorSurface;
 
     private readonly List<ItemListColumn> _columns;
-
-    private readonly int _nameLength;
-    private readonly int _weightLength = 10;
-    private readonly int _conditionLength = 10;
-
     private readonly List<ItemContainerRow> _rows;
 
     private Humanoid _owner;
@@ -47,8 +39,6 @@ public class ItemListScreen : ScreenSurface
         _header = new ScreenSurface(Width, 2);
         _header.Position = new(0, 0);
         _header.UseMouse = false;
-
-        _nameLength = width - _weightLength - _conditionLength - 2;
 
         PrintHeader();
 
@@ -343,7 +333,7 @@ public class ItemListScreen : ScreenSurface
             throw new Exception("Tried to unselect an non selected item");
 
         _rows[rowIndex].Unselect();
-        RestoreRowColors(rowIndex - TopVisibleRow);
+        InvertRowColors(rowIndex - TopVisibleRow);
     }
 
     public void SelectRow(int rowIndex)
@@ -359,17 +349,8 @@ public class ItemListScreen : ScreenSurface
     {
         for (int i = 0; i < _contents.Width; i++)
         {
-            _contents.SetBackground(i, index, Color.AnsiWhite);
-            _contents.SetForeground(i, index, Color.White);
-        }
-    }
-
-    private void RestoreRowColors(int index)
-    {
-        for (int i = 0; i < _contents.Width; i++)
-        {
-            _contents.SetBackground(i, index, Color.Black);
-            _contents.SetForeground(i, index, Color.White);
+            _contents.SetBackground(i, index, _contents.GetBackground(i, index).InvertColor());
+            _contents.SetForeground(i, index, _contents.GetForeground(i, index).InvertColor());
         }
     }
 
@@ -400,8 +381,6 @@ public class ItemListScreen : ScreenSurface
 
             if (row.IsSelected)
                 InvertRowColors(i);
-            else
-                RestoreRowColors(i);
         }
     }
 

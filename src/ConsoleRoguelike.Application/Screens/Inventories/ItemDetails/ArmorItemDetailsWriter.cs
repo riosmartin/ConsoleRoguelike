@@ -11,9 +11,9 @@ public class ArmorItemDetailsWriter : SingleItemDetailsWriter
         if (item is not Armor armor)
             return;
 
-        ItemDetailsWriterUtils.CreateLabel("[Armor]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        ItemDetailsWriterUtils.CreateDefaultLabel("[Armor]", new Point(1, row++), Color.AnsiWhiteBright, controls);
         row++;
-        ItemDetailsWriterUtils.CreateLabel($"Armor Value: {armor.ArmorValue}", new Point(1, row++), Color.AnsiWhite, controls);
+        ItemDetailsWriterUtils.CreateDefaultLabel($"Armor Value: {armor.ArmorValue}", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
     }
 }
