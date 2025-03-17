@@ -20,7 +20,7 @@ public class DropItemsAction : CharacterAction
         Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(performer);
         foreach(Item item in Items)
         {
-            performer.Inventory.RemoveItem(item);
+            performer.RemoveItem(item);
             gameState.CurrentMap.AddItem(item, performerPosition, eventBag);
             eventBag.AddEvent(new CharacterDroppedItemEvent(performer, item, performerPosition));
         }

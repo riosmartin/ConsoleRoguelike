@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
@@ -33,7 +34,7 @@ public class InventoryScreen : ScreenSurface
             new ValueColumn(10)
         };
 
-        _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41, listColumns);
+        _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41, listColumns, new InventoryFooter(gameState.Hero));
         MarginContainer itemListContainer = new MarginContainer("INVENTORY", _itemListScreen);
 
         List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
@@ -63,7 +64,7 @@ public class InventoryScreen : ScreenSurface
     public void SetOwner(Humanoid owner)
     {
         _owner = owner;
-        _itemListScreen.SetOwner(owner);
+        _itemListScreen.SetItems(owner.Inventory.Items);
     }
 
     public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)

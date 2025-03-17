@@ -14,6 +14,7 @@ public abstract class BaseCharacter : Character
     private readonly Dictionary<CharacterAttribute, int> _attributes;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
+    public int Gold { get; private set; }
     public TurnState TurnState { get; private set; }
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
@@ -24,6 +25,7 @@ public abstract class BaseCharacter : Character
     {
         Id = Guid.NewGuid();
         Name = name;
+        Gold = 123;
 
         BlocksVision = false;
         AllowsItemBeneath = true;
@@ -60,6 +62,11 @@ public abstract class BaseCharacter : Character
     public void AddItem(Item item)
     {
         Inventory.AddItem(item);
+    }
+
+    public void RemoveItem(Item item)
+    {
+        Inventory.RemoveItem(item);
     }
 
     public int GetResourceCurrentValue(CharacterResource resource)

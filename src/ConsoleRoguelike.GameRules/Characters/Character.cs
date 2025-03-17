@@ -11,11 +11,13 @@ public interface Character : Entity, TileInhabitant
 {
     public string Name { get; }
     public ItemContainer Inventory { get; }
+    public int Gold { get; }
     public TurnState TurnState { get; }
     //Derived Stats
     //Create derived stats enum
 
     public void AddItem(Item item);
+    public void RemoveItem(Item item);
     public int GetResourceCurrentValue(CharacterResource resource);
     public int GetResourceMaxValue(CharacterResource resource);
     public void AlterResourceCurrentValue(CharacterResource resource, int delta, EventBag eventBag);

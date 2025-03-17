@@ -1,10 +1,10 @@
-﻿using ConsoleRoguelike.GameRules;
+﻿using ConsoleRoguelike.Application.Screens.Main;
+using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Actions;
 
 namespace ConsoleRoguelike.Application.Commands;
 
 public interface Command
 {
-    public CharacterAction GetAction(Character performer, GameState gameState);
+    void Execute(GameState gameState, MainScreen mainScreen);
 }

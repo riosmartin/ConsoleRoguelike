@@ -16,6 +16,7 @@ public class RootScreen : ScreenObject
     public EventPresentationEngine EventPresentationEngine { get; private set; }
     public MainScreen MainScreen { get; private set; }
     public InventoryScreen InventoryScreen { get; private set; }
+    public LootScreen LootScreen { get; private set; }
     public MarginContainer InventoryContainer { get; private set; }
     public ScreenSurface ActiveScreen { get; private set; }
     
@@ -38,6 +39,14 @@ public class RootScreen : ScreenObject
         InventoryContainer.IsVisible = false;
         InventoryScreen.OnCloseSignal += OnInventoryClosing;
 
+        /*
+        LootScreen = new LootScreen(GameState);
+        LootContainer = new MarginContainer("", LootScreen);
+        InventoryContainer.Position = new Point(0, 0);
+        InventoryContainer.IsVisible = false;
+        InventoryScreen.OnCloseSignal += OnInventoryClosing;*/
+
+        
         Children.Add(InventoryContainer);
         Children.Add(MainScreen);
 
@@ -64,6 +73,13 @@ public class RootScreen : ScreenObject
         InventoryScreen.IsFocused = true;
         MainScreen.IsVisible = false;
         ActiveScreen = InventoryScreen;
+    }
+
+    public void OpenLootScreen(Point tilePosition)
+    {
+        InventoryContainer.IsVisible = false;
+        MainScreen.IsVisible = false;
+        ActiveScreen = LootScreen;
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

@@ -1,10 +1,9 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
 using ConsoleRoguelike.Application.Utils;
-using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
-using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 
@@ -16,23 +15,25 @@ public class ItemListScreen : ScreenSurface
     private readonly ScreenSurface _header;
     private readonly ScreenSurface _contents;
     private readonly ScreenSurface _selectorSurface;
-
+    
+    private readonly ItemListFooter _footer;
     private readonly List<ItemListColumn> _columns;
     private readonly List<ItemContainerRow> _rows;
 
-    private Humanoid _owner;
+    private List<Item> _items;
 
     private Point LastMousePosition = Point.None;
     private int TopVisibleRow = 0;
 
 
-    public ItemListScreen(int width, int height, List<ItemListColumn> columns) : base(width, height)
+    public ItemListScreen(int width, int height, List<ItemListColumn> columns, ItemListFooter footer = null) : base(width, height)
     {
         if (columns.Sum(x => x.Width) + columns.Count > Width)
             throw new ArgumentException("Sum of columns' width exceedes ItemListScreen's Width");
 
         _rows = new List<ItemContainerRow>();
         _columns = columns;
+        _footer = footer;
 
         FocusOnMouseClick = false;
 
@@ -60,18 +61,13 @@ public class ItemListScreen : ScreenSurface
         _contents.MouseButtonClicked += OnContentsMouseClicked;
     }
 
-    public void SetOwner(Humanoid owner)
+    public void SetItems(List<Item> items)
     {
         Clear();
-        _owner = owner;
-        List<ItemStack> itemStacks = CreateItemStacks(new List<Item>(GetOwnerItems()));
+        _items = new List<Item>(items);
+        List<ItemStack> itemStacks = CreateItemStacks(_items);
         CreateRows(itemStacks);
         RedrawScreen();
-    }
-
-    private List<Item> GetOwnerItems()
-    {
-        return _owner.Inventory.GetItems();
     }
 
     private List<ItemStack> CreateItemStacks(List<Item> items)
@@ -357,7 +353,8 @@ public class ItemListScreen : ScreenSurface
     private void RedrawScreen()
     {
         RedrawRows();
-        RedrawFooter();
+        if (_footer is not null)
+            RedrawFooter();
     }
 
     private void RedrawRows()
@@ -386,21 +383,7 @@ public class ItemListScreen : ScreenSurface
 
     private void RedrawFooter()
     {
-        ColoredString footerText = CreateFooterString(GetOwnerItems());
-        _contents.Print(Width / 2 - footerText.Length / 2, _contents.Height - 1, footerText);
-    }
-
-    private ColoredString CreateFooterString(List<Item> items)
-    {
-        List<Item> selectedItems = GetSelectedItems();
-
-        float totalWeight = items.Sum(x => x.Weight);
-        int itemCount = items.Count;
-
-        string text = $"[c:r b:AnsiWhite][c:r f:AnsiBlack]< {itemCount} Items ({totalWeight}kg) >";
-
-        IParser parser = new Default();
-        return parser.Parse($"{text}");
+        _footer.Draw(_contents, _items);
     }
 
     private void PrintItemStackRow(ItemStackItemContainerRow row, int y)
