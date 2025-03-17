@@ -3,7 +3,7 @@
 public class MarginContainer : ScreenSurface
 {
     public string Title { get; private set; }
-    public ScreenObject ContainedScreen { get; private set; }
+    public ScreenSurface ContainedScreen { get; private set; }
     public MarginContainer(string title, ScreenSurface containedScreen) : base(containedScreen.Width + 4, containedScreen.Height + 2)
     {
         Title = title ?? throw new ArgumentNullException(nameof(title));

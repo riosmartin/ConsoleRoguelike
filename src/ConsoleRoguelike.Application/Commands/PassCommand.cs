@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.GameRules;
+﻿using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens.Main;
+using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 
@@ -6,11 +8,8 @@ namespace ConsoleRoguelike.Application.Commands;
 
 public class PassCommand : Command
 {
-
-
-    public CharacterAction GetAction(Character performer, GameState gameState)
+    public void Execute(GameState gameState, RootScreen rootScreen)
     {
-        return new PassAction();
+        gameState.Hero.SetNextAction(new PassAction());
     }
-
 }

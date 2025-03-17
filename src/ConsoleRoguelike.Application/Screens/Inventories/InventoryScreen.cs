@@ -12,7 +12,7 @@ using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
-public class InventoryScreen : ScreenSurface
+public class InventoryScreen : MarginContainer, TopLevelScreen
 {
     private readonly GameState _gameState;
     private readonly ItemListScreen _itemListScreen;
@@ -21,7 +21,7 @@ public class InventoryScreen : ScreenSurface
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
 
-    public InventoryScreen(GameState gameState) : base(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2)
+    public InventoryScreen(GameState gameState) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _gameState = gameState;
         UseMouse = false;
@@ -34,8 +34,7 @@ public class InventoryScreen : ScreenSurface
             new ValueColumn(10)
         };
 
-        _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41, listColumns, new InventoryFooter(gameState.Hero));
-        MarginContainer itemListContainer = new MarginContainer("INVENTORY", _itemListScreen);
+        _itemListScreen = new ItemListScreen("INVENTORY", RootScreen.ScreenSize.X - 62, 41, listColumns, new InventoryFooter(gameState.Hero));
 
         List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
         {
@@ -53,12 +52,12 @@ public class InventoryScreen : ScreenSurface
         };
 
         _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters);
-        _itemDetailsScreen.Position = new Point(itemListContainer.Width, 0);
+        _itemDetailsScreen.Position = new Point(_itemListScreen.Width + 1, 0);
 
         _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
 
-        Children.Add(_itemDetailsScreen);
-        Children.Add(itemListContainer);
+        ContainedScreen.Children.Add(_itemDetailsScreen);
+        ContainedScreen.Children.Add(_itemListScreen);
     }
 
     public void SetOwner(Humanoid owner)

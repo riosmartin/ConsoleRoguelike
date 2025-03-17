@@ -1,14 +1,13 @@
-﻿using ConsoleRoguelike.GameRules;
-using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+﻿using ConsoleRoguelike.Application.Commands;
+using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.Application.Commands;
-using SadConsole.Input;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.GameRules.Items;
+using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
-public class MainScreen : MarginContainer
+public class MainScreen : MarginContainer, TopLevelScreen
 {
     private static readonly Point MapSize = new Point(RootScreen.ScreenSize.X - 37, 33);
     private static readonly Point PlayerInfoSize = new Point(24, 27);
@@ -128,8 +127,7 @@ public class MainScreen : MarginContainer
 
         if (command is not null)
         {
-            command.Execute(GameState.Hero, gameState, this);
-            GameState.Hero.SetNextAction(command.GetAction(GameState.Hero, GameState));
+            command.Execute(GameState, RootScreen);
             return true;
         }
 

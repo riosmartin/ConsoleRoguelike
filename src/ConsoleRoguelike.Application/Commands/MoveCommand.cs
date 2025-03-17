@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.GameRules;
+﻿using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens.Main;
+using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 
@@ -13,16 +15,16 @@ public class MoveCommand : Command
         _delta = delta;
     }
 
-    public CharacterAction GetAction(Character performer, GameState gameState)
+    public void Execute(GameState gameState, RootScreen rootScreen)
     {
-        Point targetPosition = gameState.CurrentMap.GetInhabitantPosition(performer) + _delta;
-        if (gameState.CurrentMap.IsOutOfBounds(targetPosition))
-            return new WalkAction(_delta);
+        Point targetPosition = gameState.CurrentMap.GetInhabitantPosition(gameState.Hero) + _delta;
 
         if (gameState.CurrentMap.GetInhabitantAt(targetPosition) is not null)
-            return new MeleeAttackAction(targetPosition);
+        {
+            gameState.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
+            return;
+        }
 
-        return new WalkAction(_delta);
+        gameState.Hero.SetNextAction(new WalkAction(_delta));
     }
-
 }

@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Utils;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 
@@ -10,7 +11,7 @@ public class InventoryActionsMultipleItemWriter : MultipleItemDetailsWriter
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();
-        actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[Q] Drop All", new Point(1, currentRow++), Color.AnsiYellowBright, null));
+        actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[Q] Drop All", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
 
         Panel panel = ItemDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
 

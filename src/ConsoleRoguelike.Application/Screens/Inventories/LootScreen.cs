@@ -8,7 +8,7 @@ using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
-public class LootScreen : ScreenSurface
+public class LootScreen : MarginContainer, TopLevelScreen
 {
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
@@ -19,7 +19,7 @@ public class LootScreen : ScreenSurface
     
     private Point _tilePosition;
 
-    public LootScreen(GameState gameState) : base(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2)
+    public LootScreen(GameState gameState) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _gameState = gameState;
         UseMouse = false;
@@ -32,8 +32,7 @@ public class LootScreen : ScreenSurface
             new ValueColumn(10)
         };
 
-        _itemListScreen = new ItemListScreen(RootScreen.ScreenSize.X - 62, 41, listColumns);
-        MarginContainer itemListContainer = new MarginContainer("LOOT", _itemListScreen);
+        _itemListScreen = new ItemListScreen("LOOT", RootScreen.ScreenSize.X - 62, 41, listColumns);
 
         List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
         {
@@ -51,12 +50,12 @@ public class LootScreen : ScreenSurface
         };
 
         _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters);
-        _itemDetailsScreen.Position = new Point(itemListContainer.Width, 0);
+        _itemDetailsScreen.Position = new Point(_itemListScreen.Width + 1, 0);
 
         _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
 
-        Children.Add(_itemDetailsScreen);
-        Children.Add(itemListContainer);
+        ContainedScreen.Children.Add(_itemDetailsScreen);
+        ContainedScreen.Children.Add(_itemListScreen);
     }
 
     public void SetTilePosition(Point position)
@@ -102,7 +101,6 @@ public class LootScreen : ScreenSurface
                 Close();
                 return true;
             }
-
         }
 
         return false;

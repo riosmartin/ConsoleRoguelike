@@ -22,9 +22,9 @@ public class DropItemsAction : CharacterAction
         {
             performer.RemoveItem(item);
             gameState.CurrentMap.AddItem(item, performerPosition, eventBag);
-            eventBag.AddEvent(new CharacterDroppedItemEvent(performer, item, performerPosition));
         }
-        
+
+        eventBag.AddEvent(new CharacterDroppedItemsEvent(performer, Items, performerPosition));
     }
 
     public ActionResult Validate(Character performer, GameState gameState)

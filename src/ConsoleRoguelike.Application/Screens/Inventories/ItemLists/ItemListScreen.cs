@@ -7,7 +7,7 @@ using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 
-public class ItemListScreen : ScreenSurface
+public class ItemListScreen : MarginContainer
 {
     public delegate void RowsNotification(List<ItemStack> selectedItemStacks);
     public event RowsNotification OnSelectedRowsUpdated;
@@ -26,7 +26,7 @@ public class ItemListScreen : ScreenSurface
     private int TopVisibleRow = 0;
 
 
-    public ItemListScreen(int width, int height, List<ItemListColumn> columns, ItemListFooter footer = null) : base(width, height)
+    public ItemListScreen(string title, int width, int height, List<ItemListColumn> columns, ItemListFooter footer = null) : base(title, new ScreenSurface(width, height))
     {
         if (columns.Sum(x => x.Width) + columns.Count > Width)
             throw new ArgumentException("Sum of columns' width exceedes ItemListScreen's Width");
@@ -43,17 +43,18 @@ public class ItemListScreen : ScreenSurface
 
         PrintHeader();
 
-        _contents = new Console(Width - 1, Height - 2);
+
+        _contents = new Console(ContainedScreen.Width - 1, ContainedScreen.Height - 2);
         _contents.Position = new(1, 2);
         _contents.UseMouse = true;
 
-        _selectorSurface = new Console(1, Height - 2);
+        _selectorSurface = new Console(1, ContainedScreen.Height - 2);
         _selectorSurface.Position = new(0, 2);
         _selectorSurface.UseMouse = true;
 
-        Children.Add(_header);
-        Children.Add(_contents);
-        Children.Add(_selectorSurface);
+        ContainedScreen.Children.Add(_header);
+        ContainedScreen.Children.Add(_contents);
+        ContainedScreen.Children.Add(_selectorSurface);
 
         _contents.MouseMove += OnContentsMouseMoved;
         _selectorSurface.MouseMove += OnSelectorMouseMoved;

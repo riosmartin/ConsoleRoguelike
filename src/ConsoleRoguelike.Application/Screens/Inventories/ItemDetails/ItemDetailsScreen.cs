@@ -12,7 +12,7 @@ public class ItemDetailsScreen : MarginContainer
 
     private int _currentRow;
 
-    public ItemDetailsScreen(List<SingleItemDetailsWriter> singleItemWriters, List<MultipleItemDetailsWriter> multipleItemWriters) : base("DETAILS", new ScreenSurface(50, 41))
+    public ItemDetailsScreen(List<SingleItemDetailsWriter> singleItemWriters, List<MultipleItemDetailsWriter> multipleItemWriters) : base("DETAILS", new ScreenSurface(49, 41))
     {
         _singleItemWriters = singleItemWriters;
         _multipleItemWriters = multipleItemWriters;

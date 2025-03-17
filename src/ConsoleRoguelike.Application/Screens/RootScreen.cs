@@ -17,10 +17,9 @@ public class RootScreen : ScreenObject
     public MainScreen MainScreen { get; private set; }
     public InventoryScreen InventoryScreen { get; private set; }
     public LootScreen LootScreen { get; private set; }
-    public MarginContainer InventoryContainer { get; private set; }
-    public ScreenSurface ActiveScreen { get; private set; }
-    
+    public TopLevelScreen ActiveScreen { get; private set; }
 
+    private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
     public RootScreen(GameState gameState)
     {
         UseMouse = true;
@@ -34,23 +33,36 @@ public class RootScreen : ScreenObject
         Engine.OnInvalidActionResult += MainScreen.PresentInvalidActionResult;
 
         InventoryScreen = new InventoryScreen(GameState);
-        InventoryContainer = new MarginContainer("", InventoryScreen);
-        InventoryContainer.Position = new Point(0, 0);
-        InventoryContainer.IsVisible = false;
+        InventoryScreen.Position = new Point(0, 0);
+        InventoryScreen.IsVisible = false;
         InventoryScreen.OnCloseSignal += OnInventoryClosing;
 
-        /*
-        LootScreen = new LootScreen(GameState);
-        LootContainer = new MarginContainer("", LootScreen);
-        InventoryContainer.Position = new Point(0, 0);
-        InventoryContainer.IsVisible = false;
-        InventoryScreen.OnCloseSignal += OnInventoryClosing;*/
-
         
-        Children.Add(InventoryContainer);
-        Children.Add(MainScreen);
+        LootScreen = new LootScreen(GameState);
+        LootScreen.Position = new Point(0, 0);
+        LootScreen.IsVisible = false;
+        LootScreen.OnCloseSignal += OnInventoryClosing;
+
+
+        Screens.Add(LootScreen);
+        Screens.Add(InventoryScreen);
+        Screens.Add(MainScreen);
+
+        foreach(ScreenSurface screen in Screens)
+        {
+            Children.Add(screen);
+        }
 
         OpenMainScreen();
+    }
+
+    private void CloseAllScreens()
+    {
+        foreach (ScreenSurface screen in Screens)
+        {
+            screen.IsVisible = false;
+            screen.IsFocused = false;
+        }
     }
 
     private void OnInventoryClosing()
@@ -58,28 +70,29 @@ public class RootScreen : ScreenObject
         OpenMainScreen();
     }
  
+    public void SetActiveScreen(TopLevelScreen screen)
+    {
+        CloseAllScreens();
+        screen.IsVisible = true;
+        screen.IsFocused = true;
+        ActiveScreen = screen;
+    }
+
     public void OpenMainScreen()
     {
-        InventoryContainer.IsVisible = false;
-        MainScreen.IsFocused = true;
-        MainScreen.IsVisible = true;
-        ActiveScreen = MainScreen;
+        SetActiveScreen(MainScreen);
     }
 
     public void OpenInventory()
     {
         InventoryScreen.SetOwner(GameState.Hero);
-        InventoryContainer.IsVisible = true;
-        InventoryScreen.IsFocused = true;
-        MainScreen.IsVisible = false;
-        ActiveScreen = InventoryScreen;
+        SetActiveScreen(InventoryScreen);
     }
 
     public void OpenLootScreen(Point tilePosition)
     {
-        InventoryContainer.IsVisible = false;
-        MainScreen.IsVisible = false;
-        ActiveScreen = LootScreen;
+        LootScreen.SetTilePosition(tilePosition);
+        SetActiveScreen(LootScreen);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

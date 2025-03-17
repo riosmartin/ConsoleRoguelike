@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Screens.Main;
+﻿using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
@@ -13,7 +14,7 @@ public class PickUpItemsCommand : Command
         
     }
 
-    public void Execute(GameState gameState, MainScreen mainScreen)
+    public void Execute(GameState gameState, RootScreen rootScreen)
     {
         Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(gameState.Hero);
         ItemContainer itemContainer = gameState.CurrentMap.GetItemContainerAt(performerPosition);
@@ -23,11 +24,11 @@ public class PickUpItemsCommand : Command
 
         if (itemContainer.Items.Count == 1)
         {
-            gameState.Hero.SetNextAction(new LootItemsFromTileAction(itemContainer.Items, performerPosition));
+            gameState.Hero.SetNextAction(new LootItemsFromTileAction(new List<Item>(itemContainer.Items), performerPosition));
             return;
         } else if (itemContainer.Items.Count > 1)
         {
-            mainScreen.Open
+            rootScreen.OpenLootScreen(performerPosition);
         }
     }
 
