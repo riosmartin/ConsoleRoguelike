@@ -1,5 +1,5 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
-using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
@@ -20,13 +20,13 @@ public class DefaultItemNameColumn : ItemListColumn
         return _parser.Parse(StringAlignment.Center("Item", Width));
     }
 
-    public ColoredString GetItemRowContent(ItemItemContainerRow itemRow)
+    public ColoredString GetItemContent(Item item, bool shortVersion)
     {
-        return new ColoredString();
+        return _parser.Parse($"{StringAlignment.Left($"{item.GetType().Name}", Width - (shortVersion ? 2 : 0))}");
     }
 
-    public ColoredString GetStackRowContent(ItemStackItemContainerRow stackRow)
+    public ColoredString GetStackContent(ItemStack itemStack)
     {
-        return new ColoredString();
+        return _parser.Parse($"{StringAlignment.Left($"{itemStack.Count()} {itemStack.Name}{(itemStack.Count() > 1 ? "s" : "")}", Width)}");
     }
 }

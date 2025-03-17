@@ -27,7 +27,7 @@ public class InventoryScreen : ScreenSurface
 
         List<ItemListColumn> listColumns = new List<ItemListColumn>()
         {
-            new DefaultItemNameColumn(76),
+            new InventoryItemNameColumn(75, gameState.Hero),
             new WeightColumn(10),
             new ConditionColumn(10)
         };

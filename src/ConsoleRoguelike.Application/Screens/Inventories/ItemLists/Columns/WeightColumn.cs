@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
 using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
@@ -20,13 +21,13 @@ public class WeightColumn : ItemListColumn
         return _parser.Parse(StringAlignment.Center("Weight", Width));
     }
 
-    public ColoredString GetItemRowContent(ItemItemContainerRow itemRow)
+    public ColoredString GetItemContent(Item item, bool shortVersion)
     {
-        return new ColoredString();
+        return _parser.Parse($"{StringAlignment.Center(item.Weight + "kg", Width)}");
     }
 
-    public ColoredString GetStackRowContent(ItemStackItemContainerRow stackRow)
+    public ColoredString GetStackContent(ItemStack itemStack)
     {
-        return new ColoredString();
+        return _parser.Parse($"{StringAlignment.Center(itemStack.Weight + "kg", Width)}");
     }
 }

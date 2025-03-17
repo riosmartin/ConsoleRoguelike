@@ -36,7 +36,7 @@ public class ItemListScreen : ScreenSurface
 
     public ItemListScreen(int width, int height, List<ItemListColumn> columns) : base(width, height)
     {
-        if (columns.Sum(x => x.Width) + columns.Count - 1> Width)
+        if (columns.Sum(x => x.Width) + columns.Count > Width)
             throw new ArgumentException("Sum of columns' width exceedes ItemListScreen's Width");
 
         _rows = new List<ItemContainerRow>();
@@ -150,7 +150,9 @@ public class ItemListScreen : ScreenSurface
 
     private void PrintHeader()
     {
-        int x = 0;
+        int x = 1;
+        _header.Print(0, 1, $"{(char)196}");
+
         for (int i = 0; i < _columns.Count; i++)
         {
             ItemListColumn column = _columns[i];
@@ -164,20 +166,6 @@ public class ItemListScreen : ScreenSurface
 
             x += column.Width + 1;
         }
-
-        /*
-        _header.Print(0, 0, StringAlignment.Center("Item", _nameLength));
-        _header.Print(_nameLength, 0, $"{(char)179}");
-        _header.Print(_nameLength + 1, 0, StringAlignment.Center("Weight", _weightLength));
-        _header.Print(_nameLength + 1 + _weightLength, 0, $"{(char)179}");
-        _header.Print(_nameLength + 2 + _weightLength, 0, StringAlignment.Center("Cond.", _conditionLength));
-
-        _header.Print(0, 1, $"{(char)196}");
-        _header.Print(1, 1, new string((char)196, _nameLength - 1));
-        _header.Print(_nameLength, 1, $"{(char)197}");
-        _header.Print(_nameLength + 1, 1, new string((char)196, _weightLength));
-        _header.Print(_nameLength + 1 + _weightLength, 1, $"{(char)197}");
-        _header.Print(_nameLength + 2 + _weightLength, 1, new string((char)196, _conditionLength));*/
     }
 
     private void OnContentsMouseClicked(object sender, MouseScreenObjectState state)
@@ -407,7 +395,7 @@ public class ItemListScreen : ScreenSurface
             {
                 int nextRowIndex = i + TopVisibleRow + 1;
                 string prefix = nextRowIndex >= _rows.Count || _rows[nextRowIndex] is ItemStackItemContainerRow ? $"{(char)192} " : $"{(char)195} ";
-                PrintItemRow(itemRow, i, prefix);
+                PrintItemString(itemRow.Item, i + TopVisibleRow, prefix);
             }
 
             if (row.IsSelected)
@@ -440,11 +428,11 @@ public class ItemListScreen : ScreenSurface
     {
         if (row.Count() == 1)
         {
-            _contents.Print(0, y, CreateItemString(row.ItemStack.First()));
+            PrintItemString(row.ItemStack.First(), y);
         }
         else
         {
-            _contents.Print(0, y, CreateItemStackString(row.ItemStack));
+            PrintItemStack(row.ItemStack, y);
             if (row.IsExpanded)
                 _selectorSurface.Print(0, y, "-");
             else
@@ -452,45 +440,50 @@ public class ItemListScreen : ScreenSurface
         }
     }
 
-    private void PrintItemRow(ItemItemContainerRow row, int y, string prefix)
+    private void PrintItemStack(ItemStack itemStack, int y)
     {
-        _contents.Print(0, y, CreateItemString(row.Item, prefix));
+        int x = 0;
+
+        for (int i = 0; i < _columns.Count; i++)
+        {
+            ItemListColumn column = _columns[i];    
+            _contents.Print(x, y, column.GetStackContent(itemStack));
+
+            if (i < _columns.Count - 1)
+            {
+                _contents.Print(x + column.Width, y, $"{(char)179}");
+            }
+
+            x += column.Width + 1;
+        }
     }
 
-    private ColoredString CreateItemStackString(ItemStack itemStack)
+    private void PrintItemString(Item item, int y, string prefix = "")
     {
-        string conditionValue = $"{itemStack.AverageCondition}/{itemStack.MaxCondition}";
-        string nameString = $"{StringAlignment.Left($"{itemStack.Count()} {itemStack.Name}{(itemStack.Count() > 1 ? "s" : "")}", _nameLength - 1)}{(char)179}";
-        string weightString = $"{StringAlignment.Center(itemStack.Weight + "kg", _weightLength)}{(char)179}";
-        string conditionString = $"[c:r f:{ColorFromCondition(itemStack.AverageCondition)}]{StringAlignment.Center(conditionValue, _conditionLength)}[c:u]";
+        int x = 0;
 
-        IParser parser = new Default();
-        return parser.Parse($"{nameString}{weightString}{conditionString}");
+        if (prefix != "")
+        {
+            _contents.Print(0, y, prefix);
+            x+=2;
+        }
+
+        for (int i = 0; i < _columns.Count; i++)
+        {
+            ItemListColumn column = _columns[i];
+            int colWidth = column.Width - (i == 0 && prefix != "" ? 2 : 0);
+
+            _contents.Print(x, y, column.GetItemContent(item, i == 0 && prefix != ""));
+            
+            if (i < _columns.Count - 1)
+            {
+                _contents.Print(x + colWidth, y, $"{(char)179}");
+            }
+
+            x += colWidth + 1;
+
+        }
     }
 
-    private ColoredString CreateItemString(Item item, string prefix = "")
-    {
-        string conditionValue = $"{item.Condition.CurrentValue}/{item.Condition.MaxValue}";
-        string equippedString = $"{(item is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E) " : "")}";
-        string nameString = $"{StringAlignment.Left($"{prefix}{equippedString}{item.GetType().Name}", _nameLength - 1)}{(char)179}";
-        string weightString = $"{StringAlignment.Center(item.Weight + "kg", _weightLength)}{(char)179}";
-        string conditionString = $"[c:r f:{ColorFromCondition(item.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, _conditionLength)}[c:u]";
-
-        IParser parser = new Default();
-        return parser.Parse($"{nameString}{weightString}{conditionString}");
-    }
-
-    private static string ColorFromCondition(int conditionPercentage)
-    {
-        if (conditionPercentage > 75)
-            return "ansigreen";
-
-        if (conditionPercentage > 50)
-            return "ansiyellowbright";
-
-        if (conditionPercentage > 25)
-            return "ansiyellow";
-
-        return "ansired";
-    }
+    
 }
