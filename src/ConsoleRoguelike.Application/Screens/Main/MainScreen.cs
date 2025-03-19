@@ -92,19 +92,19 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
         if (keyboard.IsKeyPressed(Keys.W))
         {
-            command = new MoveCommand(new Point(0, -1));
+            command = new WalkCommand(new Point(0, -1));
         }
         else if (keyboard.IsKeyPressed(Keys.S))
         {
-            command = new MoveCommand(new Point(0, 1));
+            command = new WalkCommand(new Point(0, 1));
         }
         else if (keyboard.IsKeyPressed(Keys.A))
         {
-            command = new MoveCommand(new Point(-1, 0));
+            command = new WalkCommand(new Point(-1, 0));
         }
         else if (keyboard.IsKeyPressed(Keys.D))
         {
-            command = new MoveCommand(new Point(1, 0));
+            command = new WalkCommand(new Point(1, 0));
         }
         else if (keyboard.IsKeyPressed(Keys.Space))
         {

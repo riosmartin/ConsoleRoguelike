@@ -10,13 +10,6 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class LootActionsSingleItemWriter : SingleItemDetailsWriter
 {
-    private readonly Humanoid _owner;
-
-    public LootActionsSingleItemWriter(Humanoid owner)
-    {
-        _owner = owner;
-    }
-
     public void Write(Item item, ref int row, ControlHost controls)
     {
         int currentRow = 0;

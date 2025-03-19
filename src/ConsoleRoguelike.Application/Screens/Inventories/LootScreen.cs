@@ -40,7 +40,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
-            new LootActionsSingleItemWriter(gameState.Hero)
+            new LootActionsSingleItemWriter()
         };
 
         List<MultipleItemDetailsWriter> multipleItemDetailsWriters = new List<MultipleItemDetailsWriter>()

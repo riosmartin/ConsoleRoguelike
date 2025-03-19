@@ -116,12 +116,15 @@ public class TileMap
 
     public void AddItem(Item item, Point position, EventBag eventBag)
     {
+        TileInhabitant inhabitant = GetInhabitantAt(position);
+        if (inhabitant is not null && !inhabitant.AllowsItemBeneath)
+            throw new Exception("Can't add items beneath an inhabitant that does not allow items beneath");
+
         if (!ItemContainers.ContainsKey(position))
         {
             ItemContainers.Add(position, new ItemContainer());
             eventBag.AddEvent(new ItemContainerAddedToMapEvent(this, position, ItemContainers[position]));
         }
-            
 
         ItemContainers[position].AddItem(item);
     }

@@ -23,13 +23,23 @@ public class ConditionColumn : ItemListColumn
 
     public ColoredString GetItemContent(Item item, bool shortVersion)
     {
+        if (item.Condition.MaxValue == 0)
+        {
+            return _parser.Parse($"{StringAlignment.Center("N/A", Width)}");
+        }
+
         string conditionValue = $"{item.Condition.CurrentValue}/{item.Condition.MaxValue}";
         return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(item.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 
     public ColoredString GetStackContent(ItemStack itemStack)
     {
-        string conditionValue = $"{itemStack.AverageCondition}/{itemStack.MaxCondition}";
-        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(itemStack.AverageCondition)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
+        if (itemStack.AverageMaxCondition == 0)
+        {
+            return _parser.Parse($"{StringAlignment.Center("N/A", Width)}");
+        }
+
+        string conditionValue = $"{itemStack.AverageCurrentCondition}/{itemStack.AverageMaxCondition}";
+        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(itemStack.AverageCurrentCondition)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 }

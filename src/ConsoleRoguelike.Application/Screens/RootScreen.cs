@@ -3,6 +3,7 @@ using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Engine;
+using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens;
@@ -17,6 +18,7 @@ public class RootScreen : ScreenObject
     public MainScreen MainScreen { get; private set; }
     public InventoryScreen InventoryScreen { get; private set; }
     public LootScreen LootScreen { get; private set; }
+    public TradeScreen TradeScreen { get; private set; }
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
@@ -41,12 +43,19 @@ public class RootScreen : ScreenObject
         LootScreen = new LootScreen(GameState);
         LootScreen.Position = new Point(0, 0);
         LootScreen.IsVisible = false;
-        LootScreen.OnCloseSignal += OnInventoryClosing;
+        LootScreen.OnCloseSignal += OnLootScreenClosing;
+
+        TradeScreen = new TradeScreen(GameState);
+        TradeScreen.Position = new Point(0, 0);
+        TradeScreen.IsVisible = false;
+        TradeScreen.OnCloseSignal += OnShopScreenClosing;
 
 
-        Screens.Add(LootScreen);
-        Screens.Add(InventoryScreen);
         Screens.Add(MainScreen);
+        Screens.Add(InventoryScreen);
+        Screens.Add(LootScreen);
+        Screens.Add(TradeScreen);
+
 
         foreach(ScreenSurface screen in Screens)
         {
@@ -69,7 +78,17 @@ public class RootScreen : ScreenObject
     {
         OpenMainScreen();
     }
- 
+
+    private void OnLootScreenClosing()
+    {
+        OpenMainScreen();
+    }
+
+    private void OnShopScreenClosing()
+    {
+        OpenMainScreen();
+    }
+
     public void SetActiveScreen(TopLevelScreen screen)
     {
         CloseAllScreens();
@@ -93,6 +112,12 @@ public class RootScreen : ScreenObject
     {
         LootScreen.SetTilePosition(tilePosition);
         SetActiveScreen(LootScreen);
+    }
+
+    public void OpenTradeScreen(TradeStand tradeStand)
+    {
+        TradeScreen.SetTradeStand(tradeStand);
+        SetActiveScreen(TradeScreen);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

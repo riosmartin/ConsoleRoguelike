@@ -59,8 +59,20 @@ public abstract class BaseCharacter : Character
 
     }
 
+    public void AlterGold(int delta, EventBag eventBag)
+    {
+        Gold += delta;
+        eventBag.AddEvent(new CharacterGoldChangedEvent(this, delta));
+    }
+
     public void AddItem(Item item)
     {
+        if (item is GoldPouch goldPouch)
+        {
+            Gold += goldPouch.Value;
+            return;
+        }
+
         Inventory.AddItem(item);
     }
 
@@ -163,8 +175,7 @@ public abstract class BaseCharacter : Character
     public void StartTurn(GameState gameState, EventBag eventBag)
     {
         //Trigger start of turn buffs & effects
-        _resources[CharacterResource.Sp].AlterCurrentValue(_resources[CharacterResource.Sp].MaxValue);
-        eventBag.AddEvent(new CharacterSpChangedEvent(this, _resources[CharacterResource.Sp].MaxValue, _resources[CharacterResource.Sp].CurrentValue));
+        AlterResourceCurrentValue(CharacterResource.Sp, _resources[CharacterResource.Sp].MaxValue, eventBag);
         TurnState = TurnState.PlayingTurn;
     }
 
