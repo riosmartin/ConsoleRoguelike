@@ -17,6 +17,7 @@ public interface Character : Entity, TileInhabitant
     //Create derived stats enum
 
     public void AlterGold(int delta, EventBag eventBag);
+    public bool HasItem(Item item);
     public void AddItem(Item item);
     public void RemoveItem(Item item);
     public int GetResourceCurrentValue(CharacterResource resource);

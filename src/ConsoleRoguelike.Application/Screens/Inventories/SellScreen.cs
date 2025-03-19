@@ -10,34 +10,37 @@ using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
-public class TradeScreen : MarginContainer, TopLevelScreen
+public class SellScreen : MarginContainer, TopLevelScreen
 {
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
-
+    private readonly RootScreen _rootScreen;
     private readonly GameState _gameState;
     private readonly ItemListScreen _itemListScreen;
     private readonly ItemDetailsScreen _itemDetailsScreen;
-    private readonly BuyPriceColumn _buyPriceColumn;
-    private readonly BuyPriceSingleItemDetailsWriter _buyPriceSingleItemDetailsWriter;
-    private readonly BuyPriceMultipleItemDetailsWriter _buyPriceMultipleItemDetailsWriter;
-    private readonly TradeBuyActionsSingleItemWriter _tradeBuyActionsSingleItemWriter;
-    private readonly TradeBuyActionsMultipleItemWriter _tradeBuyActionsMultipleItemWriter;
+    private readonly TradeModeScreen _tradeModeScreen;
+    private readonly SellPriceColumn _sellPriceColumn;
+    private readonly SellPriceSingleItemDetailsWriter _sellPriceSingleItemDetailsWriter;
+    private readonly SellPriceMultipleItemDetailsWriter _sellPriceMultipleItemDetailsWriter;
+    private readonly SellActionsSingleItemWriter _sellActionsSingleItemWriter;
+    private readonly SellActionsMultipleItemWriter _sellActionsMultipleItemWriter;
     private readonly TradeFooter _footer;
     private readonly TradingCalculator _tradingCalculator;
     private TradeStand _tradeStand;
-
-    public TradeScreen(GameState gameState) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    
+    public SellScreen(GameState gameState, RootScreen rootScreen) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _gameState = gameState;
-        UseMouse = false;
+        _rootScreen = rootScreen;
+        UseMouse = true;
+        ContainedScreen.UseMouse = true;
         _tradingCalculator = new TradingCalculator();
-
-        _buyPriceColumn = new BuyPriceColumn(10, gameState.Hero);
-        _buyPriceSingleItemDetailsWriter = new BuyPriceSingleItemDetailsWriter(gameState.Hero);
-        _buyPriceMultipleItemDetailsWriter = new BuyPriceMultipleItemDetailsWriter(gameState.Hero);
-        _tradeBuyActionsSingleItemWriter = new TradeBuyActionsSingleItemWriter(gameState.Hero);
-        _tradeBuyActionsMultipleItemWriter = new TradeBuyActionsMultipleItemWriter(gameState.Hero);
+        
+        _sellPriceColumn = new SellPriceColumn(10, gameState.Hero);
+        _sellPriceSingleItemDetailsWriter = new SellPriceSingleItemDetailsWriter(gameState.Hero);
+        _sellPriceMultipleItemDetailsWriter = new SellPriceMultipleItemDetailsWriter(gameState.Hero);
+        _sellActionsSingleItemWriter = new SellActionsSingleItemWriter(gameState.Hero);
+        _sellActionsMultipleItemWriter = new SellActionsMultipleItemWriter(gameState.Hero);
         _footer = new TradeFooter(gameState.Hero);
 
         List<ItemListColumn> listColumns = new List<ItemListColumn>()
@@ -46,49 +49,58 @@ public class TradeScreen : MarginContainer, TopLevelScreen
             new WeightColumn(10),
             new ConditionColumn(10),
             new ValueColumn(10),
-            _buyPriceColumn
+            _sellPriceColumn
         };
 
-        _itemListScreen = new ItemListScreen("BUY", RootScreen.ScreenSize.X - 62, 41, listColumns, _footer);
-
+        _itemListScreen = new ItemListScreen("SELL", RootScreen.ScreenSize.X - 62, 41, listColumns, _footer);
         List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
         {
             new CommonItemPropertiesWriter(),
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
-            _buyPriceSingleItemDetailsWriter,
-            _tradeBuyActionsSingleItemWriter
+            _sellPriceSingleItemDetailsWriter,
+            _sellActionsSingleItemWriter
         };
 
         List<MultipleItemDetailsWriter> multipleItemDetailsWriters = new List<MultipleItemDetailsWriter>()
         {
             new DefaultMultipleItemWriter(),
-            _buyPriceMultipleItemDetailsWriter,
-            _tradeBuyActionsMultipleItemWriter
+            _sellPriceMultipleItemDetailsWriter,
+            _sellActionsMultipleItemWriter
         };
 
-        _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters);
+        _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters, 49, 36);
         _itemDetailsScreen.Position = new Point(_itemListScreen.Width + 1, 0);
+
+        _tradeModeScreen = new TradeModeScreen(false);
+        _tradeModeScreen.OnSwitchSignal += OnSwitchTradeModeButtonClicked;
+        _tradeModeScreen.Position = (_itemDetailsScreen.Position.X, _itemDetailsScreen.Height);
 
         _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
 
         ContainedScreen.Children.Add(_itemDetailsScreen);
         ContainedScreen.Children.Add(_itemListScreen);
+        ContainedScreen.Children.Add(_tradeModeScreen);
+    }
+
+    private void OnSwitchTradeModeButtonClicked()
+    {
+        _rootScreen.OpenBuyScreen(_tradeStand);
     }
 
     public void SetTradeStand(TradeStand tradeStand)
     {
         _tradeStand = tradeStand;
 
-        _buyPriceColumn.SetSeller(tradeStand.Owner);
-        _buyPriceSingleItemDetailsWriter.SetSeller(tradeStand.Owner);
-        _buyPriceMultipleItemDetailsWriter.SetSeller(tradeStand.Owner);
-        _tradeBuyActionsSingleItemWriter.SetSeller(tradeStand.Owner);
-        _tradeBuyActionsMultipleItemWriter.SetSeller(tradeStand.Owner);
+        _sellPriceColumn.SetBuyer(tradeStand.Owner);
+        _sellPriceSingleItemDetailsWriter.SetBuyer(tradeStand.Owner);
+        _sellPriceMultipleItemDetailsWriter.SetBuyer(tradeStand.Owner);
+        _sellActionsSingleItemWriter.SetBuyer(tradeStand.Owner);
+        _sellActionsMultipleItemWriter.SetBuyer(tradeStand.Owner);
         _footer.SetSeller(tradeStand.Owner);
 
-        _itemListScreen.SetItems(tradeStand.GetWares());
+        _itemListScreen.SetItems(_gameState.Hero.Inventory.Items);
     }
 
     public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)
@@ -103,7 +115,7 @@ public class TradeScreen : MarginContainer, TopLevelScreen
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.I))
+        if (keyboard.IsKeyPressed(Keys.Escape))
         {
             Close();
             return true;
@@ -118,19 +130,23 @@ public class TradeScreen : MarginContainer, TopLevelScreen
             _itemListScreen.SelectNextItem();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.B)) //Grab
+        else if (keyboard.IsKeyPressed(Keys.B))
         {
             List<Item> selectedItems = _itemListScreen.GetSelectedItems();
 
-            if (selectedItems.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _gameState.Hero, _tradeStand.Owner)) > _gameState.Hero.Gold)
+            if (selectedItems.Sum(x => _tradingCalculator.CalculateSellPrice(x, _tradeStand.Owner, _gameState.Hero)) > _tradeStand.Owner.Gold)
                 return true;
 
             if (selectedItems.Count > 0)
             {
-                _gameState.Hero.SetNextAction(new BuyItemsAction(selectedItems, _tradeStand));
+                _gameState.Hero.SetNextAction(new SellItemsAction(selectedItems, _tradeStand));
                 Close();
                 return true;
             }
+        } 
+        else if (keyboard.IsKeyPressed(Keys.Q))
+        {
+            _rootScreen.OpenBuyScreen(_tradeStand);
         }
 
         return false;

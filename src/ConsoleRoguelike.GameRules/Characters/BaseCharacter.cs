@@ -65,6 +65,11 @@ public abstract class BaseCharacter : Character
         eventBag.AddEvent(new CharacterGoldChangedEvent(this, delta));
     }
 
+    public bool HasItem(Item item)
+    {
+        return Inventory.Contains(item);
+    }
+
     public void AddItem(Item item)
     {
         if (item is GoldPouch goldPouch)

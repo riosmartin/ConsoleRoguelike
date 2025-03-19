@@ -9,6 +9,7 @@ using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.Shared;
+using ConsoleRoguelike.GameRules.Events;
 
 Settings.WindowTitle = "SadConsole Game";
 
@@ -39,6 +40,7 @@ IScreenObject CreateStartingScreen(GameHost host)
     wares.AddItem(new LongSword());
 
     Hero hero = new Hero(10, 2);
+    //hero.AlterSkill(CharacterSkill.Persuasion, 100, new EventBag());
     ShortSword sword1 = new ShortSword(100);
     sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
     sword1.AddMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));
@@ -78,7 +80,7 @@ IScreenObject CreateStartingScreen(GameHost host)
     tileMap.AddInhabitant(new Bandit("Vladimir"), GetRandomEmptyPosition(tileMap));
     tileMap.AddInhabitant(new Bandit("Rocko"), GetRandomEmptyPosition(tileMap));
     tileMap.AddInhabitant(new Bandit("Malakian"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new ShopTradeStand(wares, new ResourceI(10, 10), new Citizen("TRADER")), new Point(25, 30));
+    tileMap.AddInhabitant(new ShopTradeStand(wares, new ResourceI(10, 10), new Citizen("TRADER")), new Point(29, 30));
     tileMap.AddInhabitant(hero, new Point(30, 30));
 
     GameState gameState = new GameState(tileMap, hero);

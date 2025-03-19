@@ -24,7 +24,7 @@ public class WalkCommand : Command
         {
             if (tileInhabitant is TradeStand tradeStand)
             {
-                rootScreen.OpenTradeScreen(tradeStand);
+                rootScreen.OpenBuyScreen(tradeStand);
             } else if (tileInhabitant is Attackable)
             {
                 gameState.Hero.SetNextAction(new MeleeAttackAction(targetPosition));

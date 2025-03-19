@@ -8,34 +8,35 @@ using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
-public class TradeBuyActionsMultipleItemWriter : MultipleItemDetailsWriter
+public class SellActionsMultipleItemWriter : MultipleItemDetailsWriter
 {
-    private readonly Character _buyer;
-    private Character _seller;
+    private readonly Character _seller;
+    private Character _buyer;
     private readonly TradingCalculator _tradingCalculator;
 
-    public TradeBuyActionsMultipleItemWriter(Character buyer)
+    public SellActionsMultipleItemWriter(Character seller)
     {
-        _buyer = buyer;
+        _seller = seller;
         _tradingCalculator = new TradingCalculator();
     }
 
-    public void SetSeller(Character seller)
+    public void SetBuyer(Character buyer)
     {
-        _seller = seller;
+        _buyer = buyer;
     }
+
 
     public void Write(List<ItemStack> itemStacks, ref int row, ControlHost controls)
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();
 
-        int totalBuyPrice = itemStacks.Sum(itemStack => itemStack.Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _buyer, _seller)));
+        int totalBuyPrice = itemStacks.Sum(itemStack => itemStack.Items.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _seller)));
 
         if (_buyer.Gold < totalBuyPrice)
-            actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[B] Buy all (Not enough gold) ", new Point(1, currentRow++), Color.AnsiRedBright, null));
+            actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[B] Sell all (Trader lacks enough gold) ", new Point(1, currentRow++), Color.AnsiRedBright, null));
         else
-            actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[B] Buy all", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
+            actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[B] Sell all", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
 
         Panel panel = ItemDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
 

@@ -76,7 +76,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.I))
+        if (keyboard.IsKeyPressed(Keys.Escape))
         {
             Close();
             return true;

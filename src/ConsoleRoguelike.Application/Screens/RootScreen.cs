@@ -18,7 +18,9 @@ public class RootScreen : ScreenObject
     public MainScreen MainScreen { get; private set; }
     public InventoryScreen InventoryScreen { get; private set; }
     public LootScreen LootScreen { get; private set; }
-    public TradeScreen TradeScreen { get; private set; }
+    public BuyScreen BuyScreen { get; private set; }
+    public SellScreen SellScreen { get; private set; }
+    
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
@@ -45,19 +47,24 @@ public class RootScreen : ScreenObject
         LootScreen.IsVisible = false;
         LootScreen.OnCloseSignal += OnLootScreenClosing;
 
-        TradeScreen = new TradeScreen(GameState);
-        TradeScreen.Position = new Point(0, 0);
-        TradeScreen.IsVisible = false;
-        TradeScreen.OnCloseSignal += OnShopScreenClosing;
+        BuyScreen = new BuyScreen(GameState, this);
+        BuyScreen.Position = new Point(0, 0);
+        BuyScreen.IsVisible = false;
+        BuyScreen.OnCloseSignal += OnShopScreenClosing;
 
+        SellScreen = new SellScreen(GameState, this);
+        SellScreen.Position = new Point(0, 0);
+        SellScreen.IsVisible = false;
+        SellScreen.OnCloseSignal += OnShopScreenClosing;
 
         Screens.Add(MainScreen);
         Screens.Add(InventoryScreen);
         Screens.Add(LootScreen);
-        Screens.Add(TradeScreen);
+        Screens.Add(BuyScreen);
+        Screens.Add(SellScreen);
 
 
-        foreach(ScreenSurface screen in Screens)
+        foreach (ScreenSurface screen in Screens)
         {
             Children.Add(screen);
         }
@@ -114,10 +121,16 @@ public class RootScreen : ScreenObject
         SetActiveScreen(LootScreen);
     }
 
-    public void OpenTradeScreen(TradeStand tradeStand)
+    public void OpenBuyScreen(TradeStand tradeStand)
     {
-        TradeScreen.SetTradeStand(tradeStand);
-        SetActiveScreen(TradeScreen);
+        BuyScreen.SetTradeStand(tradeStand);
+        SetActiveScreen(BuyScreen);
+    }
+
+    public void OpenSellScreen(TradeStand tradeStand)
+    {
+        SellScreen.SetTradeStand(tradeStand);
+        SetActiveScreen(SellScreen);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)
