@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.1.303" />
+    <PackageReference Include="RandomNameGeneratorLibrary" Version="1.2.2" />
     <PackageReference Include="SadConsole" Version="10.5.0" />
     <PackageReference Include="SadConsole.Host.MonoGame" Version="10.5.0" />
   </ItemGroup>

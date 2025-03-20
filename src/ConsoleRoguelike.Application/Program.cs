@@ -10,6 +10,7 @@ using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.GameRules.Events;
+using RandomNameGeneratorLibrary;
 
 Settings.WindowTitle = "SadConsole Game";
 
@@ -62,29 +63,46 @@ IScreenObject CreateStartingScreen(GameHost host)
     hero.AddItem(new PlateArmor());
     hero.AddItem(new LongSword(50));
     hero.AddItem(new LongSword(75));
+    Random rnd = new Random();
+    for (int i = 0; i < rnd.Next(10, 20); i++)
+    {
+        CreateAndSpawnCitizen(tileMap);
+    }
 
-    tileMap.AddInhabitant(new Citizen("Karl"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Robert"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Julius"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Bombo"), GetRandomEmptyPosition(tileMap)); 
-    tileMap.AddInhabitant(new Citizen("Rickard"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Stark"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Volvo"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Karl"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Robert"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Julius"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Bombo"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Rickard"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Stark"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Citizen("Volvo"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Bandit("Vladimir"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Bandit("Rocko"), GetRandomEmptyPosition(tileMap));
-    tileMap.AddInhabitant(new Bandit("Malakian"), GetRandomEmptyPosition(tileMap));
+    for (int i = 0; i < rnd.Next(2, 4); i++)
+    {
+        CreateAndSpawnBandit(tileMap);
+    }
+
     tileMap.AddInhabitant(new ShopTradeStand(wares, new ResourceI(10, 10), new Citizen("TRADER")), new Point(29, 30));
     tileMap.AddInhabitant(hero, new Point(30, 30));
 
     World world = new World(tileMap, hero);
     return new RootScreen(world);
+}
+
+void CreateAndSpawnCitizen(TileMap tileMap)
+{
+    Random rnd = new Random();
+    IPersonNameGenerator nameGenerator = new PersonNameGenerator();
+    Citizen citizen = new Citizen(nameGenerator.GenerateRandomFirstName());
+    for (int i = 0; i < rnd.Next(3, 8); i++)
+    {
+        citizen.AddItem(new Apple());
+    }
+    tileMap.AddInhabitant(citizen, GetRandomEmptyPosition(tileMap));
+}
+
+void CreateAndSpawnBandit(TileMap tileMap)
+{
+    Random rnd = new Random();
+    IPersonNameGenerator nameGenerator = new PersonNameGenerator();
+    Bandit bandit = new Bandit(nameGenerator.GenerateRandomFirstName());
+    for (int i = 0; i < rnd.Next(3, 8); i++)
+    {
+        bandit.AddItem(new ShortSword());
+    }
+    tileMap.AddInhabitant(bandit, GetRandomEmptyPosition(tileMap));
 }
 
 Point GetRandomEmptyPosition(TileMap tileMap)
