@@ -6,7 +6,7 @@ using ConsoleRoguelike.GameRules.Combat;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public class Bandit : Npc
+public class Bandit : BaseHumanoid
 {
     private static readonly int AggroDistance = 7;
     private List<Point> _currentPath = new List<Point>();

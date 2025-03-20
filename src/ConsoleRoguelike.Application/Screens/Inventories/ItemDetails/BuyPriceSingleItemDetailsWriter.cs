@@ -9,17 +9,17 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class BuyPriceSingleItemDetailsWriter : SingleItemDetailsWriter
 {
-    private readonly Character _buyer;
-    private Character _seller;
+    private readonly Trader _buyer;
+    private Trader _seller;
     private readonly TradingCalculator _tradingCalculator;
 
-    public BuyPriceSingleItemDetailsWriter(Character buyer)
+    public BuyPriceSingleItemDetailsWriter(Trader buyer)
     {
         _buyer = buyer ?? throw new ArgumentNullException(nameof(buyer));
         _tradingCalculator = new TradingCalculator();
     }
 
-    public void SetSeller(Character seller)
+    public void SetSeller(Trader seller)
     {
         _seller = seller;
     }

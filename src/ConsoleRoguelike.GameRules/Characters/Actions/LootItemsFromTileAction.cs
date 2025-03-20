@@ -19,16 +19,20 @@ public class LootItemsFromTileAction : CharacterAction
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
+        Humanoid humanoid = (Humanoid)performer;
         foreach (Item item in Items)
         {
             world.CurrentMap.RemoveItem(item, Position, eventBag);
-            performer.AddItem(item);
+            humanoid.AddItem(item);
         }
         eventBag.AddEvent(new CharacterLootedItemsFromTileEvent(performer, Items));
     }
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (performer is not Humanoid humanoid)
+            return new InvalidPerformerResult(performer);
+
         if (Items.Count == 0)
             return new InvalidActionResult("Tried looting 0 items");
 

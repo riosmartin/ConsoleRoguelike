@@ -17,14 +17,18 @@ public class PickUpItemAction : CharacterAction
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
+        Humanoid humanoid = (Humanoid)performer;
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
-        performer.Inventory.AddItem(Item);
+        humanoid.AddItem(Item);
         world.CurrentMap.RemoveItem(Item, performerPosition, eventBag);
         eventBag.AddEvent(new CharacterPickedUpItemEvent(performer, Item, performerPosition));
     }
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (performer is not Humanoid humanoid)
+            return new InvalidPerformerResult(performer);
+
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         ItemContainer itemContainer = world.CurrentMap.GetItemContainerAt(performerPosition);
         

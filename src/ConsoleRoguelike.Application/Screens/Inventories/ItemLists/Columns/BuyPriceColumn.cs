@@ -10,11 +10,11 @@ public class BuyPriceColumn : ItemListColumn
 {
     private readonly IParser _parser;
     private readonly TradingCalculator _tradingCalculator;
-    private readonly Character _buyer;
-    private Character _seller;
+    private readonly Trader _buyer;
+    private Trader _seller;
     public int Width { get; }
 
-    public BuyPriceColumn(int width, Character buyer)
+    public BuyPriceColumn(int width, Trader buyer)
     {
         Width = width;
         _parser = new Default();
@@ -22,7 +22,7 @@ public class BuyPriceColumn : ItemListColumn
         _buyer = buyer;
     }
 
-    public void SetSeller(Character seller)
+    public void SetSeller(Trader seller)
     {
         _seller = seller;
     }

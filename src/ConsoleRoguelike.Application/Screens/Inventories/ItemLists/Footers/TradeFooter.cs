@@ -1,21 +1,22 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 
 public class TradeFooter : ItemListFooter
 {
-    private readonly Character _buyer;
-    private Character _seller;
-    public TradeFooter(Character buyer)
+    private readonly Hero _hero;
+    private Trader _trader;
+    public TradeFooter(Hero hero)
     {
-        _buyer = buyer ?? throw new ArgumentNullException(nameof(buyer));
+        _hero = hero ?? throw new ArgumentNullException(nameof(hero));
     }
 
-    public void SetSeller(Character seller)
+    public void SetTrader(Trader trader)
     {
-        _seller = seller;
+        _trader = trader;
     }
 
     public void Draw(ScreenSurface contents, List<Item> items)
@@ -29,7 +30,7 @@ public class TradeFooter : ItemListFooter
         float totalWeight = items.Sum(x => x.Weight);
         int itemCount = items.Count;
 
-        string text = $"< Your Gold : [c:r f:AnsiYellowBright]${_buyer.Gold}[c:u] - Trader's Gold : [c:r f:AnsiYellowBright]${_seller.Gold}[c:u] >";
+        string text = $"< Your Gold : [c:r f:AnsiYellowBright]${_hero.Gold}[c:u] - Trader's Gold : [c:r f:AnsiYellowBright]${_trader.Gold}[c:u] >";
 
         IParser parser = new Default();
         return parser.Parse($"{text}");

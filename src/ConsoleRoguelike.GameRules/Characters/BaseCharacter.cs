@@ -14,18 +14,15 @@ public abstract class BaseCharacter : Character
     private readonly Dictionary<CharacterAttribute, int> _attributes;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
-    public int Gold { get; private set; }
     public TurnState TurnState { get; private set; }
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
-
-    public ItemContainer Inventory { get; private set; }
 
     public BaseCharacter(string name, int maxHp, int maxSp)
     {
         Id = Guid.NewGuid();
         Name = name;
-        Gold = 123;
+        
 
         BlocksVision = false;
         AllowsItemBeneath = true;
@@ -54,37 +51,9 @@ public abstract class BaseCharacter : Character
             _skills[skill] = 0;
             _skillsXp[skill] = 0;
         }
-
-        Inventory = new ItemContainer();
-
     }
 
-    public void AlterGold(int delta, EventBag eventBag)
-    {
-        Gold += delta;
-        eventBag.AddEvent(new CharacterGoldChangedEvent(this, delta));
-    }
-
-    public bool HasItem(Item item)
-    {
-        return Inventory.Contains(item);
-    }
-
-    public void AddItem(Item item)
-    {
-        if (item is GoldPouch goldPouch)
-        {
-            Gold += goldPouch.Value;
-            return;
-        }
-
-        Inventory.AddItem(item);
-    }
-
-    public void RemoveItem(Item item)
-    {
-        Inventory.RemoveItem(item);
-    }
+    
 
     public int GetResourceCurrentValue(CharacterResource resource)
     {

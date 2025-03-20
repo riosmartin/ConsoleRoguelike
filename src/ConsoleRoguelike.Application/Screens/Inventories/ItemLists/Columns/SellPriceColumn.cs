@@ -10,19 +10,19 @@ public class SellPriceColumn : ItemListColumn
 {
     private readonly IParser _parser;
     private readonly TradingCalculator _tradingCalculator;
-    private readonly Character _seller;
-    private Character _buyer;
+    private readonly Hero _hero;
+    private Trader _buyer;
     public int Width { get; }
 
-    public SellPriceColumn(int width, Character seller)
+    public SellPriceColumn(int width, Hero hero)
     {
         Width = width;
         _parser = new Default();
         _tradingCalculator = new TradingCalculator();
-        _seller = seller;
+        _hero = hero;
     }
 
-    public void SetBuyer(Character buyer)
+    public void SetBuyer(Trader buyer)
     {
         _buyer = buyer;
     }
@@ -34,12 +34,12 @@ public class SellPriceColumn : ItemListColumn
 
     public ColoredString GetItemContent(Item item, bool shortVersion)
     {
-        return _parser.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${_tradingCalculator.CalculateSellPrice(item, _buyer, _seller)}", Width)}");
+        return _parser.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${_tradingCalculator.CalculateSellPrice(item, _buyer, _hero)}", Width)}");
     }
 
     public ColoredString GetStackContent(ItemStack itemStack)
     {
-        int totalSellPrice = itemStack.Items.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _seller));
+        int totalSellPrice = itemStack.Items.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _hero));
         return _parser.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${totalSellPrice}", Width)}");
     }
 }

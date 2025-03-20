@@ -26,8 +26,9 @@ public class SellScreen : MarginContainer, TopLevelScreen
     private readonly SellActionsMultipleItemWriter _sellActionsMultipleItemWriter;
     private readonly TradeFooter _footer;
     private readonly TradingCalculator _tradingCalculator;
-    private TradeStand _tradeStand;
-    
+    private Trader _buyer;
+
+
     public SellScreen(World world, RootScreen rootScreen) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
@@ -86,21 +87,21 @@ public class SellScreen : MarginContainer, TopLevelScreen
 
     private void OnSwitchTradeModeButtonClicked()
     {
-        _rootScreen.OpenBuyScreen(_tradeStand);
+        _rootScreen.OpenBuyScreen(_buyer);
     }
 
-    public void SetTradeStand(TradeStand tradeStand)
+    public void SetBuyer(Trader buyer)
     {
-        _tradeStand = tradeStand;
+        _buyer = buyer;
 
-        _sellPriceColumn.SetBuyer(tradeStand.Owner);
-        _sellPriceSingleItemDetailsWriter.SetBuyer(tradeStand.Owner);
-        _sellPriceMultipleItemDetailsWriter.SetBuyer(tradeStand.Owner);
-        _sellActionsSingleItemWriter.SetBuyer(tradeStand.Owner);
-        _sellActionsMultipleItemWriter.SetBuyer(tradeStand.Owner);
-        _footer.SetSeller(tradeStand.Owner);
+        _sellPriceColumn.SetBuyer(buyer);
+        _sellPriceSingleItemDetailsWriter.SetBuyer(buyer);
+        _sellPriceMultipleItemDetailsWriter.SetBuyer(buyer);
+        _sellActionsSingleItemWriter.SetBuyer(buyer);
+        _sellActionsMultipleItemWriter.SetBuyer(buyer);
+        _footer.SetTrader(_buyer);
 
-        _itemListScreen.SetItems(_world.Hero.Inventory.Items);
+        _itemListScreen.SetItems(_world.Hero.GetItems());
     }
 
     public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)
@@ -134,19 +135,19 @@ public class SellScreen : MarginContainer, TopLevelScreen
         {
             List<Item> selectedItems = _itemListScreen.GetSelectedItems();
 
-            if (selectedItems.Sum(x => _tradingCalculator.CalculateSellPrice(x, _tradeStand.Owner, _world.Hero)) > _tradeStand.Owner.Gold)
+            if (selectedItems.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _world.Hero)) > _buyer.Gold)
                 return true;
 
             if (selectedItems.Count > 0)
             {
-                _world.Hero.SetNextAction(new SellItemsAction(selectedItems, _tradeStand));
+                _world.Hero.SetNextAction(new SellItemsAction(selectedItems, _buyer));
                 Close();
                 return true;
             }
         } 
         else if (keyboard.IsKeyPressed(Keys.Q))
         {
-            _rootScreen.OpenBuyScreen(_tradeStand);
+            _rootScreen.OpenBuyScreen(_buyer);
         }
 
         return false;

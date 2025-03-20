@@ -10,43 +10,47 @@ public class BuyItemsAction : CharacterAction
     private readonly TradingCalculator _tradingCalculator;
     public Dictionary<CharacterResource, int> ActionCosts { get; }
     public List<Item> Items { get; private set; }
-    public TradeStand TradeStand { get; private set; }
+    public Trader Seller { get; private set; }
 
-    public BuyItemsAction(List<Item> items, TradeStand tradeStand)
+    public BuyItemsAction(List<Item> items, Trader seller)
     {
         ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1} };
         Items = items;
-        TradeStand = tradeStand;
+        Seller = seller;
         _tradingCalculator = new TradingCalculator();
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
-        int totalBuyPrice = Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, performer, TradeStand.Owner));
+        Trader buyer = (Trader)performer;
+        int totalBuyPrice = Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, buyer, Seller));
         
         foreach (Item item in Items)
         {
-            TradeStand.RemoveItem(item);
-            performer.AddItem(item);
+            Seller.RemoveItem(item);
+            buyer.AddItem(item);
         }
 
-        TradeStand.Owner.AlterGold(totalBuyPrice, eventBag);
-        performer.AlterGold(-totalBuyPrice, eventBag);
+        Seller.AlterGold(totalBuyPrice, eventBag);
+        buyer.AlterGold(-totalBuyPrice, eventBag);
 
         eventBag.AddEvent(new CharacterBoughtItemsEvent(performer, Items, totalBuyPrice));
     }
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (performer is not Trader buyer)
+            return new InvalidPerformerResult(performer);
+
         foreach (Item item in Items)
         {
-            if (!TradeStand.Contains(item))
+            if (!Seller.HasItem(item))
                 return new ItemNotFoundResult(item);
         }
 
-        int totalBuyPrice = Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, performer, TradeStand.Owner));
+        int totalBuyPrice = Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, buyer, Seller));
 
-        if (performer.Gold < totalBuyPrice)
+        if (buyer.Gold < totalBuyPrice)
             return new InsufficientGoldResult();
 
         return new SuccessfulActionResult();

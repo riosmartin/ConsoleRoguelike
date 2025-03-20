@@ -17,24 +17,27 @@ public class DropItemsAction : CharacterAction
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
+        Humanoid humanoid = (Humanoid)performer;
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         foreach(Item item in Items)
         {
-            performer.RemoveItem(item);
+            humanoid.RemoveItem(item);
             world.CurrentMap.AddItem(item, performerPosition, eventBag);
         }
 
-        eventBag.AddEvent(new CharacterDroppedItemsEvent(performer, Items, performerPosition));
+        eventBag.AddEvent(new CharacterDroppedItemsEvent(humanoid, Items, performerPosition));
     }
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (performer is not Humanoid humanoid)
+            return new InvalidPerformerResult(performer);
+
         foreach (Item item in Items)
         {
-            if (!performer.Inventory.Contains(item))
+            if (!humanoid.HasItem(item))
                 return new ItemNotFoundResult(item);
         }
-        
 
         return new SuccessfulActionResult();
     }

@@ -9,17 +9,17 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class BuyActionsMultipleItemWriter : MultipleItemDetailsWriter
 {
-    private readonly Character _buyer;
-    private Character _seller;
+    private readonly Hero _hero;
+    private Trader _seller;
     private readonly TradingCalculator _tradingCalculator;
 
-    public BuyActionsMultipleItemWriter(Character buyer)
+    public BuyActionsMultipleItemWriter(Hero hero)
     {
-        _buyer = buyer;
+        _hero = hero;
         _tradingCalculator = new TradingCalculator();
     }
 
-    public void SetSeller(Character seller)
+    public void SetSeller(Trader seller)
     {
         _seller = seller;
     }
@@ -29,14 +29,14 @@ public class BuyActionsMultipleItemWriter : MultipleItemDetailsWriter
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();
 
-        int totalBuyPrice = itemStacks.Sum(itemStack => itemStack.Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _buyer, _seller)));
+        int totalBuyPrice = itemStacks.Sum(itemStack => itemStack.Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _hero, _seller)));
 
-        if (_buyer.Gold < totalBuyPrice)
+        if (_hero.Gold < totalBuyPrice)
             actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[B] Buy all (Not enough gold) ", new Point(1, currentRow++), Color.AnsiRedBright, null));
         else
             actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[B] Buy all", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
 
-        Panel panel = ItemDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
+        Panel panel = ItemDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 
         foreach (Label actionLabel in actionLabels)
         {

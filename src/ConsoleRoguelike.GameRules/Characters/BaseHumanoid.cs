@@ -10,8 +10,12 @@ namespace ConsoleRoguelike.GameRules.Characters;
 public abstract class BaseHumanoid : BaseCharacter, Humanoid
 {
     private readonly Dictionary<BodyPart, Item> _equipment;
+    private ItemContainer _inventory;
+    public int Gold { get; private set; }
 
     public List<BodyPart> AttackableBodyParts => throw new NotImplementedException();
+
+    public int Bartering => GetSkill(CharacterSkill.Persuasion);
 
     protected BaseHumanoid(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
     {
@@ -20,6 +24,40 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         {
             _equipment[bodyPart] = null;
         }
+        Gold = 123;
+        _inventory = new ItemContainer();
+    }
+
+    public void AlterGold(int delta, EventBag eventBag)
+    {
+        Gold += delta;
+        eventBag.AddEvent(new CharacterGoldChangedEvent(this, delta));
+    }
+
+    public bool HasItem(Item item)
+    {
+        return _inventory.Contains(item);
+    }
+
+    public void AddItem(Item item)
+    {
+        if (item is GoldPouch goldPouch)
+        {
+            Gold += goldPouch.Value;
+            return;
+        }
+
+        _inventory.AddItem(item);
+    }
+
+    public void RemoveItem(Item item)
+    {
+        _inventory.RemoveItem(item);
+    }
+
+    public List<Item> GetItems()
+    {
+        return new List<Item>(_inventory.Items);
     }
 
     public BodyPart? LocateEquipment(Equipment equipment)

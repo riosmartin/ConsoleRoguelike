@@ -9,29 +9,24 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class SellPriceSingleItemDetailsWriter : SingleItemDetailsWriter
 {
-    private readonly Character _seller;
-    private Character _buyer;
+    private readonly Hero _hero;
+    private Trader _buyer;
     private readonly TradingCalculator _tradingCalculator;
 
-    public SellPriceSingleItemDetailsWriter(Character seller)
+    public SellPriceSingleItemDetailsWriter(Hero hero)
     {
-        _seller = seller ?? throw new ArgumentNullException(nameof(seller));
+        _hero = hero ?? throw new ArgumentNullException(nameof(hero));
         _tradingCalculator = new TradingCalculator();
     }
 
-    public void SetBuyer(Character buyer)
+    public void SetBuyer(Trader buyer)
     {
         _buyer = buyer;
     }
 
-    public void Write(List<ItemStack> itemStacks, ref int row, ControlHost controls)
-    {
-        
-    }
-
     public void Write(Item item, ref int row, ControlHost controls)
     {
-        int sellPrice = _tradingCalculator.CalculateSellPrice(item, _buyer, _seller);
+        int sellPrice = _tradingCalculator.CalculateSellPrice(item, _buyer, _hero);
         row++;
         ItemDetailsWriterUtils.CreateDefaultLabel($"Sell price : ${sellPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;

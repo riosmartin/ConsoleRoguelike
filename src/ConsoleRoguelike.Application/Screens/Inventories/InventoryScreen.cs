@@ -63,7 +63,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
     public void SetOwner(Humanoid owner)
     {
         _owner = owner;
-        _itemListScreen.SetItems(owner.Inventory.Items);
+        _itemListScreen.SetItems(owner.GetItems());
     }
 
     public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)

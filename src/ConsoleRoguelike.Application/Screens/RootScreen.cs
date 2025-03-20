@@ -121,15 +121,15 @@ public class RootScreen : ScreenObject
         SetActiveScreen(LootScreen);
     }
 
-    public void OpenBuyScreen(TradeStand tradeStand)
+    public void OpenBuyScreen(Trader seller)
     {
-        BuyScreen.SetTradeStand(tradeStand);
+        BuyScreen.SetSeller(seller);
         SetActiveScreen(BuyScreen);
     }
 
-    public void OpenSellScreen(TradeStand tradeStand)
+    public void OpenSellScreen(Trader buyer)
     {
-        SellScreen.SetTradeStand(tradeStand);
+        SellScreen.SetBuyer(buyer);
         SetActiveScreen(SellScreen);
     }
 

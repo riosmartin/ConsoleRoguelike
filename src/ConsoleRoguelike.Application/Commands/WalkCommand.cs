@@ -22,9 +22,9 @@ public class WalkCommand : Command
         TileInhabitant tileInhabitant = world.CurrentMap.GetInhabitantAt(targetPosition);
         if (tileInhabitant is not null)
         {
-            if (tileInhabitant is TradeStand tradeStand)
+            if (tileInhabitant is Trader trader)
             {
-                rootScreen.OpenBuyScreen(tradeStand);
+                rootScreen.OpenBuyScreen(trader);
             } else if (tileInhabitant is Attackable)
             {
                 world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));

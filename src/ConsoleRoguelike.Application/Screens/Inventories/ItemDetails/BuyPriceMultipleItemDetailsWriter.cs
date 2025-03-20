@@ -9,24 +9,24 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class BuyPriceMultipleItemDetailsWriter : MultipleItemDetailsWriter
 {
-    private readonly Character _buyer;
-    private Character _seller;
+    private readonly Hero _hero;
+    private Trader _seller;
     private readonly TradingCalculator _tradingCalculator;
 
-    public BuyPriceMultipleItemDetailsWriter(Character buyer)
+    public BuyPriceMultipleItemDetailsWriter(Hero hero)
     {
-        _buyer = buyer ?? throw new ArgumentNullException(nameof(buyer));
+        _hero = hero ?? throw new ArgumentNullException(nameof(hero));
         _tradingCalculator = new TradingCalculator();
     }
 
-    public void SetSeller(Character seller)
+    public void SetSeller(Trader seller)
     {
         _seller = seller;
     }
 
     public void Write(List<ItemStack> itemStacks, ref int row, ControlHost controls)
     {
-        int totalBuyPrice = itemStacks.Sum(itemStack => itemStack.Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _buyer, _seller)));
+        int totalBuyPrice = itemStacks.Sum(itemStack => itemStack.Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _hero, _seller)));
         row++;
         ItemDetailsWriterUtils.CreateDefaultLabel($"Buy price : ${totalBuyPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;

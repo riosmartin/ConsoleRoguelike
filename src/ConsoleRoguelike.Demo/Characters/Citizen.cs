@@ -5,7 +5,7 @@ using ConsoleRoguelike.GameRules.Combat;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public class Citizen : Npc
+public class Citizen : BaseHumanoid
 {
 
     private List<Point> _currentPath = new List<Point>();
