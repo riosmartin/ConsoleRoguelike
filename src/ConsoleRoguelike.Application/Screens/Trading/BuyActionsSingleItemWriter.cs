@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
@@ -6,7 +7,7 @@ using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class BuyActionsSingleItemWriter : SingleItemDetailsWriter
 {

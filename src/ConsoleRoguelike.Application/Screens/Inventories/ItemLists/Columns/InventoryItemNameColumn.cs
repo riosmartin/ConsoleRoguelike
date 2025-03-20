@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
@@ -6,7 +7,7 @@ using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 
-public class InventoryItemNameColumn : ItemListColumn
+public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
 {
     private readonly IParser _parser;
     private readonly Humanoid _owner;
@@ -24,14 +25,14 @@ public class InventoryItemNameColumn : ItemListColumn
         return _parser.Parse(StringAlignment.Center("Item", Width));
     }
 
-    public ColoredString GetItemContent(Item item, bool shortVersion)
+    public ColoredString GetParentContent(ItemStack parent)
     {
-        string equippedString = $"{(item is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E) " : "")}";
-        return _parser.Parse($"{StringAlignment.Left($"{equippedString}{item.GetType().Name}", Width - (shortVersion ? 2 : 0))}");
+        return _parser.Parse($"{StringAlignment.Left($"{parent.Count()} {parent.Name}{(parent.Count() > 1 ? "s" : "")}", Width)}");
     }
 
-    public ColoredString GetStackContent(ItemStack itemStack)
+    public ColoredString GetChildContent(Item child, bool shortVersion)
     {
-        return _parser.Parse($"{StringAlignment.Left($"{itemStack.Count()} {itemStack.Name}{(itemStack.Count() > 1 ? "s" : "")}", Width)}");
+        string equippedString = $"{(child is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E) " : "")}";
+        return _parser.Parse($"{StringAlignment.Left($"{equippedString}{child.GetType().Name}", Width - (shortVersion ? 2 : 0))}");
     }
 }

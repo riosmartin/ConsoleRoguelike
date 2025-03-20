@@ -1,10 +1,11 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 
-public class InventoryFooter : ItemListFooter
+public class InventoryFooter : ListFooter
 {
     private readonly Humanoid _owner;
 

@@ -1,11 +1,12 @@
-﻿using ConsoleRoguelike.Application.Screens.Utils;
+﻿using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 
-public class ConditionColumn : ItemListColumn
+public class ConditionColumn : ListColumn<ItemStack, Item>
 {
     private readonly IParser _parser;
     public int Width { get; }
@@ -21,25 +22,25 @@ public class ConditionColumn : ItemListColumn
         return _parser.Parse(StringAlignment.Center("Cond.", Width));
     }
 
-    public ColoredString GetItemContent(Item item, bool shortVersion)
+    public ColoredString GetParentContent(ItemStack parent)
     {
-        if (item.Condition.MaxValue == 0)
+        if (parent.AverageMaxCondition == 0)
         {
             return _parser.Parse($"{StringAlignment.Center("N/A", Width)}");
         }
 
-        string conditionValue = $"{item.Condition.CurrentValue}/{item.Condition.MaxValue}";
-        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(item.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
+        string conditionValue = $"{parent.AverageCurrentCondition}/{parent.AverageMaxCondition}";
+        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(parent.AverageCurrentCondition)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 
-    public ColoredString GetStackContent(ItemStack itemStack)
+    public ColoredString GetChildContent(Item child, bool shortVersion)
     {
-        if (itemStack.AverageMaxCondition == 0)
+        if (child.Condition.MaxValue == 0)
         {
             return _parser.Parse($"{StringAlignment.Center("N/A", Width)}");
         }
 
-        string conditionValue = $"{itemStack.AverageCurrentCondition}/{itemStack.AverageMaxCondition}";
-        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(itemStack.AverageCurrentCondition)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
+        string conditionValue = $"{child.Condition.CurrentValue}/{child.Condition.MaxValue}";
+        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(child.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 }

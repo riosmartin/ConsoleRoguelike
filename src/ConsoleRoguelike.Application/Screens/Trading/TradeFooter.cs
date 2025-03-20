@@ -1,9 +1,10 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.StringParser;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
+namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class TradeFooter : ItemListFooter
 {

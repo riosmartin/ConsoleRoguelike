@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Shared;
+﻿using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.GameRules.Items;
 

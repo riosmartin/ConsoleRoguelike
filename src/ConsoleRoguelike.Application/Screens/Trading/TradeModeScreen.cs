@@ -2,7 +2,7 @@
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories;
+namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class TradeModeScreen : MarginContainer
 {
@@ -16,8 +16,8 @@ public class TradeModeScreen : MarginContainer
     {
         _controls = new();
         _button = new ButtonBox(40, 3);
-        _button.Text = buy ? "[Q] Switch to Sell menu" : "[Q] Switch to Buy menu";        
-        _button.Position = (ContainedScreen.Width  / 2 - _button.Width / 2, 0);
+        _button.Text = buy ? "[Q] Switch to Sell menu" : "[Q] Switch to Buy menu";
+        _button.Position = (ContainedScreen.Width / 2 - _button.Width / 2, 0);
         _button.Click += ButtonPressed;
         _controls.Add(_button);
 

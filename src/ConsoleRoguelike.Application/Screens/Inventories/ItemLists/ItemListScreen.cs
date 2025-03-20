@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
+using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
@@ -17,16 +18,15 @@ public class ItemListScreen : MarginContainer
     private readonly ScreenSurface _selectorSurface;
     
     private readonly ItemListFooter _footer;
-    private readonly List<ItemListColumn> _columns;
+    private readonly List<ListColumn<ItemStack, Item>> _columns;
     private readonly List<ItemContainerRow> _rows;
 
     private List<Item> _items;
 
-    private Point LastMousePosition = Point.None;
     private int TopVisibleRow = 0;
 
 
-    public ItemListScreen(string title, int width, int height, List<ItemListColumn> columns, ItemListFooter footer = null) : base(title, new ScreenSurface(width, height))
+    public ItemListScreen(string title, int width, int height, List<ListColumn<ItemStack, Item>> columns, ItemListFooter footer = null) : base(title, new ScreenSurface(width, height))
     {
         if (columns.Sum(x => x.Width) + columns.Count > Width)
             throw new ArgumentException("Sum of columns' width exceedes ItemListScreen's Width");
@@ -56,8 +56,6 @@ public class ItemListScreen : MarginContainer
         ContainedScreen.Children.Add(_contents);
         ContainedScreen.Children.Add(_selectorSurface);
 
-        _contents.MouseMove += OnContentsMouseMoved;
-        _selectorSurface.MouseMove += OnSelectorMouseMoved;
         _selectorSurface.MouseButtonClicked += OnSelectorMouseClicked;
         _contents.MouseButtonClicked += OnContentsMouseClicked;
     }
@@ -113,6 +111,7 @@ public class ItemListScreen : MarginContainer
         ItemStackItemContainerRow stackRow = _rows[index] as ItemStackItemContainerRow;
         stackRow.Expand();
         int currentRow = index + 1;
+
         foreach (Item item in stackRow.ItemStack.Items)
         {
             _rows.Insert(currentRow, new ItemItemContainerRow(item));
@@ -177,34 +176,6 @@ public class ItemListScreen : MarginContainer
         }
     }
 
-    private void OnContentsMouseMoved(object sender, MouseScreenObjectState state)
-    {
-        /*
-        if (state.IsOnScreenObject &&
-            state.CellPosition.Y < _items.Count &&
-            _selectedItemIndex != state.CellPosition.Y &&
-            state.Mouse.ScreenPosition != LastMousePosition)
-        {
-            LastMousePosition = state.Mouse.ScreenPosition;
-            HighlightItem(state.CellPosition.Y);
-            
-        }*/
-    }
-
-    private void OnSelectorMouseMoved(object sender, MouseScreenObjectState state)
-    {
-        /*
-        if (state.IsOnScreenObject &&
-            state.CellPosition.Y < _items.Count &&
-            _selectedItemIndex != state.CellPosition.Y &&
-            state.Mouse.ScreenPosition != LastMousePosition)
-        {
-            LastMousePosition = state.Mouse.ScreenPosition;
-            HighlightItem(state.CellPosition.Y);
-        }
-        */
-    }
-
     public void SelectPreviousItem()
     {
         //SelectItem((_selectedItemIndex - 1).Modulo(_items.Count));
@@ -213,20 +184,6 @@ public class ItemListScreen : MarginContainer
     public void SelectNextItem()
     {
         //SelectItem((_selectedItemIndex + 1).Modulo(_items.Count));
-    }
-
-    public void HighlightItem(int index)
-    {
-        /*
-        if (_highlightedItemIndex != -1 && _highlightedItemIndex != _selectedRows)
-            _selectorSurface.Print(0, _highlightedItemIndex, $" ");
-
-        _highlightedItemIndex = index;
-
-        if (index == _selectedRows)
-            return;
-
-        _selectorSurface.Print(0, index, "-");*/
     }
 
     private void OnRowManuallySelected(int rowIndex, bool multiSelect)

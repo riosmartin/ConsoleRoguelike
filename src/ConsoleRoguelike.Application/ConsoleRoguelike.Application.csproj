@@ -36,4 +36,9 @@
     <ProjectReference Include="..\ConsoleRoguelike.Shared\ConsoleRoguelike.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Screens\Crafting\" />
+    <Folder Include="Screens\Skills\" />
+  </ItemGroup>
+
 </Project>

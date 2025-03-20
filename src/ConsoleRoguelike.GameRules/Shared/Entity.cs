@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.Shared;
+﻿namespace ConsoleRoguelike.GameRules.Shared;
 
 public interface Entity
 {

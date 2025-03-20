@@ -11,6 +11,7 @@ using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.GameRules.Events;
 using RandomNameGeneratorLibrary;
+using ConsoleRoguelike.Demo.Characters;
 
 Settings.WindowTitle = "SadConsole Game";
 

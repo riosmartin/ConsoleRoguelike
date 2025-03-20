@@ -6,7 +6,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories;
+namespace ConsoleRoguelike.Application.Screens.Looting;
 
 public class LootScreen : MarginContainer, TopLevelScreen
 {
@@ -16,7 +16,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
     private readonly World _world;
     private readonly ItemListScreen _itemListScreen;
     private readonly ItemDetailsScreen _itemDetailsScreen;
-    
+
     private Point _tilePosition;
 
     public LootScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))

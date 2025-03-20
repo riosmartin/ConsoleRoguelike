@@ -1,7 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
@@ -9,7 +8,7 @@ using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.Input;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories;
+namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class BuyScreen : MarginContainer, TopLevelScreen
 {
@@ -29,7 +28,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     private readonly TradingCalculator _tradingCalculator;
     private readonly Trader _buyer;
     private Trader _seller;
-    
+
 
 
     public BuyScreen(World world, RootScreen rootScreen) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
@@ -87,7 +86,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         ContainedScreen.Children.Add(_itemDetailsScreen);
         ContainedScreen.Children.Add(_itemListScreen);
         ContainedScreen.Children.Add(_tradeModeScreen);
-        
+
     }
 
     private void OnSwitchTradeModeButtonClicked()

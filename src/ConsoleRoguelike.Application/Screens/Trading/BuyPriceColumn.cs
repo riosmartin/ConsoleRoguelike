@@ -1,10 +1,12 @@
-﻿using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.StringParser;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
+namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class BuyPriceColumn : ItemListColumn
 {

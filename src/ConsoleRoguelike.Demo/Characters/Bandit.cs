@@ -3,8 +3,10 @@ using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules;
+using ConsoleRoguelike.GameRules.Characters;
 
-namespace ConsoleRoguelike.GameRules.Characters;
+namespace ConsoleRoguelike.Demo.Characters;
 
 public class Bandit : BaseHumanoid
 {
@@ -25,8 +27,9 @@ public class Bandit : BaseHumanoid
         if (_currentTarget is null)
             return new PassAction();
 
-        if (!world.CurrentMap.InhabitantExists(_currentTarget.Object)){
-            
+        if (!world.CurrentMap.InhabitantExists(_currentTarget.Object))
+        {
+
             LookUpNewTarget(world, performerPosition);
             if (_currentTarget is null)
                 return new PassAction();

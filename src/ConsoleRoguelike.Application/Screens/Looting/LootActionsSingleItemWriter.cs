@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
@@ -6,7 +7,7 @@ using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+namespace ConsoleRoguelike.Application.Screens.Looting;
 
 public class LootActionsSingleItemWriter : SingleItemDetailsWriter
 {

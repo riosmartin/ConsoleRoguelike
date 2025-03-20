@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
+using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
@@ -15,7 +16,7 @@ namespace ConsoleRoguelike.Application.Screens.Inventories;
 public class InventoryScreen : MarginContainer, TopLevelScreen
 {
     private readonly World _world;
-    private readonly ItemListScreen _itemListScreen;
+    private readonly InventoryListScreen _inventoryListScreen;
     private readonly ItemDetailsScreen _itemDetailsScreen;
     private Humanoid _owner;
     public delegate void OnCloseSignalEvent();
@@ -26,7 +27,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
         _world = world;
         UseMouse = false;
 
-        List<ItemListColumn> listColumns = new List<ItemListColumn>()
+        List<ListColumn<ItemStack, Item>> listColumns = new List<ListColumn<ItemStack, Item>>()
         {
             new InventoryItemNameColumn(64, world.Hero),
             new WeightColumn(10),
@@ -34,7 +35,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new ValueColumn(10)
         };
 
-        _itemListScreen = new ItemListScreen("INVENTORY", RootScreen.ScreenSize.X - 62, 41, listColumns, new InventoryFooter(world.Hero));
+        _inventoryListScreen = new InventoryListScreen("INVENTORY", RootScreen.ScreenSize.X - 62, 41, listColumns, true, new InventoryFooter(world.Hero));
 
         List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
         {
@@ -52,23 +53,23 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
         };
 
         _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters);
-        _itemDetailsScreen.Position = new Point(_itemListScreen.Width + 1, 0);
+        _itemDetailsScreen.Position = new Point(_inventoryListScreen.Width + 1, 0);
 
-        _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
+        _inventoryListScreen.OnSelectedItemsUpdated += OnSelectedItemsUpdated;
 
         ContainedScreen.Children.Add(_itemDetailsScreen);
-        ContainedScreen.Children.Add(_itemListScreen);
+        ContainedScreen.Children.Add(_inventoryListScreen);
     }
 
     public void SetOwner(Humanoid owner)
     {
         _owner = owner;
-        _itemListScreen.SetItems(owner.GetItems());
+        _inventoryListScreen.SetItems(owner.GetItems());
     }
 
-    public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)
+    public void OnSelectedItemsUpdated(List<Item> selectedItems)
     {
-        _itemDetailsScreen.UpdateView(selectedItemStacks);
+        _itemDetailsScreen.UpdateView(selectedItems);
     }
 
     private void Close()
@@ -85,17 +86,17 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
         {
-            _itemListScreen.SelectPreviousItem();
+            _inventoryListScreen.SelectPreviousItem();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
         {
-            _itemListScreen.SelectNextItem();
+            _inventoryListScreen.SelectNextItem();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.Q)) //Drop
         {
-            List<Item> selectedItems = _itemListScreen.GetSelectedItems();
+            List<Item> selectedItems = _inventoryListScreen.GetSelectedItems();
 
             if (selectedItems.Count > 0)
             {
@@ -108,7 +109,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
         else if (keyboard.IsKeyPressed(Keys.E)) //Equip
         {
             
-            List<Item> selectedItems = _itemListScreen.GetSelectedItems();
+            List<Item> selectedItems = _inventoryListScreen.GetSelectedItems();
             if (selectedItems.Count == 1 && selectedItems.First() is Equipment equipment)
             {
                 BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);

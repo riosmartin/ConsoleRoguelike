@@ -1,14 +1,13 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.Input;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories;
+namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class SellScreen : MarginContainer, TopLevelScreen
 {
@@ -36,7 +35,7 @@ public class SellScreen : MarginContainer, TopLevelScreen
         UseMouse = true;
         ContainedScreen.UseMouse = true;
         _tradingCalculator = new TradingCalculator();
-        
+
         _sellPriceColumn = new SellPriceColumn(10, world.Hero);
         _sellPriceSingleItemDetailsWriter = new SellPriceSingleItemDetailsWriter(world.Hero);
         _sellPriceMultipleItemDetailsWriter = new SellPriceMultipleItemDetailsWriter(world.Hero);
@@ -144,7 +143,7 @@ public class SellScreen : MarginContainer, TopLevelScreen
                 Close();
                 return true;
             }
-        } 
+        }
         else if (keyboard.IsKeyPressed(Keys.Q))
         {
             _rootScreen.OpenBuyScreen(_buyer);

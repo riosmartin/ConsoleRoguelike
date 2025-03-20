@@ -1,6 +1,8 @@
 ﻿using ConsoleRoguelike.Application.EventPresentation;
 using ConsoleRoguelike.Application.Screens.Inventories;
+using ConsoleRoguelike.Application.Screens.Looting;
 using ConsoleRoguelike.Application.Screens.Main;
+using ConsoleRoguelike.Application.Screens.Trading;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Trades;
