@@ -15,18 +15,18 @@ public class PickUpItemAction : CharacterAction
         Item = item;
     }
 
-    public void Perform(Character performer, GameState gameState, EventBag eventBag)
+    public void Perform(Character performer, World world, EventBag eventBag)
     {
-        Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(performer);
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         performer.Inventory.AddItem(Item);
-        gameState.CurrentMap.RemoveItem(Item, performerPosition, eventBag);
+        world.CurrentMap.RemoveItem(Item, performerPosition, eventBag);
         eventBag.AddEvent(new CharacterPickedUpItemEvent(performer, Item, performerPosition));
     }
 
-    public ActionResult Validate(Character performer, GameState gameState)
+    public ActionResult Validate(Character performer, World world)
     {
-        Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(performer);
-        ItemContainer itemContainer = gameState.CurrentMap.GetItemContainerAt(performerPosition);
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
+        ItemContainer itemContainer = world.CurrentMap.GetItemContainerAt(performerPosition);
         
         if (itemContainer is null)
             return new ItemNotFoundResult(Item);

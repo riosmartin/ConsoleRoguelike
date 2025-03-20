@@ -14,27 +14,27 @@ namespace ConsoleRoguelike.Application.Screens.Inventories;
 
 public class InventoryScreen : MarginContainer, TopLevelScreen
 {
-    private readonly GameState _gameState;
+    private readonly World _world;
     private readonly ItemListScreen _itemListScreen;
     private readonly ItemDetailsScreen _itemDetailsScreen;
     private Humanoid _owner;
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
 
-    public InventoryScreen(GameState gameState) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public InventoryScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
-        _gameState = gameState;
+        _world = world;
         UseMouse = false;
 
         List<ItemListColumn> listColumns = new List<ItemListColumn>()
         {
-            new InventoryItemNameColumn(64, gameState.Hero),
+            new InventoryItemNameColumn(64, world.Hero),
             new WeightColumn(10),
             new ConditionColumn(10),
             new ValueColumn(10)
         };
 
-        _itemListScreen = new ItemListScreen("INVENTORY", RootScreen.ScreenSize.X - 62, 41, listColumns, new InventoryFooter(gameState.Hero));
+        _itemListScreen = new ItemListScreen("INVENTORY", RootScreen.ScreenSize.X - 62, 41, listColumns, new InventoryFooter(world.Hero));
 
         List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
         {
@@ -42,7 +42,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
-            new InventoryActionsSingleItemWriter(gameState.Hero)
+            new InventoryActionsSingleItemWriter(world.Hero)
         };
 
         List<MultipleItemDetailsWriter> multipleItemDetailsWriters = new List<MultipleItemDetailsWriter>()
@@ -99,7 +99,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
 
             if (selectedItems.Count > 0)
             {
-                _gameState.Hero.SetNextAction(new DropItemsAction(selectedItems));
+                _world.Hero.SetNextAction(new DropItemsAction(selectedItems));
                 Close();
                 return true;
             }
@@ -114,12 +114,12 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
                 BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
                 if (equippedBodyPart is not null)
                 {
-                    _gameState.Hero.SetNextAction(new UnequipItemAction(equippedBodyPart.Value));
+                    _world.Hero.SetNextAction(new UnequipItemAction(equippedBodyPart.Value));
                     Close();
                     return true;
                 } 
                 
-                _gameState.Hero.SetNextAction(new EquipItemAction(selectedItems.First(), equipment.BodyParts.First()));
+                _world.Hero.SetNextAction(new EquipItemAction(selectedItems.First(), equipment.BodyParts.First()));
                 Close();
                 return true;
             }

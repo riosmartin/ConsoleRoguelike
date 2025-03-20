@@ -8,8 +8,8 @@ namespace ConsoleRoguelike.Application.Commands;
 
 public class PassCommand : Command
 {
-    public void Execute(GameState gameState, RootScreen rootScreen)
+    public void Execute(World world, RootScreen rootScreen)
     {
-        gameState.Hero.SetNextAction(new PassAction());
+        world.Hero.SetNextAction(new PassAction());
     }
 }

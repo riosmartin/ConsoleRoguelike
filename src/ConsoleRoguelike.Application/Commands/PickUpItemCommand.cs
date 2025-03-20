@@ -14,17 +14,17 @@ public class PickUpItemsCommand : Command
         
     }
 
-    public void Execute(GameState gameState, RootScreen rootScreen)
+    public void Execute(World world, RootScreen rootScreen)
     {
-        Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(gameState.Hero);
-        ItemContainer itemContainer = gameState.CurrentMap.GetItemContainerAt(performerPosition);
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(world.Hero);
+        ItemContainer itemContainer = world.CurrentMap.GetItemContainerAt(performerPosition);
         
         if (itemContainer is null)
             return;
 
         if (itemContainer.Items.Count == 1)
         {
-            gameState.Hero.SetNextAction(new LootItemsFromTileAction(new List<Item>(itemContainer.Items), performerPosition));
+            world.Hero.SetNextAction(new LootItemsFromTileAction(new List<Item>(itemContainer.Items), performerPosition));
             return;
         } else if (itemContainer.Items.Count > 1)
         {

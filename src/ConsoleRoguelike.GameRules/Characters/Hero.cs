@@ -12,7 +12,7 @@ public class Hero : BaseHumanoid, Humanoid
         _nextAction = null;
     }
 
-    public override CharacterAction GetAction(GameState gameState)
+    public override CharacterAction GetAction(World world)
     {
         CharacterAction action = _nextAction;
         _nextAction = null;

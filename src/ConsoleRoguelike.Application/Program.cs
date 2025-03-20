@@ -27,7 +27,7 @@ Game.Instance.Dispose();
 
 IScreenObject CreateStartingScreen(GameHost host)
 {
-    //Game.Instance.ToggleFullScreen();
+    Game.Instance.ToggleFullScreen();
     MapGenerator mapGenerator = new MapGenerator();
     TileMap tileMap = mapGenerator.Generate(160, 70);
     ItemContainer wares = new ItemContainer();
@@ -83,8 +83,8 @@ IScreenObject CreateStartingScreen(GameHost host)
     tileMap.AddInhabitant(new ShopTradeStand(wares, new ResourceI(10, 10), new Citizen("TRADER")), new Point(29, 30));
     tileMap.AddInhabitant(hero, new Point(30, 30));
 
-    GameState gameState = new GameState(tileMap, hero);
-    return new RootScreen(gameState);
+    World world = new World(tileMap, hero);
+    return new RootScreen(world);
 }
 
 Point GetRandomEmptyPosition(TileMap tileMap)

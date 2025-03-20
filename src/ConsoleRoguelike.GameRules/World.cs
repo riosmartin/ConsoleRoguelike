@@ -3,12 +3,12 @@ using ConsoleRoguelike.GameRules.Maps;
 
 namespace ConsoleRoguelike.GameRules;
 
-public class GameState
+public class World
 {
     public TileMap CurrentMap;
     public Hero Hero;
     public TurnQueue TurnQueue { get; private set; }
-    public GameState(TileMap currentMap, Hero hero)
+    public World(TileMap currentMap, Hero hero)
     {
         CurrentMap = currentMap;
         

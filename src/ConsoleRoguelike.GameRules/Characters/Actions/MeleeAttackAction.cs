@@ -17,23 +17,23 @@ public class MeleeAttackAction : CharacterAction
         _target = target;
     }
 
-    public void Perform(Character performer, GameState gameState, EventBag eventBag)
+    public void Perform(Character performer, World world, EventBag eventBag)
     {   
-        TileInhabitant inhabitant = gameState.CurrentMap.GetInhabitantAt(_target);
+        TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(_target);
         Attack attack = performer.GetMeleeAttack();
         int eventIndex = eventBag.Events.Count;
-        AttackResult attackResult = inhabitant.ReceiveAttack(attack, gameState, eventBag);
+        AttackResult attackResult = inhabitant.ReceiveAttack(attack, world, eventBag);
         eventBag.InsertEvent(new MeleeAttackEvent(performer, inhabitant, attackResult), eventIndex);
     }
 
-    public ActionResult Validate(Character performer, GameState gameState)
+    public ActionResult Validate(Character performer, World world)
     {
-        Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(performer);
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
 
         if (!_target.IsAdjacent(performerPosition))
             return new OutOfRangeResult();
 
-        TileInhabitant inhabitant = gameState.CurrentMap.GetInhabitantAt(_target);
+        TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(_target);
 
         if (inhabitant is null || inhabitant is not Attackable)
         {

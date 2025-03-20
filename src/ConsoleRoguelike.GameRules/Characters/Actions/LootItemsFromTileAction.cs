@@ -17,22 +17,22 @@ public class LootItemsFromTileAction : CharacterAction
         Position = position;
     }
 
-    public void Perform(Character performer, GameState gameState, EventBag eventBag)
+    public void Perform(Character performer, World world, EventBag eventBag)
     {
         foreach (Item item in Items)
         {
-            gameState.CurrentMap.RemoveItem(item, Position, eventBag);
+            world.CurrentMap.RemoveItem(item, Position, eventBag);
             performer.AddItem(item);
         }
         eventBag.AddEvent(new CharacterLootedItemsFromTileEvent(performer, Items));
     }
 
-    public ActionResult Validate(Character performer, GameState gameState)
+    public ActionResult Validate(Character performer, World world)
     {
         if (Items.Count == 0)
             return new InvalidActionResult("Tried looting 0 items");
 
-        ItemContainer container = gameState.CurrentMap.GetItemContainerAt(Position);
+        ItemContainer container = world.CurrentMap.GetItemContainerAt(Position);
 
         if (container is null)
             return new ItemContainerNotFoundResult(Position);

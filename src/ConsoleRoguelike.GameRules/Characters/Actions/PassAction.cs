@@ -12,13 +12,13 @@ public class PassAction : CharacterAction
         ActionCosts = new Dictionary<CharacterResource, int>();
     }
 
-    public void Perform(Character performer, GameState gameState, EventBag eventBag)
+    public void Perform(Character performer, World world, EventBag eventBag)
     {
         
-        performer.Pass(gameState, eventBag);
+        performer.Pass(world, eventBag);
     }
 
-    public ActionResult Validate(Character performer, GameState gameState)
+    public ActionResult Validate(Character performer, World world)
     {
         return new SuccessfulActionResult();
     }

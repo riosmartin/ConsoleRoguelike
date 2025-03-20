@@ -15,7 +15,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
     private readonly RootScreen _rootScreen;
-    private readonly GameState _gameState;
+    private readonly World _world;
     private readonly ItemListScreen _itemListScreen;
     private readonly ItemDetailsScreen _itemDetailsScreen;
     private readonly TradeModeScreen _tradeModeScreen;
@@ -28,20 +28,20 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     private readonly TradingCalculator _tradingCalculator;
     private TradeStand _tradeStand;
     
-    public BuyScreen(GameState gameState, RootScreen rootScreen) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public BuyScreen(World world, RootScreen rootScreen) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
-        _gameState = gameState;
+        _world = world;
         _rootScreen = rootScreen;
         UseMouse = true;
         ContainedScreen.UseMouse = true;
         _tradingCalculator = new TradingCalculator();
         
-        _buyPriceColumn = new BuyPriceColumn(10, gameState.Hero);
-        _buyPriceSingleItemDetailsWriter = new BuyPriceSingleItemDetailsWriter(gameState.Hero);
-        _buyPriceMultipleItemDetailsWriter = new BuyPriceMultipleItemDetailsWriter(gameState.Hero);
-        _buyActionsSingleItemWriter = new BuyActionsSingleItemWriter(gameState.Hero);
-        _buyActionsMultipleItemWriter = new BuyActionsMultipleItemWriter(gameState.Hero);
-        _footer = new TradeFooter(gameState.Hero);
+        _buyPriceColumn = new BuyPriceColumn(10, world.Hero);
+        _buyPriceSingleItemDetailsWriter = new BuyPriceSingleItemDetailsWriter(world.Hero);
+        _buyPriceMultipleItemDetailsWriter = new BuyPriceMultipleItemDetailsWriter(world.Hero);
+        _buyActionsSingleItemWriter = new BuyActionsSingleItemWriter(world.Hero);
+        _buyActionsMultipleItemWriter = new BuyActionsMultipleItemWriter(world.Hero);
+        _footer = new TradeFooter(world.Hero);
 
         List<ItemListColumn> listColumns = new List<ItemListColumn>()
         {
@@ -135,12 +135,12 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         {
             List<Item> selectedItems = _itemListScreen.GetSelectedItems();
 
-            if (selectedItems.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _gameState.Hero, _tradeStand.Owner)) > _gameState.Hero.Gold)
+            if (selectedItems.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _world.Hero, _tradeStand.Owner)) > _world.Hero.Gold)
                 return true;
 
             if (selectedItems.Count > 0)
             {
-                _gameState.Hero.SetNextAction(new BuyItemsAction(selectedItems, _tradeStand));
+                _world.Hero.SetNextAction(new BuyItemsAction(selectedItems, _tradeStand));
                 Close();
                 return true;
             }

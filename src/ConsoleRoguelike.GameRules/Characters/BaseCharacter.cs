@@ -146,22 +146,22 @@ public abstract class BaseCharacter : Character
         eventBag.AddEvent(new CharacterSkillXpChangedEvent(this, skill, delta, _skillsXp[skill]));
     }
 
-    public AttackResult ReceiveAttack(Attack attack, GameState gameState, EventBag eventBag)
+    public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag)
     {
         _resources[CharacterResource.Hp].AlterCurrentValue(-attack.Damage);
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
-            OnDied(gameState, eventBag);
+            OnDied(world, eventBag);
         
         return new AttackResult(attack.Damage);
     }
 
-    private void OnDied(GameState gameState, EventBag eventBag)
+    private void OnDied(World world, EventBag eventBag)
     {
-        gameState.RemoveCharacter(this);
+        world.RemoveCharacter(this);
         eventBag.AddEvent(new CharacterDiedEvent(this));
     }
 
-    public void PerformAction(CharacterAction action, GameState gameState, EventBag eventBag)
+    public void PerformAction(CharacterAction action, World world, EventBag eventBag)
     {
         foreach (KeyValuePair<CharacterResource, int> actionCost in action.ActionCosts)
         {
@@ -174,29 +174,29 @@ public abstract class BaseCharacter : Character
             AlterResourceCurrentValue(actionCost.Key, -actionCost.Value, eventBag);
         }
 
-        action.Perform(this, gameState, eventBag);
+        action.Perform(this, world, eventBag);
     }
 
-    public void StartTurn(GameState gameState, EventBag eventBag)
+    public void StartTurn(World world, EventBag eventBag)
     {
         //Trigger start of turn buffs & effects
         AlterResourceCurrentValue(CharacterResource.Sp, _resources[CharacterResource.Sp].MaxValue, eventBag);
         TurnState = TurnState.PlayingTurn;
     }
 
-    public void Pass(GameState gameState, EventBag eventBag)
+    public void Pass(World world, EventBag eventBag)
     {
         TurnState = TurnState.EndingTurn;
     }
 
-    public void EndTurn(GameState gameState, EventBag eventBag)
+    public void EndTurn(World world, EventBag eventBag)
     {
         //Trigger end of turn buffs & effects
         _resources[CharacterResource.Food].AlterCurrentValue(-1);
         TurnState = TurnState.WaitingForTurn;
     }
 
-    public abstract CharacterAction GetAction(GameState gameState);
+    public abstract CharacterAction GetAction(World world);
     public abstract Attack GetMeleeAttack();
     public abstract Attack GetRangedAttack();
 }

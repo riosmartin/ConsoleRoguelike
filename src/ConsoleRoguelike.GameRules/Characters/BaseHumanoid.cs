@@ -72,7 +72,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         eventBag.AddEvent(new CharacterUnequippedItemEvent(this, item, bodyPart));
     }
 
-    public override CharacterAction GetAction(GameState gameState)
+    public override CharacterAction GetAction(World world)
     {
         throw new NotImplementedException();
     }

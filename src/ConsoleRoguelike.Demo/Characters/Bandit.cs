@@ -16,18 +16,18 @@ public class Bandit : Npc
 
     }
 
-    public override CharacterAction GetAction(GameState gameState)
+    public override CharacterAction GetAction(World world)
     {
-        Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(this);
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(this);
         if (_currentTarget is null)
-            LookUpNewTarget(gameState, performerPosition);
+            LookUpNewTarget(world, performerPosition);
 
         if (_currentTarget is null)
             return new PassAction();
 
-        if (!gameState.CurrentMap.InhabitantExists(_currentTarget.Object)){
+        if (!world.CurrentMap.InhabitantExists(_currentTarget.Object)){
             
-            LookUpNewTarget(gameState, performerPosition);
+            LookUpNewTarget(world, performerPosition);
             if (_currentTarget is null)
                 return new PassAction();
         }
@@ -35,35 +35,35 @@ public class Bandit : Npc
         if (_currentTarget.Position.Distance(performerPosition) == 1)
             return new MeleeAttackAction(_currentTarget.Position);
 
-        UpdatePath(gameState, performerPosition);
+        UpdatePath(world, performerPosition);
 
         if (_currentPath is null || !_currentPath.Any())
             return new PassAction();
 
-        return new WalkAction(_currentPath.First() - gameState.CurrentMap.GetInhabitantPosition(this));
+        return new WalkAction(_currentPath.First() - world.CurrentMap.GetInhabitantPosition(this));
     }
 
-    private void LookUpNewTarget(GameState gameState, Point performerPosition)
+    private void LookUpNewTarget(World world, Point performerPosition)
     {
         _currentTarget = null;
         _currentPath = null;
-        MapObject<TileInhabitant> hero = gameState.CurrentMap.Inhabitants.Values.SingleOrDefault(x => x.Object is Hero);
+        MapObject<TileInhabitant> hero = world.CurrentMap.Inhabitants.Values.SingleOrDefault(x => x.Object is Hero);
 
         if (hero is not null && hero.Position.Distance(performerPosition) < AggroDistance)
             _currentTarget = hero;
 
         if (_currentTarget is null)
         {
-            IEnumerable<MapObject<TileInhabitant>> citizens = gameState.CurrentMap.Inhabitants.Values.Where(x => x.Object is Citizen);
+            IEnumerable<MapObject<TileInhabitant>> citizens = world.CurrentMap.Inhabitants.Values.Where(x => x.Object is Citizen);
             citizens = citizens.OrderBy(x => x.Position.Distance(performerPosition));
             if (citizens.Any() && citizens.First().Position.Distance(performerPosition) < AggroDistance)
                 _currentTarget = citizens.First();
         }
     }
 
-    private void UpdatePath(GameState gameState, Point performerPosition)
+    private void UpdatePath(World world, Point performerPosition)
     {
-        _currentPath = gameState.CurrentMap.FindPath(performerPosition, _currentTarget.Position);
+        _currentPath = world.CurrentMap.FindPath(performerPosition, _currentTarget.Position);
     }
 
     public override Attack GetMeleeAttack()

@@ -20,7 +20,7 @@ public class SellItemsAction : CharacterAction
         _tradingCalculator = new TradingCalculator();
     }
 
-    public void Perform(Character performer, GameState gameState, EventBag eventBag)
+    public void Perform(Character performer, World world, EventBag eventBag)
     {
         int totalSellPrice = Items.Sum(x => _tradingCalculator.CalculateSellPrice(x, TradeStand.Owner, performer));
         
@@ -36,7 +36,7 @@ public class SellItemsAction : CharacterAction
         eventBag.AddEvent(new CharacterSoldItemsEvent(performer, Items, totalSellPrice));
     }
 
-    public ActionResult Validate(Character performer, GameState gameState)
+    public ActionResult Validate(Character performer, World world)
     {
         foreach (Item item in Items)
         {

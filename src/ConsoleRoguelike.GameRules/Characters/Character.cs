@@ -32,9 +32,9 @@ public interface Character : Entity, TileInhabitant
     public void AlterSkillXp(CharacterSkill skill, int delta, EventBag eventBag);
     public Attack GetMeleeAttack();
     public Attack GetRangedAttack();
-    public void PerformAction(CharacterAction action, GameState gamestate, EventBag eventBag);
-    public void EndTurn(GameState gameState, EventBag eventBag);
-    public void StartTurn(GameState gameState, EventBag eventBag);
-    public void Pass(GameState gameState, EventBag eventBag);
-    public CharacterAction GetAction(GameState gameState);
+    public void PerformAction(CharacterAction action, World gamestate, EventBag eventBag);
+    public void EndTurn(World world, EventBag eventBag);
+    public void StartTurn(World world, EventBag eventBag);
+    public void Pass(World world, EventBag eventBag);
+    public CharacterAction GetAction(World world);
 }

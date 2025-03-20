@@ -13,15 +13,15 @@ public class LootScreen : MarginContainer, TopLevelScreen
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
 
-    private readonly GameState _gameState;
+    private readonly World _world;
     private readonly ItemListScreen _itemListScreen;
     private readonly ItemDetailsScreen _itemDetailsScreen;
     
     private Point _tilePosition;
 
-    public LootScreen(GameState gameState) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public LootScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
-        _gameState = gameState;
+        _world = world;
         UseMouse = false;
 
         List<ItemListColumn> listColumns = new List<ItemListColumn>()
@@ -61,7 +61,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
     public void SetTilePosition(Point position)
     {
         _tilePosition = position;
-        _itemListScreen.SetItems(_gameState.CurrentMap.GetItemContainerAt(position).Items);
+        _itemListScreen.SetItems(_world.CurrentMap.GetItemContainerAt(position).Items);
     }
 
     public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)
@@ -97,7 +97,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
 
             if (selectedItems.Count > 0)
             {
-                _gameState.Hero.SetNextAction(new LootItemsFromTileAction(selectedItems, _tilePosition));
+                _world.Hero.SetNextAction(new LootItemsFromTileAction(selectedItems, _tilePosition));
                 Close();
                 return true;
             }

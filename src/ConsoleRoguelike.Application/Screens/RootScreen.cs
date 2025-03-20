@@ -12,7 +12,7 @@ public class RootScreen : ScreenObject
 {
     public static readonly Point ScreenSize = new Point(160, 45);
     
-    public GameState GameState { get; private set; }
+    public World World { get; private set; }
     public GameEngine Engine { get; private set; }
     public EventPresentationEngine EventPresentationEngine { get; private set; }
     public MainScreen MainScreen { get; private set; }
@@ -24,35 +24,35 @@ public class RootScreen : ScreenObject
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
-    public RootScreen(GameState gameState)
+    public RootScreen(World world)
     {
         UseMouse = true;
-        GameState = gameState;
+        World = world;
         EventPresentationEngine = new EventPresentationEngine(this);
-        Engine = new GameEngine(GameState);
+        Engine = new GameEngine(World);
 
-        MainScreen = new MainScreen(GameState, this);
+        MainScreen = new MainScreen(World, this);
         MainScreen.Position = new Point(0, 0);
 
         Engine.OnInvalidActionResult += MainScreen.PresentInvalidActionResult;
 
-        InventoryScreen = new InventoryScreen(GameState);
+        InventoryScreen = new InventoryScreen(World);
         InventoryScreen.Position = new Point(0, 0);
         InventoryScreen.IsVisible = false;
         InventoryScreen.OnCloseSignal += OnInventoryClosing;
 
         
-        LootScreen = new LootScreen(GameState);
+        LootScreen = new LootScreen(World);
         LootScreen.Position = new Point(0, 0);
         LootScreen.IsVisible = false;
         LootScreen.OnCloseSignal += OnLootScreenClosing;
 
-        BuyScreen = new BuyScreen(GameState, this);
+        BuyScreen = new BuyScreen(World, this);
         BuyScreen.Position = new Point(0, 0);
         BuyScreen.IsVisible = false;
         BuyScreen.OnCloseSignal += OnShopScreenClosing;
 
-        SellScreen = new SellScreen(GameState, this);
+        SellScreen = new SellScreen(World, this);
         SellScreen.Position = new Point(0, 0);
         SellScreen.IsVisible = false;
         SellScreen.OnCloseSignal += OnShopScreenClosing;
@@ -111,7 +111,7 @@ public class RootScreen : ScreenObject
 
     public void OpenInventory()
     {
-        InventoryScreen.SetOwner(GameState.Hero);
+        InventoryScreen.SetOwner(World.Hero);
         SetActiveScreen(InventoryScreen);
     }
 

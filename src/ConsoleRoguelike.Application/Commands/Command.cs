@@ -7,5 +7,5 @@ namespace ConsoleRoguelike.Application.Commands;
 
 public interface Command
 {
-    void Execute(GameState gameState, RootScreen rootScreen);
+    void Execute(World world, RootScreen rootScreen);
 }

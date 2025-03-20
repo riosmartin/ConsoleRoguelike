@@ -16,10 +16,10 @@ public class WalkCommand : Command
         _delta = delta;
     }
 
-    public void Execute(GameState gameState, RootScreen rootScreen)
+    public void Execute(World world, RootScreen rootScreen)
     {
-        Point targetPosition = gameState.CurrentMap.GetInhabitantPosition(gameState.Hero) + _delta;
-        TileInhabitant tileInhabitant = gameState.CurrentMap.GetInhabitantAt(targetPosition);
+        Point targetPosition = world.CurrentMap.GetInhabitantPosition(world.Hero) + _delta;
+        TileInhabitant tileInhabitant = world.CurrentMap.GetInhabitantAt(targetPosition);
         if (tileInhabitant is not null)
         {
             if (tileInhabitant is TradeStand tradeStand)
@@ -27,11 +27,11 @@ public class WalkCommand : Command
                 rootScreen.OpenBuyScreen(tradeStand);
             } else if (tileInhabitant is Attackable)
             {
-                gameState.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
+                world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
             }
             return;
         }
 
-        gameState.Hero.SetNextAction(new WalkAction(_delta));
+        world.Hero.SetNextAction(new WalkAction(_delta));
     }
 }

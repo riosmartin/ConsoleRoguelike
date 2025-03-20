@@ -10,12 +10,12 @@ public class GameEngine
     public delegate void OnInvalidActionResultNotification(CharacterAction action, ActionResult actionResult);
     public event OnInvalidActionResultNotification OnInvalidActionResult;
 
-    public GameState GameState { get; private set; }
+    public World World { get; private set; }
 
 
-    public GameEngine(GameState gameState)
+    public GameEngine(World world)
     {
-        GameState = gameState;
+        World = world;
     }
 
     public void Next(EventBag eventBag)
@@ -23,22 +23,22 @@ public class GameEngine
         int iterations = 0;
         while(iterations++ < 50)
         {
-            Character currentCharacter = GameState.TurnQueue.Current;
+            Character currentCharacter = World.TurnQueue.Current;
 
             if (currentCharacter.TurnState is TurnState.WaitingForTurn)
             {
-                currentCharacter.StartTurn(GameState, eventBag);
+                currentCharacter.StartTurn(World, eventBag);
             }
 
             while (currentCharacter.TurnState is TurnState.PlayingTurn)
             {
                 if (currentCharacter.GetResourceCurrentValue(CharacterResource.Sp) <= 0)
                 {
-                    currentCharacter.Pass(GameState, eventBag);
+                    currentCharacter.Pass(World, eventBag);
                     continue;
                 }
 
-                CharacterAction action = currentCharacter.GetAction(GameState);
+                CharacterAction action = currentCharacter.GetAction(World);
 
                 if (action is null)
                     return;
@@ -48,8 +48,8 @@ public class GameEngine
 
             if (currentCharacter.TurnState is TurnState.EndingTurn)
             {
-                currentCharacter.EndTurn(GameState, eventBag);
-                GameState.TurnQueue.Advance();
+                currentCharacter.EndTurn(World, eventBag);
+                World.TurnQueue.Advance();
             }
         }
         
@@ -57,8 +57,8 @@ public class GameEngine
 
     private void ExecuteAction(Character performer, CharacterAction action, EventBag eventBag)
     {
-        Character currentCharacter = GameState.TurnQueue.Current;
-        ActionResult actionValidationResult = action.Validate(performer, GameState);
+        Character currentCharacter = World.TurnQueue.Current;
+        ActionResult actionValidationResult = action.Validate(performer, World);
         if (actionValidationResult is not SuccessfulActionResult)
         {
             OnInvalidActionResult?.Invoke(action, actionValidationResult);
@@ -66,6 +66,6 @@ public class GameEngine
         }
 
 
-        currentCharacter.PerformAction(action, GameState, eventBag);
+        currentCharacter.PerformAction(action, World, eventBag);
     }
 }

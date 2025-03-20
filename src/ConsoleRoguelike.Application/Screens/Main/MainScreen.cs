@@ -12,28 +12,28 @@ public class MainScreen : MarginContainer, TopLevelScreen
     private static readonly Point MapSize = new Point(RootScreen.ScreenSize.X - 37, 33);
     private static readonly Point PlayerInfoSize = new Point(24, 27);
     private static readonly Point TargetSize = new Point(24, 12);
-    public GameState GameState { get; private set; }
+    public World World { get; private set; }
     public RootScreen RootScreen { get; private set; }
     public MapScreen MapScreen { get; private set; }
     public PlayerInfoScreen PlayerInfoScreen { get; private set; }
     public LogScreen LogScreen { get; private set; }
     public TargetScreen TargetScreen { get; private set; }
 
-    public MainScreen(GameState gameState,
+    public MainScreen(World world,
                       RootScreen rootScreen) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
-        GameState = gameState;
+        World = world;
         RootScreen = rootScreen;
         UseMouse = true;
         UseKeyboard = true;
 
-        MapScreen = new MapScreen(gameState.CurrentMap, MapSize.X, MapSize.Y);
+        MapScreen = new MapScreen(world.CurrentMap, MapSize.X, MapSize.Y);
         MapScreen.OnTileMouseOver += OnTileMouseOver;
         MarginContainer mapContainer = new MarginContainer("MAP", MapScreen);
         mapContainer.Position = new Point(0, 0);
 
-        PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, GameState.Hero);
-        //PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, GameState.CurrentMap.Inhabitants.Where(x => x.Object is Character).Select(x => x.Object as Character).Single(x =>  x.Name == "Julius"));
+        PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, World.Hero);
+        //PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, World.CurrentMap.Inhabitants.Where(x => x.Object is Character).Select(x => x.Object as Character).Single(x =>  x.Name == "Julius"));
         MarginContainer playerInfoContainer = new MarginContainer("PLAYER", PlayerInfoScreen);
         playerInfoContainer.Position = new(mapContainer.Position.X + mapContainer.Width + 1, 0);
 
@@ -41,7 +41,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
         MarginContainer logContainer = new MarginContainer("LOGS", LogScreen);
         logContainer.Position = new(0, mapContainer.Position.Y + mapContainer.Height);
 
-        TargetScreen = new TargetScreen(TargetSize.X, TargetSize.Y, GameState.CurrentMap);
+        TargetScreen = new TargetScreen(TargetSize.X, TargetSize.Y, World.CurrentMap);
         MarginContainer targetContainer = new MarginContainer("TARGET", TargetScreen);
         targetContainer.Position = new(logContainer.Position.X + logContainer.Width + 1, playerInfoContainer.Position.Y + playerInfoContainer.Height);
 
@@ -75,7 +75,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
             UpdateUI(delta);
         }
 
-        RootScreen.EventPresentationEngine.Update(delta, GameState.CurrentMap.InhabitantExists(GameState.Hero));
+        RootScreen.EventPresentationEngine.Update(delta, World.CurrentMap.InhabitantExists(World.Hero));
     }
 
     public void OnTileMouseOver(Point tilePosition)
@@ -87,7 +87,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
     {
         Command command = null;
 
-        if (GameState.TurnQueue.Current.Id != GameState.Hero.Id)
+        if (World.TurnQueue.Current.Id != World.Hero.Id)
             return false;
 
         if (keyboard.IsKeyPressed(Keys.W))
@@ -127,7 +127,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
         if (command is not null)
         {
-            command.Execute(GameState, RootScreen);
+            command.Execute(World, RootScreen);
             return true;
         }
 

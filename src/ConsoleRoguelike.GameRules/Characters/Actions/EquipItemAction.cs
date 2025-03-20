@@ -18,13 +18,13 @@ public class EquipItemAction : CharacterAction
         BodyPart = bodyPart;
     }
 
-    public void Perform(Character performer, GameState gameState, EventBag eventBag)
+    public void Perform(Character performer, World world, EventBag eventBag)
     {
         Humanoid humanoid = (Humanoid)performer;
         humanoid.EquipItem(Item, BodyPart, eventBag);
     }
 
-    public ActionResult Validate(Character performer, GameState gameState)
+    public ActionResult Validate(Character performer, World world)
     {
         if (performer is not Humanoid humanoid)
             return new InvalidPerformerResult(performer);

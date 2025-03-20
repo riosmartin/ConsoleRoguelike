@@ -15,19 +15,19 @@ public class DropItemsAction : CharacterAction
         Items = items;
     }
 
-    public void Perform(Character performer, GameState gameState, EventBag eventBag)
+    public void Perform(Character performer, World world, EventBag eventBag)
     {
-        Point performerPosition = gameState.CurrentMap.GetInhabitantPosition(performer);
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         foreach(Item item in Items)
         {
             performer.RemoveItem(item);
-            gameState.CurrentMap.AddItem(item, performerPosition, eventBag);
+            world.CurrentMap.AddItem(item, performerPosition, eventBag);
         }
 
         eventBag.AddEvent(new CharacterDroppedItemsEvent(performer, Items, performerPosition));
     }
 
-    public ActionResult Validate(Character performer, GameState gameState)
+    public ActionResult Validate(Character performer, World world)
     {
         foreach (Item item in Items)
         {

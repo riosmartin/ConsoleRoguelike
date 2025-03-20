@@ -15,17 +15,17 @@ public class Citizen : Npc
 
     }
 
-    public override CharacterAction GetAction(GameState gameState)
+    public override CharacterAction GetAction(World world)
     {
         if (!_currentPath.Any())
-            _currentPath = gameState.CurrentMap.FindPath(gameState.CurrentMap.GetInhabitantPosition(this), gameState.CurrentMap.GetRandomTilePosition(x => x is Tile.StoneFloor));
+            _currentPath = world.CurrentMap.FindPath(world.CurrentMap.GetInhabitantPosition(this), world.CurrentMap.GetRandomTilePosition(x => x is Tile.StoneFloor));
         
         if (!_currentPath.Any())
             return new PassAction();
 
-        CharacterAction action = new WalkAction(_currentPath.First() - gameState.CurrentMap.GetInhabitantPosition(this));
+        CharacterAction action = new WalkAction(_currentPath.First() - world.CurrentMap.GetInhabitantPosition(this));
 
-        if (action.Validate(this, gameState) is not SuccessfulActionResult)
+        if (action.Validate(this, world) is not SuccessfulActionResult)
         {
             _currentPath.Clear();
             return new PassAction();

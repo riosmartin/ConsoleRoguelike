@@ -36,16 +36,16 @@ public class ShopTradeStand : TradeStand
         return new List<Item>(_wares.Items);
     }
 
-    public AttackResult ReceiveAttack(Attack attack, GameState gameState, EventBag eventBag)
+    public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag)
     {
         _hp.AlterCurrentValue(-attack.Damage);
         if (_hp.CurrentValue == 0)
         {
-            Point position = gameState.CurrentMap.GetInhabitantPosition(this);
-            gameState.CurrentMap.RemoveInhabitant(this);
+            Point position = world.CurrentMap.GetInhabitantPosition(this);
+            world.CurrentMap.RemoveInhabitant(this);
             foreach (Item item in _wares.Items)
             {
-                gameState.CurrentMap.AddItem(item, position, eventBag);
+                world.CurrentMap.AddItem(item, position, eventBag);
             }
             
         }
