@@ -2,7 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.Shared;
+using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.GameRules.Characters.Equipments;
 

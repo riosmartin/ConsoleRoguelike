@@ -2,8 +2,10 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules;
+using ConsoleRoguelike.GameRules.Characters;
 
-namespace ConsoleRoguelike.GameRules.Characters;
+namespace ConsoleRoguelike.Demo.Characters;
 
 public class Citizen : BaseHumanoid
 {
@@ -19,7 +21,7 @@ public class Citizen : BaseHumanoid
     {
         if (!_currentPath.Any())
             _currentPath = world.CurrentMap.FindPath(world.CurrentMap.GetInhabitantPosition(this), world.CurrentMap.GetRandomTilePosition(x => x is Tile.StoneFloor));
-        
+
         if (!_currentPath.Any())
             return new PassAction();
 

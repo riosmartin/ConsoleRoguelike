@@ -1,5 +1,5 @@
-﻿using ConsoleRoguelike.Shared;
-using ConsoleRoguelike.GameRules.Combat;
+﻿using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.GameRules.Maps;
 

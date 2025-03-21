@@ -1,15 +1,18 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
-public class InventoryActionsMultipleItemWriter : MultipleItemDetailsWriter
+public class InventoryActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemStack, Item>
 {
-    public void Write(List<ItemStack> itemStacks, ref int row, ControlHost controls)
+    public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls)
     {
         int currentRow = 0;
+
         List<Label> actionLabels = new List<Label>();
         actionLabels.Add(ItemDetailsWriterUtils.CreateDefaultLabel("[Q] Drop All", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
 

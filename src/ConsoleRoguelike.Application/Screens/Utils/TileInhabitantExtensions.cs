@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Trades;
 

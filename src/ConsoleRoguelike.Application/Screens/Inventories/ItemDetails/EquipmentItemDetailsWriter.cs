@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Screens.Utils;
+﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
@@ -7,8 +8,9 @@ using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
-public class EquipmentItemDetailsWriter : SingleItemDetailsWriter
+public class EquipmentItemDetailsWriter : ElementDetailsWriter<Item>
 {
+
     public void Write(Item item, ref int row, ControlHost controls)
     {
         if (item is not Equipment equipment)

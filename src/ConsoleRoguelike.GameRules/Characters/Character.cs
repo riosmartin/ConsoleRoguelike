@@ -1,9 +1,8 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Combat;
-using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
