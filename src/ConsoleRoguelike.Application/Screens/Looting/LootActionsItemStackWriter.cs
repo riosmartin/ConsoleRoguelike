@@ -1,10 +1,11 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Utils;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+namespace ConsoleRoguelike.Application.Screens.Looting;
 
 public class LootActionsItemStackWriter : ElementDetailsWriter<ItemStack>
 {

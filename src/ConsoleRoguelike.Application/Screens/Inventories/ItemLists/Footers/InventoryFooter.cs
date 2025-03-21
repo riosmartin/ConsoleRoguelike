@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.Application.Screens.Lists;
-using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;

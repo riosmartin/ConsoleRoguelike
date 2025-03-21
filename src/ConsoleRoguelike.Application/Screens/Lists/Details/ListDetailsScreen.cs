@@ -1,7 +1,7 @@
-﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using SadConsole.UI;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+namespace ConsoleRoguelike.Application.Screens.Lists.Details;
 
 public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
 {
@@ -13,7 +13,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
 
     private int _currentRow;
 
-    public ListDetailsScreen(int width, 
+    public ListDetailsScreen(int width,
                              int height,
                              List<ElementDetailsWriter<ParentType>> parentDetailsWriters,
                              List<ElementDetailsWriter<ChildType>> childDetailsWriters,

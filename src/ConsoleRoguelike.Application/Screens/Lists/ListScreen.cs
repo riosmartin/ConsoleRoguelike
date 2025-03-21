@@ -1,7 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Utils;
-using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
-using System.Xml.Linq;
 
 namespace ConsoleRoguelike.Application.Screens.Lists;
 
