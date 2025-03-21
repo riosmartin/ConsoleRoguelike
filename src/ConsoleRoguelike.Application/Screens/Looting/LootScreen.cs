@@ -1,6 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
+using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
@@ -14,9 +16,9 @@ public class LootScreen : MarginContainer, TopLevelScreen
     public event OnCloseSignalEvent OnCloseSignal;
 
     private readonly World _world;
-    private readonly ItemListScreen _itemListScreen;
-    private readonly ItemDetailsScreen _itemDetailsScreen;
-
+    private readonly LootingListScreen _lootingListScreen;
+    private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
+    private List<Item> _selectedItems = new List<Item>();
     private Point _tilePosition;
 
     public LootScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
@@ -24,17 +26,9 @@ public class LootScreen : MarginContainer, TopLevelScreen
         _world = world;
         UseMouse = false;
 
-        List<ItemListColumn> listColumns = new List<ItemListColumn>()
-        {
-            new DefaultItemNameColumn(64),
-            new WeightColumn(10),
-            new ConditionColumn(10),
-            new ValueColumn(10)
-        };
+        _lootingListScreen = new LootingListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero);
 
-        _itemListScreen = new ItemListScreen("LOOT", RootScreen.ScreenSize.X - 62, 41, listColumns);
-
-        List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
+        List<ElementDetailsWriter<Item>> itemWriters = new List<ElementDetailsWriter<Item>>()
         {
             new CommonItemPropertiesWriter(),
             new EquipmentItemDetailsWriter(),
@@ -43,37 +37,51 @@ public class LootScreen : MarginContainer, TopLevelScreen
             new LootActionsSingleItemWriter()
         };
 
-        List<MultipleItemDetailsWriter> multipleItemDetailsWriters = new List<MultipleItemDetailsWriter>()
+        List<MultiSelectionDetailsWriter<ItemStack, Item>> multiSelectionWriters = new List<MultiSelectionDetailsWriter<ItemStack, Item>>()
         {
             new DefaultMultipleItemWriter(),
             new LootActionsMultipleItemWriter()
         };
 
-        _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters);
-        _itemDetailsScreen.Position = new Point(_itemListScreen.Width + 1, 0);
+        List<ElementDetailsWriter<ItemStack>> parentWriters = new List<ElementDetailsWriter<ItemStack>>()
+        {
+            new DefaultItemStackWriter(),
+            new LootActionsItemStackWriter()
+        };
 
-        _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter());
+        _itemDetailsScreen.Position = new Point(_lootingListScreen.Width + 1, 0);
+
+        _lootingListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;
 
         ContainedScreen.Children.Add(_itemDetailsScreen);
-        ContainedScreen.Children.Add(_itemListScreen);
+        ContainedScreen.Children.Add(_lootingListScreen);
     }
 
     public void SetTilePosition(Point position)
     {
         _tilePosition = position;
-        _itemListScreen.SetItems(_world.CurrentMap.GetItemContainerAt(position).Items);
+        _lootingListScreen.SetItems(_world.CurrentMap.GetItemContainerAt(position).Items);
     }
 
-    public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)
+    public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)
     {
-        _itemDetailsScreen.UpdateView(selectedItemStacks);
+        if (selectedItemStacks.Count == 0 && selectedItems.Count == 0)
+            _itemDetailsScreen.PrintNullSelection();
+        else if (selectedItemStacks.Count == 0 && selectedItems.Count == 1)
+            _itemDetailsScreen.PrintChild(selectedItems.First());
+        else if (selectedItemStacks.Count == 1 && selectedItems.Count == 0)
+            _itemDetailsScreen.PrintParent(selectedItemStacks.First());
+        else
+            _itemDetailsScreen.PrintMultiselection(selectedItemStacks, selectedItems);
+
+        _selectedItems = ItemSelectionUtils.GetItemsFromSelection(selectedItemStacks, selectedItems);
     }
 
     private void Close()
     {
         OnCloseSignal.Invoke();
     }
-
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
         if (keyboard.IsKeyPressed(Keys.Escape))
@@ -83,21 +91,19 @@ public class LootScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
         {
-            _itemListScreen.SelectPreviousItem();
+            _lootingListScreen.SelectPreviousItem();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
         {
-            _itemListScreen.SelectNextItem();
+            _lootingListScreen.SelectNextItem();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.G)) //Grab
         {
-            List<Item> selectedItems = _itemListScreen.GetSelectedItems();
-
-            if (selectedItems.Count > 0)
+            if (_selectedItems.Count > 0)
             {
-                _world.Hero.SetNextAction(new LootItemsFromTileAction(selectedItems, _tilePosition));
+                _world.Hero.SetNextAction(new LootItemsFromTileAction(_selectedItems, _tilePosition));
                 Close();
                 return true;
             }

@@ -1,14 +1,12 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
-using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
-public class BuyPriceSingleItemDetailsWriter : SingleItemDetailsWriter
+public class BuyPriceSingleItemDetailsWriter : ElementDetailsWriter<Item>
 {
     private readonly Trader _buyer;
     private Trader _seller;

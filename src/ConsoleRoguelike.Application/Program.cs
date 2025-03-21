@@ -8,10 +8,9 @@ using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.Shared;
-using ConsoleRoguelike.GameRules.Events;
 using RandomNameGeneratorLibrary;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.GameRules.Shared;
 
 Settings.WindowTitle = "SadConsole Game";
 
@@ -29,7 +28,7 @@ Game.Instance.Dispose();
 
 IScreenObject CreateStartingScreen(GameHost host)
 {
-    Game.Instance.ToggleFullScreen();
+    //Game.Instance.ToggleFullScreen();
     MapGenerator mapGenerator = new MapGenerator();
     TileMap tileMap = mapGenerator.Generate(160, 70);
     ItemContainer wares = new ItemContainer();

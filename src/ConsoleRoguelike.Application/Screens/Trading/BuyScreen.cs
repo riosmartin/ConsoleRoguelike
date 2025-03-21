@@ -1,8 +1,9 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules;
-using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
@@ -16,19 +17,20 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     public event OnCloseSignalEvent OnCloseSignal;
     private readonly RootScreen _rootScreen;
     private readonly World _world;
-    private readonly ItemListScreen _itemListScreen;
-    private readonly ItemDetailsScreen _itemDetailsScreen;
+    private readonly BuyListScreen _buyListScreen;
+    private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
     private readonly TradeModeScreen _tradeModeScreen;
     private readonly BuyPriceColumn _buyPriceColumn;
     private readonly BuyPriceSingleItemDetailsWriter _buyPriceSingleItemDetailsWriter;
+    private readonly BuyPriceItemStackDetailsWriter _buyPriceItemStackDetailsWriter;
     private readonly BuyPriceMultipleItemDetailsWriter _buyPriceMultipleItemDetailsWriter;
     private readonly BuyActionsSingleItemWriter _buyActionsSingleItemWriter;
+    private readonly BuyActionsItemStackWriter _buyActionsItemStackWriter;
     private readonly BuyActionsMultipleItemWriter _buyActionsMultipleItemWriter;
     private readonly TradeFooter _footer;
     private readonly TradingCalculator _tradingCalculator;
-    private readonly Trader _buyer;
     private Trader _seller;
-
+    private List<Item> _selectedItems = new List<Item>();
 
 
     public BuyScreen(World world, RootScreen rootScreen) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
@@ -38,26 +40,19 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         UseMouse = true;
         ContainedScreen.UseMouse = true;
         _tradingCalculator = new TradingCalculator();
-        _buyer = world.Hero;
 
         _buyPriceColumn = new BuyPriceColumn(10, world.Hero);
         _buyPriceSingleItemDetailsWriter = new BuyPriceSingleItemDetailsWriter(world.Hero);
+        _buyPriceItemStackDetailsWriter = new BuyPriceItemStackDetailsWriter(world.Hero);
         _buyPriceMultipleItemDetailsWriter = new BuyPriceMultipleItemDetailsWriter(world.Hero);
         _buyActionsSingleItemWriter = new BuyActionsSingleItemWriter(world.Hero);
+        _buyActionsItemStackWriter = new BuyActionsItemStackWriter(world.Hero);
         _buyActionsMultipleItemWriter = new BuyActionsMultipleItemWriter(world.Hero);
         _footer = new TradeFooter(world.Hero);
 
-        List<ItemListColumn> listColumns = new List<ItemListColumn>()
-        {
-            new DefaultItemNameColumn(53),
-            new WeightColumn(10),
-            new ConditionColumn(10),
-            new ValueColumn(10),
-            _buyPriceColumn
-        };
+        _buyListScreen = new BuyListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero, _footer);
 
-        _itemListScreen = new ItemListScreen("BUY", RootScreen.ScreenSize.X - 62, 41, listColumns, _footer);
-        List<SingleItemDetailsWriter> singleItemDetailsWriters = new List<SingleItemDetailsWriter>()
+        List<ElementDetailsWriter<Item>> itemWriters = new List<ElementDetailsWriter<Item>>()
         {
             new CommonItemPropertiesWriter(),
             new EquipmentItemDetailsWriter(),
@@ -66,25 +61,31 @@ public class BuyScreen : MarginContainer, TopLevelScreen
             _buyPriceSingleItemDetailsWriter,
             _buyActionsSingleItemWriter
         };
+        List<ElementDetailsWriter<ItemStack>> parentWriters = new List<ElementDetailsWriter<ItemStack>>()
+        {
+            new DefaultItemStackWriter(),
+            _buyPriceItemStackDetailsWriter,
+            _buyActionsItemStackWriter
+        };
 
-        List<MultipleItemDetailsWriter> multipleItemDetailsWriters = new List<MultipleItemDetailsWriter>()
+        List<MultiSelectionDetailsWriter<ItemStack, Item>> multiSelectionWriters = new List<MultiSelectionDetailsWriter<ItemStack, Item>>()
         {
             new DefaultMultipleItemWriter(),
             _buyPriceMultipleItemDetailsWriter,
             _buyActionsMultipleItemWriter
         };
 
-        _itemDetailsScreen = new ItemDetailsScreen(singleItemDetailsWriters, multipleItemDetailsWriters, 49, 36);
-        _itemDetailsScreen.Position = new Point(_itemListScreen.Width + 1, 0);
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 36, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter());
+        _itemDetailsScreen.Position = new Point(_buyListScreen.Width + 1, 0);
 
         _tradeModeScreen = new TradeModeScreen(true);
         _tradeModeScreen.OnSwitchSignal += OnSwitchTradeModeButtonClicked;
         _tradeModeScreen.Position = (_itemDetailsScreen.Position.X, _itemDetailsScreen.Height);
 
-        _itemListScreen.OnSelectedRowsUpdated += OnItemRowsSelected;
+        _buyListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;
 
         ContainedScreen.Children.Add(_itemDetailsScreen);
-        ContainedScreen.Children.Add(_itemListScreen);
+        ContainedScreen.Children.Add(_buyListScreen);
         ContainedScreen.Children.Add(_tradeModeScreen);
 
     }
@@ -92,6 +93,20 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     private void OnSwitchTradeModeButtonClicked()
     {
         _rootScreen.OpenSellScreen(_seller);
+    }
+
+    public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)
+    {
+        if (selectedItemStacks.Count == 0 && selectedItems.Count == 0)
+            _itemDetailsScreen.PrintNullSelection();
+        else if (selectedItemStacks.Count == 0 && selectedItems.Count == 1)
+            _itemDetailsScreen.PrintChild(selectedItems.First());
+        else if (selectedItemStacks.Count == 1 && selectedItems.Count == 0)
+            _itemDetailsScreen.PrintParent(selectedItemStacks.First());
+        else
+            _itemDetailsScreen.PrintMultiselection(selectedItemStacks, selectedItems);
+
+        _selectedItems = ItemSelectionUtils.GetItemsFromSelection(selectedItemStacks, selectedItems);
     }
 
     public void SetSeller(Trader seller)
@@ -102,16 +117,13 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         _buyPriceSingleItemDetailsWriter.SetSeller(seller);
         _buyPriceMultipleItemDetailsWriter.SetSeller(seller);
         _buyActionsSingleItemWriter.SetSeller(seller);
+        _buyActionsItemStackWriter.SetSeller(seller);
         _buyActionsMultipleItemWriter.SetSeller(seller);
         _footer.SetTrader(seller);
 
-        _itemListScreen.SetItems(seller.GetItems());
+        _buyListScreen.SetSeller(seller);
     }
 
-    public void OnItemRowsSelected(List<ItemStack> selectedItemStacks)
-    {
-        _itemDetailsScreen.UpdateView(selectedItemStacks);
-    }
 
     private void Close()
     {
@@ -127,24 +139,23 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
         {
-            _itemListScreen.SelectPreviousItem();
+            _buyListScreen.SelectPreviousItem();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
         {
-            _itemListScreen.SelectNextItem();
+            _buyListScreen.SelectNextItem();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.B))
         {
-            List<Item> selectedItems = _itemListScreen.GetSelectedItems();
-
-            if (selectedItems.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _world.Hero, _seller)) > _world.Hero.Gold)
+            
+            if (_selectedItems.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _world.Hero, _seller)) > _world.Hero.Gold)
                 return true;
 
-            if (selectedItems.Count > 0)
+            if (_selectedItems.Count > 0)
             {
-                _world.Hero.SetNextAction(new BuyItemsAction(selectedItems, _seller));
+                _world.Hero.SetNextAction(new BuyItemsAction(_selectedItems, _seller));
                 Close();
                 return true;
             }

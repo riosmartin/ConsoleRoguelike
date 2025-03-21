@@ -1,7 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens;
-using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.GameRules;
-using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 

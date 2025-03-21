@@ -1,34 +1,41 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
 public class InventoryListScreen : ListScreen<ItemStack, Item>
 {
-    public delegate void ItemsSelectedUpdatedNotification(List<ItemStack> itemStacks);
-    public event ItemsSelectedUpdatedNotification OnSelectedItemsUpdated;
-
-    public InventoryListScreen(string title, 
-                               int width, 
+    public InventoryListScreen(int width, 
                                int height, 
-                               List<ListColumn<ItemStack, Item>> columns, 
-                               ListFooter footer = null) : base(title, width, height, columns, new ListOptions(true), footer)
+                               Hero hero) : base("INVENTORY", width, height, CreateColumns(hero), new ListOptions(true), CreateFooter(hero))
     {
-        OnSelectedRowsUpdated += OnListSelectedRowsUpdated;
+        
     }
 
-    private void OnListSelectedRowsUpdated(List<ItemStack> selectedParents, List<Item> selectedChildren)
+    private static List<ListColumn<ItemStack, Item>> CreateColumns(Hero hero)
     {
+        return new List<ListColumn<ItemStack, Item>>()
+        {
+            new InventoryItemNameColumn(64, hero),
+            new WeightColumn(10),
+            new ConditionColumn(10),
+            new ValueColumn(10)
+        };
+    }
 
-        OnSelectedItemsUpdated.Invoke();
+    private static ListFooter<ItemStack, Item> CreateFooter(Hero hero)
+    {
+        return new InventoryFooter(hero);
     }
 
     public void SetItems(List<Item> items)
     {
         List<ItemStack> itemStacks = CreateItemStacks(items);
-        List<Tuple<ItemStack, List<Item>>> data = new List<Tuple<ItemStack, List<Item>>>();
+        ListData<ItemStack, Item> data = new ListData<ItemStack, Item>();
 
         foreach (ItemStack itemStack in itemStacks)
         {
@@ -38,7 +45,7 @@ public class InventoryListScreen : ListScreen<ItemStack, Item>
         SetData(data);
     }
 
-    private List<ItemStack> CreateItemStacks(List<Item> items)
+    private static List<ItemStack> CreateItemStacks(List<Item> items)
     {
         List<ItemStack> itemStacks = new List<ItemStack>();
         foreach (Item item in items)
@@ -57,15 +64,4 @@ public class InventoryListScreen : ListScreen<ItemStack, Item>
         return itemStacks;
     }
 
-    public List<Item> GetSelectedItems()
-    {
-        List<Item> selectedItems = new List<Item>();
-        
-        foreach (ItemContainerRow row in _rows)
-        {
-            if (row.IsSelected)
-                selectedItems.AddRange(row.GetItems());
-        }
-        return selectedItems.Distinct().ToList();
-    }
 }

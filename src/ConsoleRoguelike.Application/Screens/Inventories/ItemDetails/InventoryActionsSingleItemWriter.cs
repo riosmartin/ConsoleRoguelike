@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
@@ -8,7 +9,7 @@ using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
-public class InventoryActionsSingleItemWriter : SingleItemDetailsWriter
+public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
 {
     private readonly Humanoid _owner;
 

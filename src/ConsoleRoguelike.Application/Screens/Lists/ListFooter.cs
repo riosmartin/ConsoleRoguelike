@@ -2,7 +2,7 @@
 
 namespace ConsoleRoguelike.Application.Screens.Lists;
 
-public interface ListFooter
+public interface ListFooter<ParentType, ChildType>
 {
-    public void Draw(ScreenSurface contents, List<Item> items);
+    public void Draw(ScreenSurface contents, ListData<ParentType,ChildType> data);
 }

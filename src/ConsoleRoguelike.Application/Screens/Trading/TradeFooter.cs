@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
+using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
@@ -6,7 +9,7 @@ using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
-public class TradeFooter : ItemListFooter
+public class TradeFooter : ListFooter<ItemStack, Item>
 {
     private readonly Hero _hero;
     private Trader _trader;
@@ -20,20 +23,19 @@ public class TradeFooter : ItemListFooter
         _trader = trader;
     }
 
-    public void Draw(ScreenSurface contents, List<Item> items)
-    {
-        ColoredString footerText = CreateFooterString(items);
-        contents.Print(contents.Width / 2 - footerText.Length / 2, contents.Height - 1, footerText);
-    }
 
-    private ColoredString CreateFooterString(List<Item> items)
+    private ColoredString CreateFooterString(ListData<ItemStack, Item> data)
     {
-        float totalWeight = items.Sum(x => x.Weight);
-        int itemCount = items.Count;
-
+        float totalWeight = data.Sum(x => x.Item1.Weight);
         string text = $"< Your Gold : [c:r f:AnsiYellowBright]${_hero.Gold}[c:u] - Trader's Gold : [c:r f:AnsiYellowBright]${_trader.Gold}[c:u] >";
 
         IParser parser = new Default();
         return parser.Parse($"{text}");
+    }
+
+    public void Draw(ScreenSurface contents, ListData<ItemStack, Item> data)
+    {
+        ColoredString footerText = CreateFooterString(data);
+        contents.Print(contents.Width / 2 - footerText.Length / 2, contents.Height - 1, footerText);
     }
 }

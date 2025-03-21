@@ -1,10 +1,11 @@
-﻿using ConsoleRoguelike.GameRules.Combat;
+﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
-public class ArmorItemDetailsWriter : SingleItemDetailsWriter
+public class ArmorItemDetailsWriter : ElementDetailsWriter<Item>
 {
     public void Write(Item item, ref int row, ControlHost controls)
     {

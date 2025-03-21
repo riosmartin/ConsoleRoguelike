@@ -2,7 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.Shared;
+using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.Demo.Items;
 

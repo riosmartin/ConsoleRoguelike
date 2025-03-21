@@ -1,6 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Items;
-
-namespace ConsoleRoguelike.Application.Screens.Lists;
+﻿namespace ConsoleRoguelike.Application.Screens.Lists;
 
 public interface ListColumn<ParentType, ChildType>
 {

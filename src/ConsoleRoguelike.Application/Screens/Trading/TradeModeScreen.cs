@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework.Input;
-using SadConsole.UI;
+﻿using SadConsole.UI;
 using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;

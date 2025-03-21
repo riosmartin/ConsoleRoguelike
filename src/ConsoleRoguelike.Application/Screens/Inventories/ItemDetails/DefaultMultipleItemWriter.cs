@@ -1,28 +1,26 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
-public class DefaultMultipleItemWriter : MultipleItemDetailsWriter
+public class DefaultMultipleItemWriter : MultiSelectionDetailsWriter<ItemStack, Item>
 {
-
-    public void Write(List<ItemStack> itemStacks, ref int row, ControlHost controls)
+    public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls)
     {
-        int itemCount = 0;
-        float totalWeight = 0;
-        int totalValue = 0;
-        foreach (ItemStack itemStack in itemStacks)
-        {
-            itemCount += itemStack.Count();
-            totalValue += itemStack.Value;
-            totalWeight += itemStack.Weight;
-        }
+        List<Item> items = ItemSelectionUtils.GetItemsFromSelection(parents, children);
+
+        int itemCount = items.Count;
+        float totalWeight = items.Sum(x => x.Weight);
+        int totalValue = items.Sum(x => x.Value);
 
         ItemDetailsWriterUtils.CreateDefaultLabel($"{itemCount} Items selected", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
         ItemDetailsWriterUtils.CreateCompoundLabel($"Weight", Color.AnsiWhite, $"{totalWeight}kg", Color.AnsiWhite, new Point(1, row++), controls);
         ItemDetailsWriterUtils.CreateCompoundLabel($"Value", Color.AnsiWhite, $"${totalValue}", Color.AnsiYellowBright, new Point(1, row++), controls);
-        
+
         row++;
     }
 }

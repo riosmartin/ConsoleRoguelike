@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.GameRules.Trades;
 

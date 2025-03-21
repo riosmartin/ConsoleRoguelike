@@ -1,8 +1,7 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Rows;
-using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
+using System.Xml.Linq;
 
 namespace ConsoleRoguelike.Application.Screens.Lists;
 
@@ -14,21 +13,19 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
     private readonly ScreenSurface _header;
     private readonly ScreenSurface _contents;
     private readonly ScreenSurface _selectorSurface;
-    private readonly ListFooter _footer;
-    private readonly List<ListColumn<ParentType, ChildType>> _columns;
-    private readonly List<ListRow> _rows;
+    private readonly ListFooter<ParentType, ChildType> _footer;
+    protected readonly List<ListColumn<ParentType, ChildType>> _columns;
+    protected readonly List<ListRow> _rows;
     private readonly ListOptions _options;
-    private List<Item> _items;
-
+    private ListData<ParentType, ChildType> _data;
     private int TopVisibleRow = 0;
-
 
     public ListScreen(string title, 
                       int width, 
                       int height, 
                       List<ListColumn<ParentType, ChildType>> columns,
                       ListOptions options,
-                      ListFooter footer = null) : base(title, new ScreenSurface(width, height))
+                      ListFooter<ParentType, ChildType> footer = null) : base(title, new ScreenSurface(width, height))
     {
         if (columns.Sum(x => x.Width) + columns.Count > Width)
             throw new ArgumentException("Sum of columns' width exceedes ItemListScreen's Width");
@@ -63,13 +60,6 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
         _contents.MouseButtonClicked += OnContentsMouseClicked;
     }
 
-
-    /* Propio de ItemList */
-    
-
-    /* Fin propio de ItemList */
-
-
     private void ToggleCollapseRow(int index)
     {
         ParentRow<ParentType, ChildType> parentRow = (ParentRow<ParentType, ChildType>)_rows[index];
@@ -87,7 +77,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
         foreach (ChildType element in parentRow.GetChildren())
         {
             _rows.Insert(currentRow, new ChildRow<ChildType>(element));
-            if (parentRow.IsSelected)
+            if (_options.AllowMultiselect && parentRow.IsSelected)
                 SelectRow(currentRow);
         }
     }
@@ -99,14 +89,15 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
         _rows.RemoveRange(index + 1, parentRow.GetChildren().Count);
     }
 
-    public void SetData(List<Tuple<ParentType, List<ChildType>>> data)
+    public void SetData(ListData<ParentType, ChildType> data)
     {
         Clear();
+        _data = data;
         CreateRows(data);
         RedrawScreen();
     }
 
-    private void CreateRows(List<Tuple<ParentType, List<ChildType>>> data)
+    private void CreateRows(ListData<ParentType, ChildType> data)
     {
         _rows.Clear();
         foreach (Tuple<ParentType, List<ChildType>> parentAndChildren in data)
@@ -182,13 +173,13 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
             MultiSelectRow(rowIndex);
 
         List<ParentType> selectedParents = _rows
-                          .Select(x => x is ParentRow<ParentType, ChildType> parentRow && parentRow.IsSelected)
+                          .Where(x => x is ParentRow<ParentType, ChildType> parentRow && parentRow.IsSelected)
                           .Cast<ParentRow<ParentType, ChildType>>()
                           .Select(x => x.GetElement())
                           .ToList();
 
         List<ChildType> selectedChildren = _rows
-                          .Select(x => x is ChildRow<ChildType> childRow && childRow.IsSelected)
+                          .Where(x => x is ChildRow<ChildType> childRow && childRow.IsSelected)
                           .Cast<ChildRow<ChildType>>()
                           .Select(x => x.GetElement())
                           .ToList();
@@ -204,7 +195,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
             UnselectRow(selectedRowIndex);
         }
 
-        if (otherSelectedIndexes.Count() == 0)
+        if (!otherSelectedIndexes.Any())
             ToggleRowSelection(rowIndex);
         else if (!_rows[rowIndex].IsSelected)
             SelectRow(rowIndex);
@@ -243,7 +234,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
         }
     }
 
-    private List<int> GetSelectedRowIndexes()
+    protected List<int> GetSelectedRowIndexes()
     {
         List<int> selectedRowsIndexes = new List<int>();
         for (int i = 0; i < _rows.Count; i++)
@@ -326,7 +317,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
             else if (row is ChildRow<ChildType> childRow)
             {
                 int nextRowIndex = i + TopVisibleRow + 1;
-                string prefix = nextRowIndex >= _rows.Count || _rows[nextRowIndex] is ChildRow<ChildType> ? $"{(char)192} " : $"{(char)195} ";
+                string prefix = nextRowIndex >= _rows.Count || _rows[nextRowIndex] is ChildRow<ChildType> ? $"{(char)195} " : $"{(char)192} ";
                 PrintChildRow(childRow, i + TopVisibleRow, prefix);
             }
 
@@ -337,7 +328,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
 
     private void RedrawFooter()
     {
-        _footer.Draw(_contents, _items);
+        _footer.Draw(_contents, _data);
     }
 
     private void PrintParentRow(ParentRow<ParentType, ChildType> row, int y)
@@ -350,17 +341,17 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
             _contents.Print(x, y, column.GetParentContent(parentElement));
 
             if (i < _columns.Count - 1)
-            {
                 _contents.Print(x + column.Width, y, $"{(char)179}");
-            }
 
             x += column.Width + 1;
         }
-
-        if (row.IsExpanded)
-            _selectorSurface.Print(0, y, "-");
-        else
-            _selectorSurface.Print(0, y, "+");
+        if (row.Count > 1)
+        {
+            if (row.IsExpanded)
+                _selectorSurface.Print(0, y, "-");
+            else
+                _selectorSurface.Print(0, y, "+");
+        }
     }
 
     private void PrintChildRow(ChildRow<ChildType> row, int y, string prefix = "")
