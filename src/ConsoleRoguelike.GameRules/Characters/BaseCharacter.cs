@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Shared;
@@ -112,6 +113,12 @@ public abstract class BaseCharacter : Character
             AlterSkill(skill, 1, eventBag);
         }
         eventBag.AddEvent(new CharacterSkillXpChangedEvent(this, skill, delta, _skillsXp[skill]));
+    }
+    public HealingResult ReceiveHealing(Healing healing, World world, EventBag eventBag)
+    {
+        int totalHealing = Math.Min(healing.Amount, GetResourceMaxValue(CharacterResource.Hp) - healing.Amount);
+        AlterResourceCurrentValue(CharacterResource.Hp, healing.Amount, eventBag);
+        return new HealingResult(totalHealing);
     }
 
     public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag)

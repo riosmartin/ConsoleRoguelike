@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Skills.Abilities;
 using ConsoleRoguelike.GameRules.Events;
 using SadConsole.Input;
 
@@ -56,13 +57,6 @@ public class MainScreen : MarginContainer, TopLevelScreen
         LogScreen.PrintMessage($"{action.GetType().Name} failed with result {result.GetType().Name}");
     }
 
-    private void UpdateUI(TimeSpan delta)
-    {
-        PlayerInfoScreen.UpdateView();
-        MapScreen.UpdateView();
-        LogScreen.Update(delta);
-    }
-
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);
@@ -78,6 +72,13 @@ public class MainScreen : MarginContainer, TopLevelScreen
         RootScreen.EventPresentationEngine.Update(delta, World.CurrentMap.InhabitantExists(World.Hero));
     }
 
+    private void UpdateUI(TimeSpan delta)
+    {
+        PlayerInfoScreen.UpdateView();
+        MapScreen.UpdateView();
+        //LogScreen.Update(delta);
+    }
+
     public void OnTileMouseOver(Point tilePosition)
     {
         TargetScreen.SetTarget(tilePosition);
@@ -85,6 +86,9 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
+        if (RootScreen.EventPresentationEngine.IsPresenting)
+            return true;
+
         Command command = null;
 
         if (World.TurnQueue.Current.Id != World.Hero.Id)
@@ -117,8 +121,12 @@ public class MainScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.G))
         {
-            command = new PickUpItemsCommand();
-                
+            command = new PickUpItemsCommand();       
+        }
+        else if (keyboard.IsKeyPressed(Keys.H))
+        {
+            World.Hero.SetNextAction(new CastSelfTargetAbilityAction(World.Hero, new SelfHealingAbility()));
+            return true;
         }
         else if (keyboard.IsKeyPressed(Keys.Escape))
         {

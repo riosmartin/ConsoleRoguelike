@@ -3,10 +3,11 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Shared;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public interface Character : Entity, TileInhabitant
+public interface Character : Entity, Healable, TileInhabitant
 {
     public string Name { get; }
     public TurnState TurnState { get; }

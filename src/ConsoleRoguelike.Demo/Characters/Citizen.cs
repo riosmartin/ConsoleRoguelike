@@ -18,10 +18,10 @@ public class Citizen : BaseHumanoid
     }
 
     public override CharacterAction GetAction(World world)
-    {
+    {   
         if (!_currentPath.Any())
             _currentPath = world.CurrentMap.FindPath(world.CurrentMap.GetInhabitantPosition(this), world.CurrentMap.GetRandomTilePosition(x => x is Tile.StoneFloor));
-
+        
         if (!_currentPath.Any())
             return new PassAction();
 

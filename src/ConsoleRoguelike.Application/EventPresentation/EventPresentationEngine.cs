@@ -17,7 +17,7 @@ public class EventPresentationEngine
         RegisterPresenters();
     }
 
-    public bool IsPresenting => _currentEventPresenter is not null;
+    public bool IsPresenting => _currentEventPresenter is not null || HasPendingEvents;
 
     public void AddEvents(EventBag eventBag)
     {

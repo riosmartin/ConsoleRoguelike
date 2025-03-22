@@ -9,7 +9,6 @@ public class GameEngine
 {
     public delegate void OnInvalidActionResultNotification(CharacterAction action, ActionResult actionResult);
     public event OnInvalidActionResultNotification OnInvalidActionResult;
-
     public World World { get; private set; }
 
 

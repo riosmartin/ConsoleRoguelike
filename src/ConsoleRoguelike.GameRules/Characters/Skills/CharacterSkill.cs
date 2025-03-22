@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.GameRules.Characters;
+﻿namespace ConsoleRoguelike.GameRules.Characters.Skills;
 
 public enum CharacterSkill
 {

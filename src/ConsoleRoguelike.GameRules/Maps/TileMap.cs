@@ -60,9 +60,33 @@ public class TileMap
         return Inhabitants.Values.SingleOrDefault(x => x.Position.Equals(position))?.Object;
     }
 
-    public List<Point> FindPath(Point origin, Point destination)
+    public List<Point> FindPath(Point origin, Point destination, int extraAreaSize = 200)
     {
-        return _tileMapPathfinder.FindPath(origin, destination, Tiles);
+        Point scanAreaTopLeftPoint = new Point(Math.Max(Math.Min(origin.X, destination.X) - extraAreaSize, 0), Math.Max(Math.Min(origin.Y, destination.Y) - extraAreaSize, 0));
+        Point scanAreaBottomRightPoint = new Point(Math.Min(Math.Max(origin.X, destination.X) + extraAreaSize, Width - 1), Math.Min(Math.Max(origin.Y, destination.Y) + extraAreaSize, Height - 1));
+
+        Tile[,] area = GetArea(scanAreaTopLeftPoint, scanAreaBottomRightPoint);
+
+        List<Point> path = _tileMapPathfinder.FindPath(origin - scanAreaTopLeftPoint, destination - scanAreaTopLeftPoint, area, scanAreaTopLeftPoint);
+
+        return path.Select(x => new Point(x.X, x.Y) + scanAreaTopLeftPoint).ToList();
+    }
+
+    private Tile[,] GetArea(Point upperLeftPoint, Point lowerRightPoint)
+    {
+        int areaWidth = lowerRightPoint.X - upperLeftPoint.X;
+        int areaHeight = lowerRightPoint.Y - upperLeftPoint.Y;
+        Tile[,] area = new Tile[areaWidth, areaHeight];
+
+        for (int x = 0; x < areaWidth; x++)
+        {
+            for (int y = 0; y < areaHeight; y++)
+            {
+                area[x, y] = Tiles[upperLeftPoint.X + x, upperLeftPoint.Y + y];
+            }
+        }
+
+        return area;
     }
 
     public void MoveInhabitant(TileInhabitant inhabitant, Point newPosition)

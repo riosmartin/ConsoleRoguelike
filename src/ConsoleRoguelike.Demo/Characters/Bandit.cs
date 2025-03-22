@@ -66,7 +66,7 @@ public class Bandit : BaseHumanoid
 
     private void UpdatePath(World world, Point performerPosition)
     {
-        _currentPath = world.CurrentMap.FindPath(performerPosition, _currentTarget.Position);
+        _currentPath = world.CurrentMap.FindPath(performerPosition, _currentTarget.Position, 3);
     }
 
     public override Attack GetMeleeAttack()
