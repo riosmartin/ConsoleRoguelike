@@ -8,7 +8,6 @@ public class CastSelfTargetAbilityAction : CharacterAction
 {
     public Character Caster { get; private set; }
     public SelfTargetAbility Ability { get; private set; }
-
     public Dictionary<CharacterResource, int> ActionCosts { get; private set;  }
 
     public CastSelfTargetAbilityAction(Character caster, SelfTargetAbility ability)

@@ -1,7 +1,8 @@
-﻿using ConsoleRoguelike.GameRules.Combat;
+﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 
-namespace ConsoleRoguelike.GameRules.Characters.Skills.Abilities.Events;
+namespace ConsoleRoguelike.Demo.Skills.Abilities.Events;
 
 public record SelfHealingAbilityEvent : Event
 {

@@ -9,6 +9,10 @@ namespace ConsoleRoguelike.Application.Screens.Main;
 
 public class MapScreen : ScreenSurface
 {
+    public delegate void OnTileMouseNotification(Point point);
+    public event OnTileMouseNotification OnTileMouseOver;
+    public event OnTileMouseNotification OnTileClicked;
+
     private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
     private TileMap _map;
     private readonly ScreenSurface _tileMapScreen;
@@ -17,8 +21,7 @@ public class MapScreen : ScreenSurface
     private Point _cameraOrigin;
     private Dictionary<Guid, MapObject<TileInhabitant>> _inhabitants;
     private Dictionary<Point,ItemContainer> _itemContainers;
-    public delegate void OnTileMouseNotification(Point point);
-    public event OnTileMouseNotification OnTileMouseOver;
+    
     
     public MapScreen(TileMap map, int screenWidth, int screenHeight) : base(screenWidth, screenHeight)
     {
@@ -37,6 +40,7 @@ public class MapScreen : ScreenSurface
         UseMouse = false;
         _tileMapScreen.MouseMove += OnMouseMoved;
         _tileMapScreen.MouseExit += OnMouseExit;
+        _tileMapScreen.MouseButtonClicked += OnMouseButtonClicked;
     }
 
     public void AddItemContainer(Point position, ItemContainer itemContainer)
@@ -91,7 +95,12 @@ public class MapScreen : ScreenSurface
         _inhabitants[inhabitant.Id].Move(newPosition);
     }
 
-    private bool IsOutOfScreen(Point screenPosition)
+    public Point WorldToScreenPosition(Point position)
+    {
+        return position - _cameraOrigin;
+    }
+
+    public bool IsOutOfScreen(Point screenPosition)
     {
         return screenPosition.X < 0 || screenPosition.Y < 0 || screenPosition.X >= Width || screenPosition.Y >= Height;
     }
@@ -143,7 +152,14 @@ public class MapScreen : ScreenSurface
             OnTileMouseOver.Invoke(state.CellPosition + _cameraOrigin);
         }
     }
-
+    private void OnMouseButtonClicked(object sender, MouseScreenObjectState state)
+    {
+        if (state.IsOnScreenObject)
+        {
+            OnTileClicked.Invoke(state.CellPosition + _cameraOrigin);
+        }
+    }
+    
     public void OnMouseExit(object sender, MouseScreenObjectState state)
     {
         base.LostMouse(state);

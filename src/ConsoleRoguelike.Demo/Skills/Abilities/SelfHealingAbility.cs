@@ -1,10 +1,12 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
+﻿using ConsoleRoguelike.Demo.Skills.Abilities.Events;
+using ConsoleRoguelike.GameRules;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
-using ConsoleRoguelike.GameRules.Characters.Skills.Abilities.Events;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 
-namespace ConsoleRoguelike.GameRules.Characters.Skills.Abilities;
+namespace ConsoleRoguelike.Demo.Skills.Abilities;
 
 public class SelfHealingAbility : SelfTargetAbility
 {

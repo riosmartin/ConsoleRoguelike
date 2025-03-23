@@ -8,7 +8,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.Input;
 
-namespace ConsoleRoguelike.Application.Screens.Looting;
+namespace ConsoleRoguelike.Application.Screens.Skills;
 /*
 public class SkillsScreen : MarginContainer, TopLevelScreen
 {

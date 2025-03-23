@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Skills.Abilities.Events;
+﻿using ConsoleRoguelike.Demo.Skills.Abilities.Events;
 using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.EventPresentation.Presenters;

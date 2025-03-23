@@ -13,8 +13,6 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
     {
 
     }
-
-
     public override bool Ended => _ended;
 
     public override void Dispose()
@@ -36,10 +34,10 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
 
     protected override void Start()
     {
-        /*
+        
         Point screenPosition = _rootScreen.MainScreen.MapScreen.WorldToScreenPosition(_rootScreen.MainScreen.MapScreen.GetInhabitantPosition(_evt.Target));
 
-        if (_rootScreen.MainScreen.MapScreen.OutOfBounds(screenPosition))
+        if (_rootScreen.MainScreen.MapScreen.IsOutOfScreen(screenPosition))
         {
             _ended = true;
             return;
@@ -55,8 +53,6 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
         _rootScreen.MainScreen.MapScreen.Children.Add(_animation);
         _animation.AnimationStateChanged += OnAnimationStateChanged;
         _animation.Start();
-        */
-
         
 
         if (_evt.Attacker is Hero)
