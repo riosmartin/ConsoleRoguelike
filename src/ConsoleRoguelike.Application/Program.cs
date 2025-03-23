@@ -64,6 +64,7 @@ IScreenObject CreateStartingScreen(GameHost host)
     hero.AddItem(new LongSword(50));
     hero.AddItem(new LongSword(75));
     Random rnd = new Random();
+    
     for (int i = 0; i < rnd.Next(10, 20); i++)
     {
         CreateAndSpawnCitizen(tileMap);

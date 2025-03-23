@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "ConsoleRoguelike.Application": {
+      "commandName": "Project",
+      "hotReloadEnabled": false
+    }
+  }
+}

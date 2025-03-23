@@ -5,6 +5,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Skills.Abilities;
 using ConsoleRoguelike.GameRules.Events;
 using SadConsole.Input;
+using System.Diagnostics;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
@@ -66,17 +67,19 @@ public class MainScreen : MarginContainer, TopLevelScreen
             RootScreen.Engine.Next(eventBag);
             if (eventBag.HasEvents())
                 RootScreen.EventPresentationEngine.AddEvents(eventBag);
-            UpdateUI(delta);
+        } 
+        else
+        {
+            RootScreen.EventPresentationEngine.Update(delta, World.CurrentMap.InhabitantExists(World.Hero));
+            if (!RootScreen.EventPresentationEngine.IsPresenting)
+                UpdateUI();
         }
-
-        RootScreen.EventPresentationEngine.Update(delta, World.CurrentMap.InhabitantExists(World.Hero));
     }
 
-    private void UpdateUI(TimeSpan delta)
+    private void UpdateUI()
     {
         PlayerInfoScreen.UpdateView();
         MapScreen.UpdateView();
-        //LogScreen.Update(delta);
     }
 
     public void OnTileMouseOver(Point tilePosition)
@@ -86,7 +89,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (RootScreen.EventPresentationEngine.IsPresenting)
+        if (RootScreen.EventPresentationEngine.IsPresenting || !keyboard.HasKeysDown)
             return true;
 
         Command command = null;

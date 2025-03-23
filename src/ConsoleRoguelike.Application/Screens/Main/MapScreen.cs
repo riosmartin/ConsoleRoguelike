@@ -91,13 +91,14 @@ public class MapScreen : ScreenSurface
         _inhabitants[inhabitant.Id].Move(newPosition);
     }
 
-    private bool IsOutsideScreen(Point screenPosition)
+    private bool IsOutOfScreen(Point screenPosition)
     {
         return screenPosition.X < 0 || screenPosition.Y < 0 || screenPosition.X >= Width || screenPosition.Y >= Height;
     }
 
     public void DrawMap()
     {
+        
         for (int col = 0; col < Width; col++)
         {
             for (int row = 0; row < Height; row++)
@@ -107,16 +108,6 @@ public class MapScreen : ScreenSurface
         }
     }
 
-    public bool OutOfBounds(Point position)
-    {
-        return position.X < 0 || position.Y < 0 || position.X >= Width || position.Y >= Height;
-    }
-
-    public Point WorldToScreenPosition(Point position)
-    {
-        return position - _cameraOrigin;
-    }
-
     public void DrawInhabitants()
     {
         _charactersScreen.Clear();
@@ -124,7 +115,7 @@ public class MapScreen : ScreenSurface
         foreach (MapObject<TileInhabitant> inhabitantMapObject in _inhabitants.Values)
         {
             Point screenPosition = inhabitantMapObject.Position - _cameraOrigin;
-            if (IsOutsideScreen(screenPosition))
+            if (IsOutOfScreen(screenPosition))
                 continue;
 
             inhabitantMapObject.Object.GetGlyph().CopyAppearanceTo(_charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
@@ -138,7 +129,7 @@ public class MapScreen : ScreenSurface
         foreach (KeyValuePair<Point, ItemContainer> itemContainer in _itemContainers)
         {
             Point screenPosition = itemContainer.Key - _cameraOrigin;
-            if (IsOutsideScreen(screenPosition))
+            if (IsOutOfScreen(screenPosition))
                 continue;
 
             _itemContainerGlyph.CopyAppearanceTo(_itemContainersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
@@ -157,11 +148,6 @@ public class MapScreen : ScreenSurface
     {
         base.LostMouse(state);
         OnTileMouseOver.Invoke(Point.None);
-    }
-
-    public override void Update(TimeSpan delta)
-    {
-        base.Update(delta);
     }
 
     public void UpdateView()

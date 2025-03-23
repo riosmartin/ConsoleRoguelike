@@ -36,6 +36,7 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
 
     protected override void Start()
     {
+        /*
         Point screenPosition = _rootScreen.MainScreen.MapScreen.WorldToScreenPosition(_rootScreen.MainScreen.MapScreen.GetInhabitantPosition(_evt.Target));
 
         if (_rootScreen.MainScreen.MapScreen.OutOfBounds(screenPosition))
@@ -54,10 +55,15 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
         _rootScreen.MainScreen.MapScreen.Children.Add(_animation);
         _animation.AnimationStateChanged += OnAnimationStateChanged;
         _animation.Start();
+        */
+
+        
 
         if (_evt.Attacker is Hero)
             _rootScreen.MainScreen.LogScreen.PrintMessage($"You attacked dealt {_evt.AttackResult.DamageDealt} Damage");
         else if (_evt.Target is Hero)
             _rootScreen.MainScreen.LogScreen.PrintMessage($"Character {_evt.Attacker.Name} Attacked you for {_evt.AttackResult.DamageDealt} Damage");
+
+        _ended = true;
     }
 }
