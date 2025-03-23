@@ -15,7 +15,7 @@ public class DealDamageTargetAbility : TileTargetAbility
     public int Range => 5;
     public int Cooldown => 3;
 
-    public Dictionary<CharacterResource, int> AbilityCosts {get; private set;}
+    public Dictionary<CharacterResource, int> AbilityCosts { get; private set; }
 
     public DealDamageTargetAbility()
     {
