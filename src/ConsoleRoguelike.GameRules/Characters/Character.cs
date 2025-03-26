@@ -3,10 +3,13 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Shared;
+using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Worlds;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public interface Character : Entity, TileInhabitant
+public interface Character : Entity, Healable, TileInhabitant
 {
     public string Name { get; }
     public TurnState TurnState { get; }
@@ -25,6 +28,7 @@ public interface Character : Entity, TileInhabitant
     public void AlterSkillXp(CharacterSkill skill, int delta, EventBag eventBag);
     public Attack GetMeleeAttack();
     public Attack GetRangedAttack();
+    public bool CanCastAbility(CharacterAbility ability);
     public void PerformAction(CharacterAction action, World gamestate, EventBag eventBag);
     public void EndTurn(World world, EventBag eventBag);
     public void StartTurn(World world, EventBag eventBag);

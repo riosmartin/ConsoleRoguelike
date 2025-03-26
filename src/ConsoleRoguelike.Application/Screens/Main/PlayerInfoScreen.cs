@@ -67,11 +67,6 @@ public class PlayerInfoScreen : ScreenSurface
         _resourceLabels[resource].Position = new Point(_resourceLabels[resource].Position.X, y);
     }
 
-    public override void Update(TimeSpan delta)
-    {
-        base.Update(delta);
-    }
-
     public void UpdateView()
     {
         int y = 1;

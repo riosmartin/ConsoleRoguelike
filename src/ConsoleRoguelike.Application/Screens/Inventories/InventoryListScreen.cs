@@ -27,7 +27,7 @@ public class InventoryListScreen : ListScreen<ItemStack, Item>
         };
     }
 
-    private static ListFooter<ItemStack, Item> CreateFooter(Hero hero)
+    private static ListFooter<ItemStack> CreateFooter(Hero hero)
     {
         return new InventoryFooter(hero);
     }
@@ -35,14 +35,7 @@ public class InventoryListScreen : ListScreen<ItemStack, Item>
     public void SetItems(List<Item> items)
     {
         List<ItemStack> itemStacks = CreateItemStacks(items);
-        ListData<ItemStack, Item> data = new ListData<ItemStack, Item>();
-
-        foreach (ItemStack itemStack in itemStacks)
-        {
-            data.Add(new Tuple<ItemStack, List<Item>>(itemStack, itemStack.Items));
-        }
-
-        SetData(data);
+        SetData(itemStacks);
     }
 
     private static List<ItemStack> CreateItemStacks(List<Item> items)

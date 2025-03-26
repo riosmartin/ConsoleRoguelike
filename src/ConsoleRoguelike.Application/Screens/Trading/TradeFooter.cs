@@ -7,7 +7,7 @@ using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
-public class TradeFooter : ListFooter<ItemStack, Item>
+public class TradeFooter : ListFooter<ItemStack>
 {
     private readonly Hero _hero;
     private Trader _trader;
@@ -22,16 +22,16 @@ public class TradeFooter : ListFooter<ItemStack, Item>
     }
 
 
-    private ColoredString CreateFooterString(ListData<ItemStack, Item> data)
+    private ColoredString CreateFooterString(List<ItemStack> data)
     {
-        float totalWeight = data.Sum(x => x.Item1.Weight);
+        float totalWeight = data.Sum(x => x.Weight);
         string text = $"< Your Gold : [c:r f:AnsiYellowBright]${_hero.Gold}[c:u] - Trader's Gold : [c:r f:AnsiYellowBright]${_trader.Gold}[c:u] >";
 
         IParser parser = new Default();
         return parser.Parse($"{text}");
     }
 
-    public void Draw(ScreenSurface contents, ListData<ItemStack, Item> data)
+    public void Draw(ScreenSurface contents, List<ItemStack> data)
     {
         ColoredString footerText = CreateFooterString(data);
         contents.Print(contents.Width / 2 - footerText.Length / 2, contents.Height - 1, footerText);

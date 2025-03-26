@@ -17,7 +17,7 @@ public class EventPresentationEngine
         RegisterPresenters();
     }
 
-    public bool IsPresenting => _currentEventPresenter is not null;
+    public bool IsPresenting => _currentEventPresenter is not null || HasPendingEvents;
 
     public void AddEvents(EventBag eventBag)
     {
@@ -58,9 +58,12 @@ public class EventPresentationEngine
             if (!HasPendingEvents)
                 return;
 
-            Event evt = _pendingEvents.Dequeue();
+            while (_currentEventPresenter is null && HasPendingEvents)
+            {
+                Event evt = _pendingEvents.Dequeue();
+                _currentEventPresenter = GetEventPresenter(evt);
+            }
 
-            _currentEventPresenter = GetEventPresenter(evt);
             if (_currentEventPresenter != null)
                 _currentEventPresenter.Start(_rootScreen);
             else
@@ -73,6 +76,7 @@ public class EventPresentationEngine
         {
             _currentEventPresenter.Dispose();
             _currentEventPresenter = null;
+            
             if (!chainPresentations)
                 return;
 

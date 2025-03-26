@@ -8,11 +8,20 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Files\TestMap.txt" />
+    <None Remove="Files\Identities\CharacterResources.json" />
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Files\Identities\CharacterResources.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
     <EmbeddedResource Include="Files\TestMap.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Files\Identities\Skills.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Files\Identities\Abilities.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
   </ItemGroup>
@@ -25,7 +34,6 @@
 
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.1.303" />
-    <PackageReference Include="RandomNameGeneratorLibrary" Version="1.2.2" />
     <PackageReference Include="SadConsole" Version="10.5.0" />
     <PackageReference Include="SadConsole.Host.MonoGame" Version="10.5.0" />
   </ItemGroup>
@@ -38,7 +46,6 @@
 
   <ItemGroup>
     <Folder Include="Screens\Crafting\" />
-    <Folder Include="Screens\Skills\" />
   </ItemGroup>
 
 </Project>

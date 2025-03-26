@@ -1,8 +1,8 @@
-﻿using ConsoleRoguelike.Application.Commands;
-using ConsoleRoguelike.GameRules;
+﻿using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
@@ -18,6 +18,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
     public PlayerInfoScreen PlayerInfoScreen { get; private set; }
     public LogScreen LogScreen { get; private set; }
     public TargetScreen TargetScreen { get; private set; }
+    public MainScreenState State { get; private set; }
 
     public MainScreen(World world,
                       RootScreen rootScreen) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
@@ -29,11 +30,11 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
         MapScreen = new MapScreen(world.CurrentMap, MapSize.X, MapSize.Y);
         MapScreen.OnTileMouseOver += OnTileMouseOver;
+        MapScreen.OnTileClicked += OnTileClicked;
         MarginContainer mapContainer = new MarginContainer("MAP", MapScreen);
         mapContainer.Position = new Point(0, 0);
 
         PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, World.Hero);
-        //PlayerInfoScreen = new PlayerInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, World.CurrentMap.Inhabitants.Where(x => x.Object is Character).Select(x => x.Object as Character).Single(x =>  x.Name == "Julius"));
         MarginContainer playerInfoContainer = new MarginContainer("PLAYER", PlayerInfoScreen);
         playerInfoContainer.Position = new(mapContainer.Position.X + mapContainer.Width + 1, 0);
 
@@ -49,6 +50,8 @@ public class MainScreen : MarginContainer, TopLevelScreen
         ContainedScreen.Children.Add(playerInfoContainer);
         ContainedScreen.Children.Add(logContainer);
         ContainedScreen.Children.Add(targetContainer);
+
+        SetState(new DefaultState(this, World, RootScreen));
     }
 
     public void PresentInvalidActionResult(CharacterAction action, ActionResult result)
@@ -56,11 +59,11 @@ public class MainScreen : MarginContainer, TopLevelScreen
         LogScreen.PrintMessage($"{action.GetType().Name} failed with result {result.GetType().Name}");
     }
 
-    private void UpdateUI(TimeSpan delta)
+    public void SetState(MainScreenState newState)
     {
-        PlayerInfoScreen.UpdateView();
-        MapScreen.UpdateView();
-        LogScreen.Update(delta);
+        State?.OnStateDeactivated();
+        State = newState;
+        newState.OnStateActivated();
     }
 
     public override void Update(TimeSpan delta)
@@ -72,65 +75,40 @@ public class MainScreen : MarginContainer, TopLevelScreen
             RootScreen.Engine.Next(eventBag);
             if (eventBag.HasEvents())
                 RootScreen.EventPresentationEngine.AddEvents(eventBag);
-            UpdateUI(delta);
+        } 
+        else
+        {
+            RootScreen.EventPresentationEngine.Update(delta, World.CurrentMap.InhabitantExists(World.Hero));
+            if (!RootScreen.EventPresentationEngine.IsPresenting)
+            {
+                State.OnFinishedPresentingEvents();
+                UpdateUI();
+            }
+                
         }
+    }
 
-        RootScreen.EventPresentationEngine.Update(delta, World.CurrentMap.InhabitantExists(World.Hero));
+    private void UpdateUI()
+    {
+        PlayerInfoScreen.UpdateView();
+        MapScreen.UpdateView();
     }
 
     public void OnTileMouseOver(Point tilePosition)
     {
-        TargetScreen.SetTarget(tilePosition);
+        State.OnTileMouseOver(tilePosition);
+    }
+
+    public void OnTileClicked(Point tilePosition)
+    {
+        State.OnTileClicked(tilePosition);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        Command command = null;
-
-        if (World.TurnQueue.Current.Id != World.Hero.Id)
-            return false;
-
-        if (keyboard.IsKeyPressed(Keys.W))
-        {
-            command = new WalkCommand(new Point(0, -1));
-        }
-        else if (keyboard.IsKeyPressed(Keys.S))
-        {
-            command = new WalkCommand(new Point(0, 1));
-        }
-        else if (keyboard.IsKeyPressed(Keys.A))
-        {
-            command = new WalkCommand(new Point(-1, 0));
-        }
-        else if (keyboard.IsKeyPressed(Keys.D))
-        {
-            command = new WalkCommand(new Point(1, 0));
-        }
-        else if (keyboard.IsKeyPressed(Keys.Space))
-        {
-            command = new PassCommand();
-        }
-        else if (keyboard.IsKeyPressed(Keys.I))
-        {
-            RootScreen.OpenInventory();
+        if (RootScreen.EventPresentationEngine.IsPresenting || !keyboard.HasKeysDown)
             return true;
-        }
-        else if (keyboard.IsKeyPressed(Keys.G))
-        {
-            command = new PickUpItemsCommand();
-                
-        }
-        else if (keyboard.IsKeyPressed(Keys.Escape))
-        {
-            Game.Instance.MonoGameInstance.Exit();
-        }
 
-        if (command is not null)
-        {
-            command.Execute(World, RootScreen);
-            return true;
-        }
-
-        return false;
+        return State.ProcessKeyboard(keyboard);
     }
 }

@@ -1,9 +1,10 @@
 ﻿using ConsoleRoguelike.Application.Screens;
-using ConsoleRoguelike.GameRules;
+using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Commands;
 
@@ -22,7 +23,11 @@ public class WalkCommand : Command
         TileInhabitant tileInhabitant = world.CurrentMap.GetInhabitantAt(targetPosition);
         if (tileInhabitant is not null)
         {
-            if (tileInhabitant is Trader trader)
+            if (tileInhabitant is Bandit bandit)
+            {
+                world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
+            }
+            else if (tileInhabitant is Trader trader)
             {
                 rootScreen.OpenBuyScreen(trader);
             } else if (tileInhabitant is Attackable)

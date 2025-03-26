@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.GameRules.Characters;
+﻿namespace ConsoleRoguelike.GameRules.Characters.Skills;
 
 public enum CharacterSkill
 {
@@ -7,7 +7,7 @@ public enum CharacterSkill
     GreenMagic,
     BlackMagic,
     Crafting,
-    Stealth,
+    Sneaking,
     Perception,
     Legerdemain,
     BluntWeapons,
@@ -16,10 +16,10 @@ public enum CharacterSkill
     DualWeapons,
     BowsAndCrossbows,
     UnarmedCombat,
-    Robes,
     LightArmor,
     HeavyArmor,
     Throwing,
     Shields,
-    Persuasion
+    Persuasion,
+    Evasion
 }

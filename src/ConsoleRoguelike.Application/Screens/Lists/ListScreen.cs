@@ -1,9 +1,10 @@
-﻿using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Shared;
+using ConsoleRoguelike.Application.Utils;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Lists;
 
-public class ListScreen<ParentType, ChildType> : MarginContainer
+public class ListScreen<ParentType, ChildType> : MarginContainer where ParentType : Parent<ChildType>
 {
     public delegate void RowsNotification(List<ParentType> selectedParents, List<ChildType> selectedChildren);
     public event RowsNotification OnSelectedRowsUpdated;
@@ -11,11 +12,11 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
     private readonly ScreenSurface _header;
     private readonly ScreenSurface _contents;
     private readonly ScreenSurface _selectorSurface;
-    private readonly ListFooter<ParentType, ChildType> _footer;
+    private readonly ListFooter<ParentType> _footer;
     protected readonly List<ListColumn<ParentType, ChildType>> _columns;
     protected readonly List<ListRow> _rows;
     private readonly ListOptions _options;
-    private ListData<ParentType, ChildType> _data;
+    private List<ParentType> _data;
     private int TopVisibleRow = 0;
 
     public ListScreen(string title, 
@@ -23,7 +24,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
                       int height, 
                       List<ListColumn<ParentType, ChildType>> columns,
                       ListOptions options,
-                      ListFooter<ParentType, ChildType> footer = null) : base(title, new ScreenSurface(width, height))
+                      ListFooter<ParentType> footer = null) : base(title, new ScreenSurface(width, height))
     {
         if (columns.Sum(x => x.Width) + columns.Count > Width)
             throw new ArgumentException("Sum of columns' width exceedes ItemListScreen's Width");
@@ -87,7 +88,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
         _rows.RemoveRange(index + 1, parentRow.GetChildren().Count);
     }
 
-    public void SetData(ListData<ParentType, ChildType> data)
+    public void SetData(List<ParentType> data)
     {
         Clear();
         _data = data;
@@ -95,12 +96,12 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
         RedrawScreen();
     }
 
-    private void CreateRows(ListData<ParentType, ChildType> data)
+    private void CreateRows(List<ParentType> data)
     {
         _rows.Clear();
-        foreach (Tuple<ParentType, List<ChildType>> parentAndChildren in data)
+        foreach (ParentType parent in data)
         {
-            _rows.Add(new ParentRow<ParentType, ChildType>(parentAndChildren.Item1, parentAndChildren.Item2));
+            _rows.Add(new ParentRow<ParentType, ChildType>(parent, parent.Children));
         }
     }
 
@@ -145,7 +146,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
         if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count)
         {
             int rowIndex = state.CellPosition.Y + TopVisibleRow;
-            if (_rows[rowIndex] is ParentRow<ParentType, ChildType> parentRow && parentRow.Count > 1)
+            if (_rows[rowIndex] is ParentRow<ParentType, ChildType> parentRow && parentRow.Count > 0)
             {
                 ToggleCollapseRow(rowIndex);
                 RedrawScreen();
@@ -245,17 +246,15 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
 
     public int GetParentRowIndex(int rowIndex)
     {
-        if (_rows[rowIndex] is ChildRow<ChildType>)
+        if (_rows[rowIndex] is not ChildRow<ChildType>)
             throw new Exception("Can't search for a parent row's parent");
 
-        while (_rows[rowIndex] is not ChildRow<ChildType>)
+        while (_rows[rowIndex] is ChildRow<ChildType>)
         {
             rowIndex--;
-            if (_rows[rowIndex] is ChildRow<ChildType>)
-                return rowIndex;
         }
 
-        throw new Exception("Could not find parent");
+        return rowIndex;
     }
 
     private void ToggleRowSelection(int rowIndex)
@@ -343,7 +342,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
 
             x += column.Width + 1;
         }
-        if (row.Count > 1)
+        if (row.Count > 0)
         {
             if (row.IsExpanded)
                 _selectorSurface.Print(0, y, "-");
@@ -369,7 +368,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer
             ListColumn<ParentType, ChildType> column = _columns[i];
             int colWidth = column.Width - (i == 0 && prefix != "" ? 2 : 0);
 
-            _contents.Print(x, y, column.GetChildContent(childElement, i == 0 && prefix != ""));
+            _contents.Print(x, y, column.GetChildContent(childElement));
 
             if (i < _columns.Count - 1)
             {

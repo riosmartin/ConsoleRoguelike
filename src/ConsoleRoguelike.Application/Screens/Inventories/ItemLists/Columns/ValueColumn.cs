@@ -26,7 +26,7 @@ public class ValueColumn : ListColumn<ItemStack, Item>
         return _parser.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${parent.Value}", Width)}");
     }
 
-    public ColoredString GetChildContent(Item child, bool shortVersion)
+    public ColoredString GetChildContent(Item child)
     {
         return _parser.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${child.Value}", Width)}");
     }

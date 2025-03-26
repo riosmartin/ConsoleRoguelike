@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
@@ -12,9 +13,9 @@ public class ArmorItemDetailsWriter : ElementDetailsWriter<Item>
         if (item is not Armor armor)
             return;
 
-        ItemDetailsWriterUtils.CreateDefaultLabel("[Armor]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel("[Armor]", new Point(1, row++), Color.AnsiWhiteBright, controls);
         row++;
-        ItemDetailsWriterUtils.CreateDefaultLabel($"Armor Value: {armor.ArmorValue}", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Armor Value: {armor.ArmorValue}", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
     }
 }

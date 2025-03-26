@@ -3,8 +3,8 @@ using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.GameRules.Combat;
-using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
@@ -66,7 +66,7 @@ public class Bandit : BaseHumanoid
 
     private void UpdatePath(World world, Point performerPosition)
     {
-        _currentPath = world.CurrentMap.FindPath(performerPosition, _currentTarget.Position);
+        _currentPath = world.CurrentMap.FindPath(performerPosition, _currentTarget.Position, 3);
     }
 
     public override Attack GetMeleeAttack()

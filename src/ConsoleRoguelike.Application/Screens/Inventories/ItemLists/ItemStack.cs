@@ -1,40 +1,41 @@
-﻿using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.Application.Shared;
+using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 
-public class ItemStack
+public class ItemStack : Parent<Item>
 {
     public Type BaseItemType { get; }
-    public List<Item> Items { get; }
+    public List<Item> Children { get; }
     public string Name => BaseItemType.Name;
-    public float Weight => Items.Sum(x => x.Weight);
-    public int Value => Items.Sum(x => x.Value);
-    public int AverageCurrentCondition => (int)(Items.Average(x => x.Condition.CurrentValue));
-    public int AverageMaxCondition => (int)Items.Average(x => x.Condition.MaxValue);
+    public float Weight => Children.Sum(x => x.Weight);
+    public int Value => Children.Sum(x => x.Value);
+    public int AverageCurrentCondition => (int)(Children.Average(x => x.Condition.CurrentValue));
+    public int AverageMaxCondition => (int)Children.Average(x => x.Condition.MaxValue);
 
     public ItemStack(Item item)
     {
-        Items = new List<Item>();
+        Children = new List<Item>();
         BaseItemType = item.GetType();
-        Items.Add(item);
+        Children.Add(item);
     }
 
     public void AddItem(Item item)
     {
-        Items.Add(item);
+        Children.Add(item);
     }
 
     public void RemoveItem(Item item)
     {
-        Items.Remove(item);
+        Children.Remove(item);
     }
 
     public Item First()
     {
-        return Items.First();
+        return Children.First();
     }
     public int Count()
     {
-        return Items.Count;
+        return Children.Count;
     }
 }

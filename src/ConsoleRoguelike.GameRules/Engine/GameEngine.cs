@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Engine;
 
@@ -9,7 +10,6 @@ public class GameEngine
 {
     public delegate void OnInvalidActionResultNotification(CharacterAction action, ActionResult actionResult);
     public event OnInvalidActionResultNotification OnInvalidActionResult;
-
     public World World { get; private set; }
 
 

@@ -1,7 +1,10 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Shared;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -113,6 +116,12 @@ public abstract class BaseCharacter : Character
         }
         eventBag.AddEvent(new CharacterSkillXpChangedEvent(this, skill, delta, _skillsXp[skill]));
     }
+    public HealingResult ReceiveHealing(Healing healing, World world, EventBag eventBag)
+    {
+        int totalHealing = Math.Min(healing.Amount, GetResourceMaxValue(CharacterResource.Hp) - healing.Amount);
+        AlterResourceCurrentValue(CharacterResource.Hp, healing.Amount, eventBag);
+        return new HealingResult(totalHealing);
+    }
 
     public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag)
     {
@@ -127,6 +136,11 @@ public abstract class BaseCharacter : Character
     {
         world.RemoveCharacter(this);
         eventBag.AddEvent(new CharacterDiedEvent(this));
+    }
+
+    public bool CanCastAbility(CharacterAbility ability)
+    {
+        return GetSkill(ability.ParentSkill) < ability.MinimumSkillRequired;
     }
 
     public void PerformAction(CharacterAction action, World world, EventBag eventBag)

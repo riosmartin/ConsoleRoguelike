@@ -33,7 +33,7 @@ public class ConditionColumn : ListColumn<ItemStack, Item>
         return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(parent.AverageCurrentCondition)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 
-    public ColoredString GetChildContent(Item child, bool shortVersion)
+    public ColoredString GetChildContent(Item child)
     {
         if (child.Condition.MaxValue == 0)
         {

@@ -25,18 +25,18 @@ public class EquipmentItemDetailsWriter : ElementDetailsWriter<Item>
                 equippableBodyParts += $", {bodyPart}";
         }
 
-        ItemDetailsWriterUtils.CreateDefaultLabel($"[Can be Equipped on {equippableBodyParts}]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"[Can be Equipped on {equippableBodyParts}]", new Point(1, row++), Color.AnsiWhiteBright, controls);
         
 
         if (equipment.Mutators.Count > 0)
         {
             row++;
-            Panel panel = ItemDetailsWriterUtils.CreatePanel(equipment.Mutators.Count, new Point(1, row++), controls);
+            Panel panel = ListDetailsWriterUtils.CreatePanel(equipment.Mutators.Count, new Point(1, row++), controls);
             
             for (int i = 0; i < equipment.Mutators.Count; i++)
             {
                 Color textColor = equipment.Mutators[i].GetTextColor();
-                Label label = ItemDetailsWriterUtils.CreateDefaultLabel(equipment.Mutators[i].GetString(), new Point(0, i), textColor, null);
+                Label label = ListDetailsWriterUtils.CreateDefaultLabel(equipment.Mutators[i].GetString(), new Point(0, i), textColor, null);
                 panel.Add(label);
                 row++;
             }

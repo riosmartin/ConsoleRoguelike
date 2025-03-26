@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
@@ -12,9 +13,9 @@ public class MeleeItemDetailsWriter : ElementDetailsWriter<Item>
         if (item is not MeleeWeapon meleeWeapon)
             return;
 
-        ItemDetailsWriterUtils.CreateDefaultLabel("[Melee]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel("[Melee]", new Point(1, row++), Color.AnsiWhiteBright, controls);
         row++;
-        ItemDetailsWriterUtils.CreateDefaultLabel($"Damage: {meleeWeapon.MeleeDamage}", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Damage: {meleeWeapon.MeleeDamage}", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
     }
 }

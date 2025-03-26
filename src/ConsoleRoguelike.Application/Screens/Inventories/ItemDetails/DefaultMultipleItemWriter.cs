@@ -16,10 +16,10 @@ public class DefaultMultipleItemWriter : MultiSelectionDetailsWriter<ItemStack, 
         float totalWeight = items.Sum(x => x.Weight);
         int totalValue = items.Sum(x => x.Value);
 
-        ItemDetailsWriterUtils.CreateDefaultLabel($"{itemCount} Items selected", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"{itemCount} Items selected", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
-        ItemDetailsWriterUtils.CreateCompoundLabel($"Weight", Color.AnsiWhite, $"{totalWeight}kg", Color.AnsiWhite, new Point(1, row++), controls);
-        ItemDetailsWriterUtils.CreateCompoundLabel($"Value", Color.AnsiWhite, $"${totalValue}", Color.AnsiYellowBright, new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Weight :", Color.AnsiWhite, $"{totalWeight}kg", Color.AnsiWhite, new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Value :", Color.AnsiWhite, $"${totalValue}", Color.AnsiYellowBright, new Point(1, row++), controls);
 
         row++;
     }
