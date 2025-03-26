@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Presentation.Identities;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Demo.Worlds;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using Newtonsoft.Json;
 using SadConsole.Configuration;
@@ -28,9 +29,10 @@ IScreenObject CreateStartingScreen(GameHost host)
     GameIdentities gameIdentities = GameIdentities.Instance;
 
     SkillIdentityProvider skillIdentityProvider = CreateSkillIdentityProvider();
+    AbilityIdentityProvider abilityIdentityProvider = CreateAbilityIdentityProvider();
+    CharacterResourceIdentityProvider characterResourceIdentityProvider = CreateCharacterResourceIdentityProvider();
 
-
-    gameIdentities.Initialize(skillIdentityProvider);
+    gameIdentities.Initialize(skillIdentityProvider, abilityIdentityProvider, characterResourceIdentityProvider);
 
     return new RootScreen(worldGenerator.Generate());
 }
@@ -44,9 +46,45 @@ SkillIdentityProvider CreateSkillIdentityProvider()
     using StreamReader reader = new StreamReader(stream);
     string skillIdentitiesString = reader.ReadToEnd();
 
-    Dictionary<CharacterSkill, SkillIdentity> skillIdentities = JsonConvert.DeserializeObject<Dictionary<CharacterSkill, SkillIdentity>>(skillIdentitiesString);
-    return new SkillIdentityProvider(skillIdentities);
+    Dictionary<CharacterSkill, SkillIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterSkill, SkillIdentity>>(skillIdentitiesString);
+    return new SkillIdentityProvider(identities);
 }
 
+CharacterResourceIdentityProvider CreateCharacterResourceIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.CharacterResources.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string skillIdentitiesString = reader.ReadToEnd();
+
+    Dictionary<CharacterResource, CharacterResourceIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterResource, CharacterResourceIdentity>>(skillIdentitiesString);
+    return new CharacterResourceIdentityProvider(identities);
+}
+
+AbilityIdentityProvider CreateAbilityIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Abilities.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string skillIdentitiesString = reader.ReadToEnd();
+
+    Dictionary<string, AbilityIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, AbilityIdentity>>(skillIdentitiesString);
+    Dictionary<Type, AbilityIdentity> identities = new Dictionary<Type, AbilityIdentity>();
+
+    foreach(KeyValuePair<string, AbilityIdentity> pair in identitiesData)
+    {
+        Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+        Type abilityType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key);
+        if (abilityType is null)
+            throw new Exception($"Ability Type {pair.Key} couldn't be found in Demo assembly");
+        identities.Add(abilityType, pair.Value);
+    }
+
+    return new AbilityIdentityProvider(identities);
+}
 
 

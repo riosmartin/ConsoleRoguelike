@@ -41,6 +41,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
 
     public void PrintNullSelection()
     {
+        ClearDetails();
         if (_nullDetailsWriter is not null)
             _nullDetailsWriter?.Write(ref _currentRow, _controls);
         else

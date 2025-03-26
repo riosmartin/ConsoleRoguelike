@@ -246,17 +246,15 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
 
     public int GetParentRowIndex(int rowIndex)
     {
-        if (_rows[rowIndex] is ChildRow<ChildType>)
+        if (_rows[rowIndex] is not ChildRow<ChildType>)
             throw new Exception("Can't search for a parent row's parent");
 
-        while (_rows[rowIndex] is not ChildRow<ChildType>)
+        while (_rows[rowIndex] is ChildRow<ChildType>)
         {
             rowIndex--;
-            if (_rows[rowIndex] is ChildRow<ChildType>)
-                return rowIndex;
         }
 
-        throw new Exception("Could not find parent");
+        return rowIndex;
     }
 
     private void ToggleRowSelection(int rowIndex)

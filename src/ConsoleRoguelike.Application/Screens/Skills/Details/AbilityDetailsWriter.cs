@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Skills;
@@ -20,9 +21,28 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
     public void Write(CharacterAbility element, ref int row, ControlHost controls)
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(element.ParentSkill);
-        Color color = skillIdentity.BrightColor;
+        AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(element);
         
-        ListDetailsWriterUtils.CreateDefaultLabel($"[{element.GetType().Name}]", new Point(1, row++), color, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"{skillIdentity.Symbol} [{abilityIdentity.Name}] {skillIdentity.Symbol}", new Point(1, row++), skillIdentity.BrightColor, controls);
         row++;
+
+        List<string> descriptionRows = StringSplit.SplitString(abilityIdentity.Description, 40);
+        foreach (string descriptionRow in descriptionRows)
+        {
+            ListDetailsWriterUtils.CreateDefaultLabel($"{descriptionRow}", new Point(1, row++), Color.AnsiWhite, controls);
+        }
+        row++;
+
+        if (element is ActiveAbility activeAbility)
+        {
+            ListDetailsWriterUtils.CreateDefaultLabel($"[Casting cost]", new Point(1, row++), Color.AnsiWhite, controls);
+            row++;
+            
+            foreach (KeyValuePair<CharacterResource, int> resourceCost in activeAbility.AbilityCosts)
+            {
+                CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(resourceCost.Key);
+                ListDetailsWriterUtils.CreateCompoundLabel($"{resourceIdentity.Symbol} ", resourceIdentity.Color, resourceCost.Value.ToString(), Color.AnsiWhite, new Point(1, row++), controls);
+            }
+        }
     }
 }

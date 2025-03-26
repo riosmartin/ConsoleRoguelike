@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities;
+﻿using ConsoleRoguelike.Application.Utils;
 using Newtonsoft.Json;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities;
@@ -13,12 +13,20 @@ public class SkillIdentity
     public Color BrightColor { get; private set; }
     [JsonConverter(typeof(ColorJsonConverter))]
     public Color DarkColor { get; private set; }
-
-    public SkillIdentity(string name, string description, Color brightColor, Color darkColor)
+    public char Symbol { get; private set; }
+    public SkillIdentity(string name, string description, List<string> levelingBenefits, List<string> trainedBy, Color brightColor, Color darkColor, char symbol)
     {
         Name = name ?? throw new ArgumentNullException(nameof(name));
         Description = description ?? throw new ArgumentNullException(nameof(description));
+        LevelingBenefits = levelingBenefits ?? throw new ArgumentNullException(nameof(levelingBenefits));
+        TrainedBy = trainedBy ?? throw new ArgumentNullException(nameof(trainedBy));
         BrightColor = brightColor;
         DarkColor = darkColor;
+        Symbol = symbol;
+    }
+
+    public string GetSymbolString()
+    {
+        return $"[c:r f:{BrightColor.GetColorString()}]{Symbol}[c:u]";
     }
 }

@@ -57,8 +57,6 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
             _skillsDetailsScreen.PrintChild(selectedAbilities.First());
         else if (selectedSkillWithAbilities.Count == 1 && selectedAbilities.Count == 0)
             _skillsDetailsScreen.PrintParent(selectedSkillWithAbilities.First());
-        else
-            _skillsDetailsScreen.PrintMultiselection(selectedSkillWithAbilities, selectedAbilities);
     }
 
     private void Close()

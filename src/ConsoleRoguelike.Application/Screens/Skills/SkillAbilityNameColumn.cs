@@ -3,11 +3,7 @@ using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
-using ConsoleRoguelike.GameRules.Shared;
-using SadConsole.Effects;
 using SadConsole.StringParser;
-using SadConsole.StringParser.BBCode;
-using System.Xml.Linq;
 
 namespace ConsoleRoguelike.Application.Screens.Skills;
 
@@ -32,22 +28,21 @@ public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAb
     public ColoredString GetParentContent(SkillWithAbilities parent)
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(parent.Skill);
-        string rawText = $"[{_character.GetSkill(parent.Skill)}/100] {parent.Skill}";
+        string rawText = $" {skillIdentity.GetSymbolString()} [{_character.GetSkill(parent.Skill)}/100] {skillIdentity.Name}";
         rawText = $"{StringAlignment.Left(rawText, Width)}";
-        rawText = $"[c:r f:{skillIdentity.BrightColor.GetColorString()}]{rawText}[c:u]";
         return _parser.Parse(rawText);
     }
 
     public ColoredString GetChildContent(CharacterAbility child)
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(child.ParentSkill);
-        Color color = skillIdentity.BrightColor;
+        AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(child);
+        Color textColor = Color.AnsiWhite;
         if (_character.GetSkill(child.ParentSkill) < child.MinimumSkillRequired)
-            color = skillIdentity.DarkColor;
+            textColor = Color.AnsiWhiteBright;
 
-        string rawText = $"[{child.MinimumSkillRequired}] {child.GetType().Name}";
+        string rawText = $" {skillIdentity.GetSymbolString()} [c:r f:{textColor.GetColorString()}][{child.MinimumSkillRequired}] {abilityIdentity.Name}[c:u]";
         rawText = $"{StringAlignment.Left(rawText, Width - 2)}";
-        rawText = $"[c:r f:{color.GetColorString()}]{rawText}[c:u]";
         return _parser.Parse(rawText);
     }
 }

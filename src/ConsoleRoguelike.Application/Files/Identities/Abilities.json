@@ -1,2 +1,11 @@
-[]
+{
+  "DealDamageTargetAbility": {
+    "Name": "Tile target damage ability",
+    "Description": "Deal damage to a single entity in a tile"
+  },
+  "SelfHealingAbility": {
+    "Name": "Self healing ability",
+    "Description": "Heal yourself"
+  }
+}
 

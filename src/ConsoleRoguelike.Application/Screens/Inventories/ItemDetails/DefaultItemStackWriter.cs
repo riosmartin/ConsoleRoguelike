@@ -15,8 +15,8 @@ public class DefaultItemStackWriter : ElementDetailsWriter<ItemStack>
 
         ListDetailsWriterUtils.CreateDefaultLabel($"{itemCount} Items selected", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
-        ListDetailsWriterUtils.CreateCompoundLabel($"Weight", Color.AnsiWhite, $"{totalWeight}kg", Color.AnsiWhite, new Point(1, row++), controls);
-        ListDetailsWriterUtils.CreateCompoundLabel($"Value", Color.AnsiWhite, $"${totalValue}", Color.AnsiYellowBright, new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Weight :", Color.AnsiWhite, $"{totalWeight}kg", Color.AnsiWhite, new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Value :", Color.AnsiWhite, $"${totalValue}", Color.AnsiYellowBright, new Point(1, row++), controls);
 
         row++;
     }
