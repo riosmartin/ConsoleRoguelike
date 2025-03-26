@@ -1,0 +1,18 @@
+﻿using ConsoleRoguelike.GameRules.Characters;
+
+namespace ConsoleRoguelike.Application.Presentation.Identities.Character.Attributes;
+
+public class CharacterAttributeIdentityProvider
+{
+    private readonly Dictionary<CharacterAttribute, CharacterAttributeIdentity> _identities;
+
+    public CharacterAttributeIdentityProvider(Dictionary<CharacterAttribute, CharacterAttributeIdentity> identities)
+    {
+        _identities = identities ?? throw new ArgumentNullException(nameof(identities));
+    }
+
+    public CharacterAttributeIdentity Get(CharacterAttribute resource)
+    {
+        return _identities[resource];
+    }
+}

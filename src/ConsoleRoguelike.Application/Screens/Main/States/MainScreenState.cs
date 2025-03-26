@@ -1,7 +1,4 @@
-﻿using ConsoleRoguelike.Application.Commands;
-using ConsoleRoguelike.Demo.Skills.Abilities;
-using ConsoleRoguelike.GameRules.Characters.Actions;
-using SadConsole.Input;
+﻿using SadConsole.Input;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Screens.Main.States;

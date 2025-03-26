@@ -1,4 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
+using ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;

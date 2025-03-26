@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 
-namespace ConsoleRoguelike.Application.Presentation.Identities;
+namespace ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
 
 public class CharacterResourceIdentityProvider
 {

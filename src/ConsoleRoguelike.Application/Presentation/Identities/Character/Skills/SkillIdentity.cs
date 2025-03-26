@@ -1,7 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Utils;
 using Newtonsoft.Json;
 
-namespace ConsoleRoguelike.Application.Presentation.Identities;
+namespace ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
 
 public class SkillIdentity
 {

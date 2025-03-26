@@ -1,5 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities;
-using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
+using ConsoleRoguelike.Application.Presentation.Identities.Character.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
@@ -32,7 +35,10 @@ IScreenObject CreateStartingScreen(GameHost host)
     AbilityIdentityProvider abilityIdentityProvider = CreateAbilityIdentityProvider();
     CharacterResourceIdentityProvider characterResourceIdentityProvider = CreateCharacterResourceIdentityProvider();
 
-    gameIdentities.Initialize(skillIdentityProvider, abilityIdentityProvider, characterResourceIdentityProvider);
+    gameIdentities.Initialize(CreateSkillIdentityProvider(),
+                              CreateAbilityIdentityProvider(),
+                              CreateCharacterResourceIdentityProvider(),
+                              CreateCharacterAttributeIdentityProvider());
 
     return new RootScreen(worldGenerator.Generate());
 }
@@ -87,4 +93,16 @@ AbilityIdentityProvider CreateAbilityIdentityProvider()
     return new AbilityIdentityProvider(identities);
 }
 
+CharacterAttributeIdentityProvider CreateCharacterAttributeIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Attributes.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string attributeIdentitiesString = reader.ReadToEnd();
+
+    Dictionary<CharacterAttribute, CharacterAttributeIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterAttribute, CharacterAttributeIdentity>>(attributeIdentitiesString);
+    return new CharacterAttributeIdentityProvider(identities);
+}
 

@@ -1,6 +1,6 @@
 ﻿using Newtonsoft.Json;
 
-namespace ConsoleRoguelike.Application.Presentation.Identities;
+namespace ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
 
 public class CharacterResourceIdentity
 {

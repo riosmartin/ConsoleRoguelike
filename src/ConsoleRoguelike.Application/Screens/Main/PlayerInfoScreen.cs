@@ -1,6 +1,8 @@
 ﻿using SadConsole.UI;
 using SadConsole.UI.Controls;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
@@ -20,28 +22,28 @@ public class PlayerInfoScreen : ScreenSurface
         SadComponents.Add(controls);
         FocusedMode = FocusBehavior.None;
 
-        (_resourceLabels[CharacterResource.Hp], _resourceBars[CharacterResource.Hp]) = CreateResourceBar(controls, Color.AnsiRed, "   HP", 1, 1);
-        (_resourceLabels[CharacterResource.Sp], _resourceBars[CharacterResource.Sp]) = CreateResourceBar(controls, Color.AnsiGreen, "   SP", 1, 1);
-        (_resourceLabels[CharacterResource.Food], _resourceBars[CharacterResource.Food]) = CreateResourceBar(controls, Color.AnsiYellow, " FOOD", 1, 1);
-        (_resourceLabels[CharacterResource.RedMana], _resourceBars[CharacterResource.RedMana]) = CreateResourceBar(controls, Color.AnsiRedBright, "  RED", 1, 1);
-        (_resourceLabels[CharacterResource.BlueMana], _resourceBars[CharacterResource.BlueMana]) = CreateResourceBar(controls, Color.AnsiBlueBright, " BLUE", 1, 1);
-        (_resourceLabels[CharacterResource.GreenMana], _resourceBars[CharacterResource.GreenMana]) = CreateResourceBar(controls, Color.AnsiGreenBright, "GREEN", 1, 1);
-        (_resourceLabels[CharacterResource.BlackMana], _resourceBars[CharacterResource.BlackMana]) = CreateResourceBar(controls, Color.AnsiMagenta, "BLACK", 1, 1);
+        foreach (CharacterResource characterResource in Enum.GetValues<CharacterResource>())
+        {
+            CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(characterResource);
+            (_resourceLabels[characterResource], _resourceBars[characterResource]) = CreateResourceBar(controls, resourceIdentity.Color, $"{resourceIdentity.Symbol}");
+        }
+
     }
 
-    public static (Label, ProgressBar) CreateResourceBar(ControlHost controls, Color color, string title, int x, int y)
+    public static (Label, ProgressBar) CreateResourceBar(ControlHost controls, Color color, string title)
     {
-        Point barPosition = new Point(x + 6, y);
-        ProgressBar bar = new ProgressBar(16, 1, HorizontalAlignment.Left);
+        Point barPosition = new Point(1 + 2, 1);
+        ProgressBar bar = new ProgressBar(20, 1, HorizontalAlignment.Left);
 
-        Label barTitle = new Label(5);
+        Label barTitle = new Label(1);
         barTitle.DisplayText = title;
         barTitle.TextColor = color;
-        barTitle.Position = new Point(x, y);
+        barTitle.Position = new Point(1, 1);
 
         bar.BackgroundGlyph = 177;
         bar.BarGlyph = 219;
         bar.BarColor = color;
+        bar.DisplayTextColor = Color.Black;
         bar.Position = barPosition;
         bar.CanFocus = false;
         bar.FocusOnMouseClick = false;
@@ -72,6 +74,7 @@ public class PlayerInfoScreen : ScreenSurface
         int y = 1;
         foreach(CharacterResource resource in Enum.GetValues(typeof(CharacterResource)))
         {
+            
             if (_currentCharacter.GetResourceMaxValue(resource) == 0)
             {
                 _resourceBars[resource].IsVisible = false;

@@ -51,7 +51,7 @@ public class ResourceI
 
     public void AlterMaxValue(int deltaMaxValue)
     {
-        MaxValue = Math.Max(deltaMaxValue, 0);
+        MaxValue = Math.Max(MaxValue + deltaMaxValue, 0);
     }
 
     public void FillUp()

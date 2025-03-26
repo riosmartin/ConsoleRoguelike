@@ -10,6 +10,7 @@ using ConsoleRoguelike.GameRules.Worlds;
 using RandomNameGeneratorLibrary;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.Demo.Skills.Abilities;
+using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Demo.Worlds;
 
@@ -44,6 +45,13 @@ public class WorldGenerator
         sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
         sword1.AddMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));
         sword1.AddMutator(new AttributeMutator(CharacterAttribute.Agility, -1));
+        sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.BlueMana, 5));
+        sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.BlackMana, 6));
+        sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.RedMana, 7));
+        sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.GreenMana, 9));
+        sword1.AddMutator(new SkillMutator(CharacterSkill.BluntWeapons, 2));
+        sword1.AddMutator(new SkillMutator(CharacterSkill.HeavyArmor, 12));
+
         hero.AddItem(sword1);
         hero.AddItem(new Apple());
         hero.AddItem(new Apple());
@@ -61,6 +69,14 @@ public class WorldGenerator
         hero.AddItem(new PlateArmor());
         hero.AddItem(new LongSword(50));
         hero.AddItem(new LongSword(75));
+        hero.AlterResourceMaxValue(CharacterResource.RedMana, 10, new EventBag());
+        hero.AlterResourceMaxValue(CharacterResource.BlackMana, 10, new EventBag());
+        hero.AlterResourceMaxValue(CharacterResource.BlueMana, 10, new EventBag());
+        hero.AlterResourceMaxValue(CharacterResource.GreenMana, 10, new EventBag());
+        hero.AlterResourceCurrentValue(CharacterResource.RedMana, 10, new EventBag());
+        hero.AlterResourceCurrentValue(CharacterResource.BlackMana, 10, new EventBag());
+        hero.AlterResourceCurrentValue(CharacterResource.BlueMana, 10, new EventBag());
+        hero.AlterResourceCurrentValue(CharacterResource.GreenMana, 10, new EventBag());
         return hero;
     }
 

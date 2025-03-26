@@ -8,11 +8,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Files\Identities\Attributes.json" />
     <None Remove="Files\Identities\CharacterResources.json" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Files\Identities\CharacterResources.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Files\Identities\Attributes.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Files\TestMap.txt">

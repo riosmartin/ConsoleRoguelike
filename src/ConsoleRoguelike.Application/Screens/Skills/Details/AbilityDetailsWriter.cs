@@ -1,10 +1,12 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
+using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
-using ConsoleRoguelike.GameRules.Characters.Skills;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Skills.Details;

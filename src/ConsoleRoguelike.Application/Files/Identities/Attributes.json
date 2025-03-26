@@ -1,0 +1,17 @@
+{
+  "Strength": {
+    "Name": "Strength"
+  },
+  "Dexterity": {
+    "Name": "Dexterity"
+  },
+  "Agility": {
+    "Name": "Agility"
+  },
+  "Vitality": {
+    "Name": "Vitality"
+  },
+  "Intelligence": {
+    "Name": "Intelligence"
+  }
+}

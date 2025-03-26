@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Skills;
 
-namespace ConsoleRoguelike.Application.Presentation.Identities;
+namespace ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
 
 public class SkillIdentityProvider
 {

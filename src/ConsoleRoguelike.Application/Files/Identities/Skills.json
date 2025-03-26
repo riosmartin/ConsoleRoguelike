@@ -4,8 +4,8 @@
   "Description": "Bend the elements to your will. Very flexible school of magic, allowing you to excel in every scenario",
   "LevelingBenefits": [ "+1 Red Mana", "+Red spell power" ],
   "TrainedBy": [ "Casting Red spells", "Creating Red spell scrolls" ],
-  "BrightColor": [ 250, 85, 85 ],
-  "DarkColor": [ 125, 42, 42 ],
+  "BrightColor": [ 255, 0, 0 ],
+  "DarkColor": [ 125, 0, 0 ],
   "Symbol": 5
 
  },
@@ -23,8 +23,8 @@
     "Description": "Manipulate magic essence itself to either protect yourself or supress your enemies",
     "LevelingBenefits": [ "+1 Blue Mana", "+Blue spell power" ],
     "TrainedBy": [ "Casting Blue spells", "Creating Blue spell scrolls" ],
-    "BrightColor": [ 85, 85, 250 ],
-    "DarkColor": [ 42, 42, 125 ],
+    "BrightColor": [ 40, 40, 255 ],
+    "DarkColor": [ 20, 20, 128 ],
     "Symbol": 9
   },
   "GreenMagic": {
