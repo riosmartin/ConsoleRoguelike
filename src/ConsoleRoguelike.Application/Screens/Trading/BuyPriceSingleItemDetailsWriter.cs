@@ -1,5 +1,5 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
-using ConsoleRoguelike.Application.Screens.Lists.Details;
+﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.UI;
@@ -28,7 +28,7 @@ public class BuyPriceSingleItemDetailsWriter : ElementDetailsWriter<Item>
 
         int buyPrice = _tradingCalculator.CalculateBuyPrice(item, _buyer, _seller);
         row++;
-        ItemDetailsWriterUtils.CreateDefaultLabel($"Buy price : ${buyPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Buy price : ${buyPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;
     }
 }

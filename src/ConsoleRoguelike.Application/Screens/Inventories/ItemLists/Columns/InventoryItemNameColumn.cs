@@ -30,9 +30,9 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
         return _parser.Parse($"{StringAlignment.Left($"{parent.Count()} {parent.Name}{(parent.Count() > 1 ? "s" : "")}", Width)}");
     }
 
-    public ColoredString GetChildContent(Item child, bool shortVersion)
+    public ColoredString GetChildContent(Item child)
     {
         string equippedString = $"{(child is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E) " : "")}";
-        return _parser.Parse($"{StringAlignment.Left($"{equippedString}{child.GetType().Name}", Width - (shortVersion ? 2 : 0))}");
+        return _parser.Parse($"{StringAlignment.Left($"{equippedString}{child.GetType().Name}", Width -  2)}");
     }
 }

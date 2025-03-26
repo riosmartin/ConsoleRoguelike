@@ -1,6 +1,6 @@
-﻿using ConsoleRoguelike.GameRules;
-using ConsoleRoguelike.GameRules.Characters.Abilities;
+﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Main.States;
@@ -8,7 +8,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 public class TileTargetAbilityState : MainScreenState
 {
     private AnimatedScreenObject _animation;
-    private TileTargetAbility _ability;
+    private readonly TileTargetAbility _ability;
     public TileTargetAbilityState(MainScreen mainScreen, 
                                   World world, 
                                   RootScreen rootScreen,

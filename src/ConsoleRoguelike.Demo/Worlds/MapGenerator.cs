@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Maps;
 
-namespace ConsoleRoguelike.Application.Utils;
+namespace ConsoleRoguelike.Demo.Worlds;
 
 public class MapGenerator
 {

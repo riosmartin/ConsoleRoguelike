@@ -1,5 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens;
-using ConsoleRoguelike.GameRules;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Commands;
 

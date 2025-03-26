@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Engine;
 

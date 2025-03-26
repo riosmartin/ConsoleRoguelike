@@ -1,8 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Commands;
 using ConsoleRoguelike.Demo.Skills.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules;
 using SadConsole.Input;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Screens.Main.States;
 
@@ -62,6 +62,11 @@ public class DefaultState : MainScreenState
         else if (keyboard.IsKeyPressed(Keys.F))
         {
             _mainScreen.SetState(new TileTargetAbilityState(_mainScreen, _world, _rootScreen, new DealDamageTargetAbility()));
+            return true;
+        }
+        else if (keyboard.IsKeyPressed(Keys.Q))
+        {
+            _rootScreen.OpenSkillsScreen();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.Escape))

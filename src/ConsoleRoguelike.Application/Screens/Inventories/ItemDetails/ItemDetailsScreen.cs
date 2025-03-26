@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
 
@@ -33,7 +34,7 @@ public class ItemDetailsScreen : MarginContainer
 
     private void PrintNullSelection()
     {
-        ItemDetailsWriterUtils.CreateDefaultLabel($"No Item selected", new Point(1, 1), Color.AnsiWhite, _controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"No Item selected", new Point(1, 1), Color.AnsiWhite, _controls);
     }
 
     private void PrintMultipleItems(List<ItemStack> itemStacks)

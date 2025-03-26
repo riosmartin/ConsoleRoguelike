@@ -1,6 +1,6 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
@@ -33,9 +33,9 @@ public class SellPriceItemStackDetailsWriter : ElementDetailsWriter<ItemStack>
 
     public void Write(ItemStack element, ref int row, ControlHost controls)
     {
-        int totalSellPrice = element.Items.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _hero));
+        int totalSellPrice = element.Children.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _hero));
         row++;
-        ItemDetailsWriterUtils.CreateDefaultLabel($"Sell price : ${totalSellPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Sell price : ${totalSellPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;
     }
 }

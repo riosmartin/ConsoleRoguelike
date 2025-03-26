@@ -2,10 +2,10 @@
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
-using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;

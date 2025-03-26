@@ -11,7 +11,7 @@ public static class ItemSelectionUtils
 
         foreach (ItemStack itemStack in selectedItemStacks)
         {
-            items.AddRange(itemStack.Items);
+            items.AddRange(itemStack.Children);
         }
 
         foreach (Item item in selectedItems)

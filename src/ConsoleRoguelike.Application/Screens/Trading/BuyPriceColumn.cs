@@ -35,11 +35,11 @@ public class BuyPriceColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetParentContent(ItemStack parent)
     {
-        int totalBuyPrice = parent.Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _buyer, _seller));
+        int totalBuyPrice = parent.Children.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _buyer, _seller));
         return _parser.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${totalBuyPrice}", Width)}");
     }
 
-    public ColoredString GetChildContent(Item child, bool shortVersion)
+    public ColoredString GetChildContent(Item child)
     {
         return _parser.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${_tradingCalculator.CalculateBuyPrice(child, _buyer, _seller)}", Width)}");
     }

@@ -1,0 +1,162 @@
+{
+  "RedMagic": {
+    "Name": "Red Magic",
+    "Description": "Bend the elements to your will. Very flexible school of magic, allowing you to excel in each scenario",
+    "LevelingBenefits": [ "+1 Red Mana", "Increase effectiveness when casting Red spells" ],
+    "TrainedBy": [ "Casting Red spells", "Creating Red spell scrolls" ],
+    "BrightColor": [ 250, 85, 85 ],
+    "DarkColor": [ 125, 42, 42 ]
+  },
+  "BlackMagic": {
+    "Name": "Black Magic",
+    "Description": "Corrupt and infect your foes with the darkest of magic arts",
+    "LevelingBenefits": [ "+1 Black Mana", "Increase effectiveness when casting Black spells" ],
+    "TrainedBy": [ "Casting Black spells", "Creating Black spell scrolls" ],
+    "BrightColor": [ 238, 130, 238 ],
+    "DarkColor": [ 119, 65, 116 ]
+  },
+  "BlueMagic": {
+    "Name": "Blue Magic",
+    "Description": "Manipulate magic essence itself to either protect yourself or supress your enemies",
+    "LevelingBenefits": [ "+1 Blue Mana", "Increase effectiveness when casting Blue spells" ],
+    "TrainedBy": [ "Casting Blue spells", "Creating Blue spell scrolls" ],
+    "BrightColor": [ 85, 85, 250],
+    "DarkColor": [ 42, 42, 125]
+  },
+  "GreenMagic": {
+    "Name": "Green Magic",
+    "Description": "Tap the forces of nature itself to empower and revitalize",
+    "LevelingBenefits": [ "+1 Green Mana", "Increase effectiveness when casting Green spells" ],
+    "TrainedBy": [ "Casting Green spells", "Creating Green spell scrolls" ],
+    "BrightColor": [ 85, 250, 85 ],
+    "DarkColor": [ 42, 125, 42 ]
+  },
+  "BladedWeapons": {
+    "Name": "Bladed Weapons",
+    "Description": "Cut through your enemies' defense with swift and decisive strikes. Applicable to Swords and Axes",
+    "LevelingBenefits": [ "+Hit chance with bladed weapons", "+Critical chance with bladed weapons", "+Effectiveness when repairing bladed weapons", "+Effectiveness when crafting bladed weapons" ],
+    "TrainedBy": [ "Striking foes with bladed weapons", "Slightly by missing attacks with bladed weapons", "Repairing bladed weapons", "Crafting bladed weapons" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "BluntWeapons": {
+    "Name": "Blunt Weapons",
+    "Description": "Pummel through your enemies' armor with the weight of your strength. Applicable to Maces, Flails and Hammers",
+    "LevelingBenefits": [ "+Hit chance with blunt weapons", "+Critical chance with blunt weapons", "+Effectiveness when repairing blunt weapons", "+Effectiveness when crafting blunt weapons" ],
+    "TrainedBy": [ "Striking foes with blunt weapons", "Slightly by missing attacks with blunt weapons", "Repairing blunt weapons", "Crafting blunt weapons" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "PiercingWeapons": {
+    "Name": "Piercing Weapons",
+    "Description": "Pierce through your enemies with precise strikes. Applicable to Daggers and Spears",
+    "LevelingBenefits": [ "+Hit chance with piercing weapons", "+Critical chance with piercing weapons", "+Effectiveness when repairing piercing weapons", "+Effectiveness when crafting piercing weapons" ],
+    "TrainedBy": [ "Striking foes with piercing weapons", "Slightly by missing attacks with piercing weapons", "Repairing piercing weapons", "Crafting piercing weapons" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "BowsAndCrossbows": {
+    "Name": "Bows & Crossbows",
+    "Description": "Eliminate your foes from a safe distance. Strike first and you might not have to strike again. Applicable to Bows and Crossbows",
+    "LevelingBenefits": [ "+Hit chance with bows and crossbows", "+Critical chance with bows and crossbows", "+Effectiveness when repairing bows and crossbows", "+Effectiveness when crafting bows and crossbows" ],
+    "TrainedBy": [ "Striking foes with bows and crossbows", "Slightly by missing attacks with bows and crossbows", "Repairing bows and crossbows", "Crafting bows and crossbows" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "DualWeapons": {
+    "Name": "Dual Weapons",
+    "Description": "Strike quick and relentlessly with a weapon in each hand. Applicable when wearing a weapon (of any type) in each hand",
+    "LevelingBenefits": [ "+Hit chance while dual wielding", "+Critical chance while dual wielding" ],
+    "TrainedBy": [ "Striking foes while dual wielding", "Slightly by missing attacks while dual wielding" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "UnarmedCombat": {
+    "Name": "Unarmed Combat",
+    "Description": "Release your bare-handed fury in a flurry of blows. Applicable when fighting with your bare hands",
+    "LevelingBenefits": [ "+Hit chance with your hands", "+Critical chance with your hands" ],
+    "TrainedBy": [ "Striking foes with your hands", "Slightly by missing attacks with your hands" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "Shields": {
+    "Name": "Shields",
+    "Description": "Block the direst of strikes with your trusty shield",
+    "LevelingBenefits": [ "+Shield block chance" ],
+    "TrainedBy": [ "+Blocking attacks with your shield", "+Receiving attacks while wearing a shield" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "Throwing": {
+    "Name": "Throwing",
+    "Description": "Your hands become weapons when throwing all kinds of objects at your enemies. Applicable when throwing any object",
+    "LevelingBenefits": [ "+Throw distance", "+Throw precision" ],
+    "TrainedBy": [ "Striking foes with your hands", "Slightly by missing attacks with your hands" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "HeavyArmor": {
+    "Name": "Heavy Armor",
+    "Description": "Become the immovable object by wearing the sturdiest armors this world has to offer. Applicable to plate, chain and scale armors",
+    "LevelingBenefits": [ "+Movement speed when wearing heavy armor", "+Effectiveness when repairing heavy armor", "+Effectiveness when crafting heavy armor" ],
+    "TrainedBy": [ "Receiving attacks while wearing heavy armor", "Slightly by avoiding attacks while wearing heavy armor", "Repairing heavy armor", "Crafting heavy armor" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "LightArmor": {
+    "Name": "Light Armor",
+    "Description": "Dance around the battlefield while having moderate defense from attacks. Applicable to leather and padded armor",
+    "LevelingBenefits": [ "+Movement speed when wearing light armor", "+Effectiveness when repairing light armor", "+Effectiveness when crafting light armor" ],
+    "TrainedBy": [ "Receiving attacks while wearing light armor", "Slightly by avoiding attacks while wearing light armor", "Repairing light armor", "Crafting light armor" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "Sneaking": {
+    "Name": "Sneaking",
+    "Description": "Become a shadow in the night and strike unseen",
+    "LevelingBenefits": [ "+Movement speed when sneaking", "+Stealth", "+Sneak attack damage", "+Stealth detection", "+% to avoid triggering traps", "+Pickpocketing chance" ],
+    "TrainedBy": [ "Sneaking past characters undetected", "Performing sneak attacks", "Slightly by pickpocketing" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "Crafting": {
+    "Name": "Crafting",
+    "Description": "Build and repair all kind of items. Be the artisan you always dreamt.",
+    "LevelingBenefits": [ "+Crafting effectiveness", "+Repair effectiveness", "+Tool use efficiency", "+Deconstruction effectiveness" ],
+    "TrainedBy": [ "Crafting any item", "Deconstructing any item", "Repairing any item" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "Legerdemain": {
+    "Name": "Legerdemain",
+    "Description": "Nothing can evade your fingers' dexterity, neither a precious item, nor loot behind a lock",
+    "LevelingBenefits": [ "+Lockpicking effectiveness", "+Pickpocket success chance", "+Stealth", "+Laying traps effectiveness", "+Throw precision", "+Trap disarming effectiveness" ],
+    "TrainedBy": [ "Picking Locks", "Pickpocketing", "Disarming Traps", "Laying traps" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "Perception": {
+    "Name": "Perception",
+    "Description": "Nothing and nobody can hide under your eagle's eye.",
+    "LevelingBenefits": [ "+Vision range", "+Detection", "+Identifying characters effectiveness" ],
+    "TrainedBy": [ "Identifying characters", "Detecting sneaking foes", "Detecting traps", "Detecting hidden objects" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "Persuasion": {
+    "Name": "Persuasion",
+    "Description": "Achieve your goals by convincing allies and foes for your own benefit",
+    "LevelingBenefits": [ "Better prices at trading", "Better mercenary prices", "Better chances at convincing people" ],
+    "TrainedBy": [ "Buying and selling items", "Hiring Mercenaries", "Talking with people" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  },
+  "Evasion": {
+    "Name": "Evasion",
+    "Description": "Move like a feather in the wind and avoid attacks with grace",
+    "LevelingBenefits": [ "+Dodge", "+% to avoid triggering traps" ],
+    "TrainedBy": [ "Dodging attacks", "Avoiding and triggering traps" ],
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ]
+  }
+}

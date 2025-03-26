@@ -14,7 +14,7 @@ public class SellListScreen : ListScreen<ItemStack, Item>
     public SellListScreen(int width,
                           int height,
                           Hero hero,
-                          ListFooter<ItemStack, Item> footer) : base("SELL", width, height, CreateColumns(hero), new ListOptions(true), footer)
+                          ListFooter<ItemStack> footer) : base("SELL", width, height, CreateColumns(hero), new ListOptions(true), footer)
     {
         _sellPriceColumn = (SellPriceColumn)_columns.Single(x => x is SellPriceColumn);
     }
@@ -39,14 +39,7 @@ public class SellListScreen : ListScreen<ItemStack, Item>
     public void SetItems(List<Item> items)
     {
         List<ItemStack> itemStacks = CreateItemStacks(items);
-        ListData<ItemStack, Item> data = new ListData<ItemStack, Item>();
-
-        foreach (ItemStack itemStack in itemStacks)
-        {
-            data.Add(new Tuple<ItemStack, List<Item>>(itemStack, itemStack.Items));
-        }
-
-        SetData(data);
+        SetData(itemStacks);
     }
 
     private List<ItemStack> CreateItemStacks(List<Item> items)

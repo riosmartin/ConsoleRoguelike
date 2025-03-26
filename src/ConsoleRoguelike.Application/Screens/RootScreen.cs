@@ -2,10 +2,11 @@
 using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Looting;
 using ConsoleRoguelike.Application.Screens.Main;
+using ConsoleRoguelike.Application.Screens.Skills;
 using ConsoleRoguelike.Application.Screens.Trading;
-using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens;
@@ -22,7 +23,7 @@ public class RootScreen : ScreenObject
     public LootScreen LootScreen { get; private set; }
     public BuyScreen BuyScreen { get; private set; }
     public SellScreen SellScreen { get; private set; }
-    
+    public SkillsScreen SkillsScreen { get; private set; }
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
@@ -59,12 +60,17 @@ public class RootScreen : ScreenObject
         SellScreen.IsVisible = false;
         SellScreen.OnCloseSignal += OnShopScreenClosing;
 
+        SkillsScreen = new SkillsScreen(World);
+        SkillsScreen.Position = new Point(0, 0);
+        SkillsScreen.IsVisible = false;
+        SkillsScreen.OnCloseSignal += OnSkillsScreenClosing;
+
         Screens.Add(MainScreen);
         Screens.Add(InventoryScreen);
         Screens.Add(LootScreen);
         Screens.Add(BuyScreen);
         Screens.Add(SellScreen);
-
+        Screens.Add(SkillsScreen);
 
         foreach (ScreenSurface screen in Screens)
         {
@@ -94,6 +100,11 @@ public class RootScreen : ScreenObject
     }
 
     private void OnShopScreenClosing()
+    {
+        OpenMainScreen();
+    }
+
+    private void OnSkillsScreenClosing()
     {
         OpenMainScreen();
     }
@@ -133,6 +144,12 @@ public class RootScreen : ScreenObject
     {
         SellScreen.SetBuyer(buyer);
         SetActiveScreen(SellScreen);
+    }
+
+    public void OpenSkillsScreen()
+    {
+        SkillsScreen.SetAbilities(World.Properties.CharacterAbilities);
+        SetActiveScreen(SkillsScreen);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

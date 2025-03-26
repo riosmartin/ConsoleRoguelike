@@ -24,7 +24,7 @@ public class ItemStackItemContainerRow : ItemContainerRow
     }
     public List<Item> GetItems()
     {
-        return new List<Item>(ItemStack.Items);
+        return new List<Item>(ItemStack.Children);
     }
     public void Expand()
     {

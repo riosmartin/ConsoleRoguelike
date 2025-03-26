@@ -1,8 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Screens.Main.States;
-using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Main;

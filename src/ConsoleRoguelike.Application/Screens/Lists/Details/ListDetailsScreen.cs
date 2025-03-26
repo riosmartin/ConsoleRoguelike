@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+﻿using ConsoleRoguelike.Application.Screens.Utils;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Lists.Details;
@@ -41,7 +41,10 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
 
     public void PrintNullSelection()
     {
-        ItemDetailsWriterUtils.CreateDefaultLabel($"No Item selected", new Point(1, 1), Color.AnsiWhite, _controls);
+        if (_nullDetailsWriter is not null)
+            _nullDetailsWriter?.Write(ref _currentRow, _controls);
+        else
+            ListDetailsWriterUtils.CreateDefaultLabel($"Nothing selected", new Point(1, 1), Color.AnsiWhite, _controls);
     }
 
     public void PrintMultiselection(List<ParentType> parents, List<ChildType> children)

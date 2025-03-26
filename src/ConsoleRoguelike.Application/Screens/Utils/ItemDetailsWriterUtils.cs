@@ -1,15 +1,15 @@
 ﻿using SadConsole.UI;
 using SadConsole.UI.Controls;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+namespace ConsoleRoguelike.Application.Screens.Utils;
 
-public static class ItemDetailsWriterUtils
+public static class ListDetailsWriterUtils
 {
-    public static Label CreateLabel(string displayText, 
-                                    int length, 
-                                    Point position, 
-                                    Color color, 
-                                    HorizontalAlignment alignment, 
+    public static Label CreateLabel(string displayText,
+                                    int length,
+                                    Point position,
+                                    Color color,
+                                    HorizontalAlignment alignment,
                                     ControlHost controls)
     {
         Label label = new Label(length);
@@ -25,8 +25,8 @@ public static class ItemDetailsWriterUtils
     }
 
     public static void CreateCompoundLabel(string titleText,
-                                           Color titleColor, 
-                                           string bodyText, 
+                                           Color titleColor,
+                                           string bodyText,
                                            Color bodyColor,
                                            Point position,
                                            ControlHost controls)

@@ -1,15 +1,12 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
-using ConsoleRoguelike.Application.Screens.Lists.Details;
-using ConsoleRoguelike.Application.Screens.Utils;
-using ConsoleRoguelike.GameRules;
-using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Skills.Details;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Skills;
-/*
+
 public class SkillsScreen : MarginContainer, TopLevelScreen
 {
     
@@ -18,71 +15,57 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
 
     private readonly World _world;
     private readonly SkillsListScreen _skillsListScreen;
-    private readonly ListDetailsScreen<CharacterSkill, Ability> _itemDetailsScreen;
-    private List<Item> _selectedItems = new List<Item>();
-    private Point _tilePosition;
+    private readonly ListDetailsScreen<SkillWithAbilities, CharacterAbility> _skillsDetailsScreen;
+
 
     public SkillsScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
         UseMouse = false;
 
-        _skillsListScreen = new LootingListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero);
+        _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero);
 
-        List<ElementDetailsWriter<Item>> itemWriters = new List<ElementDetailsWriter<Item>>()
+        List<ElementDetailsWriter<CharacterAbility>> abilityWriters = new List<ElementDetailsWriter<CharacterAbility>>()
         {
-            new CommonItemPropertiesWriter(),
-            new EquipmentItemDetailsWriter(),
-            new MeleeItemDetailsWriter(),
-            new ArmorItemDetailsWriter(),
-            new LootActionsSingleItemWriter()
+            new AbilityDetailsWriter(_world.Hero),
         };
 
-        List<MultiSelectionDetailsWriter<ItemStack, Item>> multiSelectionWriters = new List<MultiSelectionDetailsWriter<ItemStack, Item>>()
+        List<ElementDetailsWriter<SkillWithAbilities>> parentWriters = new List<ElementDetailsWriter<SkillWithAbilities>>()
         {
-            new DefaultMultipleItemWriter(),
-            new LootActionsMultipleItemWriter()
+            new SkillDetailsWriter(world.Hero),
         };
 
-        List<ElementDetailsWriter<ItemStack>> parentWriters = new List<ElementDetailsWriter<ItemStack>>()
-        {
-            new DefaultItemStackWriter(),
-            new LootActionsItemStackWriter()
-        };
+        _skillsDetailsScreen = new ListDetailsScreen<SkillWithAbilities, CharacterAbility>(49, 41, parentWriters, abilityWriters, null, null);
+        _skillsDetailsScreen.Position = new Point(_skillsListScreen.Width + 1, 0);
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter());
-        _itemDetailsScreen.Position = new Point(_skillsListScreen.Width + 1, 0);
+        _skillsListScreen.OnSelectedRowsUpdated += OnSelectionUpdated;
 
-        _skillsListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;
-
-        ContainedScreen.Children.Add(_itemDetailsScreen);
+        ContainedScreen.Children.Add(_skillsDetailsScreen);
         ContainedScreen.Children.Add(_skillsListScreen);
     }
 
-    public void SetTilePosition(Point position)
+    public void SetAbilities(CharacterAbilities characterAbilities)
     {
-        _tilePosition = position;
-        _skillsListScreen.SetItems(_world.CurrentMap.GetItemContainerAt(position).Items);
+        _skillsListScreen.SetAbilities(characterAbilities.GetAllAbilities());
     }
 
-    public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)
+    public void OnSelectionUpdated(List<SkillWithAbilities> selectedSkillWithAbilities, List<CharacterAbility> selectedAbilities)
     {
-        if (selectedItemStacks.Count == 0 && selectedItems.Count == 0)
-            _itemDetailsScreen.PrintNullSelection();
-        else if (selectedItemStacks.Count == 0 && selectedItems.Count == 1)
-            _itemDetailsScreen.PrintChild(selectedItems.First());
-        else if (selectedItemStacks.Count == 1 && selectedItems.Count == 0)
-            _itemDetailsScreen.PrintParent(selectedItemStacks.First());
+        if (selectedSkillWithAbilities.Count == 0 && selectedAbilities.Count == 0)
+            _skillsDetailsScreen.PrintNullSelection();
+        else if (selectedSkillWithAbilities.Count == 0 && selectedAbilities.Count == 1)
+            _skillsDetailsScreen.PrintChild(selectedAbilities.First());
+        else if (selectedSkillWithAbilities.Count == 1 && selectedAbilities.Count == 0)
+            _skillsDetailsScreen.PrintParent(selectedSkillWithAbilities.First());
         else
-            _itemDetailsScreen.PrintMultiselection(selectedItemStacks, selectedItems);
-
-        _selectedItems = ItemSelectionUtils.GetItemsFromSelection(selectedItemStacks, selectedItems);
+            _skillsDetailsScreen.PrintMultiselection(selectedSkillWithAbilities, selectedAbilities);
     }
 
     private void Close()
     {
         OnCloseSignal.Invoke();
     }
+
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
         if (keyboard.IsKeyPressed(Keys.Escape))
@@ -100,16 +83,8 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
             _skillsListScreen.SelectNextItem();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.G)) //Grab
-        {
-            if (_selectedItems.Count > 0)
-            {
-                _world.Hero.SetNextAction(new LootItemsFromTileAction(_selectedItems, _tilePosition));
-                Close();
-                return true;
-            }
-        }
+        
 
         return false;
     }
-}*/
+}

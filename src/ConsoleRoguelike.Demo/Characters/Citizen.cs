@@ -2,8 +2,8 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Combat;
-using ConsoleRoguelike.GameRules;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
