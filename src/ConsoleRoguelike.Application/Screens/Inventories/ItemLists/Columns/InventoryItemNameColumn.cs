@@ -27,7 +27,10 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetParentContent(ItemStack parent)
     {
-        return _parser.Parse($"{StringAlignment.Left($"{parent.Count()} {parent.Name}{(parent.Count() > 1 ? "s" : "")}", Width)}");
+        if (parent.Count() == 1)
+            return _parser.Parse($"{StringAlignment.Left($"{parent.Name}", Width)}");
+        else
+            return _parser.Parse($"{StringAlignment.Left($"{parent.Count()} {parent.Name}{(parent.Count() > 1 ? "s" : "")}", Width)}");
     }
 
     public ColoredString GetChildContent(Item child)

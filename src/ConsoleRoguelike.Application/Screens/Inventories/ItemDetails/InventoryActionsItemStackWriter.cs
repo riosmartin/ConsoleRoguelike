@@ -14,7 +14,7 @@ public class InventoryActionsItemStackWriter : ElementDetailsWriter<ItemStack>
         int currentRow = 0;
 
         List<Label> actionLabels = new List<Label>();
-        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[Q] Drop All", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
+        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[Q] Drop All", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
 

@@ -138,9 +138,19 @@ public abstract class BaseCharacter : Character
         eventBag.AddEvent(new CharacterDiedEvent(this));
     }
 
-    public bool CanCastAbility(CharacterAbility ability)
+    public bool HasEnoughSkill(CharacterAbility ability)
     {
-        return GetSkill(ability.ParentSkill) < ability.MinimumSkillRequired;
+        return GetSkill(ability.ParentSkill) >= ability.MinimumSkillRequired;
+    }
+
+    public bool HasEnoughResources(Dictionary<CharacterResource, int> resources)
+    {
+        foreach (KeyValuePair<CharacterResource, int> resource in resources)
+        {
+            if (GetResourceCurrentValue(resource.Key) < resource.Value)
+                return false;
+        }
+        return true;
     }
 
     public void PerformAction(CharacterAction action, World world, EventBag eventBag)

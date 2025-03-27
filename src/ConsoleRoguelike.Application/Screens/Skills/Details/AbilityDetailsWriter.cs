@@ -25,7 +25,7 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(element.ParentSkill);
         AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(element);
         
-        ListDetailsWriterUtils.CreateDefaultLabel($"{skillIdentity.Symbol} [{abilityIdentity.Name}] {skillIdentity.Symbol}", new Point(1, row++), skillIdentity.BrightColor, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"{skillIdentity.Symbol} {abilityIdentity.Name} {skillIdentity.Symbol}", new Point(1, row++), skillIdentity.BrightColor, controls);
         row++;
 
         List<string> descriptionRows = StringSplit.SplitString(abilityIdentity.Description, 40);
@@ -46,5 +46,7 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
                 ListDetailsWriterUtils.CreateCompoundLabel($"{resourceIdentity.Symbol} ", resourceIdentity.Color, resourceCost.Value.ToString(), Color.AnsiWhite, new Point(1, row++), controls);
             }
         }
+
+        row++;
     }
 }

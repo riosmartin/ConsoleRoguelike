@@ -23,16 +23,16 @@ public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();
-        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[Q] Drop", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
+        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[Q] Drop", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         
         if (item is Equipment equipment)
         {
 
             BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
             if (equippedBodyPart is null)
-                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[E] Equip", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
+                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[E] Equip", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
             else
-                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[E] Unequip", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
+                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[E] Unequip", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         }
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);

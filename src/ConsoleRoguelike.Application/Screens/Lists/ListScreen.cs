@@ -85,6 +85,11 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     {
         ParentRow<ParentType, ChildType> parentRow = (ParentRow<ParentType, ChildType>)_rows[index];
         parentRow.Collapse();
+        for(int i = index + 1; i < index + parentRow.GetChildren().Count; i++)
+        {
+            if (_rows[i].IsSelected)
+                UnselectRow(i);
+        }
         _rows.RemoveRange(index + 1, parentRow.GetChildren().Count);
     }
 
@@ -149,6 +154,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
             if (_rows[rowIndex] is ParentRow<ParentType, ChildType> parentRow && parentRow.Count > 0)
             {
                 ToggleCollapseRow(rowIndex);
+                UpdateSelectedRows();
                 RedrawScreen();
             }
         }
@@ -171,6 +177,11 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         else
             MultiSelectRow(rowIndex);
 
+        UpdateSelectedRows();
+    }
+
+    private void UpdateSelectedRows()
+    {
         List<ParentType> selectedParents = _rows
                           .Where(x => x is ParentRow<ParentType, ChildType> parentRow && parentRow.IsSelected)
                           .Cast<ParentRow<ParentType, ChildType>>()

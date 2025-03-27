@@ -16,7 +16,7 @@ public class CastTileTargetAbilityAction : CharacterAction
     {
         Caster = caster ?? throw new ArgumentNullException(nameof(caster));
         Ability = ability ?? throw new ArgumentNullException(nameof(ability));
-        ActionCosts = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 1 } };
+        ActionCosts = new Dictionary<CharacterResource, int>(ability.AbilityCosts);
         TargetTile = targetTile;
     }
 

@@ -4,8 +4,8 @@
   "Description": "Bend the elements to your will. Very flexible school of magic, allowing you to excel in every scenario",
   "LevelingBenefits": [ "+1 Red Mana", "+Red spell power" ],
   "TrainedBy": [ "Casting Red spells", "Creating Red spell scrolls" ],
-  "BrightColor": [ 255, 0, 0 ],
-  "DarkColor": [ 125, 0, 0 ],
+  "BrightColor": [ 200, 60, 60 ],
+  "DarkColor": [ 100, 30, 30 ],
   "Symbol": 5
 
  },

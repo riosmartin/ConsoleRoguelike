@@ -7,13 +7,11 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class CastSelfTargetAbilityAction : CharacterAction
 {
-    public Character Caster { get; private set; }
     public SelfTargetAbility Ability { get; private set; }
     public Dictionary<CharacterResource, int> ActionCosts { get; private set;  }
 
-    public CastSelfTargetAbilityAction(Character caster, SelfTargetAbility ability)
+    public CastSelfTargetAbilityAction(SelfTargetAbility ability)
     {
-        Caster = caster ?? throw new ArgumentNullException(nameof(caster));
         Ability = ability ?? throw new ArgumentNullException(nameof(ability));
         ActionCosts = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 1} };
     }

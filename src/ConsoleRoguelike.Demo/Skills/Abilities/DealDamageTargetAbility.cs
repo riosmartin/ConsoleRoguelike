@@ -22,7 +22,7 @@ public class DealDamageTargetAbility : TileTargetAbility, CharacterAbility
 
     public DealDamageTargetAbility()
     {
-        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 } };
+        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 } , { CharacterResource.RedMana, 4 } };
         ParentSkill = CharacterSkill.RedMagic;
         MinimumSkillRequired = 15;
     }

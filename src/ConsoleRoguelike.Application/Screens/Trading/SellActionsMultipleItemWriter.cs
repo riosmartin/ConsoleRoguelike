@@ -38,7 +38,7 @@ public class SellActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemSta
         if (_buyer.Gold < totalBuyPrice)
             actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[B] Sell all (Trader lacks enough gold) ", new Point(1, currentRow++), Color.AnsiRedBright, null));
         else
-            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[B] Sell all", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[B] Sell all", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 

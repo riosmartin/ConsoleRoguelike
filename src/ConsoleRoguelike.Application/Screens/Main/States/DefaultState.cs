@@ -56,7 +56,7 @@ public class DefaultState : MainScreenState
         }
         else if (keyboard.IsKeyPressed(Keys.H))
         {
-            _world.Hero.SetNextAction(new CastSelfTargetAbilityAction(_world.Hero, new SelfHealingAbility()));
+            _world.Hero.SetNextAction(new CastSelfTargetAbilityAction(new SelfHealingAbility()));
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.F))

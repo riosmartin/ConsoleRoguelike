@@ -28,7 +28,8 @@ public interface Character : Entity, Healable, TileInhabitant
     public void AlterSkillXp(CharacterSkill skill, int delta, EventBag eventBag);
     public Attack GetMeleeAttack();
     public Attack GetRangedAttack();
-    public bool CanCastAbility(CharacterAbility ability);
+    public bool HasEnoughSkill(CharacterAbility ability);
+    public bool HasEnoughResources(Dictionary<CharacterResource, int> resources);
     public void PerformAction(CharacterAction action, World gamestate, EventBag eventBag);
     public void EndTurn(World world, EventBag eventBag);
     public void StartTurn(World world, EventBag eventBag);

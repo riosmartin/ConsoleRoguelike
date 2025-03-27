@@ -2,8 +2,10 @@
 using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Looting;
 using ConsoleRoguelike.Application.Screens.Main;
+using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Application.Screens.Skills;
 using ConsoleRoguelike.Application.Screens.Trading;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -64,6 +66,7 @@ public class RootScreen : ScreenObject
         SkillsScreen.Position = new Point(0, 0);
         SkillsScreen.IsVisible = false;
         SkillsScreen.OnCloseSignal += OnSkillsScreenClosing;
+        SkillsScreen.OnTargetAbilityCast += OnTargetAbilityCastSelected;
 
         Screens.Add(MainScreen);
         Screens.Add(InventoryScreen);
@@ -107,6 +110,11 @@ public class RootScreen : ScreenObject
     private void OnSkillsScreenClosing()
     {
         OpenMainScreen();
+    }
+
+    private void OnTargetAbilityCastSelected(TileTargetAbility ability)
+    {
+        MainScreen.SetState(new TileTargetAbilityState(MainScreen, World, this, ability));
     }
 
     public void SetActiveScreen(TopLevelScreen screen)

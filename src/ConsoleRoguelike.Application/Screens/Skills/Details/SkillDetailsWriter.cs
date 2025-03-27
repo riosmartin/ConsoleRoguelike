@@ -20,7 +20,7 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
     public void Write(SkillWithAbilities element, ref int row, ControlHost controls)
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(element.Skill);
-        ListDetailsWriterUtils.CreateDefaultLabel($"{skillIdentity.Symbol} [{skillIdentity.Name}] {skillIdentity.Symbol}", new Point(1, row++), skillIdentity.BrightColor, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"{skillIdentity.Symbol} {skillIdentity.Name} {skillIdentity.Symbol}", new Point(1, row++), skillIdentity.BrightColor, controls);
         row++;
         List<string> descriptionRows = StringSplit.SplitString(skillIdentity.Description, 40);
         foreach(string descriptionRow in descriptionRows)

@@ -14,7 +14,7 @@ public class LootActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemSta
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();
-        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[G] Pick all up", new Point(1, currentRow++), ColorExtensions.ItemDetailsActionColor, null));
+        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[G] Pick all up", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
 
