@@ -23,7 +23,7 @@ public class GameEngine
         int iterations = 0;
         while(iterations++ < 50)
         {
-            Character currentCharacter = World.TurnQueue.Current;
+            Character currentCharacter = World.CurrentCharacter();
 
             if (currentCharacter.TurnState is TurnState.WaitingForTurn)
             {
@@ -49,7 +49,7 @@ public class GameEngine
             if (currentCharacter.TurnState is TurnState.EndingTurn)
             {
                 currentCharacter.EndTurn(World, eventBag);
-                World.TurnQueue.Advance();
+                World.AdvanceTurn();
             }
         }
         
@@ -57,7 +57,7 @@ public class GameEngine
 
     private void ExecuteAction(Character performer, CharacterAction action, EventBag eventBag)
     {
-        Character currentCharacter = World.TurnQueue.Current;
+        Character currentCharacter = World.CurrentCharacter();
         ActionResult actionValidationResult = action.Validate(performer, World);
         if (actionValidationResult is not SuccessfulActionResult)
         {

@@ -20,9 +20,10 @@ public class LootingListScreen : ListScreen<ItemStack, Item>
     {
         return new List<ListColumn<ItemStack, Item>>()
         {
-            new InventoryItemNameColumn(64, hero),
+            new InventoryItemNameColumn(53, hero),
             new WeightColumn(10),
             new ConditionColumn(10),
+            new QualityColumn(10),
             new ValueColumn(10)
         };
     }

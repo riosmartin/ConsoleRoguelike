@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.Demo.Items;
 
 public class Apple : BaseItem
 {
-    public Apple() : base(Guid.NewGuid(), new ResourceI(75, 100), 0.1f, 10)
+    public Apple() : base(Guid.NewGuid(), new ResourceI(75, 100), 100, 0.1f, 10)
     {
         
     }

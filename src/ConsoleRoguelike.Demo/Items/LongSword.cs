@@ -12,7 +12,7 @@ public class LongSword : BaseEquipment, Item, MeleeWeapon
     public int MeleeDamage { get; private set; }
     public override BodyPart[] BodyParts => _bodyParts;
 
-    public LongSword(int condition = 100) : base(Guid.NewGuid(), new ResourceI(condition, 100), 2, 35)
+    public LongSword(int condition = 100) : base(Guid.NewGuid(), new ResourceI(condition, 100), 75,  2, 35)
     {
         MeleeDamage = 6;
     }

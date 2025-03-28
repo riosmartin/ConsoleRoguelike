@@ -9,13 +9,21 @@ using ConsoleRoguelike.GameRules.Characters.Abilities;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public interface Character : Entity, Healable, TileInhabitant
+public interface Character : Entity,
+                             Healable, 
+                             TileInhabitant
 {
     public string Name { get; }
     public TurnState TurnState { get; }
     //Derived Stats
-    //Create derived stats enum
 
+    /*
+    public int Poison { get; }
+    
+    public void AddBuff(Buff buff, EventBag eventBag);
+    public void RemoveBuff(Buff buff, EventBag eventBag);
+    public void ReplaceBuff(Buff newBuff, EventBag eventBag);
+    public bool HasBuff(Type buffType);*/
     public int GetResourceCurrentValue(CharacterResource resource);
     public int GetResourceMaxValue(CharacterResource resource);
     public void AlterResourceCurrentValue(CharacterResource resource, int delta, EventBag eventBag);

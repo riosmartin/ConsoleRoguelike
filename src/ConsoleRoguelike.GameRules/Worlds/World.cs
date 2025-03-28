@@ -5,22 +5,35 @@ namespace ConsoleRoguelike.GameRules.Worlds;
 
 public class World
 {
-    public TileMap CurrentMap;
-    public Hero Hero;
-    public TurnQueue TurnQueue { get; private set; }
+    private readonly TurnQueue _turnQueue;
+    public TileMap CurrentMap { get; private set; }
+    public Hero Hero { get; private set; }
     public WorldProperties Properties { get; private set; }
+    public int CurrentRound { get; private set; }
     public World(TileMap currentMap, Hero hero, WorldProperties properties)
     {
         CurrentMap = currentMap;
 
         Hero = hero;
-        TurnQueue = new TurnQueue(CurrentMap.Inhabitants.Values.Where(x => x.Object is Character).Select(x => x.Object as Character).ToList(), 0);
+        _turnQueue = new TurnQueue(CurrentMap.Inhabitants.Values.Where(x => x.Object is Character).Select(x => x.Object as Character).ToList(), 0);
         Properties = properties;
+    }
+
+    public Character CurrentCharacter()
+    {
+        return _turnQueue.Current;
+    }
+
+    public void AdvanceTurn()
+    {
+        _turnQueue.Advance();
+        if (_turnQueue.CurrentIndex == 0)
+            CurrentRound++;
     }
 
     public void RemoveCharacter(Character character)
     {
-        TurnQueue.RemoveCharacter(character);
+        _turnQueue.RemoveCharacter(character);
         CurrentMap.RemoveInhabitant(character);
     }
 }

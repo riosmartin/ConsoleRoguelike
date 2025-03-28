@@ -12,6 +12,7 @@ public class ItemStack : Parent<Item>
     public int Value => Children.Sum(x => x.Value);
     public int AverageCurrentCondition => (int)(Children.Average(x => x.Condition.CurrentValue));
     public int AverageMaxCondition => (int)Children.Average(x => x.Condition.MaxValue);
+    public int AverageQuality => (int)Children.Average(x => x.Quality);
 
     public ItemStack(Item item)
     {

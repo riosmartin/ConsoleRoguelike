@@ -1,7 +1,10 @@
-﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
@@ -25,6 +28,9 @@ public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
         List<Label> actionLabels = new List<Label>();
         actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[Q] Drop", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         
+        if (item is UsableOnSelfItem || item is UsableOnTileItem)
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Use on self", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+
         if (item is Equipment equipment)
         {
 
@@ -35,7 +41,7 @@ public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
                 actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[E] Unequip", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         }
 
-        Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
+        Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 
         foreach (Label actionLabel in actionLabels)
         {

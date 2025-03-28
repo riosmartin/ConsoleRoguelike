@@ -12,7 +12,7 @@ public class PlateArmor : BaseEquipment, Item, Armor
     public int ArmorValue { get; private set; }
     public override BodyPart[] BodyParts => _bodyParts;
 
-    public PlateArmor() : base(Guid.NewGuid(), new ResourceI(100, 100, false), 4, 125)
+    public PlateArmor() : base(Guid.NewGuid(), new ResourceI(100, 100, false), 4, 75, 125)
     {
         ArmorValue = 8;
     }

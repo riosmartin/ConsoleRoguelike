@@ -14,12 +14,17 @@ public class DefaultMultipleItemWriter : MultiSelectionDetailsWriter<ItemStack, 
 
         int itemCount = items.Count;
         float totalWeight = items.Sum(x => x.Weight);
+        int averageQuality = (int)items.Average(x => x.Quality);
+        int averageCondition = (int)items.Average(x => x.Condition.CurrentValue);
+        int averageMaxCondition = (int)items.Average(x => x.Condition.MaxValue);
         int totalValue = items.Sum(x => x.Value);
 
         ListDetailsWriterUtils.CreateDefaultLabel($"{itemCount} Items selected", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
-        ListDetailsWriterUtils.CreateCompoundLabel($"Weight :", Color.AnsiWhite, $"{totalWeight}kg", Color.AnsiWhite, new Point(1, row++), controls);
-        ListDetailsWriterUtils.CreateCompoundLabel($"Value :", Color.AnsiWhite, $"${totalValue}", Color.AnsiYellowBright, new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Weight :", Color.AnsiWhite, $" {totalWeight}kg", Color.AnsiWhite, new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Avg. Condition :", Color.AnsiWhite, $" {averageCondition}/{averageMaxCondition}", ItemExtensions.ColorFromCondition(averageCondition), new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Avg. Quality :", Color.AnsiWhite, $" {averageQuality}", ItemExtensions.ColorFromQuality(averageQuality), new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Value :", Color.AnsiWhite, $" ${totalValue}", Color.AnsiYellowBright, new Point(1, row++), controls);
 
         row++;
     }

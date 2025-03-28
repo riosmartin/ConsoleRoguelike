@@ -100,8 +100,13 @@ public class BuyScreen : MarginContainer, TopLevelScreen
             _itemDetailsScreen.PrintNullSelection();
         else if (selectedItemStacks.Count == 0 && selectedItems.Count == 1)
             _itemDetailsScreen.PrintChild(selectedItems.First());
-        else if (selectedItemStacks.Count == 1 && selectedItems.Count == 0)
-            _itemDetailsScreen.PrintParent(selectedItemStacks.First());
+        else if (selectedItemStacks.Count == 1 && selectedItems.Count < 2)
+        {
+            if (selectedItemStacks.First().Count() == 1)
+                _itemDetailsScreen.PrintChild(selectedItemStacks.First().Children.First());
+            else
+                _itemDetailsScreen.PrintParent(selectedItemStacks.First());
+        }
         else
             _itemDetailsScreen.PrintMultiselection(selectedItemStacks, selectedItems);
 

@@ -30,7 +30,7 @@ public class ConditionColumn : ListColumn<ItemStack, Item>
         }
 
         string conditionValue = $"{parent.AverageCurrentCondition}/{parent.AverageMaxCondition}";
-        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(parent.AverageCurrentCondition)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
+        return _parser.Parse($"[c:r f:{ItemExtensions.ColorFromCondition(parent.AverageCurrentCondition).GetColorString()}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 
     public ColoredString GetChildContent(Item child)
@@ -41,6 +41,6 @@ public class ConditionColumn : ListColumn<ItemStack, Item>
         }
 
         string conditionValue = $"{child.Condition.CurrentValue}/{child.Condition.MaxValue}";
-        return _parser.Parse($"[c:r f:{ConditionUtils.ColorNameFromCondition(child.Condition.CurrentValue)}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
+        return _parser.Parse($"[c:r f:{ItemExtensions.ColorFromCondition(child.Condition.CurrentValue).GetColorString()}]{StringAlignment.Center(conditionValue, Width)}[c:u]");
     }
 }

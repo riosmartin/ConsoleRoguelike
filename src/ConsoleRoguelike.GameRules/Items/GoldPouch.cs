@@ -7,7 +7,7 @@ public class GoldPouch : Item
     public Guid Id { get; private set; }
     public int BaseValue { get; private set; }
     public ResourceI Condition => new ResourceI(0, 0);
-
+    public int Quality => 100;
     public float Weight => 0;
     public int Value => BaseValue;
 
@@ -15,5 +15,10 @@ public class GoldPouch : Item
     {
         Id = id;
         BaseValue = amount;
+    }
+
+    public void AlterCondition(int deltaCondition)
+    {
+
     }
 }

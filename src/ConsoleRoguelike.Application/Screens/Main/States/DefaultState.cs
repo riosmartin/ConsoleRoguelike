@@ -22,7 +22,7 @@ public class DefaultState : MainScreenState
     {
         Command command = null;
 
-        if (_world.TurnQueue.Current.Id != _world.Hero.Id)
+        if (_world.CurrentCharacter().Id != _world.Hero.Id)
             return false;
 
         if (keyboard.IsKeyPressed(Keys.W))

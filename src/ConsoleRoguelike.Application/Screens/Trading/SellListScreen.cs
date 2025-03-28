@@ -28,9 +28,10 @@ public class SellListScreen : ListScreen<ItemStack, Item>
     {
         return new List<ListColumn<ItemStack, Item>>()
         {
-            new InventoryItemNameColumn(53, hero),
+            new InventoryItemNameColumn(42, hero),
             new WeightColumn(10),
             new ConditionColumn(10),
+            new QualityColumn(10),
             new ValueColumn(10),
             new SellPriceColumn(10, hero)
         };

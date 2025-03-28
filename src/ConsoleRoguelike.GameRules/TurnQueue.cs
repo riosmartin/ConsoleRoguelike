@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.GameRules;
 public class TurnQueue
 {
     public readonly List<Character> Characters;
-    private int CurrentIndex;
+    public int CurrentIndex { get; private set; }
     public TurnQueue(List<Character> characters, int currentIndex)
     {
         Characters = new List<Character>();
