@@ -1,0 +1,84 @@
+{
+  "ConsumablePotion": {
+    "Name": "Consumable - Potion",
+    "Symbol": 100,
+    "SymbolColor": [123, 123, 123]
+  },
+  "ConsumableFood": {
+    "Name": "Consumable - Food",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ScrollRed": {
+    "Name": "Scroll - Red",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ScrollGreen": {
+    "Name": "Scroll - Green",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ScrollBlue": {
+    "Name": "Scroll - Blue",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ScrollBlack": {
+    "Name": "Scroll - Black",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "WeaponBladed": {
+    "Name": "Weapon - Bladed",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "WeaponBlunt": {
+    "Name": "Weapon - Blunt",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "WeaponPiercing": {
+    "Name": "Weapon - Piercing",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "WeaponRanged": {
+    "Name": "Weapon - Ranged",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "Shield": {
+    "Name": "Shield",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ArmorHeavy": {
+    "Name": "Armor - Heavy",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ArmorLight": {
+    "Name": "Armor - Light",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "Ring": {
+    "Name": "Ring",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "Necklace": {
+    "Name": "Necklace",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "Tool": {
+    "Name": "Tool",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  }
+}
+
+
