@@ -67,6 +67,11 @@ public abstract class BaseCharacter : Character
         return _resources[resource].MaxValue;
     }
 
+    public bool IsResourceFull(CharacterResource resource)
+    {
+        return _resources[resource].IsFull();
+    }
+
     public void AlterResourceCurrentValue(CharacterResource resource, int delta, EventBag eventBag)
     {
         _resources[resource].AlterCurrentValue(delta);

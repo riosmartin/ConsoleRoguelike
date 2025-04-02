@@ -11,8 +11,8 @@ public class CharacterAttributeIdentityProvider
         _identities = identities ?? throw new ArgumentNullException(nameof(identities));
     }
 
-    public CharacterAttributeIdentity Get(CharacterAttribute resource)
+    public CharacterAttributeIdentity Get(CharacterAttribute attribute)
     {
-        return _identities[resource];
+        return _identities[attribute];
     }
 }

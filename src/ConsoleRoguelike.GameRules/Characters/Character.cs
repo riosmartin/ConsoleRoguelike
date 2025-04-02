@@ -26,6 +26,7 @@ public interface Character : Entity,
     public bool HasBuff(Type buffType);*/
     public int GetResourceCurrentValue(CharacterResource resource);
     public int GetResourceMaxValue(CharacterResource resource);
+    public bool IsResourceFull(CharacterResource resource);
     public void AlterResourceCurrentValue(CharacterResource resource, int delta, EventBag eventBag);
     public void AlterResourceMaxValue(CharacterResource resource, int delta, EventBag eventBag);
     public int GetAttribute(CharacterAttribute attribute);

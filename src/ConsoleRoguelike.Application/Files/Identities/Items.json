@@ -1,0 +1,68 @@
+{
+  "BlackPotion": {
+    "Name": "Black Potion",
+    "Description": "A flask with a bubbling dense black-tinted syrup inside",
+    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+  },
+  "RedPotion": {
+    "Name": "Red Potion",
+    "Description": "A flask with a red liquid",
+    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+  },
+  "BluePotion": {
+    "Name": "Blue Potion",
+    "Description": "A flask with a shining blue substance. Inside you can see shapes forming and dissolving sporadically",
+    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+  },
+  "GreenPotion": {
+    "Name": "Green Potion",
+    "Description": "A flask with swirling green lights flowing in a green foamy mixture",
+    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+  },
+  "MulticolorPotion": {
+    "Name": "Multicolor potion",
+    "Description": "A flask with an ever color-changing substance inside. Its contents also seem to randomly shift between liquid and gaseous",
+    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+  },
+  "BlackBerry": {
+    "Name": "Black Berry",
+    "Description": "A little black fruit",
+    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+  },
+  "RedBerry": {
+    "Name": "Red Berry",
+    "Description": "A little red fruit",
+    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+  },
+  "BlueBerry": {
+    "Name": "Blue Berry",
+    "Description": "A little blue fruit",
+    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+  },
+  "GreenBerry": {
+    "Name": "Green Berry",
+    "Description": "A little green fruit",
+    "UseOnSelfDescriptor": "BerryDescriptor"
+  },
+  "Apple": {
+    "Name": "Apple",
+    "Description": "A small and delicious apple",
+    "UseOnSelfDescriptor": "FoodDescriptor"
+  },
+  "ShortSword": {
+    "Name": "Short Sword",
+    "Description": "A short sword"
+  },
+  "LongSword": {
+    "Name": "Long Sword",
+    "Description": "A sword longer than the short sword"
+  },
+  "LeatherArmor": {
+    "Name": "Leather Armor",
+    "Description": "An armor made of leather"
+  },
+  "PlateArmor": {
+    "Name": "Plate Armor",
+    "Description": "An armor made of plates (duh)"
+  }
+}

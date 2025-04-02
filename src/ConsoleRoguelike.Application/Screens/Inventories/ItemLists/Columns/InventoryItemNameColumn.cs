@@ -1,9 +1,13 @@
-﻿using ConsoleRoguelike.Application.Screens.Lists;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
+using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
+using ConsoleRoguelike.Application.Presentation.Identities.Items;
+using ConsoleRoguelike.Application.Shared;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 
@@ -27,15 +31,18 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetParentContent(ItemStack parent)
     {
-        if (parent.Count() == 1)
-            return _parser.Parse($"{StringAlignment.Left($"{parent.Name}", Width)}");
-        else
-            return _parser.Parse($"{StringAlignment.Left($"{parent.Count()} {parent.Name}{(parent.Count() > 1 ? "s" : "")}", Width)}");
+        ItemCategoryIdentity itemCategoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(parent.ItemCategory);
+        ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(parent.Children.FirstOrDefault());
+       
+        string rawText = parent.Count() == 1 ? $" {itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left(itemIdentity.Name, Width - 2)}" : $" {itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{parent.Count()} {itemIdentity.Name}s", Width - 3)}";
+        return _parser.Parse(rawText);
     }
 
     public ColoredString GetChildContent(Item child)
     {
+        ItemCategoryIdentity itemCategoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(child.Category);
+        ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(child);
         string equippedString = $"{(child is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E) " : "")}";
-        return _parser.Parse($"{StringAlignment.Left($"{equippedString}{child.GetType().Name}", Width -  2)}");
+        return _parser.Parse($"{itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{equippedString}{itemIdentity.Name}", Width - 5)}");
     }
 }

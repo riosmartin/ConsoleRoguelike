@@ -1,8 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities;
 using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
-using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
@@ -14,17 +14,29 @@ public class UsableItemDetailsWriter : ElementDetailsWriter<Item>
 
     public void Write(Item item, ref int row, ControlHost controls)
     {
-        Dictionary<CharacterResource, int> useCost = new Dictionary<CharacterResource, int>();
-        
+        ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(item);
+        ColoredString useDescription;
+        Dictionary<CharacterResource, int> useCost;
+        string useTitle;
+
         if (item is UsableOnSelfItem usableOnSelfItem)
+        {
             useCost = new Dictionary<CharacterResource, int>(usableOnSelfItem.UseCost);
+            useTitle = "[Use on Self]";
+            useDescription = itemIdentity.UseOnSelfDescriptor.GetDescription(item);
+        }    
         else if (item is UsableOnTileItem usableOnTileItem)
+        {
             useCost = new Dictionary<CharacterResource, int>(usableOnTileItem.UseCost);
-
-        if (!useCost.Any())
+            useTitle = "[Use on Tile]";
+            useDescription = itemIdentity.UseOnTileDescriptor.GetDescription(item);
+        } 
+        else
+        {
             return;
+        }
 
-        ListDetailsWriterUtils.CreateDefaultLabel($"[Use Cost]", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(useTitle, new Point(1, row++), Color.AnsiWhite, controls);
         row++;
 
         foreach (KeyValuePair<CharacterResource, int> resourceCost in useCost)
@@ -34,5 +46,9 @@ public class UsableItemDetailsWriter : ElementDetailsWriter<Item>
         }
 
         row++;
+
+        this.
+
+        ListDetailsWriterUtils.CreateDefaultLabel($"[Use on Self]", new Point(1, row++), Color.AnsiWhite, controls);
     }
 }

@@ -8,6 +8,10 @@ namespace ConsoleRoguelike.GameRules.Items;
 public interface UsableOnSelfItem
 {
     public Dictionary<CharacterResource, int> UseCost { get; }
+    public int Cooldown { get; }
+    public int RemainingCooldown { get; }
     public void Use(Humanoid user, World world, EventBag eventBag);
     public ActionResult ValidateUse(Humanoid user, World world);
+    public void ReduceCooldown(EventBag eventBag);
+    public void IncurCooldown(EventBag eventBag);
 }

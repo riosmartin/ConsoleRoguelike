@@ -1,0 +1,53 @@
+﻿using Newtonsoft.Json;
+using System.Reflection;
+
+namespace ConsoleRoguelike.Application.Presentation.Identities;
+
+public class DescriptorJsonConverter : JsonConverter
+{
+    public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+    {
+        string typeName = reader.Value?.ToString();
+
+        if (string.IsNullOrEmpty(typeName))
+            throw new JsonSerializationException("Type name is empty or null.");
+
+        Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("ConsoleRoguelike.Application"));
+
+        try
+        {
+            Type type = assembly.GetTypes().SingleOrDefault(x => x.Name == typeName);
+
+            if (type == null)
+                throw new JsonSerializationException($"Type '{typeName}' not found in assembly '{assembly.GetName()}'.");
+
+            return Activator.CreateInstance(type);
+        }
+        catch (Exception ex)
+        {
+            throw new JsonSerializationException($"Error loading type from assembly '{assembly.GetName()}': {ex.Message}", ex);
+        }
+    }
+
+    public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+    {
+        if (value is Type type)
+        {
+            writer.WriteValue(type.FullName);
+        }
+        else
+        {
+            throw new JsonSerializationException("Expected type object value.");
+        }
+    }
+
+    public override bool CanWrite
+    {
+        get { return false; }
+    }
+
+    public override bool CanConvert(Type objectType)
+    {
+        return false;
+    }
+}

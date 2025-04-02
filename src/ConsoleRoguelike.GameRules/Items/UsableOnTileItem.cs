@@ -9,7 +9,11 @@ public interface UsableOnTileItem
 {
     public Dictionary<CharacterResource, int> UseCost { get; }
     public int Range { get; }
+    public int Cooldown { get; }
+    public int RemainingCooldown { get; }
     public void Use(Humanoid user, Point targetTile, World world, EventBag eventBag);
     public ActionResult ValidateUse(Humanoid user, Point targetTile, World world);
     public void AfterUsed(Humanoid user, Point targetTile, World world);
+    public void ReduceCooldown(EventBag eventBag);
+    public void IncurCooldown(EventBag eventBag);
 }

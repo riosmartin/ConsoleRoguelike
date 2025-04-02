@@ -12,7 +12,7 @@ public abstract class BaseEquipment : BaseItem, Equipment
     public IList<CharacterMutator> Mutators { get; private set; }
     public abstract BodyPart[] BodyParts { get; }
 
-    protected BaseEquipment(Guid id, ResourceI condition, int quality, float weight, int baseValue) : base(id, condition, quality, weight, baseValue)
+    protected BaseEquipment(Guid id, ItemCategory itemCategory, ResourceI condition, int quality, float weight, int baseValue) : base(id, itemCategory, condition, quality, weight, baseValue)
     {
         Mutators = new List<CharacterMutator>();
     }

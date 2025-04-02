@@ -31,7 +31,7 @@ public class QualityColumn : ListColumn<ItemStack, Item>
 
 
         string qualityValue = $"{(parent.AverageQuality < 10 ? $" {StringAlignment.Center(parent.AverageQuality.ToString(), Width - 1)}" : StringAlignment.Center(parent.AverageQuality.ToString(), Width))}";
-        return _parser.Parse($"[c:r f:{ItemExtensions.ColorFromQuality(parent.AverageQuality).GetColorString()}]{qualityValue}[c:u]");
+        return _parser.Parse($"[c:r f:{ItemPresentationUtils.ColorFromQuality(parent.AverageQuality).GetColorString()}]{qualityValue}[c:u]");
     }
 
     public ColoredString GetChildContent(Item child)
@@ -42,6 +42,6 @@ public class QualityColumn : ListColumn<ItemStack, Item>
         }
 
         string qualityValue = $"{(child.Quality < 10 ? $" {StringAlignment.Center(child.Quality.ToString(), Width - 1)}" : StringAlignment.Center(child.Quality.ToString(), Width))}";
-        return _parser.Parse($"[c:r f:{ItemExtensions.ColorFromQuality(child.Quality).GetColorString()}]{qualityValue}[c:u]");
+        return _parser.Parse($"[c:r f:{ItemPresentationUtils.ColorFromQuality(child.Quality).GetColorString()}]{qualityValue}[c:u]");
     }
 }

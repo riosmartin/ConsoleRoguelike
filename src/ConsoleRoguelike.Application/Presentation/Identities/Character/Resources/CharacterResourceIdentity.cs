@@ -1,4 +1,5 @@
-﻿using Newtonsoft.Json;
+﻿using ConsoleRoguelike.Application.Utils;
+using Newtonsoft.Json;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
 
@@ -14,5 +15,10 @@ public class CharacterResourceIdentity
         Name = name ?? throw new ArgumentNullException(nameof(name));
         Symbol = symbol;
         Color = color;
+    }
+
+    public string GetColoredSymbolString()
+    {
+        return StringParsing.SetColor(Color, $"{Symbol}");
     }
 }

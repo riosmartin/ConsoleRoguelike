@@ -1,8 +1,6 @@
-﻿using ConsoleRoguelike.Application.Utils;
+﻿namespace ConsoleRoguelike.Application.Screens.Utils;
 
-namespace ConsoleRoguelike.Application.Screens.Utils;
-
-public static class ItemExtensions
+public static class ItemPresentationUtils
 {
     public static Color ColorFromCondition(int conditionPercentage)
     {

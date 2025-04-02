@@ -22,8 +22,8 @@ public class DefaultMultipleItemWriter : MultiSelectionDetailsWriter<ItemStack, 
         ListDetailsWriterUtils.CreateDefaultLabel($"{itemCount} Items selected", new Point(1, row++), Color.AnsiWhite, controls);
         row++;
         ListDetailsWriterUtils.CreateCompoundLabel($"Weight :", Color.AnsiWhite, $" {totalWeight}kg", Color.AnsiWhite, new Point(1, row++), controls);
-        ListDetailsWriterUtils.CreateCompoundLabel($"Avg. Condition :", Color.AnsiWhite, $" {averageCondition}/{averageMaxCondition}", ItemExtensions.ColorFromCondition(averageCondition), new Point(1, row++), controls);
-        ListDetailsWriterUtils.CreateCompoundLabel($"Avg. Quality :", Color.AnsiWhite, $" {averageQuality}", ItemExtensions.ColorFromQuality(averageQuality), new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Avg. Condition :", Color.AnsiWhite, $" {averageCondition}/{averageMaxCondition}", ItemPresentationUtils.ColorFromCondition(averageCondition), new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Avg. Quality :", Color.AnsiWhite, $" {averageQuality}", ItemPresentationUtils.ColorFromQuality(averageQuality), new Point(1, row++), controls);
         ListDetailsWriterUtils.CreateCompoundLabel($"Value :", Color.AnsiWhite, $" ${totalValue}", Color.AnsiYellowBright, new Point(1, row++), controls);
 
         row++;

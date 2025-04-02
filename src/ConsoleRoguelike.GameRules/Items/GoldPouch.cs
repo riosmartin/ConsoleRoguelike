@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Shared;
+﻿using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.GameRules.Items;
 
@@ -10,6 +11,7 @@ public class GoldPouch : Item
     public int Quality => 100;
     public float Weight => 0;
     public int Value => BaseValue;
+    public ItemCategory Category => ItemCategory.Gold;
 
     public GoldPouch(Guid id, int amount)
     {
@@ -17,7 +19,7 @@ public class GoldPouch : Item
         BaseValue = amount;
     }
 
-    public void AlterCondition(int deltaCondition)
+    public void AlterCondition(int deltaCondition, EventBag eventBag)
     {
 
     }

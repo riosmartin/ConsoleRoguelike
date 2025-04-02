@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.Demo.Characters;
-using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
@@ -11,11 +10,20 @@ using RandomNameGeneratorLibrary;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.Demo.Skills.Abilities;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Items;
 
 namespace ConsoleRoguelike.Demo.Worlds;
 
 public class WorldGenerator
 {
+    private readonly ItemGenerator _itemGenerator;
+
+    public WorldGenerator()
+    {
+        _itemGenerator = new ItemGenerator();
+    }
+
     public World Generate()
     {
         MapGenerator mapGenerator = new MapGenerator();
@@ -41,7 +49,7 @@ public class WorldGenerator
     {
         Hero hero = new Hero(10, 2);
         //hero.AlterSkill(CharacterSkill.Persuasion, 100, new EventBag());
-        ShortSword sword1 = new ShortSword(100);
+        ShortSword sword1 = _itemGenerator.GenerateShortSword();
         sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
         sword1.AddMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));
         sword1.AddMutator(new AttributeMutator(CharacterAttribute.Agility, -1));
@@ -53,22 +61,15 @@ public class WorldGenerator
         sword1.AddMutator(new SkillMutator(CharacterSkill.HeavyArmor, 12));
 
         hero.AddItem(sword1);
-        hero.AddItem(new Apple());
-        hero.AddItem(new Apple());
-        hero.AddItem(new Apple());
-        hero.AddItem(new ShortSword(80));
-        hero.AddItem(new ShortSword(60));
-        hero.AddItem(new ShortSword(40));
-        hero.AddItem(new ShortSword(20));
-        hero.AddItem(new LeatherArmor());
-        hero.AddItem(new LongSword(40));
-        hero.AddItem(new PlateArmor());
-        hero.AddItem(new PlateArmor());
-        hero.AddItem(new Apple());
-        hero.AddItem(new Apple());
-        hero.AddItem(new PlateArmor());
-        hero.AddItem(new LongSword(50));
-        hero.AddItem(new LongSword(75));
+        for (int i = 0; i < 10; i++)
+        {
+            hero.AddItem(_itemGenerator.GenerateApple());
+        }
+
+        hero.AddItem(_itemGenerator.GenerateShortSword());
+        hero.AddItem(_itemGenerator.GenerateLongSword());
+        hero.AddItem(_itemGenerator.GenerateLeatherArmor());
+        hero.AddItem(_itemGenerator.GeneratePlateArmor());
         hero.AlterResourceMaxValue(CharacterResource.RedMana, 10, new EventBag());
         hero.AlterResourceMaxValue(CharacterResource.BlackMana, 10, new EventBag());
         hero.AlterResourceMaxValue(CharacterResource.BlueMana, 10, new EventBag());
@@ -83,17 +84,35 @@ public class WorldGenerator
     private void CreateNpcs(TileMap tileMap)
     {
         ItemContainer wares = new ItemContainer();
+        Random rnd = new Random();
 
-        wares.AddItem(new Apple());
-        wares.AddItem(new Apple());
-        wares.AddItem(new Apple());
-        wares.AddItem(new PlateArmor());
-        wares.AddItem(new LeatherArmor());
-        wares.AddItem(new LongSword());
+        for (int i = 0; i < rnd.Next(25); i++)
+        {
+            wares.AddItem(_itemGenerator.GenerateApple());
+        }
+
+        for (int i = 0; i < rnd.Next(5); i++)
+        {
+            wares.AddItem(_itemGenerator.GeneratePlateArmor());
+        }
+
+        for (int i = 0; i < rnd.Next(5); i++)
+        {
+            wares.AddItem(_itemGenerator.GenerateLeatherArmor());
+        }
+
+        for (int i = 0; i < rnd.Next(5); i++)
+        {
+            wares.AddItem(_itemGenerator.GenerateLongSword());
+        }
+
+        for (int i = 0; i < rnd.Next(5); i++)
+        {
+            wares.AddItem(_itemGenerator.GenerateShortSword());
+        }
 
         tileMap.AddInhabitant(new ShopTradeStand(wares, new ResourceI(10, 10), new Citizen("TRADER")), new Point(29, 30));
 
-        Random rnd = new Random();
 
         for (int i = 0; i < rnd.Next(10, 20); i++)
         {
@@ -113,7 +132,7 @@ public class WorldGenerator
         Citizen citizen = new Citizen(nameGenerator.GenerateRandomFirstName());
         for (int i = 0; i < rnd.Next(3, 8); i++)
         {
-            citizen.AddItem(new Apple());
+            citizen.AddItem(_itemGenerator.GenerateApple());
         }
         tileMap.AddInhabitant(citizen, GetRandomEmptyPosition(tileMap));
     }
@@ -125,8 +144,8 @@ public class WorldGenerator
         Bandit bandit = new Bandit(nameGenerator.GenerateRandomFirstName());
         for (int i = 0; i < rnd.Next(3, 8); i++)
         {
-            bandit.AddItem(new ShortSword());
-        }
+            bandit.AddItem(_itemGenerator.GenerateApple());
+        }   
         tileMap.AddInhabitant(bandit, GetRandomEmptyPosition(tileMap));
     }
 

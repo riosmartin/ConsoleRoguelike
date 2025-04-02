@@ -4,16 +4,16 @@ using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Shared;
 
-namespace ConsoleRoguelike.Demo.Items;
+namespace ConsoleRoguelike.Demo.Items.Instances;
 
-public class PlateArmor : BaseEquipment, Item, Armor
+public class LeatherArmor : BaseEquipment, Item, Armor
 {
     private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.Chest };
     public int ArmorValue { get; private set; }
     public override BodyPart[] BodyParts => _bodyParts;
 
-    public PlateArmor() : base(Guid.NewGuid(), new ResourceI(100, 100, false), 4, 75, 125)
+    public LeatherArmor(int currentCondition, int quality) : base(Guid.NewGuid(), ItemCategory.ArmorLight, new ResourceI(currentCondition, 100), quality, 4, 75)
     {
-        ArmorValue = 8;
+        ArmorValue = 4;
     }
 }
