@@ -40,11 +40,11 @@ public class Citizen : BaseHumanoid
 
     public override Attack GetMeleeAttack()
     {
-        return new Attack(2);
+        return new Attack(2, DamageType.Physical);
     }
 
     public override Attack GetRangedAttack()
     {
-        return new Attack(1);
+        return new Attack(1, DamageType.Physical);
     }
 }

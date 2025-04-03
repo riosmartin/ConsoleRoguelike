@@ -1,7 +1,7 @@
 {
-  "DealDamageTargetAbility": {
-    "Name": "Tile target damage ability",
-    "Description": "Deal damage to a single entity in a tile"
+  "SparkAbility": {
+    "Name": "Spark",
+    "Description": "Deal a small amount of arcane damage to a close target"
   },
   "SelfHealingAbility": {
     "Name": "Self healing ability",

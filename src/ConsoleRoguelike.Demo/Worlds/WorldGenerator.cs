@@ -40,7 +40,7 @@ public class WorldGenerator
     {
         CharacterAbilities abilities = new CharacterAbilities();
         abilities.AddAbility(new SelfHealingAbility());
-        abilities.AddAbility(new DealDamageTargetAbility());
+        abilities.AddAbility(new SparkAbility());
         return abilities;
 
     }

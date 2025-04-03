@@ -71,7 +71,7 @@ public class Bandit : BaseHumanoid
 
     public override Attack GetMeleeAttack()
     {
-        return new Attack(2);
+        return new Attack(2, DamageType.Physical);
     }
 
     public override Attack GetRangedAttack()

@@ -19,6 +19,6 @@ public class ShortSword : BaseEquipment, Item, MeleeWeapon
 
     public Attack GetMeleeAttack()
     {
-        return new Attack(MeleeDamage);
+        return new Attack(MeleeDamage, DamageType.Physical);
     }
 }

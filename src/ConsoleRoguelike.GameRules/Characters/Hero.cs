@@ -22,12 +22,13 @@ public class Hero : BaseHumanoid, Humanoid
 
     public override Attack GetMeleeAttack()
     {
-        return new Attack(4);
+        //TODO : get damage from weapons
+        return new Attack(4, DamageType.Physical);
     }
 
     public override Attack GetRangedAttack()
     {
-        return new Attack(3);
+        return new Attack(3, DamageType.Physical);
     }
 
     public void SetNextAction(CharacterAction action)

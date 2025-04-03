@@ -5,13 +5,13 @@ using ConsoleRoguelike.GameRules.Maps;
 
 namespace ConsoleRoguelike.Demo.Skills.Abilities.Events;
 
-public record DealDamageAbilityEvent : Event
+public record SparkAbilityEvent : Event
 {
     public Character Caster { get; private set; }
     public TileInhabitant Target { get; private set; }
     public AttackResult AttackResult { get; private set; }
 
-    public DealDamageAbilityEvent(Character caster, TileInhabitant target, AttackResult attackResult)
+    public SparkAbilityEvent(Character caster, TileInhabitant target, AttackResult attackResult)
     {
         Caster = caster ?? throw new ArgumentNullException(nameof(caster));
         Target = target ?? throw new ArgumentNullException(nameof(target));

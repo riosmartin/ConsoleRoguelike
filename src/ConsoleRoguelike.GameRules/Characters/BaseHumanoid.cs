@@ -119,7 +119,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
 
     public override Attack GetMeleeAttack()
     {
-        Attack attack = new Attack(0);
+        Attack attack = new Attack(0, DamageType.Physical);
         bool hasMainHandAttack = false;
         bool hasOffHandAttack = false;
         
@@ -149,7 +149,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
 
     private static Attack GetUnarmedAttack()
     {
-        return new Attack(1);
+        return new Attack(1, DamageType.Physical);
     }
 
     public override Attack GetRangedAttack()

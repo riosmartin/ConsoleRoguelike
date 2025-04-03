@@ -152,7 +152,7 @@ public abstract class BaseCharacter : Character
     {
         foreach (KeyValuePair<CharacterResource, int> resource in resources)
         {
-            if (GetResourceCurrentValue(resource.Key) < resource.Value)
+            if (resource.Key != CharacterResource.Sp && GetResourceCurrentValue(resource.Key) < resource.Value)
                 return false;
         }
         return true;

@@ -58,6 +58,13 @@ public class GameEngine
     private void ExecuteAction(Character performer, CharacterAction action, EventBag eventBag)
     {
         Character currentCharacter = World.CurrentCharacter();
+
+        if (!currentCharacter.HasEnoughResources(action.ActionCosts))
+        {
+            OnInvalidActionResult?.Invoke(action, new NotEnoughResourcesResult());
+            return;
+        }
+
         ActionResult actionValidationResult = action.Validate(performer, World);
         if (actionValidationResult is not SuccessfulActionResult)
         {

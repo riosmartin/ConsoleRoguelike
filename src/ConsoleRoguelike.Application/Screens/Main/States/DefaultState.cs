@@ -61,7 +61,7 @@ public class DefaultState : MainScreenState
         }
         else if (keyboard.IsKeyPressed(Keys.F))
         {
-            _mainScreen.SetState(new TileTargetAbilityState(_mainScreen, _world, _rootScreen, new DealDamageTargetAbility()));
+            _mainScreen.SetState(new TileTargetAbilityState(_mainScreen, _world, _rootScreen, new SparkAbility()));
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.Q))
