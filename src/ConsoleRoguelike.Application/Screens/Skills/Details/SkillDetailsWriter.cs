@@ -17,12 +17,12 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
         _character = character ?? throw new ArgumentNullException(nameof(character));
     }
 
-    public void Write(SkillWithAbilities element, ref int row, ControlHost controls)
+    public void Write(SkillWithAbilities element, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(element.Skill);
         ListDetailsWriterUtils.CreateDefaultLabel($"{skillIdentity.Symbol} {skillIdentity.Name} {skillIdentity.Symbol}", new Point(1, row++), skillIdentity.BrightColor, controls);
         row++;
-        List<string> descriptionRows = StringSplit.SplitString(skillIdentity.Description, 40);
+        List<string> descriptionRows = StringSplit.SplitElegantly(skillIdentity.Description, 40);
         foreach(string descriptionRow in descriptionRows)
         {
             ListDetailsWriterUtils.CreateDefaultLabel($"{descriptionRow}", new Point(1, row++), Color.AnsiWhite, controls);

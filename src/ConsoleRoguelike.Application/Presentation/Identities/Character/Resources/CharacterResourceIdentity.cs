@@ -21,4 +21,5 @@ public class CharacterResourceIdentity
     {
         return StringParsing.SetColor(Color, $"{Symbol}");
     }
+
 }

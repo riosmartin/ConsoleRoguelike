@@ -27,7 +27,7 @@ public class SellActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemSta
         _buyer = buyer;
     }
 
-    public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls)
+    public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();

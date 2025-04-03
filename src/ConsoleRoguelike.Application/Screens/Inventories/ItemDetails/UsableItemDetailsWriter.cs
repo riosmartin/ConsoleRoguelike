@@ -1,9 +1,12 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
 
@@ -12,23 +15,20 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 public class UsableItemDetailsWriter : ElementDetailsWriter<Item>
 {
 
-    public void Write(Item item, ref int row, ControlHost controls)
+    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(item);
         ColoredString useDescription;
-        Dictionary<CharacterResource, int> useCost;
-        string useTitle;
+        Dictionary<CharacterResource, int> useCosts;
 
         if (item is UsableOnSelfItem usableOnSelfItem)
         {
-            useCost = new Dictionary<CharacterResource, int>(usableOnSelfItem.UseCost);
-            useTitle = "[Use on Self]";
+            useCosts = new Dictionary<CharacterResource, int>(usableOnSelfItem.UseCost);
             useDescription = itemIdentity.UseOnSelfDescriptor.GetDescription(item);
         }    
         else if (item is UsableOnTileItem usableOnTileItem)
         {
-            useCost = new Dictionary<CharacterResource, int>(usableOnTileItem.UseCost);
-            useTitle = "[Use on Tile]";
+            useCosts = new Dictionary<CharacterResource, int>(usableOnTileItem.UseCost);
             useDescription = itemIdentity.UseOnTileDescriptor.GetDescription(item);
         } 
         else
@@ -36,19 +36,18 @@ public class UsableItemDetailsWriter : ElementDetailsWriter<Item>
             return;
         }
 
-        ListDetailsWriterUtils.CreateDefaultLabel(useTitle, new Point(1, row++), Color.AnsiWhite, controls);
         row++;
-
-        foreach (KeyValuePair<CharacterResource, int> resourceCost in useCost)
+        ListDetailsWriterUtils.CreateDefaultLabel("[Use]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+        row++;
+        ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(useCosts);
+        screenSurface.Print(screenSurface.Width / 2 - costMessage.Length / 2, row++, costMessage);
+        row++;
+        List<ColoredString> descriptionRows = useDescription.SplitElegantly(40);
+        foreach (ColoredString descriptionRow in descriptionRows)
         {
-            CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(resourceCost.Key);
-            ListDetailsWriterUtils.CreateCompoundLabel($"{resourceIdentity.Symbol} ", resourceIdentity.Color, resourceCost.Value.ToString(), Color.AnsiWhite, new Point(1, row++), controls);
+            screenSurface.Print(screenSurface.Width / 2 - descriptionRow.Length / 2, row++, descriptionRow);
         }
 
         row++;
-
-        this.
-
-        ListDetailsWriterUtils.CreateDefaultLabel($"[Use on Self]", new Point(1, row++), Color.AnsiWhite, controls);
     }
 }

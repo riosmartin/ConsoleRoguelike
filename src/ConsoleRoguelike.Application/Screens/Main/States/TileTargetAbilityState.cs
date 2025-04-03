@@ -55,7 +55,7 @@ public class TileTargetAbilityState : MainScreenState
 
     public override void OnTileClicked(Point tilePosition)
     {
-        _world.Hero.SetNextAction(new CastTileTargetAbilityAction(_world.Hero, _ability, tilePosition));
+        _world.Hero.SetNextAction(new CastTileTargetAbilityAction(_ability, tilePosition));
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
     }
 }

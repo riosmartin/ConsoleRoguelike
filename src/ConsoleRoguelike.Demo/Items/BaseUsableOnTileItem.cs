@@ -37,7 +37,7 @@ public abstract class BaseUsableOnTileItem : BaseItem, UsableOnTileItem
 
     public abstract ActionResult ValidateUse(Humanoid user, Point targetTile, World world);
 
-    public abstract void AfterUsed(Humanoid user, Point targetTile, World world);
+    public abstract void AfterUsed(Humanoid user, Point targetTile, World world, EventBag eventBag);
 
     public void ReduceCooldown(EventBag eventBag)
     {

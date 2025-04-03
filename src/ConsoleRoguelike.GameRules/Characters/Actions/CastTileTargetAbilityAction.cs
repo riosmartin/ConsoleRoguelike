@@ -7,14 +7,12 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class CastTileTargetAbilityAction : CharacterAction
 {
-    public Character Caster { get; private set; }
     public TileTargetAbility Ability { get; private set; }
     public Point TargetTile { get; private set; }
     public Dictionary<CharacterResource, int> ActionCosts { get; private set;  }
 
-    public CastTileTargetAbilityAction(Character caster, TileTargetAbility ability, Point targetTile)
+    public CastTileTargetAbilityAction(TileTargetAbility ability, Point targetTile)
     {
-        Caster = caster ?? throw new ArgumentNullException(nameof(caster));
         Ability = ability ?? throw new ArgumentNullException(nameof(ability));
         ActionCosts = new Dictionary<CharacterResource, int>(ability.AbilityCosts);
         TargetTile = targetTile;

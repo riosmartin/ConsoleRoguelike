@@ -1,6 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities;
 using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
-using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
@@ -20,7 +19,7 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
         _character = character ?? throw new ArgumentNullException(nameof(character));
     }
 
-    public void Write(CharacterAbility element, ref int row, ControlHost controls)
+    public void Write(CharacterAbility element, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(element.ParentSkill);
         AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(element);
@@ -28,7 +27,7 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
         ListDetailsWriterUtils.CreateDefaultLabel($"{skillIdentity.Symbol} {abilityIdentity.Name} {skillIdentity.Symbol}", new Point(1, row++), skillIdentity.BrightColor, controls);
         row++;
 
-        List<string> descriptionRows = StringSplit.SplitString(abilityIdentity.Description, 40);
+        List<string> descriptionRows = StringSplit.SplitElegantly(abilityIdentity.Description, 40);
         foreach (string descriptionRow in descriptionRows)
         {
             ListDetailsWriterUtils.CreateDefaultLabel($"{descriptionRow}", new Point(1, row++), Color.AnsiWhite, controls);
@@ -37,14 +36,11 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
 
         if (element is ActiveAbility activeAbility)
         {
-            ListDetailsWriterUtils.CreateDefaultLabel($"[Casting cost]", new Point(1, row++), Color.AnsiWhite, controls);
+            ListDetailsWriterUtils.CreateDefaultLabel($"[Cast]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
             row++;
-            
-            foreach (KeyValuePair<CharacterResource, int> resourceCost in activeAbility.AbilityCosts)
-            {
-                CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(resourceCost.Key);
-                ListDetailsWriterUtils.CreateCompoundLabel($"{resourceIdentity.Symbol} ", resourceIdentity.Color, resourceCost.Value.ToString(), Color.AnsiWhite, new Point(1, row++), controls);
-            }
+            ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(activeAbility.AbilityCosts);
+            screenSurface.Print(screenSurface.Width / 2 - costMessage.Length / 2, row++, costMessage);
+
         }
 
         row++;

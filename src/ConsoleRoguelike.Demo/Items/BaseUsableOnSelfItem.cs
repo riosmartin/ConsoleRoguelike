@@ -34,7 +34,7 @@ public abstract class BaseUsableOnSelfItem : BaseItem, UsableOnSelfItem
 
     public abstract ActionResult ValidateUse(Humanoid user, World world);
 
-    public abstract void AfterUsed(Humanoid user, World world);
+    public abstract void AfterUsed(Humanoid user, World world, EventBag eventBag);
 
     public void ReduceCooldown(EventBag eventBag)
     {

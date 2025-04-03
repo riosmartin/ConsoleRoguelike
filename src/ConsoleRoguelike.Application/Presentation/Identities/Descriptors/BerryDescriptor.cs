@@ -16,7 +16,7 @@ public class BerryDescriptor : Descriptor<Item>
         CharacterResourceIdentity foodIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(GameRules.Characters.CharacterResource.Food);
         string manaSymbol = resourceIdentity.GetColoredSymbolString();
         string foodSymbol = foodIdentity.GetColoredSymbolString();
-        string baseString = $"Restores {element.GetAdjustedValue(BaseBerry.BaseManaRestoration)} {manaSymbol} & {element.GetAdjustedValue(BaseBerry.BaseFoodRestoration)} {foodSymbol}";
+        string baseString = $"Restores {element.GetAdjustedValue(BaseBerry.BaseManaRestoration)}{manaSymbol} & {element.GetAdjustedValue(BaseBerry.BaseFoodRestoration)}{foodSymbol}";
         return _parser.Parse(baseString);
     }
 }

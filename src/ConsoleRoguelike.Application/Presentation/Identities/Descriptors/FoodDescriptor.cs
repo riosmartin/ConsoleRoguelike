@@ -14,7 +14,7 @@ public class FoodDescriptor : Descriptor<Item>
 
         CharacterResourceIdentity foodIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Food);
         string foodSymbol = foodIdentity.GetColoredSymbolString();
-        string baseString = $"Restores {element.GetAdjustedValue(Apple.BaseFoodValue)} {foodSymbol}";
+        string baseString = $"Restores {element.GetAdjustedValue(Apple.BaseFoodValue)}{foodSymbol}";
         return _parser.Parse(baseString);
     }
 }

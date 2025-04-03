@@ -1,4 +1,7 @@
-﻿using SadConsole.UI;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.GameRules.Characters;
+using SadConsole.UI;
 using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Screens.Utils;
@@ -58,5 +61,28 @@ public static class ListDetailsWriterUtils
         if (controls is not null)
             controls.Add(panel);
         return panel;
+    }
+
+    public static ColoredString CreateResourceCostString(Dictionary<CharacterResource, int> useCost)
+    {
+        string payTitle = "Pay ";
+        ColoredString costMessage = new ColoredString(payTitle, Color.AnsiWhite, Color.Transparent);
+        foreach (KeyValuePair<CharacterResource, int> resourceCost in useCost)
+        {
+            CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(resourceCost.Key);
+            ColoredString symbolColoredString = new ColoredString(new ColoredGlyphAndEffect
+            {
+                Glyph = resourceIdentity.Symbol,
+                Foreground = resourceIdentity.Color,
+                Background = Color.Transparent
+            });
+
+            if (costMessage.Length > payTitle.Length)
+                costMessage += new ColoredString("+", Color.AnsiWhite, Color.Transparent);
+
+            costMessage += new ColoredString($"{resourceCost.Value}", Color.AnsiWhite, Color.Transparent) + symbolColoredString;
+        }
+
+        return costMessage;
     }
 }

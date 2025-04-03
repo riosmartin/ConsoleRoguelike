@@ -16,6 +16,27 @@ public class ItemGenerator
         return new Apple(_rng.Next(25, 101), _rng.Next(25, 101));
     }
 
+    public RedPotion GenerateRedPotion()
+    {
+        return new RedPotion(_rng.Next(25, 101), _rng.Next(25, 101));
+    }
+
+    public BluePotion GenerateBluePotion()
+    {
+        return new BluePotion(_rng.Next(25, 101), _rng.Next(25, 101));
+    }
+
+    public BlackPotion GenerateBlackPotion()
+    {
+        return new BlackPotion(_rng.Next(25, 101), _rng.Next(25, 101));
+    }
+
+    public GreenPotion GenerateGreenPotion()
+    {
+        return new GreenPotion(_rng.Next(25, 101), _rng.Next(25, 101));
+    }
+
+
     public ShortSword GenerateShortSword()
     {
         return new ShortSword(_rng.Next(25, 101), _rng.Next(25, 101));

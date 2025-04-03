@@ -26,7 +26,7 @@ public class BuyActionsSingleItemWriter : ElementDetailsWriter<Item>
         _seller = seller;
     }
 
-    public void Write(Item item, ref int row, ControlHost controls)
+    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();

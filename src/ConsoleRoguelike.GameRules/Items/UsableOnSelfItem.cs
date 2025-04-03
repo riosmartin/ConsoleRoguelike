@@ -11,6 +11,7 @@ public interface UsableOnSelfItem
     public int Cooldown { get; }
     public int RemainingCooldown { get; }
     public void Use(Humanoid user, World world, EventBag eventBag);
+    public void AfterUsed(Humanoid user, World world, EventBag eventBag);
     public ActionResult ValidateUse(Humanoid user, World world);
     public void ReduceCooldown(EventBag eventBag);
     public void IncurCooldown(EventBag eventBag);

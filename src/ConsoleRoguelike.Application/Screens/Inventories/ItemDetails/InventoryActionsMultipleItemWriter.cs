@@ -10,7 +10,7 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class InventoryActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemStack, Item>
 {
-    public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls)
+    public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
 

@@ -13,7 +13,7 @@ public interface UsableOnTileItem
     public int RemainingCooldown { get; }
     public void Use(Humanoid user, Point targetTile, World world, EventBag eventBag);
     public ActionResult ValidateUse(Humanoid user, Point targetTile, World world);
-    public void AfterUsed(Humanoid user, Point targetTile, World world);
+    public void AfterUsed(Humanoid user, Point targetTile, World world, EventBag eventBag);
     public void ReduceCooldown(EventBag eventBag);
     public void IncurCooldown(EventBag eventBag);
 }

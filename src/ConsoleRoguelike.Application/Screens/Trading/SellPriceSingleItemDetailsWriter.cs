@@ -24,7 +24,7 @@ public class SellPriceSingleItemDetailsWriter : ElementDetailsWriter<Item>
         _buyer = buyer;
     }
 
-    public void Write(Item item, ref int row, ControlHost controls)
+    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int sellPrice = _tradingCalculator.CalculateSellPrice(item, _buyer, _hero);
         row++;

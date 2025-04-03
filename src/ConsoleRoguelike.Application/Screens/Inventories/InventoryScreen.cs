@@ -14,12 +14,18 @@ namespace ConsoleRoguelike.Application.Screens.Inventories;
 
 public class InventoryScreen : MarginContainer, TopLevelScreen
 {
+    public delegate void OnUseItemOnSelfSignalEvent(UsableOnSelfItem item);
+    public delegate void OnUseItemOnTileSignalEvent(UsableOnTileItem item);
+    public delegate void OnCloseSignalEvent();
+
+    public event OnUseItemOnTileSignalEvent OnUseItemOnTileSignal;
+    public event OnUseItemOnSelfSignalEvent OnUseItemOnSelfSignal;
+    public event OnCloseSignalEvent OnCloseSignal;
+
     private readonly World _world;
     private readonly InventoryListScreen _inventoryListScreen;
     private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
     private Humanoid _owner;
-    public delegate void OnCloseSignalEvent();
-    public event OnCloseSignalEvent OnCloseSignal;
     private List<Item> _selectedItems = new List<Item>();
     public InventoryScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
@@ -34,6 +40,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
+            new UsableItemDetailsWriter(),
             new InventoryActionsSingleItemWriter(world.Hero)
         };
 
@@ -129,6 +136,25 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
                 _world.Hero.SetNextAction(new EquipItemAction(_selectedItems.First(), equipment.BodyParts.First()));
                 Close();
                 return true;
+            }
+        }
+        else if (keyboard.IsKeyPressed(Keys.F)) //Use
+        {
+            if (_selectedItems.Count == 1)
+            {
+                Item item = _selectedItems.First();
+
+                if (item is UsableOnSelfItem usableOnSelfItem)
+                {
+                    _world.Hero.SetNextAction(new UseItemOnSelfAction(usableOnSelfItem));
+                    Close();
+                    return true;
+                } 
+                else if (item is UsableOnTileItem usableOnTileItem)
+                {
+                    OnUseItemOnTileSignal.Invoke(usableOnTileItem);
+                    return true;
+                }
             }
         }
 

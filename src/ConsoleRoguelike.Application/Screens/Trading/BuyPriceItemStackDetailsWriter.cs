@@ -24,7 +24,7 @@ public class BuyPriceItemStackDetailsWriter : ElementDetailsWriter<ItemStack>
         _seller = seller;
     }
 
-    public void Write(ItemStack element, ref int row, ControlHost controls)
+    public void Write(ItemStack element, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int totalBuyPrice = element.Children.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _hero, _seller));
         row++;

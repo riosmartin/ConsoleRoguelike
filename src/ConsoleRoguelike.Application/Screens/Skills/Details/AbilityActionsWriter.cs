@@ -16,7 +16,7 @@ public class AbilityActionsWriter : ElementDetailsWriter<CharacterAbility>
         _character = character ?? throw new ArgumentNullException(nameof(character));
     }
 
-    public void Write(CharacterAbility element, ref int row, ControlHost controls)
+    public void Write(CharacterAbility element, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         if (!_character.HasEnoughSkill(element))
         {

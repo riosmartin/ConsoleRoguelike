@@ -19,7 +19,7 @@ public class BaseBerry : BaseUsableOnSelfItem
         ManaType = manaType;
     }
 
-    public override void AfterUsed(Humanoid user, World world)
+    public override void AfterUsed(Humanoid user, World world, EventBag eventBag)
     {
         user.RemoveItem(this);
     }

@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -13,7 +14,7 @@ public abstract class BasePotion : BaseUsableOnSelfItem
 
     }
 
-    public override void AfterUsed(Humanoid user, World world)
+    public override void AfterUsed(Humanoid user, World world, EventBag eventBag)
     {
         user.RemoveItem(this);
         user.RemoveItem(new EmptyFlask());

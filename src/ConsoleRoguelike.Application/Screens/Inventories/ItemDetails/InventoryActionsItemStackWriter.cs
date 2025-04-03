@@ -9,7 +9,7 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class InventoryActionsItemStackWriter : ElementDetailsWriter<ItemStack>
 {
-    public void Write(ItemStack element, ref int row, ControlHost controls)
+    public void Write(ItemStack element, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
 

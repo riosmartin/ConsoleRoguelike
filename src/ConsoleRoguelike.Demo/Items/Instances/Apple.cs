@@ -15,7 +15,7 @@ public class Apple : BaseUsableOnSelfItem
 
     }
 
-    public override void AfterUsed(Humanoid user, World world)
+    public override void AfterUsed(Humanoid user, World world, EventBag eventBag)
     {
         user.RemoveItem(this);
     }

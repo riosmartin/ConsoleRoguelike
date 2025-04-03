@@ -66,6 +66,14 @@ public class WorldGenerator
             hero.AddItem(_itemGenerator.GenerateApple());
         }
 
+        for (int i = 0; i < 5; i++)
+        {
+            hero.AddItem(_itemGenerator.GenerateRedPotion());
+            hero.AddItem(_itemGenerator.GenerateBluePotion());
+            hero.AddItem(_itemGenerator.GenerateGreenPotion());
+            hero.AddItem(_itemGenerator.GenerateBlackPotion());
+        }
+
         hero.AddItem(_itemGenerator.GenerateShortSword());
         hero.AddItem(_itemGenerator.GenerateLongSword());
         hero.AddItem(_itemGenerator.GenerateLeatherArmor());

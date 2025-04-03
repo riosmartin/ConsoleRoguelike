@@ -26,7 +26,7 @@ public class BuyPriceMultipleItemDetailsWriter : MultiSelectionDetailsWriter<Ite
     }
 
 
-    public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls)
+    public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         List<Item> items = ItemSelectionUtils.GetItemsFromSelection(parents, children);
         int totalBuyPrice = items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _hero, _seller));

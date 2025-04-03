@@ -19,8 +19,8 @@ public class ManaPotionDescriptor : Descriptor<Item>
             CharacterResourceIdentity manaIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(manaType);
             manaSymbols += StringParsing.SetColor(manaIdentity.Color, $"{manaIdentity.Symbol}");
         }
-
-        string baseString = $"Restores {element.GetAdjustedValue(BaseManaPotion.BaseRestoration)} {manaSymbols}";
-        return _parser.Parse(baseString);
+        
+        string baseString = $"Restores {element.GetAdjustedValue(BaseManaPotion.BaseRestoration)}{manaSymbols}";
+        return _parser.Parse(StringParsing.SetColor(Color.AnsiWhite, baseString));
     }
 }

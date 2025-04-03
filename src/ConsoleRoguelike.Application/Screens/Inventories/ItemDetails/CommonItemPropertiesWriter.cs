@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
 {
-    public void Write(Item item, ref int row, ControlHost controls)
+    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         ListDetailsWriterUtils.CreateDefaultLabel(item.GetType().Name, new Point(1, row++), Color.AnsiWhiteBright, controls);
         row++;

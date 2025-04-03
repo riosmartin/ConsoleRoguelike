@@ -36,6 +36,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
     private void ClearDetails()
     {
         _controls.Clear();
+        ContainedScreen.Clear();
         _currentRow = 1;
     }
 
@@ -53,7 +54,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
         ClearDetails();
         foreach (MultiSelectionDetailsWriter<ParentType, ChildType> writer in _multiSelectionWriters)
         {
-            writer.Write(parents, children, ref _currentRow, _controls);
+            writer.Write(parents, children, ref _currentRow, _controls, ContainedScreen);
         }
     }
 
@@ -62,7 +63,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
         ClearDetails();
         foreach (ElementDetailsWriter<ChildType> writer in _childDetailsWriters)
         {
-            writer.Write(child, ref _currentRow, _controls);
+            writer.Write(child, ref _currentRow, _controls, ContainedScreen);
         }
     }
 
@@ -71,7 +72,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
         ClearDetails();
         foreach (ElementDetailsWriter<ParentType> writer in _parentDetailsWriters)
         {
-            writer.Write(parent, ref _currentRow, _controls);
+            writer.Write(parent, ref _currentRow, _controls, ContainedScreen);
         }
     }
 
