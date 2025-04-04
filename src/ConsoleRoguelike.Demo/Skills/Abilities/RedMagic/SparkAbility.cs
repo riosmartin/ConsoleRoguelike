@@ -9,7 +9,7 @@ using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared;
 
-namespace ConsoleRoguelike.Demo.Skills.Abilities;
+namespace ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
 
 public class SparkAbility : TileTargetAbility, CharacterAbility
 {
@@ -22,14 +22,14 @@ public class SparkAbility : TileTargetAbility, CharacterAbility
 
     public SparkAbility()
     {
-        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 } , { CharacterResource.RedMana, 1 } };
+        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 }, { CharacterResource.RedMana, 1 } };
         ParentSkill = CharacterSkill.RedMagic;
         MinimumSkillRequired = 1;
     }
 
     public int GetScaledDamage(Character caster)
     {
-        return (int) (2 * (1f + caster.GetAttribute(CharacterAttribute.Intelligence) / 20f + caster.GetSkill(ParentSkill) / 50f));
+        return (int)(2 * (1f + caster.GetAttribute(CharacterAttribute.Intelligence) / 20f + caster.GetSkill(ParentSkill) / 50f));
     }
 
     public void Cast(Character caster, Point tilePosition, World world, EventBag eventBag)

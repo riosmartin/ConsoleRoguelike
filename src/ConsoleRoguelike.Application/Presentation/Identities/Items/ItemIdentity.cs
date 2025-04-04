@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Descriptors;
+﻿using ConsoleRoguelike.Application.Presentation.Descriptors;
 using ConsoleRoguelike.GameRules.Items;
 using Newtonsoft.Json;
 

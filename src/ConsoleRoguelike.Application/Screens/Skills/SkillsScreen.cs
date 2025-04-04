@@ -1,7 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Skills.Details;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
-using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
@@ -10,8 +9,11 @@ namespace ConsoleRoguelike.Application.Screens.Skills;
 
 public class SkillsScreen : MarginContainer, TopLevelScreen
 {
-    public delegate void OnTargetAbilityCastEvent(TileTargetAbility ability);
-    public event OnTargetAbilityCastEvent OnTargetAbilityCast;
+    public delegate void OnTileTargetAbilityCastEvent(TileTargetAbility ability);
+    public event OnTileTargetAbilityCastEvent OnTileTargetAbilityCast;
+
+    public delegate void OnSelfTargetAbilityCastEvent(SelfTargetAbility ability);
+    public event OnSelfTargetAbilityCastEvent OnSelfTargetAbilityCast;
 
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
@@ -29,16 +31,16 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
 
         List<ElementDetailsWriter<CharacterAbility>> abilityWriters = new List<ElementDetailsWriter<CharacterAbility>>()
         {
-            new AbilityDetailsWriter(_world.Hero),
-            new AbilityActionsWriter(_world.Hero),
+            new AbilityDetailsWriter(),
+            new AbilityActionsWriter(),
         };
 
         List<ElementDetailsWriter<SkillWithAbilities>> parentWriters = new List<ElementDetailsWriter<SkillWithAbilities>>()
         {
-            new SkillDetailsWriter(world.Hero),
+            new SkillDetailsWriter(),
         };
 
-        _skillsDetailsScreen = new ListDetailsScreen<SkillWithAbilities, CharacterAbility>(49, 41, parentWriters, abilityWriters, null, null);
+        _skillsDetailsScreen = new ListDetailsScreen<SkillWithAbilities, CharacterAbility>(49, 41, parentWriters, abilityWriters, null, null, world);
         _skillsDetailsScreen.Position = new Point(_skillsListScreen.Width + 1, 0);
 
         _skillsListScreen.OnSelectedRowsUpdated += OnSelectionUpdated;
@@ -93,14 +95,20 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
             if (_selectedAbility is not null && _selectedAbility is ActiveAbility)
             {
                 if (_selectedAbility is TileTargetAbility tileTargetAbility)
-                    OnTargetAbilityCast.Invoke(tileTargetAbility);
+                {
+                    OnTileTargetAbilityCast.Invoke(tileTargetAbility);
+                    return true;
+                }
+                    
 
                 if (_selectedAbility is SelfTargetAbility selfTargetAbility)
-                    _world.Hero.SetNextAction(new CastSelfTargetAbilityAction(selfTargetAbility));
-
-                Close();
+                {
+                    OnSelfTargetAbilityCast.Invoke(selfTargetAbility);
+                    return true;
+                }
+                    
             }
-            return true;
+            
         }
 
 

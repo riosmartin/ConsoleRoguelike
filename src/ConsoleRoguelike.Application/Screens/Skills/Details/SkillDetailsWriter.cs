@@ -1,23 +1,14 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities;
-using ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
-using ConsoleRoguelike.GameRules.Characters;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Skills.Details;
 
 public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
 {
-    private readonly Character _character;
-
-    public SkillDetailsWriter(Character character)
-    {
-        _character = character ?? throw new ArgumentNullException(nameof(character));
-    }
-
-    public void Write(SkillWithAbilities element, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(SkillWithAbilities element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(element.Skill);
         ListDetailsWriterUtils.CreateDefaultLabel($"{skillIdentity.Symbol} {skillIdentity.Name} {skillIdentity.Symbol}", new Point(1, row++), skillIdentity.BrightColor, controls);
@@ -45,7 +36,7 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
         }
 
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"Current level [{_character.GetSkill(element.Skill)}/100]", new Point(1, row++), Color.AnsiWhite, controls);
-        ListDetailsWriterUtils.CreateDefaultLabel($"Current XP [{_character.GetSkillXp(element.Skill)}/100]", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Current level [{context.Character.GetSkill(element.Skill)}/100]", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Current XP [{context.Character.GetSkillXp(element.Skill)}/100]", new Point(1, row++), Color.AnsiWhite, controls);
     }
 }

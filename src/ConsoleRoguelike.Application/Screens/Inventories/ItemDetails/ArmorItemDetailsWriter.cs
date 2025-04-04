@@ -9,9 +9,9 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class ArmorItemDetailsWriter : ElementDetailsWriter<Item>
 {
-    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
-        if (item is not Armor armor)
+        if (element is not Armor armor)
             return;
 
         ListDetailsWriterUtils.CreateDefaultLabel("[Armor]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);

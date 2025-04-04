@@ -72,7 +72,7 @@ public class SellScreen : MarginContainer, TopLevelScreen
             _sellActionsMultipleItemWriter
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 36, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter());
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 36, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), world);
         _itemDetailsScreen.Position = new Point(_sellListScreen.Width + 1, 0);
 
         _tradeModeScreen = new TradeModeScreen(false);

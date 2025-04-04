@@ -73,11 +73,14 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         ParentRow<ParentType, ChildType> parentRow = (ParentRow<ParentType, ChildType>)_rows[index];
         parentRow.Expand();
         int currentRow = index + 1;
-        foreach (ChildType element in parentRow.GetChildren())
+        if (parentRow.GetChildren().Count > 1 || (parentRow.GetChildren().Count > 0 && _options.ExpandSingleItem))
         {
-            _rows.Insert(currentRow, new ChildRow<ChildType>(element));
-            if (_options.AllowMultiselect && parentRow.IsSelected)
-                SelectRow(currentRow);
+            foreach (ChildType element in parentRow.GetChildren())
+            {
+                _rows.Insert(currentRow, new ChildRow<ChildType>(element));
+                if (_options.AllowMultiselect && parentRow.IsSelected)
+                    SelectRow(currentRow);
+            }
         }
     }
 
@@ -353,7 +356,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
 
             x += column.Width + 1;
         }
-        if (row.Count > 0)
+        if (row.Count > 1 || (row.Count > 0 && _options.ExpandSingleItem))
         {
             if (row.IsExpanded)
                 _selectorSurface.Print(0, y, "-");

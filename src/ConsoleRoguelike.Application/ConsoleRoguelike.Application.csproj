@@ -42,6 +42,7 @@
     <Using Include="SadConsole" />
     <Using Include="SadRogue.Primitives" />
     <Using Include="SadConsole.Console" Alias="Console" />
+    <Using Include="ConsoleRoguelike.Application.Presentation.Identities;" />
   </ItemGroup>
 
   <ItemGroup>
@@ -58,6 +59,7 @@
 
   <ItemGroup>
     <Folder Include="Screens\Crafting\" />
+    <Folder Include="Screens\NewFolder\" />
   </ItemGroup>
 
 </Project>

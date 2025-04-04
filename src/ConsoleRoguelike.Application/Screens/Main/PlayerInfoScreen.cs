@@ -1,8 +1,7 @@
 ﻿using SadConsole.UI;
 using SadConsole.UI.Controls;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.Application.Presentation.Identities;
-using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 

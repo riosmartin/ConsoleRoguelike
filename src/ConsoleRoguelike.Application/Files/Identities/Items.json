@@ -1,4 +1,9 @@
 {
+  "RottenMatter": {
+    "Name": "Rotten Matter",
+    "Description": "A mass of rotting organic remains, from decayed meat to spoiled fruits and vegetables",
+    "UseOnSelfDescriptor": "RottenMatterDescriptor"
+  },
   "BlackPotion": {
     "Name": "Black Potion",
     "Description": "A flask with a bubbling dense black-tinted syrup inside",
@@ -27,17 +32,17 @@
   "BlackBerry": {
     "Name": "Black Berry",
     "Description": "A little black fruit",
-    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+    "UseOnSelfDescriptor": "BerryDescriptor"
   },
   "RedBerry": {
     "Name": "Red Berry",
     "Description": "A little red fruit",
-    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+    "UseOnSelfDescriptor": "BerryDescriptor"
   },
   "BlueBerry": {
     "Name": "Blue Berry",
     "Description": "A little blue fruit",
-    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+    "UseOnSelfDescriptor": "BerryDescriptor"
   },
   "GreenBerry": {
     "Name": "Green Berry",
@@ -64,5 +69,10 @@
   "PlateArmor": {
     "Name": "Plate Armor",
     "Description": "An armor made of plates (duh)"
+  },
+  "SparkWand": {
+    "Name": "Wand of Sparks",
+    "Description": "A magic wand which emits small energy arcs every once in a while",
+    "UseOnTileDescriptor": "WandDescriptor"
   }
 }

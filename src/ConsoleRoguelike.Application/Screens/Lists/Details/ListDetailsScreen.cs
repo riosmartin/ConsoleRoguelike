@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Lists.Details;
@@ -10,7 +11,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
     private readonly List<MultiSelectionDetailsWriter<ParentType, ChildType>> _multiSelectionWriters;
     private readonly NullDetailsWriter _nullDetailsWriter;
     private readonly ControlHost _controls;
-
+    private readonly DetailsWriterContext _context;
     private int _currentRow;
 
     public ListDetailsScreen(int width,
@@ -18,8 +19,10 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
                              List<ElementDetailsWriter<ParentType>> parentDetailsWriters,
                              List<ElementDetailsWriter<ChildType>> childDetailsWriters,
                              List<MultiSelectionDetailsWriter<ParentType, ChildType>> multiSelectionWriters,
-                             NullDetailsWriter nullDetailsWriter) : base("DETAILS", new ScreenSurface(width, height))
+                             NullDetailsWriter nullDetailsWriter,
+                             World world) : base("DETAILS", new ScreenSurface(width, height))
     {
+        _context = new DetailsWriterContext(world.Hero, world);
         _parentDetailsWriters = parentDetailsWriters;
         _childDetailsWriters = childDetailsWriters;
         _multiSelectionWriters = multiSelectionWriters;
@@ -63,7 +66,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
         ClearDetails();
         foreach (ElementDetailsWriter<ChildType> writer in _childDetailsWriters)
         {
-            writer.Write(child, ref _currentRow, _controls, ContainedScreen);
+            writer.Write(child, _context, ref _currentRow, _controls, ContainedScreen);
         }
     }
 
@@ -72,7 +75,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
         ClearDetails();
         foreach (ElementDetailsWriter<ParentType> writer in _parentDetailsWriters)
         {
-            writer.Write(parent, ref _currentRow, _controls, ContainedScreen);
+            writer.Write(parent, _context, ref _currentRow, _controls, ContainedScreen);
         }
     }
 

@@ -17,7 +17,7 @@ public abstract class BaseManaPotion : BasePotion
     };
 
     public List<CharacterResource> ManaTypes { get; }
-    public const int BaseRestoration = 30;
+    public const int BaseRestoration = 50;
 
     public BaseManaPotion(int currentCondition,
                           int quality,

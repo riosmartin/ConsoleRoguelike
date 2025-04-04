@@ -26,12 +26,12 @@ public class BuyActionsSingleItemWriter : ElementDetailsWriter<Item>
         _seller = seller;
     }
 
-    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();
 
-        int buyPrice = _tradingCalculator.CalculateBuyPrice(item, _hero, _seller);
+        int buyPrice = _tradingCalculator.CalculateBuyPrice(element, _hero, _seller);
 
         if (_hero.Gold < buyPrice)
             actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[B] Buy (Not enough gold) ", new Point(1, currentRow++), Color.AnsiRedBright, null));

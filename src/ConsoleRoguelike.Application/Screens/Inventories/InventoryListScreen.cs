@@ -1,6 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
@@ -10,8 +9,9 @@ namespace ConsoleRoguelike.Application.Screens.Inventories;
 public class InventoryListScreen : ListScreen<ItemStack, Item>
 {
     public InventoryListScreen(int width, 
-                               int height, 
-                               Hero hero) : base("INVENTORY", width, height, CreateColumns(hero), new ListOptions(true), CreateFooter(hero))
+                               int height,
+                               ListFooter<ItemStack> footer,
+                               Hero hero) : base("INVENTORY", width, height, CreateColumns(hero), new ListOptions(true, false), footer)
     {
         
     }
@@ -26,11 +26,6 @@ public class InventoryListScreen : ListScreen<ItemStack, Item>
             new QualityColumn(10),
             new ValueColumn(10)
         };
-    }
-
-    private static ListFooter<ItemStack> CreateFooter(Hero hero)
-    {
-        return new InventoryFooter(hero);
     }
 
     public void SetItems(List<Item> items)

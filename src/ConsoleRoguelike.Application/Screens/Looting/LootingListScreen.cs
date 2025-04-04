@@ -11,7 +11,7 @@ public class LootingListScreen : ListScreen<ItemStack, Item>
 {
     public LootingListScreen(int width,
                              int height,
-                             Hero hero) : base("LOOT", width, height, CreateColumns(hero), new ListOptions(true), CreateFooter(hero))
+                             Hero hero) : base("LOOT", width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
     {
 
     }

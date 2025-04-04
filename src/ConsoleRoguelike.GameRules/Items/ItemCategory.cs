@@ -4,6 +4,7 @@ public enum ItemCategory
 {
     ConsumablePotion,
     ConsumableFood,
+    Wand,
     ScrollRed,
     ScrollGreen,
     ScrollBlue,

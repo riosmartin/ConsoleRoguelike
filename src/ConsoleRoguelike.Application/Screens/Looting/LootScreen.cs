@@ -49,7 +49,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
             new LootActionsItemStackWriter()
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter());
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), world);
         _itemDetailsScreen.Position = new Point(_lootingListScreen.Width + 1, 0);
 
         _lootingListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;

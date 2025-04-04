@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
@@ -31,8 +32,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
     {
         _world = world;
         UseMouse = false;
-
-        _inventoryListScreen = new InventoryListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero);
+        _inventoryListScreen = new InventoryListScreen(RootScreen.ScreenSize.X - 62, 41, new InventoryFooter(world.Hero), world.Hero);
 
         List<ElementDetailsWriter<Item>> itemWriters = new List<ElementDetailsWriter<Item>>()
         {
@@ -56,7 +56,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new InventoryActionsMultipleItemWriter()
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter());
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), world);
         _itemDetailsScreen.Position = new Point(_inventoryListScreen.Width + 1, 0);
 
         _inventoryListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;

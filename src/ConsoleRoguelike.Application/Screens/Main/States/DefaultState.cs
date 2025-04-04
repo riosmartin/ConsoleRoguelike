@@ -1,6 +1,4 @@
 ﻿using ConsoleRoguelike.Application.Commands;
-using ConsoleRoguelike.Demo.Skills.Abilities;
-using ConsoleRoguelike.GameRules.Characters.Actions;
 using SadConsole.Input;
 using ConsoleRoguelike.GameRules.Worlds;
 
@@ -53,16 +51,6 @@ public class DefaultState : MainScreenState
         else if (keyboard.IsKeyPressed(Keys.G))
         {
             command = new PickUpItemsCommand();
-        }
-        else if (keyboard.IsKeyPressed(Keys.H))
-        {
-            _world.Hero.SetNextAction(new CastSelfTargetAbilityAction(new SelfHealingAbility()));
-            return true;
-        }
-        else if (keyboard.IsKeyPressed(Keys.F))
-        {
-            _mainScreen.SetState(new TileTargetAbilityState(_mainScreen, _world, _rootScreen, new SparkAbility()));
-            return true;
         }
         else if (keyboard.IsKeyPressed(Keys.Q))
         {

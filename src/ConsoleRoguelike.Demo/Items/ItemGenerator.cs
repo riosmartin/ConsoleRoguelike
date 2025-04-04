@@ -36,6 +36,10 @@ public class ItemGenerator
         return new GreenPotion(_rng.Next(25, 101), _rng.Next(25, 101));
     }
 
+    public SparkWand GenerateSparkWand()
+    {
+        return new SparkWand(_rng.Next(25, 101), _rng.Next(25, 101));
+    }
 
     public ShortSword GenerateShortSword()
     {

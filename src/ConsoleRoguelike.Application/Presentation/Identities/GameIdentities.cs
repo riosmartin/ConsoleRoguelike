@@ -1,7 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
-using ConsoleRoguelike.Application.Presentation.Identities.Character.Attributes;
-using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
-using ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities;

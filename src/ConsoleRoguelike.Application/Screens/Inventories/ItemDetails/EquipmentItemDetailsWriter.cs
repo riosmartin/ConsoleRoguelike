@@ -12,9 +12,9 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 public class EquipmentItemDetailsWriter : ElementDetailsWriter<Item>
 {
 
-    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
-        if (item is not Equipment equipment)
+        if (element is not Equipment equipment)
             return;
 
         string equippableBodyParts = string.Empty;

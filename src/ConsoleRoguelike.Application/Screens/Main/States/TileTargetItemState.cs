@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
-using ConsoleRoguelike.GameRules.Characters.Actions;
+﻿using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;

@@ -9,9 +9,9 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class MeleeItemDetailsWriter : ElementDetailsWriter<Item>
 {
-    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
-        if (item is not MeleeWeapon meleeWeapon)
+        if (element is not MeleeWeapon meleeWeapon)
             return;
 
         ListDetailsWriterUtils.CreateDefaultLabel("[Melee]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);

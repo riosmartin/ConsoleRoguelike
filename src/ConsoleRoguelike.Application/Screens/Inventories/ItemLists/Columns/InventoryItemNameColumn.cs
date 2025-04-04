@@ -1,13 +1,10 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Character.Skills;
-using ConsoleRoguelike.Application.Presentation.Identities;
-using ConsoleRoguelike.Application.Screens.Lists;
+﻿using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
-using ConsoleRoguelike.Application.Shared;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 

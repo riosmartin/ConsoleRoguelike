@@ -24,9 +24,9 @@ public class SellPriceSingleItemDetailsWriter : ElementDetailsWriter<Item>
         _buyer = buyer;
     }
 
-    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
-        int sellPrice = _tradingCalculator.CalculateSellPrice(item, _buyer, _hero);
+        int sellPrice = _tradingCalculator.CalculateSellPrice(element, _buyer, _hero);
         row++;
         ListDetailsWriterUtils.CreateDefaultLabel($"Sell price : ${sellPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;

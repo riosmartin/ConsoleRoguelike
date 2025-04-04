@@ -9,7 +9,7 @@ namespace ConsoleRoguelike.Application.Screens.Looting;
 
 public class LootActionsSingleItemWriter : ElementDetailsWriter<Item>
 {
-    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();

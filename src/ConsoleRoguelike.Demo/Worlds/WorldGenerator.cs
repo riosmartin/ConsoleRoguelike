@@ -8,10 +8,13 @@ using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using RandomNameGeneratorLibrary;
 using ConsoleRoguelike.GameRules.Characters.Skills;
-using ConsoleRoguelike.Demo.Skills.Abilities;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
+using ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
+using ConsoleRoguelike.Demo.Skills.Abilities.BlackMagic;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 
 namespace ConsoleRoguelike.Demo.Worlds;
 
@@ -39,15 +42,27 @@ public class WorldGenerator
     private CharacterAbilities CreateAbilities()
     {
         CharacterAbilities abilities = new CharacterAbilities();
-        abilities.AddAbility(new SelfHealingAbility());
-        abilities.AddAbility(new SparkAbility());
-        return abilities;
 
+        var interfaceType = typeof(CharacterAbility);
+        var types = AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(s => s.GetTypes())
+            .Where(p => interfaceType.IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract);
+
+        foreach (Type type in types)
+        {
+            abilities.AddAbility((CharacterAbility)Activator.CreateInstance(type));
+        }
+
+        return abilities;
     }
 
     private Hero CreateHero()
     {
         Hero hero = new Hero(10, 2);
+        hero.AlterSkill(CharacterSkill.GreenMagic, 10, new EventBag());
+        hero.AlterSkill(CharacterSkill.RedMagic, 10, new EventBag());
+        hero.AlterSkill(CharacterSkill.BlackMagic, 10, new EventBag());
+        hero.AlterSkill(CharacterSkill.BlueMagic, 10, new EventBag());
         //hero.AlterSkill(CharacterSkill.Persuasion, 100, new EventBag());
         ShortSword sword1 = _itemGenerator.GenerateShortSword();
         sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
@@ -78,6 +93,8 @@ public class WorldGenerator
         hero.AddItem(_itemGenerator.GenerateLongSword());
         hero.AddItem(_itemGenerator.GenerateLeatherArmor());
         hero.AddItem(_itemGenerator.GeneratePlateArmor());
+        hero.AddItem(_itemGenerator.GenerateSparkWand());
+        hero.AddItem(_itemGenerator.GenerateSparkWand());
         hero.AlterResourceMaxValue(CharacterResource.RedMana, 10, new EventBag());
         hero.AlterResourceMaxValue(CharacterResource.BlackMana, 10, new EventBag());
         hero.AlterResourceMaxValue(CharacterResource.BlueMana, 10, new EventBag());

@@ -26,7 +26,7 @@ public class SellActionsItemStackWriter : ElementDetailsWriter<ItemStack>
         _buyer = buyer;
     }
 
-    public void Write(ItemStack element, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(ItemStack element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();

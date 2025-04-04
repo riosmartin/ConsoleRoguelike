@@ -23,10 +23,10 @@ public class BuyPriceSingleItemDetailsWriter : ElementDetailsWriter<Item>
         _seller = seller;
     }
 
-    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
 
-        int buyPrice = _tradingCalculator.CalculateBuyPrice(item, _buyer, _seller);
+        int buyPrice = _tradingCalculator.CalculateBuyPrice(element, _buyer, _seller);
         row++;
         ListDetailsWriterUtils.CreateDefaultLabel($"Buy price : ${buyPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;

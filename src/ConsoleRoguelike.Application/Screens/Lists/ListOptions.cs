@@ -3,9 +3,10 @@
 public class ListOptions
 {
     public readonly bool AllowMultiselect;
-
-    public ListOptions(bool allowMultiselect)
+    public readonly bool ExpandSingleItem;
+    public ListOptions(bool allowMultiselect = true, bool expandSingleItem = true)
     {
         AllowMultiselect = allowMultiselect;
+        ExpandSingleItem = expandSingleItem;
     }
 }

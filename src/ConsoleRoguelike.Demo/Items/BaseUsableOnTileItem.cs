@@ -11,7 +11,6 @@ public abstract class BaseUsableOnTileItem : BaseItem, UsableOnTileItem
 {
     public int Range { get; }
     public Dictionary<CharacterResource, int> UseCost { get; }
-    public int ConditionCost { get; }
     public int Cooldown { get; }
     public int RemainingCooldown { get; private set; }
 

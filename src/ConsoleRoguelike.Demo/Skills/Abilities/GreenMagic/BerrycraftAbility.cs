@@ -1,0 +1,60 @@
+﻿using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Skills.Abilities.Events;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Worlds;
+
+namespace ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
+
+public class BerrycraftAbility : SelfTargetAbility, CharacterAbility
+{
+    public int Cooldown => 5;
+    public Dictionary<CharacterResource, int> AbilityCosts { get; private set; }
+    public CharacterSkill ParentSkill { get; private set; }
+    public int MinimumSkillRequired { get; private set; }
+
+    public BerrycraftAbility()
+    {
+        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1 }, { CharacterResource.GreenMana, 1 } };
+        ParentSkill = CharacterSkill.GreenMagic;
+        MinimumSkillRequired = 1;
+    }
+
+    public void Cast(Character caster, World world, EventBag eventBag)
+    {
+        Humanoid humanoid = (Humanoid)caster;
+        BaseBerry berry = CreateRandomBerry(caster);
+        humanoid.AddItem(berry);
+        eventBag.AddEvent(new BerrycraftAbilityEvent(caster, berry));
+    }
+
+    private BaseBerry CreateRandomBerry(Character caster)
+    {
+        Random random = new Random();
+        int berryIndex = random.Next(0, 4);
+        int qualityDelta = caster.GetSkill(ParentSkill) / 2;
+        int quality = Math.Clamp(random.Next(25 + qualityDelta, 50 + qualityDelta), 0, 100);
+
+        BaseBerry berry = berryIndex switch
+        {
+            0 => new BlackBerry(100, quality),
+            1 => new BlueBerry(100, quality),
+            2 => new RedBerry(100, quality),
+            3 => new GreenBerry(100, quality),
+            _ => throw new Exception("Berry index out of bounds"),
+        };
+        return berry;
+    }
+
+    public ActionResult ValidateCasting(Character caster, World world)
+    {
+        if (caster is not Humanoid)
+            return new InvalidPerformerResult(caster);
+
+        return new SuccessfulActionResult();
+    }
+}

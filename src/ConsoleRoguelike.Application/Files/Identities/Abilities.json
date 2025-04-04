@@ -1,11 +1,18 @@
 {
   "SparkAbility": {
     "Name": "Spark",
-    "Description": "Deal a small amount of arcane damage to a close target"
+    "Description": "Launch a small bolt of magical energy",
+    "CastDescriptor": "SparkAbilityCastDescriptor"
   },
-  "SelfHealingAbility": {
-    "Name": "Self healing ability",
-    "Description": "Heal yourself"
+  "BerrycraftAbility": {
+    "Name": "Berrycraft",
+    "Description": "Through your magical prowess you can create the most delicious berries",
+    "CastDescriptor": "BerrycraftAbilityCastDescriptor"
+  },
+  "RottingFeastAbility": {
+    "Name": "Rotting Feast",
+    "Description": "Wither a piece of food into a pile of rotten matter and recover some HP based on its condition and quality",
+    "CastDescriptor": "RottingFeastAbilityCastDescriptor"
   }
 }
 

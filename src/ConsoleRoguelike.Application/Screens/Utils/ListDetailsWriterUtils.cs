@@ -1,8 +1,8 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Character.Resources;
-using ConsoleRoguelike.Application.Presentation.Identities;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.GameRules.Characters;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
+using ConsoleRoguelike.Application.Shared;
 
 namespace ConsoleRoguelike.Application.Screens.Utils;
 
@@ -30,6 +30,26 @@ public static class ListDetailsWriterUtils
         return label;
     }
 
+    public static ColoredLabel CreateLabel(ColoredString displayText,
+                                           int length,
+                                           int height,
+                                           Point position,
+                                           HorizontalAlignment alignment,
+                                           ControlHost controls)
+    {
+        ColoredLabel label = new ColoredLabel(length);
+        label.Resize(label.Width, height);
+        label.Alignment = alignment;
+        label.FocusOnMouseClick = false;
+        label.IsVisible = true;
+        label.DisplayText = displayText;
+        label.Position = position;
+
+        if (controls is not null)
+            controls.Add(label);
+        return label;
+    }
+
     public static void CreateCompoundLabel(string titleText,
                                            Color titleColor,
                                            string bodyText,
@@ -37,13 +57,18 @@ public static class ListDetailsWriterUtils
                                            Point position,
                                            ControlHost controls)
     {
-        CreateLabel($"{titleText}", 23, 1, position, titleColor, HorizontalAlignment.Right, controls);
-        CreateLabel($"{bodyText}", 23, 1, position + new Point(23, 0), bodyColor, HorizontalAlignment.Left, controls);
+        CreateLabel($"{titleText}", 24, 1, position, titleColor, HorizontalAlignment.Right, controls);
+        CreateLabel($"{bodyText}", 23, 1, position + new Point(24, 0), bodyColor, HorizontalAlignment.Left, controls);
     }
 
-    public static Label CreateDefaultLabel(string displayText, Point position, Color color, ControlHost controls)
+    public static ColoredLabel CreateDefaultLabel(string displayText, Point position, Color color, ControlHost controls)
     {
-        return CreateLabel(displayText, 46, 1, position, color, HorizontalAlignment.Center, controls);
+        return CreateLabel(new ColoredString(displayText, color, Color.Transparent), 46, 1, position, HorizontalAlignment.Center, controls);
+    }
+
+    public static ColoredLabel CreateDefaultColoredLabel(ColoredString displayText, Point position, HorizontalAlignment alignment, ControlHost controls)
+    {
+        return CreateLabel(displayText, 46, 1, position, alignment, controls);
     }
 
     public static Label CreateDefaultLabel(string displayText, int height, Point position, Color color, ControlHost controls)
@@ -78,7 +103,7 @@ public static class ListDetailsWriterUtils
             });
 
             if (costMessage.Length > payTitle.Length)
-                costMessage += new ColoredString("+", Color.AnsiWhite, Color.Transparent);
+                costMessage += new ColoredString("+", Color.AnsiWhiteBright, Color.Transparent);
 
             costMessage += new ColoredString($"{resourceCost.Value}", Color.AnsiWhite, Color.Transparent) + symbolColoredString;
         }

@@ -19,16 +19,20 @@ public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
         _owner = owner;
     }
 
-    public void Write(Item item, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
         List<Label> actionLabels = new List<Label>();
         actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[Q] Drop", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         
-        if (item is UsableOnSelfItem || item is UsableOnTileItem)
+        if (element is UsableOnSelfItem )
             actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Use on self", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+        else if (element is UsableOnTileItem)
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Use on tile", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+        else if (element is UsableOnItemItem)
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Use on item", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
-        if (item is Equipment equipment)
+        if (element is Equipment equipment)
         {
 
             BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);

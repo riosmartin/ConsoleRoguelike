@@ -8,7 +8,7 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class DefaultItemStackWriter : ElementDetailsWriter<ItemStack>
 { 
-    public void Write(ItemStack element, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(ItemStack element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int itemCount = element.Children.Count;
         float totalWeight = element.Weight;
