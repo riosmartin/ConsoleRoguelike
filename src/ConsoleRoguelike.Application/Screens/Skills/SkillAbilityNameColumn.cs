@@ -10,20 +10,18 @@ namespace ConsoleRoguelike.Application.Screens.Skills;
 
 public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAbility>
 {
-    private readonly IParser _parser;
     private readonly Character _character;
     public int Width { get; }
 
     public SkillAbilityNameColumn(int width, Character character)
     {
         Width = width;
-        _parser = new Default();
         _character = character;
     }
 
     public ColoredString GetHeader()
     {
-        return _parser.Parse(StringAlignment.Center("Skills & Abilities", Width));
+        return StringParsing.Parse(StringAlignment.Center("Skills & Abilities", Width));
     }
 
     public ColoredString GetParentContent(SkillWithAbilities parent)
@@ -31,7 +29,7 @@ public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAb
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(parent.Skill);
         string rawText = $" {skillIdentity.GetSymbolString()} [{_character.GetSkill(parent.Skill)}/100] {skillIdentity.Name}";
         rawText = $"{StringAlignment.Left(rawText, Width)}";
-        return _parser.Parse(rawText);
+        return StringParsing.Parse(rawText);
     }
 
     public ColoredString GetChildContent(CharacterAbility child)
@@ -44,6 +42,6 @@ public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAb
 
         string rawText = $" {skillIdentity.GetSymbolString()} [c:r f:{textColor.GetColorString()}][{child.MinimumSkillRequired}] {abilityIdentity.Name}[c:u]";
         rawText = $"{StringAlignment.Left(rawText, Width - 2)}";
-        return _parser.Parse(rawText);
+        return StringParsing.Parse(rawText);
     }
 }

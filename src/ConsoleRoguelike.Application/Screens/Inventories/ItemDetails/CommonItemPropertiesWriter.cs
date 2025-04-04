@@ -10,19 +10,12 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 
 public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
 {
-    private readonly IParser _parser;
-
-    public CommonItemPropertiesWriter()
-    {
-        _parser = new Default();
-    }
-
     public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         ItemCategoryIdentity categoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(element.Category);
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(element);
         
-        ListDetailsWriterUtils.CreateDefaultColoredLabel(_parser.Parse($"{categoryIdentity.GetSymbolString()} {itemIdentity.Name} {categoryIdentity.GetSymbolString()}"), new Point(1, row++), HorizontalAlignment.Center, controls);
+        ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse($"{categoryIdentity.GetSymbolString()} {itemIdentity.Name} {categoryIdentity.GetSymbolString()}"), new Point(1, row++), HorizontalAlignment.Center, controls);
         row++;
 
         List<string> descriptionRows = StringSplit.SplitElegantly(itemIdentity.Description, 40);

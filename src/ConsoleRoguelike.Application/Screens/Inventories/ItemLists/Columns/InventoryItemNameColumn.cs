@@ -10,7 +10,6 @@ namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 
 public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
 {
-    private readonly IParser _parser;
     private readonly Humanoid _owner;
     public int Width { get; }
 
@@ -18,12 +17,11 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
     {
         Width = width;
         _owner = owner;
-        _parser = new Default();
     }
 
     public ColoredString GetHeader()
     {
-        return _parser.Parse(StringAlignment.Center("Item", Width));
+        return StringParsing.Parse(StringAlignment.Center("Item", Width));
     }
 
     public ColoredString GetParentContent(ItemStack parent)
@@ -32,7 +30,7 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(parent.Children.FirstOrDefault());
        
         string rawText = parent.Count() == 1 ? $" {itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left(itemIdentity.Name, Width - 2)}" : $" {itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{parent.Count()} {itemIdentity.Name}s", Width - 3)}";
-        return _parser.Parse(rawText);
+        return StringParsing.Parse(rawText);
     }
 
     public ColoredString GetChildContent(Item child)
@@ -40,6 +38,6 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
         ItemCategoryIdentity itemCategoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(child.Category);
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(child);
         string equippedString = $"{(child is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E) " : "")}";
-        return _parser.Parse($"{itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{equippedString}{itemIdentity.Name}", Width - 5)}");
+        return StringParsing.Parse($"{itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{equippedString}{itemIdentity.Name}", Width - 5)}");
     }
 }

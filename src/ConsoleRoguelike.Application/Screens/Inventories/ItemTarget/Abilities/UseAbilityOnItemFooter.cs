@@ -1,6 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using SadConsole.StringParser;
 
@@ -23,10 +25,18 @@ public class UseAbilityOnItemFooter : ListFooter<ItemStack>
 
     private ColoredString CreateFooterString(List<ItemStack> items)
     {
-        AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(_ability);
-        string text = $"< Casting {abilityIdentity.Name} >";
+        string text;
 
-        IParser parser = new Default();
-        return parser.Parse($"{text}");
+        AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(_ability);
+        if (_ability is CharacterAbility characterAbility)
+        {   
+            SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(characterAbility.ParentSkill);
+            text = $"< Casting {StringParsing.SetColor(skillIdentity.BrightColor, abilityIdentity.Name)} >";
+        } else
+        {
+            text = $"< Casting {abilityIdentity.Name} >";
+        }
+
+        return StringParsing.Parse($"{text}");
     }
 }
