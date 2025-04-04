@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Skills.Abilities.Events;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
@@ -44,6 +45,9 @@ public class RottingFeastAbility : ItemTargetAbility, CharacterAbility
         Humanoid humanoid = (Humanoid)caster;
         humanoid.RemoveItem(targetItem);
         humanoid.AddItem(new RottenMatter());
+        int healing = GetTotalHealing(caster, targetItem);
+        caster.AlterResourceCurrentValue(CharacterResource.Hp, healing, eventBag);
+        eventBag.AddEvent(new RottingFeastAbilityEvent(caster, targetItem, healing));
     }
 
     public ActionResult ValidateCasting(Character caster, Item targetItem, World world)

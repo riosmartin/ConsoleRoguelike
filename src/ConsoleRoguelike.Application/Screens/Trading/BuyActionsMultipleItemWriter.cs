@@ -30,7 +30,7 @@ public class BuyActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemStac
     public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
-        List<Label> actionLabels = new List<Label>();
+        List<ControlBase> actionLabels = new List<ControlBase>();
 
         List<Item> items = ItemSelectionUtils.GetItemsFromSelection(parents, children);
 
@@ -43,7 +43,7 @@ public class BuyActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemStac
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 
-        foreach (Label actionLabel in actionLabels)
+        foreach (ControlBase actionLabel in actionLabels)
         {
             panel.Add(actionLabel);
         }

@@ -83,5 +83,15 @@
     "Name": "Wand",
     "Symbol": 100,
     "SymbolColor": [ 123, 123, 123 ]
+  },
+  "Rotten": {
+    "Name": "Rotten Matter",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "Valuable": {
+    "Name": "Valuable",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
   }
 }

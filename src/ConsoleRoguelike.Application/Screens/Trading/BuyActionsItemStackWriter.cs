@@ -29,7 +29,7 @@ public class BuyActionsItemStackWriter : ElementDetailsWriter<ItemStack>
     public void Write(ItemStack element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
-        List<Label> actionLabels = new List<Label>();
+        List<ControlBase> actionLabels = new List<ControlBase>();
 
         int totalBuyPrice = element.Children.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _hero, _seller));
 
@@ -40,7 +40,7 @@ public class BuyActionsItemStackWriter : ElementDetailsWriter<ItemStack>
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 
-        foreach (Label actionLabel in actionLabels)
+        foreach (ControlBase actionLabel in actionLabels)
         {
             panel.Add(actionLabel);
         }

@@ -15,6 +15,9 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
     public delegate void OnSelfTargetAbilityCastEvent(SelfTargetAbility ability);
     public event OnSelfTargetAbilityCastEvent OnSelfTargetAbilityCast;
 
+    public delegate void OnItemTargetAbilityCastEvent(ItemTargetAbility ability);
+    public event OnItemTargetAbilityCastEvent OnItemTargetAbilityCast;
+
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
 
@@ -100,13 +103,18 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
                     return true;
                 }
                     
-
                 if (_selectedAbility is SelfTargetAbility selfTargetAbility)
                 {
                     OnSelfTargetAbilityCast.Invoke(selfTargetAbility);
                     return true;
                 }
-                    
+
+                if (_selectedAbility is ItemTargetAbility itemTargetAbility)
+                {
+                    OnItemTargetAbilityCast.Invoke(itemTargetAbility);
+                    return true;
+                }
+
             }
             
         }

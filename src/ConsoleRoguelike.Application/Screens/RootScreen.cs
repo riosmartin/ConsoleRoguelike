@@ -75,7 +75,7 @@ public class RootScreen : ScreenObject
         SkillsScreen.OnCloseSignal += OnSkillsScreenClosing;
         SkillsScreen.OnTileTargetAbilityCast += OnTileTargetAbilityCastSelected;
         SkillsScreen.OnSelfTargetAbilityCast += OnSelfTargetAbilityCastSelected;
-
+        SkillsScreen.OnItemTargetAbilityCast += OnItemTargetAbilityCastSelected;
         InventoryItemTargetScreen = new InventoryItemTargetScreen(World);
         InventoryItemTargetScreen.Position = new Point(0, 0);
         InventoryItemTargetScreen.IsVisible = false;
@@ -156,6 +156,12 @@ public class RootScreen : ScreenObject
         SetActiveScreen(MainScreen);
     }
 
+    private void OnItemTargetAbilityCastSelected(ItemTargetAbility ability)
+    {
+        InventoryAbilityItemTargetScreen.SetOwner(World.Hero, ability);
+        SetActiveScreen(InventoryAbilityItemTargetScreen);
+    }
+    
     private void OnUseItemOnTile(UsableOnTileItem item)
     {
         MainScreen.SetState(new TileTargetItemState(MainScreen, World, this, item));

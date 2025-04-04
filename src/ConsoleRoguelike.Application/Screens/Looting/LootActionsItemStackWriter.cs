@@ -13,12 +13,12 @@ public class LootActionsItemStackWriter : ElementDetailsWriter<ItemStack>
     {
         int currentRow = 0;
 
-        List<Label> actionLabels = new List<Label>();
+        List<ControlBase> actionLabels = new List<ControlBase>();
         actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[Q] Drop All", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
 
-        foreach (Label actionLabel in actionLabels)
+        foreach (ControlBase actionLabel in actionLabels)
         {
             panel.Add(actionLabel);
         }

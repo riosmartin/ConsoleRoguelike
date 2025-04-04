@@ -29,7 +29,7 @@ public class SellActionsSingleItemWriter : ElementDetailsWriter<Item>
     public void Write(Item element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
-        List<Label> actionLabels = new List<Label>();
+        List<ControlBase> actionLabels = new List<ControlBase>();
 
         int buyPrice = _tradingCalculator.CalculateSellPrice(element, _buyer, _hero);
 
@@ -40,7 +40,7 @@ public class SellActionsSingleItemWriter : ElementDetailsWriter<Item>
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 
-        foreach (Label actionLabel in actionLabels)
+        foreach (ControlBase actionLabel in actionLabels)
         {
             panel.Add(actionLabel);
         }

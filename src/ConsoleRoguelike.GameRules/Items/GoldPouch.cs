@@ -11,7 +11,7 @@ public class GoldPouch : Item
     public int Quality => 100;
     public float Weight => 0;
     public int Value => BaseValue;
-    public ItemCategory Category => ItemCategory.Gold;
+    public ItemCategory Category => ItemCategory.Valuable;
 
     public GoldPouch(Guid id, int amount)
     {

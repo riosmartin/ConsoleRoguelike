@@ -37,8 +37,7 @@ public class EquipmentItemDetailsWriter : ElementDetailsWriter<Item>
             for (int i = 0; i < equipment.Mutators.Count; i++)
             {
                 Color textColor = equipment.Mutators[i].GetTextColor();
-                Label label = ListDetailsWriterUtils.CreateDefaultLabel(equipment.Mutators[i].GetString(), new Point(0, i), textColor, null);
-                panel.Add(label);
+                panel.Add(ListDetailsWriterUtils.CreateDefaultLabel(equipment.Mutators[i].GetString(), new Point(0, i), textColor, null));
                 row++;
             }
         }

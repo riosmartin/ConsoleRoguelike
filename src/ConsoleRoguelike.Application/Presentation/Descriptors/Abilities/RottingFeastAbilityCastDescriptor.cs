@@ -14,6 +14,6 @@ public class RottingFeastAbilityCastDescriptor : Descriptor<Ability>
 
         CharacterResourceIdentity hpIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Hp);
 
-        return $"Restore {rottingFeastAbility.GetMinHealing(character)}{hpIdentity.GetColoredSymbolString()} to {rottingFeastAbility.GetMaxHealing(character)}{hpIdentity.GetColoredSymbolString()} (depending on item condition & quality)";
+        return $"Restore {rottingFeastAbility.GetMinHealing(character)}-{rottingFeastAbility.GetMaxHealing(character)}{hpIdentity.GetColoredSymbolString()} (depending on item condition & quality)";
     }
 }

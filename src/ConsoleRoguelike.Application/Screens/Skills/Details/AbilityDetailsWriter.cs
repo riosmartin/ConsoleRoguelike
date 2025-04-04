@@ -36,10 +36,10 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
         }
 
         row++;
-        List<string> useDescriptionRows = StringSplit.SplitElegantly(abilityIdentity.CastDescriptor.GetDescription(context.Character, element), 40);
-        foreach (string descriptionRow in useDescriptionRows)
+        List<ColoredString> useDescriptionRows = StringSplit.SplitElegantly(StringParsing.Parse(abilityIdentity.CastDescriptor.GetDescription(context.Character, element)), 40);
+        foreach (ColoredString descriptionRow in useDescriptionRows)
         {
-            ListDetailsWriterUtils.CreateDefaultLabel($"{descriptionRow}", new Point(1, row++), Color.AnsiWhite, controls);
+            ListDetailsWriterUtils.CreateDefaultColoredLabel(descriptionRow, new Point(1, row++), HorizontalAlignment.Center, controls);
         }
 
         row++;

@@ -30,7 +30,7 @@ public class SellActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemSta
     public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         int currentRow = 0;
-        List<Label> actionLabels = new List<Label>();
+        List<ControlBase> actionLabels = new List<ControlBase>();
 
         List<Item> items = ItemSelectionUtils.GetItemsFromSelection(parents, children);
         int totalBuyPrice = items.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _hero));
@@ -42,7 +42,7 @@ public class SellActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemSta
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 
-        foreach (Label actionLabel in actionLabels)
+        foreach (ControlBase actionLabel in actionLabels)
         {
             panel.Add(actionLabel);
         }
