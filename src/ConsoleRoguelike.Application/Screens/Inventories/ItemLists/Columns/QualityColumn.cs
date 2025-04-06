@@ -39,7 +39,7 @@ public class QualityColumn : ListColumn<ItemStack, Item>
             return StringParsing.Parse($"{StringAlignment.Center("N/A", Width)}");
         }
 
-        string qualityValue = $"{(child.Quality < 10 ? $" {StringAlignment.Center(child.Quality.ToString(), Width - 1)}" : StringAlignment.Center(child.Quality.ToString(), Width))}";
-        return StringParsing.Parse($"[c:r f:{ItemPresentationUtils.ColorFromQuality(child.Quality).GetColorString()}]{qualityValue}[c:u]");
+        string qualityValue = $"{(child.Quality.CurrentValue < 10 ? $" {StringAlignment.Center(child.Quality.CurrentValue.ToString(), Width - 1)}" : StringAlignment.Center(child.Quality.CurrentValue.ToString(), Width))}";
+        return StringParsing.Parse($"[c:r f:{ItemPresentationUtils.ColorFromQuality(child.Quality.CurrentValue).GetColorString()}]{qualityValue}[c:u]");
     }
 }

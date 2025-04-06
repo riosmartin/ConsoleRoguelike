@@ -37,7 +37,7 @@ public class RottingFeastAbility : ItemTargetAbility, CharacterAbility
 
     public int GetTotalHealing(Character caster, Item item)
     {
-        return (int)(GetMinHealing(caster) * (1f + (item.Condition.CurrentValue / 200f) + (item.Quality / 200f)));
+        return (int)(GetMinHealing(caster) * (1f + (item.Condition.CurrentValue / 200f) + (item.Quality.CurrentValue / 200f)));
     }
 
     public void Cast(Character caster, Item targetItem, World world, EventBag eventBag)

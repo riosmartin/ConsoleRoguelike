@@ -34,7 +34,7 @@ public abstract class BaseMagicWand : BaseUsableOnTileItem
         if (Condition.CurrentValue == 0)
         {
             user.RemoveItem(this);
-            user.AddItem(new InertWand(100, Quality));
+            user.AddItem(new InertWand(100, Quality.CurrentValue));
         }
             
     }

@@ -16,6 +16,7 @@ public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(element);
         
         ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse($"{categoryIdentity.GetSymbolString()} {itemIdentity.Name} {categoryIdentity.GetSymbolString()}"), new Point(1, row++), HorizontalAlignment.Center, controls);
+        ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse(StringParsing.SetColor(Color.AnsiWhite, $"[{categoryIdentity.Name}]")), new Point(1, row++), HorizontalAlignment.Center, controls);
         row++;
 
         List<string> descriptionRows = StringSplit.SplitElegantly(itemIdentity.Description, 40);
@@ -27,7 +28,7 @@ public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
 
         ListDetailsWriterUtils.CreateCompoundLabel($"Weight :", Color.AnsiWhite, $" {element.Weight}kg", Color.AnsiWhite, new Point(1, row++), controls);
         ListDetailsWriterUtils.CreateCompoundLabel($"Condition :", Color.AnsiWhite, $" {element.Condition.CurrentValue}/{element.Condition.MaxValue}", ItemPresentationUtils.ColorFromCondition(element.Condition.CurrentValue), new Point(1, row++), controls);
-        ListDetailsWriterUtils.CreateCompoundLabel($"Quality :", Color.AnsiWhite, $" {element.Quality}", ItemPresentationUtils.ColorFromQuality(element.Quality), new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel($"Quality :", Color.AnsiWhite, $" {element.Quality.CurrentValue}", ItemPresentationUtils.ColorFromQuality(element.Quality.CurrentValue), new Point(1, row++), controls);
         ListDetailsWriterUtils.CreateCompoundLabel($"Value :", Color.AnsiWhite, $" ${element.Value}", Color.AnsiYellowBright, new Point(1, row++), controls);
         row++;
     }

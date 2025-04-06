@@ -7,12 +7,20 @@
   "BerrycraftAbility": {
     "Name": "Berrycraft",
     "Description": "Through your magical prowess you can create the most delicious berries",
-    "CastDescriptor": "BerrycraftAbilityCastDescriptor"
+    "CastDescriptor": {
+      "Type": "BerrycraftAbilityCastDescriptor",
+      "Template" : "Create a random magical berry"
+    }
   },
   "RottingFeastAbility": {
     "Name": "Rotting Feast",
     "Description": "Wither a piece of food into a pile of rotten matter and recover some HP based on its condition and quality",
     "CastDescriptor": "RottingFeastAbilityCastDescriptor"
+  },
+  "MysticAugmentAbility": {
+    "Name": "Mystic Augment",
+    "Description": "Wither a piece of food into a pile of rotten matter and recover some HP based on its condition and quality",
+    "CastDescriptor": "MysticAugmentAbilityCastDescriptor"
   }
 }
 

@@ -7,6 +7,11 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
 public class BerryDescriptor : Descriptor<Item>
 {
+    public BerryDescriptor(string template) : base(template)
+    {
+
+    }
+
     public override string GetDescription(Character character, Item element)
     {
         if (element is not BaseBerry berry)

@@ -20,6 +20,7 @@ public enum ItemCategory
     Necklace,
     Tool,
     Rotten,
-    Valuable,
+    Valuable, 
+    ValuableGold, 
     Misc
 }

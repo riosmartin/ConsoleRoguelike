@@ -93,5 +93,10 @@
     "Name": "Valuable",
     "Symbol": 100,
     "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ValuableGold": {
+    "Name": "Valuable - Gold",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
   }
 }

@@ -35,6 +35,8 @@ public interface Character : Entity,
     public void AlterSkill(CharacterSkill skill, int delta, EventBag eventBag);
     public int GetSkillXp(CharacterSkill skill);
     public void AlterSkillXp(CharacterSkill skill, int delta, EventBag eventBag);
+    public int GetStat(CharacterStat stat);
+    public void AlterAttribute(CharacterStat stat, int delta, EventBag eventBag);
     public Attack GetMeleeAttack();
     public Attack GetRangedAttack();
     public bool HasEnoughSkill(CharacterAbility ability);

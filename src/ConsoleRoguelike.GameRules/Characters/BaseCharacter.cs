@@ -14,6 +14,7 @@ public abstract class BaseCharacter : Character
     private readonly Dictionary<CharacterSkill, int> _skillsXp;
     private readonly Dictionary<CharacterResource, ResourceI> _resources;
     private readonly Dictionary<CharacterAttribute, int> _attributes;
+    private readonly Dictionary<CharacterStat, int> _stats;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
     public TurnState TurnState { get; private set; }
@@ -33,6 +34,7 @@ public abstract class BaseCharacter : Character
         _attributes = new Dictionary<CharacterAttribute, int>();
         _skills = new Dictionary<CharacterSkill, int>();
         _skillsXp = new Dictionary<CharacterSkill, int>();
+        _stats = new Dictionary<CharacterStat, int>();
 
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
         _resources[CharacterResource.Sp] = new ResourceI(maxSp, maxSp, true);
@@ -52,6 +54,11 @@ public abstract class BaseCharacter : Character
         {
             _skills[skill] = 0;
             _skillsXp[skill] = 0;
+        }
+
+        foreach (CharacterStat stat in Enum.GetValues(typeof(CharacterStat)))
+        {
+            _stats[stat] = 0;
         }
     }
 
@@ -103,6 +110,7 @@ public abstract class BaseCharacter : Character
     public void AlterSkill(CharacterSkill skill, int delta, EventBag eventBag)
     {
         _skills[skill] += delta;
+        //TODO : Alter stats. Do the same with Attributes.
         eventBag.AddEvent(new CharacterSkillChangedEvent(this, skill, delta));
     }
 
@@ -121,6 +129,17 @@ public abstract class BaseCharacter : Character
         }
         eventBag.AddEvent(new CharacterSkillXpChangedEvent(this, skill, delta, _skillsXp[skill]));
     }
+    public int GetStat(CharacterStat stat)
+    {
+        return _stats[stat];
+    }
+
+    public void AlterAttribute(CharacterStat stat, int delta, EventBag eventBag)
+    {
+        _stats[stat] += delta;
+        eventBag.AddEvent(new CharacterStatChangedEvent(this, stat, delta));
+    }
+
     public HealingResult ReceiveHealing(Healing healing, World world, EventBag eventBag)
     {
         int totalHealing = Math.Min(healing.Amount, GetResourceMaxValue(CharacterResource.Hp) - healing.Amount);

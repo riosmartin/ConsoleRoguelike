@@ -13,7 +13,7 @@ public class CastSelfTargetAbilityAction : CharacterAction
     public CastSelfTargetAbilityAction(SelfTargetAbility ability)
     {
         Ability = ability ?? throw new ArgumentNullException(nameof(ability));
-        ActionCosts = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 1} };
+        ActionCosts = new Dictionary<CharacterResource, int>(Ability.AbilityCosts);
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)

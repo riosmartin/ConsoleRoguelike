@@ -15,7 +15,7 @@ public class DefaultMultipleItemWriter : MultiSelectionDetailsWriter<ItemStack, 
 
         int itemCount = items.Count;
         float totalWeight = items.Sum(x => x.Weight);
-        int averageQuality = (int)items.Average(x => x.Quality);
+        int averageQuality = (int)items.Average(x => x.Quality.CurrentValue);
         int averageCondition = (int)items.Average(x => x.Condition.CurrentValue);
         int averageMaxCondition = (int)items.Average(x => x.Condition.MaxValue);
         int totalValue = items.Sum(x => x.Value);

@@ -328,7 +328,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
             else if (row is ChildRow<ChildType> childRow)
             {
                 int nextRowIndex = i + TopVisibleRow + 1;
-                string prefix = nextRowIndex >= _rows.Count || _rows[nextRowIndex] is ChildRow<ChildType> ? $"{(char)195} " : $"{(char)192} ";
+                string prefix = nextRowIndex >= _rows.Count || _rows[nextRowIndex] is ParentRow<ParentType, ChildType> ? $"{(char)192} " : $"{(char)195} ";
                 PrintChildRow(childRow, i + TopVisibleRow, prefix);
             }
 

@@ -9,7 +9,7 @@ public class BaseItem : Item
     public Guid Id { get; private set; }
     public ResourceI Condition { get; private set; }
     public float Weight { get; private set; }
-    public int Quality { get; private set; }
+    public ResourceI Quality { get; private set; }
     public ItemCategory Category { get; }
     public BaseItem(Guid id,
                     ItemCategory category,
@@ -22,7 +22,7 @@ public class BaseItem : Item
         Condition = condition ?? throw new ArgumentNullException(nameof(condition));
         Weight = weight;
         BaseValue = baseValue;
-        Quality = quality;
+        Quality = new ResourceI(quality, 100);
         Category = category;
     }
 
@@ -34,4 +34,8 @@ public class BaseItem : Item
         Condition.AlterCurrentValue(deltaCondition);
     }
 
+    public void AlterQuality(int deltaQuality, EventBag eventBag)
+    {
+        Quality.AlterCurrentValue(deltaQuality);
+    }
 }

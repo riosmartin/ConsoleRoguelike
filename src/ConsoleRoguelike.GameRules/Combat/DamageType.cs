@@ -3,7 +3,7 @@
 public enum DamageType
 {
     Physical,
-    Arcane,
+    Magical,
     Necrotic,
     True
 }

@@ -6,11 +6,16 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
 
 public class BerrycraftAbilityCastDescriptor : Descriptor<Ability>
 {
+    public BerrycraftAbilityCastDescriptor(string template) : base(template)
+    {
+
+    }
+
     public override string GetDescription(Character character, Ability element)
     {
         if (element is not BerrycraftAbility berrycraftAbility)
             throw new InvalidDescriptorElementException<BerrycraftAbilityCastDescriptor>(typeof(BerrycraftAbility));
 
-        return $"Create a random magical berry";
+        return _template;
     }
 }
