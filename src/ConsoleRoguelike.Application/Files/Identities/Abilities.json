@@ -2,7 +2,10 @@
   "SparkAbility": {
     "Name": "Spark",
     "Description": "Launch a small bolt of magical energy",
-    "CastDescriptor": "SparkAbilityCastDescriptor"
+    "CastDescriptor": {
+      "Type": "SparkAbilityCastDescriptor",
+      "Template": "Deals {ScaledDamage} Arcane damage"
+    }
   },
   "BerrycraftAbility": {
     "Name": "Berrycraft",
@@ -15,12 +18,18 @@
   "RottingFeastAbility": {
     "Name": "Rotting Feast",
     "Description": "Wither a piece of food into a pile of rotten matter and recover some HP based on its condition and quality",
-    "CastDescriptor": "RottingFeastAbilityCastDescriptor"
+    "CastDescriptor": {
+      "Type": "RottingFeastAbilityCastDescriptor",
+      "Template": "Restore {MinHealing}-{MaxHealing}{hp} (depending on item condition & quality)"
+    }
   },
   "MysticAugmentAbility": {
     "Name": "Mystic Augment",
     "Description": "Wither a piece of food into a pile of rotten matter and recover some HP based on its condition and quality",
-    "CastDescriptor": "MysticAugmentAbilityCastDescriptor"
+    "CastDescriptor": {
+      "Type": "MysticAugmentAbilityCastDescriptor",
+      "Template": "Improve a potion or wand's quality by {qualityImprovement}"
+    }
   }
 }
 

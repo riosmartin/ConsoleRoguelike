@@ -7,13 +7,15 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
 public class RottenMatterDescriptor : Descriptor<Item>
 {
-    public override string GetDescription(Character character, Item element)
+    private readonly string FoodValueToken = "{foodRestoration}";
+    public RottenMatterDescriptor(string template) : base(template, typeof(RottenMatter))
     {
-        if (element is not RottenMatter)
-            throw new InvalidDescriptorElementException<Item>(typeof(RottenMatter));
 
-        CharacterResourceIdentity foodIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Food);
-        string foodSymbol = foodIdentity.GetColoredSymbolString();
-        return $"Restores {element.GetAdjustedValue(Apple.BaseFoodValue)}{foodSymbol} & has a high chance of applying a disease";
+    }
+
+    protected override string BuildDescription(Character character, Item element)
+    {
+        RottenMatter rottenMatter = (RottenMatter)element;   
+        return _template.Replace(FoodValueToken, $"{rottenMatter.GetFoodValue()}", StringComparison.CurrentCultureIgnoreCase);
     }
 }

@@ -20,9 +20,14 @@ public class RottenMatter : BaseUsableOnSelfItem
         user.RemoveItem(this);
     }
 
+    public int GetFoodValue()
+    {
+        return this.GetAdjustedValue(BaseFoodValue);
+    }
+
     public override void Use(Humanoid user, World world, EventBag eventBag)
     {
-        user.AlterResourceCurrentValue(CharacterResource.Food, this.GetAdjustedValue(BaseFoodValue), eventBag);
+        user.AlterResourceCurrentValue(CharacterResource.Food, GetFoodValue(), eventBag);
         //Add sickness
     }
 

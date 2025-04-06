@@ -6,16 +6,13 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
 
 public class BerrycraftAbilityCastDescriptor : Descriptor<Ability>
 {
-    public BerrycraftAbilityCastDescriptor(string template) : base(template)
+    public BerrycraftAbilityCastDescriptor(string template) : base(template, typeof(BerrycraftAbility))
     {
 
     }
 
-    public override string GetDescription(Character character, Ability element)
+    protected override string BuildDescription(Character character, Ability element)
     {
-        if (element is not BerrycraftAbility berrycraftAbility)
-            throw new InvalidDescriptorElementException<BerrycraftAbilityCastDescriptor>(typeof(BerrycraftAbility));
-
         return _template;
     }
 }

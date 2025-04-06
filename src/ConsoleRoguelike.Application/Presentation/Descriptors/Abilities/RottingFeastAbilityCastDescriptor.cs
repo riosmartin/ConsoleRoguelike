@@ -7,13 +7,19 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
 
 public class RottingFeastAbilityCastDescriptor : Descriptor<Ability>
 {
-    public override string GetDescription(Character character, Ability element)
+    private static readonly string MinHealingToken = "{MinHealing}";
+    private static readonly string MaxHealingToken = "{MaxHealing}";
+
+    public RottingFeastAbilityCastDescriptor(string template) : base(template, typeof(RottingFeastAbility))
+    {
+    }
+
+    protected override string BuildDescription(Character character, Ability element)
     {
         if (element is not RottingFeastAbility rottingFeastAbility)
             throw new InvalidDescriptorElementException<RottingFeastAbilityCastDescriptor>(typeof(RottingFeastAbility));
 
-        CharacterResourceIdentity hpIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Hp);
-
-        return $"Restore {rottingFeastAbility.GetMinHealing(character)}-{rottingFeastAbility.GetMaxHealing(character)}{hpIdentity.GetColoredSymbolString()} (depending on item condition & quality)";
+        return _template.Replace(MinHealingToken, $"{rottingFeastAbility.GetMinHealing(character)}", StringComparison.CurrentCultureIgnoreCase)
+                        .Replace(MaxHealingToken, $"{rottingFeastAbility.GetMaxHealing(character)}", StringComparison.CurrentCultureIgnoreCase);
     }
 }

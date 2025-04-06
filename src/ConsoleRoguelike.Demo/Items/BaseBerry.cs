@@ -20,6 +20,16 @@ public class BaseBerry : BaseUsableOnSelfItem
         ManaType = manaType;
     }
 
+    public int GetManaRestoration()
+    {
+        return this.GetAdjustedValue(BaseManaRestoration);
+    }
+
+    public int GetFoodRestoration()
+    {
+        return this.GetAdjustedValue(BaseFoodRestoration);
+    }
+
     public override void AfterUsed(Humanoid user, World world, EventBag eventBag)
     {
         user.RemoveItem(this);
@@ -27,8 +37,8 @@ public class BaseBerry : BaseUsableOnSelfItem
 
     public override void Use(Humanoid user, World world, EventBag eventBag)
     {
-        int manaRestored = this.GetAdjustedValue(BaseManaRestoration);
-        int foodRestored = this.GetAdjustedValue(BaseFoodRestoration);
+        int manaRestored = GetManaRestoration();
+        int foodRestored = GetFoodRestoration();
         user.AlterResourceCurrentValue(ManaType, manaRestored, eventBag);
         user.AlterResourceCurrentValue(CharacterResource.Food, foodRestored, eventBag);
         eventBag.AddEvent(new BerryConsumedEvent(user, this, manaRestored, foodRestored, ManaType));

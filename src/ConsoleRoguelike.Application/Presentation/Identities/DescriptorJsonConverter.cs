@@ -7,10 +7,15 @@ public class DescriptorJsonConverter : JsonConverter
 {
     public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
     {
-        string typeName = reader.Value?.ToString();
+        Dictionary<string, string> fields = serializer.Deserialize<Dictionary<string, string>>(reader);
+        string typeName = fields["Type"];
+        string template = fields["Template"];
 
-        if (string.IsNullOrEmpty(typeName))
+        if (string.IsNullOrEmpty(fields["Type"]))
             throw new JsonSerializationException("Type name is empty or null.");
+
+        if (string.IsNullOrEmpty(fields["Template"]))
+            throw new JsonSerializationException("Template is empty or null.");
 
         Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("ConsoleRoguelike.Application"));
 
@@ -21,7 +26,7 @@ public class DescriptorJsonConverter : JsonConverter
             if (type == null)
                 throw new JsonSerializationException($"Type '{typeName}' not found in assembly '{assembly.GetName()}'.");
 
-            return Activator.CreateInstance(type);
+            return Activator.CreateInstance(type, template);
         }
         catch (Exception ex)
         {

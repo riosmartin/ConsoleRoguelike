@@ -8,10 +8,16 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
 public class ManaPotionDescriptor : Descriptor<Item>
 {
-    public override string GetDescription(Character character, Item element)
+    private static readonly string RestorationValueToken = "{manaRestoration}";
+    private static readonly string ManaSymbolsToken = "{manaSymbols}";
+    public ManaPotionDescriptor(string template) : base(template, typeof(BaseManaPotion))
     {
-        if (element is not BaseManaPotion manaPotion)
-            throw new DescriptorException("Can't use a ManaPotionDescriptor with a non-potion item");
+
+    }
+
+    protected override string BuildDescription(Character character, Item element)
+    {
+        BaseManaPotion manaPotion = (BaseManaPotion)element;
 
         string manaSymbols = "";
         foreach (CharacterResource manaType in manaPotion.ManaTypes)
@@ -20,6 +26,7 @@ public class ManaPotionDescriptor : Descriptor<Item>
             manaSymbols += StringParsing.SetColor(manaIdentity.Color, $"{manaIdentity.Symbol}");
         }
 
-        return $"Restores {element.GetAdjustedValue(BaseManaPotion.BaseRestoration)}{manaSymbols}";
+        return _template.Replace(RestorationValueToken, $"{element.GetAdjustedValue(BaseManaPotion.BaseRestoration)}")
+                        .Replace(ManaSymbolsToken, manaSymbols);
     }
 }

@@ -6,11 +6,15 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
 
 public class SparkAbilityCastDescriptor : Descriptor<Ability>
 {
-    public override string GetDescription(Character character, Ability element)
+    private static readonly string ScaledDamageTemplate = "{ScaledDamage}";
+    public SparkAbilityCastDescriptor(string template) : base(template, typeof(SparkAbility))
     {
-        if (element is not SparkAbility sparkAbility)
-            throw new InvalidDescriptorElementException<SparkAbilityCastDescriptor>(typeof(SparkAbility));
 
-        return $"Deals {sparkAbility.GetScaledDamage(character)} Arcane damage";
+    }
+
+    protected override string BuildDescription(Character character, Ability element)
+    {
+        SparkAbility sparkAbility = (SparkAbility)element;
+        return _template.Replace(ScaledDamageTemplate, $"{sparkAbility.GetScaledDamage(character)}", StringComparison.CurrentCultureIgnoreCase);
     }
 }

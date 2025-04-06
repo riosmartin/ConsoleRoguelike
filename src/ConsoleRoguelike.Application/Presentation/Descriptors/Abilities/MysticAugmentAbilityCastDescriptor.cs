@@ -6,11 +6,15 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
 
 public class MysticAugmentAbilityCastDescriptor : Descriptor<Ability>
 {
-    public override string GetDescription(Character character, Ability element)
+    private static readonly string QualityImprovementToken = "{qualityImprovement}";
+    public MysticAugmentAbilityCastDescriptor(string template) : base(template, typeof(MysticAugmentAbility))
     {
-        if (element is not MysticAugmentAbility mysticAugmentAbility)
-            throw new InvalidDescriptorElementException<MysticAugmentAbilityCastDescriptor>(typeof(MysticAugmentAbility));
 
-        return $"Improve a potion or wand's quality by {mysticAugmentAbility.GetAdjustedQualityImprovement(character)}";
+    }
+
+    protected override string BuildDescription(Character character, Ability element)
+    {
+        MysticAugmentAbility mysticAugmentAbility = (MysticAugmentAbility)element;
+        return _template.Replace(QualityImprovementToken, $"{mysticAugmentAbility.GetAdjustedQualityImprovement(character)}", StringComparison.CurrentCultureIgnoreCase);
     }
 }

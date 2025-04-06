@@ -7,11 +7,14 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
 public class WandDescriptor : Descriptor<Item>
 {
-    public override string GetDescription(Character character, Item element)
+    public WandDescriptor(string template) : base(template, typeof(BaseMagicWand))
     {
-        if (element is not BaseMagicWand wand)
-            throw new InvalidDescriptorElementException<Item>(typeof(BaseMagicWand));
 
+    }
+
+    protected override string BuildDescription(Character character, Item element)
+    {
+        BaseMagicWand wand = (BaseMagicWand)element;
         AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(wand.Ability);
         return abilityIdentity.CastDescriptor.GetDescription(character, wand.Ability);
     }

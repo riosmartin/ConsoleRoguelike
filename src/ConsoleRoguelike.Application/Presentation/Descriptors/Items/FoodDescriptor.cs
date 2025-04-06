@@ -7,13 +7,13 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
 public class FoodDescriptor : Descriptor<Item>
 {
-    public override string GetDescription(Character character, Item element)
+    private static readonly string FoodRestorationToken = "{FoodRestoration}";
+    public FoodDescriptor(string template) : base(template, typeof(Apple))
     {
-        if (element is not Apple apple)
-            throw new InvalidDescriptorElementException<Item>(typeof(Apple));
+    }
 
-        CharacterResourceIdentity foodIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Food);
-        string foodSymbol = foodIdentity.GetColoredSymbolString();
-        return $"Restores {element.GetAdjustedValue(Apple.BaseFoodValue)}{foodSymbol}";
+    protected override string BuildDescription(Character character, Item element)
+    {
+        return _template.Replace(FoodRestorationToken, $"{element.GetAdjustedValue(Apple.BaseFoodValue)}");
     }
 }

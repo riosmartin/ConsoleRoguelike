@@ -2,57 +2,91 @@
   "RottenMatter": {
     "Name": "Rotten Matter",
     "Description": "A mass of rotting organic remains, from decayed meat to spoiled fruits and vegetables",
-    "UseOnSelfDescriptor": "RottenMatterDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "RottenMatterDescriptor",
+      "Template": "Restores {FoodRestoration}{food} & has a high chance of applying a disease"
+    }
   },
   "BlackPotion": {
     "Name": "Black Potion",
     "Description": "A flask with a bubbling dense black-tinted syrup inside",
-    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "ManaPotionDescriptor",
+      "Template": "Restores {manaRestoration}{manaSymbols}"
+    }
+
   },
   "RedPotion": {
     "Name": "Red Potion",
     "Description": "A flask with a red liquid",
-    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "ManaPotionDescriptor",
+      "Template": "Restores {manaRestoration}{manaSymbols}"
+    }
   },
   "BluePotion": {
     "Name": "Blue Potion",
     "Description": "A flask with a shining blue substance. Inside you can see shapes forming and dissolving sporadically",
-    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "ManaPotionDescriptor",
+      "Template": "Restores {manaRestoration}{manaSymbols}"
+    }
   },
   "GreenPotion": {
     "Name": "Green Potion",
     "Description": "A flask with swirling green lights flowing in a green foamy mixture",
-    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "ManaPotionDescriptor",
+      "Template": "Restores {manaRestoration}{manaSymbols}"
+    }
   },
   "MulticolorPotion": {
     "Name": "Multicolor potion",
     "Description": "A flask with an ever color-changing substance inside. Its contents also seem to randomly shift between liquid and gaseous",
-    "UseOnSelfDescriptor": "ManaPotionDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "ManaPotionDescriptor",
+      "Template": "Restores {manaRestoration}{manaSymbols}"
+    }
   },
   "BlackBerry": {
     "Name": "Black Berry",
     "Description": "A little black fruit",
-    "UseOnSelfDescriptor": "BerryDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "BerryDescriptor",
+      "Template": "Restores {manaRestoration}{blackMana} & {foodRestoration}{food}"
+    }
   },
   "RedBerry": {
     "Name": "Red Berry",
     "Description": "A little red fruit",
-    "UseOnSelfDescriptor": "BerryDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "BerryDescriptor",
+      "Template": "Restores {manaRestoration}{redMana} & {foodRestoration}{food}"
+    }
   },
   "BlueBerry": {
     "Name": "Blue Berry",
     "Description": "A little blue fruit",
-    "UseOnSelfDescriptor": "BerryDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "BerryDescriptor",
+      "Template": "Restores {manaRestoration}{blueMana} & {foodRestoration}{food}"
+    }
   },
   "GreenBerry": {
     "Name": "Green Berry",
     "Description": "A little green fruit",
-    "UseOnSelfDescriptor": "BerryDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "BerryDescriptor",
+      "Template": "Restores {manaRestoration}{greenMana} & {foodRestoration}{food}"
+    }
   },
   "Apple": {
     "Name": "Apple",
     "Description": "A small and delicious apple",
-    "UseOnSelfDescriptor": "FoodDescriptor"
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "Template": "Restores {FoodRestoration}{food}"
+    }
   },
   "ShortSword": {
     "Name": "Short Sword",
@@ -73,6 +107,9 @@
   "SparkWand": {
     "Name": "Wand of Sparks",
     "Description": "A magic wand which emits small energy arcs every once in a while",
-    "UseOnTileDescriptor": "WandDescriptor"
+    "UseOnTileDescriptor": {
+      "Type": "WandDescriptor",
+      "Template" : "{placeholder}, this takes the description from the WandDescriptor"
+    }
   }
 }
