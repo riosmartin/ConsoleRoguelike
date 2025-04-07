@@ -16,8 +16,8 @@ public abstract class BaseUsableOnTileItem : BaseItem, UsableOnTileItem
 
     public BaseUsableOnTileItem(Guid id,
                                 ItemCategory category,
-                                ResourceI condition,
-                                int quality,
+                                ItemCondition condition,
+                                ItemQuality quality,
                                 float weight,
                                 int baseValue,
                                 int spCost,

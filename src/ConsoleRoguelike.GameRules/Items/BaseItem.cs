@@ -7,14 +7,14 @@ public class BaseItem : Item
 {
     public int BaseValue { get; private set; }
     public Guid Id { get; private set; }
-    public ResourceI Condition { get; private set; }
+    public ItemCondition Condition { get; private set; }
     public float Weight { get; private set; }
-    public ResourceI Quality { get; private set; }
+    public ItemQuality Quality { get; private set; }
     public ItemCategory Category { get; }
     public BaseItem(Guid id,
                     ItemCategory category,
-                    ResourceI condition, 
-                    int quality, 
+                    ItemCondition condition,
+                    ItemQuality quality, 
                     float weight, 
                     int baseValue)
     {   
@@ -22,7 +22,7 @@ public class BaseItem : Item
         Condition = condition ?? throw new ArgumentNullException(nameof(condition));
         Weight = weight;
         BaseValue = baseValue;
-        Quality = new ResourceI(quality, 100);
+        Quality = quality;
         Category = category;
     }
 

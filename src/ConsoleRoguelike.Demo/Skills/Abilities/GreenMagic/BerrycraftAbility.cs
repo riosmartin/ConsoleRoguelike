@@ -6,6 +6,7 @@ using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
@@ -41,10 +42,10 @@ public class BerrycraftAbility : SelfTargetAbility, CharacterAbility
 
         BaseBerry berry = berryIndex switch
         {
-            0 => new BlackBerry(100, quality),
-            1 => new BlueBerry(100, quality),
-            2 => new RedBerry(100, quality),
-            3 => new GreenBerry(100, quality),
+            0 => new BlackBerry(new ItemCondition(100), new ItemQuality(quality)),
+            1 => new BlueBerry(new ItemCondition(100), new ItemQuality(quality)),
+            2 => new RedBerry(new ItemCondition(100), new ItemQuality(quality)),
+            3 => new GreenBerry(new ItemCondition(100), new ItemQuality(quality)),
             _ => throw new Exception("Berry index out of bounds"),
         };
         return berry;

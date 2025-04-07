@@ -1,10 +1,11 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances;
 
 public class GreenPotion : BaseManaPotion
 {
-    public GreenPotion(int currentCondition, int quality) : base(currentCondition, quality, CharacterResource.GreenMana)
+    public GreenPotion(ItemCondition condition, ItemQuality quality) : base(condition, quality, CharacterResource.GreenMana)
     {
 
     }

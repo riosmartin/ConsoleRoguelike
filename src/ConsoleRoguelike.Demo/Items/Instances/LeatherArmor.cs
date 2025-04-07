@@ -12,7 +12,7 @@ public class LeatherArmor : BaseEquipment, Item, Armor
     public int ArmorValue { get; private set; }
     public override BodyPart[] BodyParts => _bodyParts;
 
-    public LeatherArmor(int currentCondition, int quality) : base(Guid.NewGuid(), ItemCategory.ArmorLight, new ResourceI(currentCondition, 100), quality, 4, 75)
+    public LeatherArmor(ItemCondition condition, ItemQuality quality) : base(Guid.NewGuid(), ItemCategory.ArmorLight, condition, quality, 4, 75)
     {
         ArmorValue = 4;
     }

@@ -6,5 +6,12 @@ public enum CharacterStat
     RedSpellpower,
     BlueSpellpower,
     BlackSpellpower,
-    GreenSpellpower
+    GreenSpellpower,
+    Dodge,
+    BladedWeaponHit,
+    BluntWeaponHit,
+    PiercingWeaponHit,
+    BladedWeaponCrit,
+    BluntWeaponCrit,
+    PiercingWeaponCrit,
 }

@@ -13,7 +13,7 @@ public abstract class BaseMagicWand : BaseUsableOnTileItem
 {
     public readonly TileTargetAbility Ability;
     public const int ConditionCost = 25;
-    public BaseMagicWand(int currentCondition, int quality, int baseValue, TileTargetAbility ability) : base(Guid.NewGuid(), ItemCategory.Wand, new ResourceI(currentCondition, 100), quality, 0.2f, baseValue, ability.AbilityCosts.Single(x => x.Key == CharacterResource.Sp).Value, ability.Range, ability.Cooldown, 0)
+    public BaseMagicWand(ItemCondition condition, ItemQuality quality, int baseValue, TileTargetAbility ability) : base(Guid.NewGuid(), ItemCategory.Wand, condition, quality, 0.2f, baseValue, ability.AbilityCosts.Single(x => x.Key == CharacterResource.Sp).Value, ability.Range, ability.Cooldown, 0)
     {
         Ability = ability;
     }
@@ -34,7 +34,7 @@ public abstract class BaseMagicWand : BaseUsableOnTileItem
         if (Condition.CurrentValue == 0)
         {
             user.RemoveItem(this);
-            user.AddItem(new InertWand(100, Quality.CurrentValue));
+            user.AddItem(new InertWand(new ItemCondition(100), new ItemQuality(Quality.CurrentValue)));
         }
             
     }

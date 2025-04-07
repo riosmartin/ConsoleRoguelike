@@ -1,4 +1,6 @@
-﻿namespace ConsoleRoguelike.Application.Screens.Utils;
+﻿using ConsoleRoguelike.GameRules.Items;
+
+namespace ConsoleRoguelike.Application.Screens.Utils;
 
 public static class ItemPresentationUtils
 {

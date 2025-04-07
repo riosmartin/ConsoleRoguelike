@@ -7,8 +7,8 @@ public interface Item : Entity
 {
     public int BaseValue { get; }
     public int Value { get; }
-    public ResourceI Condition { get; }
-    public ResourceI Quality { get; }
+    public ItemCondition Condition { get; }
+    public ItemQuality Quality { get; }
     public float Weight { get; }
     public ItemCategory Category { get; }
     public void AlterCondition(int deltaCondition, EventBag eventBag);

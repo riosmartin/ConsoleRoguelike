@@ -9,7 +9,7 @@ namespace ConsoleRoguelike.Demo.Items;
 
 public abstract class BasePotion : BaseUsableOnSelfItem
 {
-    public BasePotion(int currentCondition, int quality, int baseValue) : base(Guid.NewGuid(), ItemCategory.ConsumablePotion, new ResourceI(currentCondition, 100), quality, 0.2f, baseValue, 1, 0, 0)
+    public BasePotion(ItemCondition condition, ItemQuality quality, int baseValue) : base(Guid.NewGuid(), ItemCategory.ConsumablePotion, condition, quality, 0.2f, baseValue, 1, 0, 0)
     {
 
     }

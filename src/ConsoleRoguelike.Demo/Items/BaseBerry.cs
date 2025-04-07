@@ -13,9 +13,9 @@ public class BaseBerry : BaseUsableOnSelfItem
     public CharacterResource ManaType { get; }
     public const int BaseManaRestoration = 5;
     public const int BaseFoodRestoration = 15;
-    public BaseBerry(int currentCondition,
-                     int quality,
-                     CharacterResource manaType) : base(Guid.NewGuid(), ItemCategory.ConsumableFood, new ResourceI(currentCondition, 100), quality, 0.05f, 5, 1, 0, 0)
+    public BaseBerry(ItemCondition condition,
+                     ItemQuality quality,
+                     CharacterResource manaType) : base(Guid.NewGuid(), ItemCategory.ConsumableFood, condition, quality, 0.05f, 5, 1, 0, 0)
     {
         ManaType = manaType;
     }

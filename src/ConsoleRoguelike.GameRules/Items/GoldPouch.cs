@@ -7,8 +7,8 @@ public class GoldPouch : Item
 {
     public Guid Id { get; private set; }
     public int BaseValue { get; private set; }
-    public ResourceI Condition => new ResourceI(0, 0);
-    public ResourceI Quality => new ResourceI(0, 0);
+    public ItemCondition Condition => new ItemCondition(0);
+    public ItemQuality Quality => new ItemQuality(0);
     public float Weight => 0;
     public int Value => BaseValue;
     public ItemCategory Category => ItemCategory.ValuableGold;

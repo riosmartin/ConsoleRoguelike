@@ -16,8 +16,8 @@ public abstract class BaseUsableOnSelfItem : BaseItem, UsableOnSelfItem
 
     public BaseUsableOnSelfItem(Guid id,
                                 ItemCategory category,
-                                ResourceI condition,
-                                int quality,
+                                ItemCondition condition,
+                                ItemQuality quality,
                                 float weight,
                                 int baseValue,
                                 int spCost,

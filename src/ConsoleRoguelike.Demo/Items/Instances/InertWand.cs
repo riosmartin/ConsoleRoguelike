@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 
 public class InertWand : BaseItem
 {
-    public InertWand(int currentCondition, int quality) : base(Guid.NewGuid(), ItemCategory.Misc, new ResourceI(currentCondition, 100), quality, 0.1f, 50)
+    public InertWand(ItemCondition condition, ItemQuality quality) : base(Guid.NewGuid(), ItemCategory.Misc, condition, quality, 0.1f, 50)
     {
 
     }
