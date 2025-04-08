@@ -5,20 +5,25 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
-public class PlayerInfoScreen : ScreenSurface
+public class CharacterInfoScreen : MarginContainer
 {
     private readonly Dictionary<CharacterResource, ProgressBar> _resourceBars;
     private readonly Dictionary<CharacterResource, Label> _resourceLabels;
+    private readonly Label _nameLabel;
     private Character _currentCharacter;
     
-    public PlayerInfoScreen(int width, int height, Character currentCharacter) : base(width, height)
+    public CharacterInfoScreen(int width, int height, Character currentCharacter) : base("CHARACTER", new ScreenSurface(width - 2, height - 2))
     {
+        _currentCharacter = currentCharacter ?? throw new ArgumentException("currentCharacter cannot be null");
+        
         _resourceBars = new Dictionary<CharacterResource, ProgressBar>();
         _resourceLabels = new Dictionary<CharacterResource, Label>();
+        _nameLabel = new Label(22);
+        _nameLabel.Alignment = HorizontalAlignment.Center;
 
-        _currentCharacter = currentCharacter ?? throw new ArgumentException("currentCharacter cannot be null");
         ControlHost controls = new();
-        SadComponents.Add(controls);
+        ContainedScreen.SadComponents.Add(controls);
+        controls.Add(_nameLabel);
         FocusedMode = FocusBehavior.None;
 
         foreach (CharacterResource characterResource in Enum.GetValues<CharacterResource>())
@@ -56,6 +61,20 @@ public class PlayerInfoScreen : ScreenSurface
     public void SetCharacter(Character character)
     {
         _currentCharacter = character;
+        UpdateView();
+    }
+
+    public void ClearControls()
+    {
+        foreach (ControlBase resourceBar in _resourceBars.Values)
+        {
+            resourceBar.IsVisible = false;
+        }
+
+        foreach (ControlBase resourceLabel in _resourceLabels.Values)
+        {
+            resourceLabel.IsVisible = false;
+        }
     }
 
     private void UpdateResourceBar(CharacterResource resource, int currentValue, int maxValue, int y)
@@ -70,8 +89,19 @@ public class PlayerInfoScreen : ScreenSurface
 
     public void UpdateView()
     {
+        if (_currentCharacter is null)
+        {
+            ClearControls();
+            return;
+        }
+
         int y = 1;
-        foreach(CharacterResource resource in Enum.GetValues(typeof(CharacterResource)))
+
+        _nameLabel.Position = new Point(1, y);
+        _nameLabel.DisplayText = _currentCharacter.GetType().Name;
+        y += 2;
+
+        foreach (CharacterResource resource in Enum.GetValues(typeof(CharacterResource)))
         {
             
             if (_currentCharacter.GetResourceMaxValue(resource) == 0)

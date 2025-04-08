@@ -6,10 +6,15 @@ public class MarginContainer : ScreenSurface
     public ScreenSurface ContainedScreen { get; private set; }
     public MarginContainer(string title, ScreenSurface containedScreen) : base(containedScreen.Width + 4, containedScreen.Height + 2)
     {
-        Title = title ?? throw new ArgumentNullException(nameof(title));
+        SetTitle(title);
         ContainedScreen = containedScreen ?? throw new ArgumentNullException(nameof(containedScreen));
         containedScreen.Position = new Point(2, 1);
         Children.Add(containedScreen);
+    }
+
+    public void SetTitle(string title)
+    {
+        Title = title;
         DrawBorder();
     }
 

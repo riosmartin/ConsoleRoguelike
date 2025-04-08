@@ -1,5 +1,7 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
+﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
@@ -40,6 +42,11 @@ public class TileTargetAbilityState : MainScreenState
     public override void OnTileMouseOver(Point tilePosition)
     {
         _mainScreen.TargetScreen.SetTarget(tilePosition);
+        TileInhabitant inhabitant = _world.CurrentMap.GetInhabitantAt(tilePosition);
+        if (inhabitant is Character character)
+            _mainScreen.CharacterInfoScreen.SetCharacter(character);
+        else
+            _mainScreen.CharacterInfoScreen.SetCharacter(_world.Hero);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
     }
 
