@@ -1,25 +1,27 @@
-﻿namespace ConsoleRoguelike.GameRules.Combat;
+﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
+
+namespace ConsoleRoguelike.GameRules.Combat;
 
 public class Attack
 {
-    public AttackType AttackType { get; private set; }
-    public DamageType DamageType { get; private set; }
-    public int Damage { get; private set; }
+    public Character Attacker { get; }
+    public AttackType AttackType { get; }
+    public DamageType DamageType { get; }
+    public int Damage { get; }
+    public List<OnHitEffect> OnHitEffects { get; }
 
-    public Attack(int damage, DamageType damageType)
+    public Attack(Character attacker, AttackType attackType, DamageType damageType, int damage, List<OnHitEffect> onHitEffects)
     {
-        Damage = damage;
-        AttackType = AttackType.Melee;
+        Attacker = attacker ?? throw new ArgumentNullException(nameof(attacker));
+        AttackType = attackType;
         DamageType = damageType;
+        Damage = damage;
+        OnHitEffects = onHitEffects ?? throw new ArgumentNullException(nameof(onHitEffects));
     }
 
-    public void AddAttack(Attack attack)
+    public Attack(Character attacker, AttackType attackType, DamageType damageType, int damage) : this(attacker, attackType, damageType, damage, new List<OnHitEffect>())
     {
-        Damage += attack.Damage;
-    }
 
-    public void MultiplyDamage(float factor)
-    {
-        Damage = (int) (Damage * factor);
     }
 }

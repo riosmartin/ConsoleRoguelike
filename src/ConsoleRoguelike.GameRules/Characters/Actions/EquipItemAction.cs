@@ -8,13 +8,12 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class EquipItemAction : CharacterAction
 {
-    public Dictionary<CharacterResource, int> ActionCosts { get; }
+    private const int BaseSpCost = 50;
     public Item Item { get; }
     public BodyPart BodyPart { get; }
 
     public EquipItemAction(Item item, BodyPart bodyPart)
     {
-        ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1 } };
         Item = item ?? throw new ArgumentNullException(nameof(item));
         BodyPart = bodyPart;
     }
@@ -34,5 +33,10 @@ public class EquipItemAction : CharacterAction
             return new UnableToEquipItemResult(performer, Item, BodyPart);
 
         return new SuccessfulActionResult();
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
     }
 }

@@ -2,7 +2,6 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Items;

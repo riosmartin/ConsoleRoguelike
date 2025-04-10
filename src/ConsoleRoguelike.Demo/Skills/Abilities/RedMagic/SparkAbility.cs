@@ -29,13 +29,13 @@ public class SparkAbility : TileTargetAbility, CharacterAbility
 
     public int GetScaledDamage(Character caster)
     {
-        return (int)(2 * (1f + caster.GetAttribute(CharacterAttribute.Intelligence) / 20f + caster.GetSkill(ParentSkill) / 50f));
+        return (int)(20 * (1f + caster.GetAttribute(CharacterAttribute.Intelligence) / 20f + caster.GetSkill(ParentSkill) / 50f));
     }
 
     public void Cast(Character caster, Point tilePosition, World world, EventBag eventBag)
     {
         TileInhabitant target = world.CurrentMap.GetInhabitantAt(tilePosition);
-        AttackResult attackResult = target.ReceiveAttack(new Attack(GetScaledDamage(caster), DamageType.Magical), world, eventBag);
+        AttackResult attackResult = target.ReceiveAttack(new Attack(caster, AttackType.Magic, DamageType.Magical, GetScaledDamage(caster)), world, eventBag);
         eventBag.AddEvent(new SparkAbilityEvent(caster, target, attackResult));
     }
 

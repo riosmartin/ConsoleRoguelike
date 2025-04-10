@@ -4,7 +4,6 @@ using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
-using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Abilities;
 

@@ -9,22 +9,23 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class MeleeAttackAction : CharacterAction
 {
-    public Dictionary<CharacterResource, int> ActionCosts { get; private set; }
     private readonly Point _target;
 
     public MeleeAttackAction(Point target)
     {
-        ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 } };
         _target = target;
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {   
         TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(_target);
-        Attack attack = performer.GetMeleeAttack();
-        int eventIndex = eventBag.Events.Count;
-        AttackResult attackResult = inhabitant.ReceiveAttack(attack, world, eventBag);
-        eventBag.InsertEvent(new MeleeAttackEvent(performer, inhabitant, attackResult), eventIndex);
+        List<Attack> attacks = performer.GetMeleeAttacks(inhabitant);
+        foreach (Attack attack in attacks)
+        {
+            int eventIndex = eventBag.Events.Count;
+            AttackResult attackResult = inhabitant.ReceiveAttack(attack, world, eventBag);
+            eventBag.InsertEvent(new MeleeAttackEvent(performer, inhabitant, attackResult), eventIndex);
+        }
     }
 
     public ActionResult Validate(Character performer, World world)
@@ -42,5 +43,11 @@ public class MeleeAttackAction : CharacterAction
         }
 
         return new SuccessfulActionResult();
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, performer.GetMeleeAttacksCost() } };
+        
     }
 }

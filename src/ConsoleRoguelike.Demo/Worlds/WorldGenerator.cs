@@ -11,9 +11,6 @@ using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Items;
-using ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
-using ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
-using ConsoleRoguelike.Demo.Skills.Abilities.BlackMagic;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 
 namespace ConsoleRoguelike.Demo.Worlds;
@@ -58,7 +55,7 @@ public class WorldGenerator
 
     private Hero CreateHero()
     {
-        Hero hero = new Hero(10, 2);
+        Hero hero = new Hero(100, 100);
         hero.AlterSkill(CharacterSkill.GreenMagic, 10, new EventBag());
         hero.AlterSkill(CharacterSkill.RedMagic, 10, new EventBag());
         hero.AlterSkill(CharacterSkill.BlackMagic, 10, new EventBag());

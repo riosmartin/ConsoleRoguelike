@@ -1,6 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Items;
-
-namespace ConsoleRoguelike.Application.Screens.Utils;
+﻿namespace ConsoleRoguelike.Application.Screens.Utils;
 
 public static class ItemPresentationUtils
 {

@@ -2,14 +2,13 @@
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Items;
 
 public abstract class BasePotion : BaseUsableOnSelfItem
 {
-    public BasePotion(ItemCondition condition, ItemQuality quality, int baseValue) : base(Guid.NewGuid(), ItemCategory.ConsumablePotion, condition, quality, 0.2f, baseValue, 1, 0, 0)
+    public BasePotion(ItemCondition condition, ItemQuality quality, int baseValue) : base(Guid.NewGuid(), ItemCategory.ConsumablePotion, condition, quality, 0.2f, baseValue, 25, 0, 0)
     {
 
     }

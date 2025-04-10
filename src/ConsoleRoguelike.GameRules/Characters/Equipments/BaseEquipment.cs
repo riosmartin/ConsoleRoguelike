@@ -2,7 +2,6 @@
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.GameRules.Characters.Equipments;
 
@@ -10,11 +9,18 @@ public abstract class BaseEquipment : BaseItem, Equipment
 {
 
     public IList<CharacterMutator> Mutators { get; private set; }
-    public abstract BodyPart[] BodyParts { get; }
+    public BodyPart[] BodyParts { get; }
 
-    protected BaseEquipment(Guid id, ItemCategory itemCategory, ItemCondition condition, ItemQuality quality, float weight, int baseValue) : base(id, itemCategory, condition, quality, weight, baseValue)
+    protected BaseEquipment(Guid id, 
+                            ItemCategory itemCategory, 
+                            ItemCondition condition, 
+                            ItemQuality quality, 
+                            float weight, 
+                            int baseValue,
+                            BodyPart[] bodyParts) : base(id, itemCategory, condition, quality, weight, baseValue)
     {
         Mutators = new List<CharacterMutator>();
+        BodyParts = bodyParts;
     }
 
     public void AddMutator(CharacterMutator mutator)

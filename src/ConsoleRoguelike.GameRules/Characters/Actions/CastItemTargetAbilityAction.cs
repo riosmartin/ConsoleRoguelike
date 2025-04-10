@@ -10,12 +10,10 @@ public class CastItemTargetAbilityAction : CharacterAction
 {
     public ItemTargetAbility Ability { get; private set; }
     public Item TargetItem { get; private set; }
-    public Dictionary<CharacterResource, int> ActionCosts { get; private set;  }
 
     public CastItemTargetAbilityAction(ItemTargetAbility ability, Item targetItem)
     {
         Ability = ability ?? throw new ArgumentNullException(nameof(ability));
-        ActionCosts = new Dictionary<CharacterResource, int>(ability.AbilityCosts);
         TargetItem = targetItem;
     }
 
@@ -27,5 +25,10 @@ public class CastItemTargetAbilityAction : CharacterAction
     public ActionResult Validate(Character performer, World world)
     {
         return Ability.ValidateCasting(performer, TargetItem, world);
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int>(Ability.AbilityCosts);
     }
 }

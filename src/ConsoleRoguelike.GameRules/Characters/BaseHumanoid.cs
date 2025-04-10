@@ -117,47 +117,66 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         throw new NotImplementedException();
     }
 
-    public override Attack GetMeleeAttack()
+    public override List<Attack> GetMeleeAttacks(Attackable target)
     {
-        Attack attack = new Attack(0, DamageType.Physical);
-        bool hasMainHandAttack = false;
-        bool hasOffHandAttack = false;
+        List<Attack> attacks = new List<Attack>();
         
-        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is MeleeWeapon)
-        {
-            hasMainHandAttack = true;
-            attack.AddAttack(((MeleeWeapon)_equipment[BodyPart.MainHand]).GetMeleeAttack());
-        }
+        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is MeleeWeapon mainHandWeapon)
+            attacks.Add(mainHandWeapon.GetMeleeAttack(this, target));
             
+        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is MeleeWeapon offHandWeapon)
+            attacks.Add(offHandWeapon.GetMeleeAttack(this, target));
 
-        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is MeleeWeapon)
-        {
-            attack.AddAttack(((MeleeWeapon)_equipment[BodyPart.OffHand]).GetMeleeAttack());
-            hasOffHandAttack = true;
-        }
+        if (!attacks.Any())
+            attacks.Add(GetUnarmedAttack(target));
 
-        if (hasMainHandAttack && hasOffHandAttack)
-            attack.MultiplyDamage(0.75f);
-
-        if (!hasMainHandAttack && !hasOffHandAttack)
-            return GetUnarmedAttack();
-
-        //TODO : Add SP costs to attacks
-
-        return attack;
+        return attacks;
     }
 
-    private static Attack GetUnarmedAttack()
+    public override List<Attack> GetRangedAttacks(Attackable target)
     {
-        return new Attack(1, DamageType.Physical);
+        List<Attack> attacks = new List<Attack>();
+
+        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is RangedWeapon mainHandWeapon)
+            attacks.Add(mainHandWeapon.GetRangedAttack(this, target));
+
+        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is RangedWeapon offHandWeapon)
+            attacks.Add(offHandWeapon.GetRangedAttack(this, target));
+
+        return attacks;
     }
 
-    public override Attack GetRangedAttack()
+    public override int GetRangedAttacksCost()
     {
-        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is RangedWeapon rangedWeapon)
-        {
-            return rangedWeapon.GetRangedAttack();
-        }
-        return null;
+        int spCost = 0;
+
+        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is RangedWeapon mainHandWeapon)
+            spCost += mainHandWeapon.GetRangedSpCost(this);
+
+        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is RangedWeapon offHandWeapon)
+            spCost += offHandWeapon.GetRangedSpCost(this);
+
+        return spCost;
+    }
+
+    public override int GetMeleeAttacksCost()
+    {
+        int spCost = 0;
+
+        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is MeleeWeapon mainHandWeapon)
+            spCost += mainHandWeapon.GetMeleeSpCost(this);
+
+        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is MeleeWeapon offHandWeapon)
+            spCost += offHandWeapon.GetMeleeSpCost(this);
+
+        if (spCost == 0)
+            spCost = 25;
+
+        return spCost;
+    }
+
+    private Attack GetUnarmedAttack(Attackable target)
+    {
+        return new Attack(this, AttackType.Melee, DamageType.Physical, 1);
     }
 }

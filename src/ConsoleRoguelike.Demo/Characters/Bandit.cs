@@ -2,7 +2,6 @@
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.Shared;
-using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Worlds;
 
@@ -13,7 +12,7 @@ public class Bandit : BaseHumanoid
     private static readonly int AggroDistance = 7;
     private List<Point> _currentPath = new List<Point>();
     private MapObject<TileInhabitant> _currentTarget;
-    public Bandit(string name) : base(name, 8, 2)
+    public Bandit(string name) : base(name, 100, 60)
     {
 
     }
@@ -67,15 +66,5 @@ public class Bandit : BaseHumanoid
     private void UpdatePath(World world, Point performerPosition)
     {
         _currentPath = world.CurrentMap.FindPath(performerPosition, _currentTarget.Position, 3);
-    }
-
-    public override Attack GetMeleeAttack()
-    {
-        return new Attack(2, DamageType.Physical);
-    }
-
-    public override Attack GetRangedAttack()
-    {
-        return null;
     }
 }

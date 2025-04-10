@@ -9,12 +9,10 @@ public class CastTileTargetAbilityAction : CharacterAction
 {
     public TileTargetAbility Ability { get; private set; }
     public Point TargetTile { get; private set; }
-    public Dictionary<CharacterResource, int> ActionCosts { get; private set;  }
 
     public CastTileTargetAbilityAction(TileTargetAbility ability, Point targetTile)
     {
         Ability = ability ?? throw new ArgumentNullException(nameof(ability));
-        ActionCosts = new Dictionary<CharacterResource, int>(ability.AbilityCosts);
         TargetTile = targetTile;
     }
 
@@ -26,5 +24,10 @@ public class CastTileTargetAbilityAction : CharacterAction
     public ActionResult Validate(Character performer, World world)
     {
         return Ability.ValidateCasting(performer, TargetTile, world);
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int>(Ability.AbilityCosts);
     }
 }

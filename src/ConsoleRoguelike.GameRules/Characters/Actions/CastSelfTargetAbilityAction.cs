@@ -8,12 +8,10 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 public class CastSelfTargetAbilityAction : CharacterAction
 {
     public SelfTargetAbility Ability { get; private set; }
-    public Dictionary<CharacterResource, int> ActionCosts { get; private set;  }
 
     public CastSelfTargetAbilityAction(SelfTargetAbility ability)
     {
         Ability = ability ?? throw new ArgumentNullException(nameof(ability));
-        ActionCosts = new Dictionary<CharacterResource, int>(Ability.AbilityCosts);
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
@@ -24,5 +22,10 @@ public class CastSelfTargetAbilityAction : CharacterAction
     public ActionResult Validate(Character performer, World world)
     {
         return Ability.ValidateCasting(performer, world);
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int>(Ability.AbilityCosts);
     }
 }

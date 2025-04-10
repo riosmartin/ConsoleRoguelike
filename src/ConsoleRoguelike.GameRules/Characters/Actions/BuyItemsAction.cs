@@ -8,14 +8,13 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class BuyItemsAction : CharacterAction
 {
+    private const int BaseSpCost = 20;
     private readonly TradingCalculator _tradingCalculator;
-    public Dictionary<CharacterResource, int> ActionCosts { get; }
     public List<Item> Items { get; private set; }
     public Trader Seller { get; private set; }
 
     public BuyItemsAction(List<Item> items, Trader seller)
     {
-        ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1} };
         Items = items;
         Seller = seller;
         _tradingCalculator = new TradingCalculator();
@@ -55,5 +54,10 @@ public class BuyItemsAction : CharacterAction
             return new InsufficientGoldResult();
 
         return new SuccessfulActionResult();
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
     }
 }

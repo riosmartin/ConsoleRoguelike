@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
-using ConsoleRoguelike.Demo.Items;
+﻿using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 
@@ -17,7 +16,7 @@ public class BerryDescriptor : Descriptor<Item>
     protected override string BuildDescription(Character character, Item element)
     {
         BaseBerry berry = (BaseBerry)element;
-        return _template.Replace(ManaRestorationToken, $"{berry.GetManaRestoration()}")
-                        .Replace(FoodRestorationToken, $"{berry.GetFoodRestoration()}");
+        return _template.Replace(ManaRestorationToken, $"{berry.GetManaRestoration()}", StringComparison.CurrentCultureIgnoreCase)
+                        .Replace(FoodRestorationToken, $"{berry.GetFoodRestoration()}", StringComparison.CurrentCultureIgnoreCase);
     }
 }

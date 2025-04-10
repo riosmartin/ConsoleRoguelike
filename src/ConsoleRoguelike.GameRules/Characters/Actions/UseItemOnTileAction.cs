@@ -9,7 +9,6 @@ public class UseItemOnTileAction : CharacterAction
 {
     public UsableOnTileItem Item { get; }
     public Point TargetTile { get; }
-    public Dictionary<CharacterResource, int> ActionCosts => Item.UseCost;
 
     public UseItemOnTileAction(UsableOnTileItem item, Point targetTile)
     {
@@ -29,5 +28,10 @@ public class UseItemOnTileAction : CharacterAction
             return new InvalidPerformerResult(performer);
 
         return Item.ValidateUse(humanoid, TargetTile, world);
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int>(Item.UseCost);
     }
 }

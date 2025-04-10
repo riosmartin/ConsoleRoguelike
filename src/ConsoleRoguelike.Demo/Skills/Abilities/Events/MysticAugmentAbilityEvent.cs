@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Items;
-using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 

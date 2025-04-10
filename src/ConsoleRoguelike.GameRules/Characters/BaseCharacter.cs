@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -149,10 +150,18 @@ public abstract class BaseCharacter : Character
 
     public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag)
     {
+        //Apply Protection, Resistance & Warding reduction
+        
         _resources[CharacterResource.Hp].AlterCurrentValue(-attack.Damage);
+        
+        foreach (OnHitEffect onHitEffect in attack.OnHitEffects)
+        {
+            onHitEffect.Apply(attack.Attacker, this);
+        }
+
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
             OnDied(world, eventBag);
-        
+
         return new AttackResult(attack.Damage);
     }
 
@@ -179,13 +188,13 @@ public abstract class BaseCharacter : Character
 
     public void PerformAction(CharacterAction action, World world, EventBag eventBag)
     {
-        foreach (KeyValuePair<CharacterResource, int> actionCost in action.ActionCosts)
+        foreach (KeyValuePair<CharacterResource, int> actionCost in action.GetActionCosts(this))
         {
             if (actionCost.Key != CharacterResource.Sp && _resources[actionCost.Key].CurrentValue < actionCost.Value)
                 throw new Exception($"Tried to execute an action without any enough resources! (Required {actionCost.Key}: {actionCost.Value}. Current: {_resources[actionCost.Key]}");
         }
 
-        foreach (KeyValuePair<CharacterResource, int> actionCost in action.ActionCosts)
+        foreach (KeyValuePair<CharacterResource, int> actionCost in action.GetActionCosts(this))
         {
             AlterResourceCurrentValue(actionCost.Key, -actionCost.Value, eventBag);
         }
@@ -213,6 +222,8 @@ public abstract class BaseCharacter : Character
     }
 
     public abstract CharacterAction GetAction(World world);
-    public abstract Attack GetMeleeAttack();
-    public abstract Attack GetRangedAttack();
+    public abstract int GetMeleeAttacksCost();
+    public abstract List<Attack> GetMeleeAttacks(Attackable attackable);
+    public abstract int GetRangedAttacksCost();
+    public abstract List<Attack> GetRangedAttacks(Attackable attackable);
 }

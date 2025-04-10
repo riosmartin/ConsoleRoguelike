@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.GameRules.Items;
 

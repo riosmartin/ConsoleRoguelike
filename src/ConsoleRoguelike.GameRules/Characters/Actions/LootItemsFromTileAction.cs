@@ -7,13 +7,12 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class LootItemsFromTileAction : CharacterAction
 {
-    public Dictionary<CharacterResource, int> ActionCosts { get; private set; }
+    private const int BaseSpCost = 25;
     public List<Item> Items { get; private set; }
     public Point Position { get; private set; }
 
     public LootItemsFromTileAction(List<Item> items, Point position)
     {
-        ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1 } };
         Items = items ?? throw new ArgumentNullException(nameof(items));
         Position = position;
     }
@@ -49,5 +48,10 @@ public class LootItemsFromTileAction : CharacterAction
         }
         
         return new SuccessfulActionResult();
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
     }
 }

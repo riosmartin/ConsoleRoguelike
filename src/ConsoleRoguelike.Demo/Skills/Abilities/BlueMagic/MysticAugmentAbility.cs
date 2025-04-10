@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Items.Instances;
-using ConsoleRoguelike.Demo.Skills.Abilities.Events;
+﻿using ConsoleRoguelike.Demo.Skills.Abilities.Events;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;

@@ -8,7 +8,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 public class UseItemOnSelfAction : CharacterAction
 {
     public UsableOnSelfItem Item { get; private set; }
-    public Dictionary<CharacterResource, int> ActionCosts => Item.UseCost;
 
     public UseItemOnSelfAction(UsableOnSelfItem item)
     {
@@ -27,5 +26,10 @@ public class UseItemOnSelfAction : CharacterAction
             return new InvalidPerformerResult(performer);
 
         return Item.ValidateUse(humanoid, world);
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int>(Item.UseCost);
     }
 }

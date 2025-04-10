@@ -37,8 +37,10 @@ public interface Character : Entity,
     public void AlterSkillXp(CharacterSkill skill, int delta, EventBag eventBag);
     public int GetStat(CharacterStat stat);
     public void AlterAttribute(CharacterStat stat, int delta, EventBag eventBag);
-    public Attack GetMeleeAttack();
-    public Attack GetRangedAttack();
+    public int GetMeleeAttacksCost();
+    public List<Attack> GetMeleeAttacks(Attackable target);
+    public int GetRangedAttacksCost();
+    public List<Attack> GetRangedAttacks(Attackable target);
     public bool HasEnoughSkill(CharacterAbility ability);
     public bool HasEnoughResources(Dictionary<CharacterResource, int> resources);
     public void PerformAction(CharacterAction action, World gamestate, EventBag eventBag);

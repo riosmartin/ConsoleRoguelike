@@ -9,7 +9,6 @@ public class UseItemOnItemAction : CharacterAction
 {
     public UsableOnItemItem Item { get; }
     public Item TargetItem { get; }
-    public Dictionary<CharacterResource, int> ActionCosts => Item.UseCost;
 
     public UseItemOnItemAction(UsableOnItemItem item, Item targetItem)
     {
@@ -29,5 +28,10 @@ public class UseItemOnItemAction : CharacterAction
             return new InvalidPerformerResult(performer);
 
         return Item.ValidateUse(humanoid, TargetItem, world);
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int> (Item.UseCost);
     }
 }

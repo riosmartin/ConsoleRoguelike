@@ -1,6 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Skills;
-
-namespace ConsoleRoguelike.GameRules.Characters.Abilities;
+﻿namespace ConsoleRoguelike.GameRules.Characters.Abilities;
 
 public static class AbilityScaling
 {

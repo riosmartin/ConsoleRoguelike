@@ -2,7 +2,6 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Items.Instances;
@@ -10,7 +9,7 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 public class Apple : BaseUsableOnSelfItem
 {
     public const int BaseFoodValue = 100;
-    public Apple(ItemCondition condition, ItemQuality quality) : base(Guid.NewGuid(), ItemCategory.ConsumableFood, condition, quality, 0.15f, 20, 2, 0, 0)
+    public Apple(ItemCondition condition, ItemQuality quality) : base(Guid.NewGuid(), ItemCategory.ConsumableFood, condition, quality, 0.15f, 20, 25, 0, 0)
     {
 
     }

@@ -6,11 +6,9 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class PassAction : CharacterAction
 {
-    public Dictionary<CharacterResource, int> ActionCosts { get; }
-
-    public PassAction()
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        ActionCosts = new Dictionary<CharacterResource, int>();
+        return new Dictionary<CharacterResource, int>();
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)

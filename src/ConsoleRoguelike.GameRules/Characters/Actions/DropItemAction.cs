@@ -7,12 +7,11 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class DropItemsAction : CharacterAction
 {
-    public Dictionary<CharacterResource, int> ActionCosts { get; }
+    private const int BaseSpCost = 20;
     public List<Item> Items { get; private set; }
 
     public DropItemsAction(List<Item> items)
     {
-        ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1} };
         Items = items;
     }
 
@@ -41,5 +40,10 @@ public class DropItemsAction : CharacterAction
         }
 
         return new SuccessfulActionResult();
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
     }
 }

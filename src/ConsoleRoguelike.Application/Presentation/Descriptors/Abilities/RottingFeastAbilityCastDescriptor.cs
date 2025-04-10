@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
-using ConsoleRoguelike.Demo.Skills.Abilities.BlackMagic;
+﻿using ConsoleRoguelike.Demo.Skills.Abilities.BlackMagic;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 

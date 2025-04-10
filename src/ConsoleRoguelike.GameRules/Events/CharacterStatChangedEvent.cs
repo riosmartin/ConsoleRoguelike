@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Skills;
 
 namespace ConsoleRoguelike.GameRules.Events;
 

@@ -1,8 +1,7 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Maps;
-using ConsoleRoguelike.GameRules.Combat;
-using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Characters;
@@ -12,7 +11,7 @@ public class Citizen : BaseHumanoid
 
     private List<Point> _currentPath = new List<Point>();
 
-    public Citizen(string name) : base(name, 10, 1)
+    public Citizen(string name) : base(name, 100, 50)
     {
 
     }
@@ -36,15 +35,5 @@ public class Citizen : BaseHumanoid
         _currentPath.RemoveAt(0);
 
         return action;
-    }
-
-    public override Attack GetMeleeAttack()
-    {
-        return new Attack(2, DamageType.Physical);
-    }
-
-    public override Attack GetRangedAttack()
-    {
-        return new Attack(1, DamageType.Physical);
     }
 }

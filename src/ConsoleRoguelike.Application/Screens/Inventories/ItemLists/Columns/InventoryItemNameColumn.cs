@@ -3,7 +3,6 @@ using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
-using SadConsole.StringParser;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;

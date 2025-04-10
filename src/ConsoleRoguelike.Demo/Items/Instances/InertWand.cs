@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.Demo.Items.Instances;
 

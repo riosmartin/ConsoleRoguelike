@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
-using ConsoleRoguelike.Demo.Items.Instances;
+﻿using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 

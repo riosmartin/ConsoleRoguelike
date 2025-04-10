@@ -4,7 +4,6 @@ using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
-using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 

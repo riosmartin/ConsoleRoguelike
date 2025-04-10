@@ -1,24 +1,17 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
-using ConsoleRoguelike.GameRules.Characters.Equipments;
-using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.Demo.Items.Instances;
 
-public class LongSword : BaseEquipment, Item, MeleeWeapon
+public class LongSword : BaseSword
 {
     private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.MainHand, BodyPart.OffHand };
-    public int MeleeDamage { get; private set; }
-    public override BodyPart[] BodyParts => _bodyParts;
 
-    public LongSword(ItemCondition condition, ItemQuality quality) : base(Guid.NewGuid(), ItemCategory.WeaponBladed, condition, quality, 2, 35)
+    public LongSword(Guid id, 
+                     ItemCondition condition, 
+                     ItemQuality quality) : base(id, condition, quality, 1, 50, _bodyParts, 60, 25)
     {
-        MeleeDamage = 6;
+
     }
 
-    public Attack GetMeleeAttack()
-    {
-        return new Attack(MeleeDamage, DamageType.Physical);
-    }
 }

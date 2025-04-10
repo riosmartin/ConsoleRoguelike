@@ -59,7 +59,7 @@ public class GameEngine
     {
         Character currentCharacter = World.CurrentCharacter();
 
-        if (!currentCharacter.HasEnoughResources(action.ActionCosts))
+        if (!currentCharacter.HasEnoughResources(action.GetActionCosts(performer)))
         {
             OnInvalidActionResult?.Invoke(action, new NotEnoughResourcesResult());
             return;

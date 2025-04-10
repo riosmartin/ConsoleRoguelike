@@ -2,7 +2,6 @@
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Skills;
-using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Skills;
 

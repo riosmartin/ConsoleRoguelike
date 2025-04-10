@@ -7,12 +7,11 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class WalkAction : CharacterAction
 {
-    public Dictionary<CharacterResource, int> ActionCosts { get; }
+    private const int BaseSpCost = 50;
     public Point Direction { get; private set; }
 
     public WalkAction(Point direction)
     {
-        ActionCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 } };
         //TODO Validate direction?
         Direction = direction;
     }
@@ -42,5 +41,10 @@ public class WalkAction : CharacterAction
             return new InvalidMovementResult(destination);
 
         return new SuccessfulActionResult();
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
     }
 }

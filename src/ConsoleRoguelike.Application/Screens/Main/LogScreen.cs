@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.Application.Utils;
-using SadConsole.StringParser;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
