@@ -28,6 +28,7 @@ public class WorldGenerator
     {
         MapGenerator mapGenerator = new MapGenerator();
         Hero hero = CreateHero();
+        hero.AlterBaseSkill(CharacterSkill.RedMagic, 0.26f, new EventBag());
         TileMap tileMap = mapGenerator.Generate(160, 70);
         tileMap.AddInhabitant(hero, new Point(30, 30));
         CreateNpcs(tileMap);
@@ -56,10 +57,10 @@ public class WorldGenerator
     private Hero CreateHero()
     {
         Hero hero = new Hero(100, 100);
-        hero.AlterSkill(CharacterSkill.GreenMagic, 10, new EventBag());
-        hero.AlterSkill(CharacterSkill.RedMagic, 10, new EventBag());
-        hero.AlterSkill(CharacterSkill.BlackMagic, 10, new EventBag());
-        hero.AlterSkill(CharacterSkill.BlueMagic, 10, new EventBag());
+        hero.AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());
+        hero.AlterBonusSkill(CharacterSkill.RedMagic, 10, new EventBag());
+        hero.AlterBonusSkill(CharacterSkill.BlackMagic, 10, new EventBag());
+        hero.AlterBonusSkill(CharacterSkill.BlueMagic, 10, new EventBag());
         //hero.AlterSkill(CharacterSkill.Persuasion, 100, new EventBag());
         ShortSword sword1 = _itemGenerator.GenerateShortSword();
         sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
@@ -69,11 +70,11 @@ public class WorldGenerator
         sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.BlackMana, 6));
         sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.RedMana, 7));
         sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.GreenMana, 9));
-        sword1.AddMutator(new SkillMutator(CharacterSkill.BluntWeapons, 2));
-        sword1.AddMutator(new SkillMutator(CharacterSkill.HeavyArmor, 12));
+        sword1.AddMutator(new BonusSkillMutator(CharacterSkill.BluntWeapons, 2));
+        sword1.AddMutator(new BonusSkillMutator(CharacterSkill.HeavyArmor, 12));
 
         hero.AddItem(sword1);
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 50; i++)
         {
             hero.AddItem(_itemGenerator.GenerateApple());
         }

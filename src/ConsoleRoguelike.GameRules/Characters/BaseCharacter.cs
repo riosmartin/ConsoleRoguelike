@@ -11,10 +11,10 @@ namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class BaseCharacter : Character
 {
-    private readonly Dictionary<CharacterSkill, int> _skills;
-    private readonly Dictionary<CharacterSkill, int> _skillsXp;
-    private readonly Dictionary<CharacterResource, ResourceI> _resources;
     private readonly Dictionary<CharacterAttribute, int> _attributes;
+    private readonly Dictionary<CharacterSkill, ResourceF> _baseSkills;
+    private readonly Dictionary<CharacterSkill, int> _bonusSkills;
+    private readonly Dictionary<CharacterResource, ResourceI> _resources;
     private readonly Dictionary<CharacterStat, int> _stats;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
@@ -33,8 +33,8 @@ public abstract class BaseCharacter : Character
 
         _resources = new Dictionary<CharacterResource, ResourceI>();
         _attributes = new Dictionary<CharacterAttribute, int>();
-        _skills = new Dictionary<CharacterSkill, int>();
-        _skillsXp = new Dictionary<CharacterSkill, int>();
+        _baseSkills = new Dictionary<CharacterSkill, ResourceF>();
+        _bonusSkills = new Dictionary<CharacterSkill, int>();
         _stats = new Dictionary<CharacterStat, int>();
 
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
@@ -53,8 +53,8 @@ public abstract class BaseCharacter : Character
 
         foreach (CharacterSkill skill in Enum.GetValues(typeof(CharacterSkill)))
         {
-            _skills[skill] = 0;
-            _skillsXp[skill] = 0;
+            _baseSkills[skill] = new ResourceF(0, 100);
+            _bonusSkills[skill] = 0;
         }
 
         foreach (CharacterStat stat in Enum.GetValues(typeof(CharacterStat)))
@@ -103,33 +103,33 @@ public abstract class BaseCharacter : Character
         eventBag.AddEvent(new CharacterAttributeChangedEvent(this, attribute, delta));
     }
 
-    public int GetSkill(CharacterSkill skill)
+    public void AlterBaseSkill(CharacterSkill skill, float delta, EventBag eventBag)
     {
-        return _skills[skill];
+        _baseSkills[skill].AlterCurrentValue(delta);
     }
 
-    public void AlterSkill(CharacterSkill skill, int delta, EventBag eventBag)
+    public float GetBaseSkill(CharacterSkill skill)
     {
-        _skills[skill] += delta;
+        return _baseSkills[skill].CurrentValue;
+    }
+
+    public int GetBonusSkill(CharacterSkill skill)
+    {
+        return _bonusSkills[skill];
+    }
+
+    public int GetSkill(CharacterSkill skill)
+    {
+        return (int)Math.Round(_baseSkills[skill].CurrentValue + _bonusSkills[skill], MidpointRounding.ToZero);
+    }
+
+    public void AlterBonusSkill(CharacterSkill skill, int delta, EventBag eventBag)
+    {
+        _bonusSkills[skill] += delta;
         //TODO : Alter stats. Do the same with Attributes.
         eventBag.AddEvent(new CharacterSkillChangedEvent(this, skill, delta));
     }
 
-    public int GetSkillXp(CharacterSkill skill)
-    {
-        return _skillsXp[skill];
-    }
-
-    public void AlterSkillXp(CharacterSkill skill, int delta, EventBag eventBag)
-    {
-        _skillsXp[skill] += delta;
-        while (_skillsXp[skill] > 100)
-        {
-            _skillsXp[skill] -= 100;
-            AlterSkill(skill, 1, eventBag);
-        }
-        eventBag.AddEvent(new CharacterSkillXpChangedEvent(this, skill, delta, _skillsXp[skill]));
-    }
     public int GetStat(CharacterStat stat)
     {
         return _stats[stat];

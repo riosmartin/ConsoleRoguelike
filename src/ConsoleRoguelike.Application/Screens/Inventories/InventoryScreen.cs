@@ -104,12 +104,12 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
         {
-            _inventoryListScreen.SelectPreviousItem();
+            _inventoryListScreen.ScrollUp();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
         {
-            _inventoryListScreen.SelectNextItem();
+            _inventoryListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.G)) //Drop

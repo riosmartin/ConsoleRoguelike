@@ -15,7 +15,7 @@ public class ShopTradeStand : Trader, TileInhabitant
     public Guid Id { get; private set; }
     public bool BlocksVision => false;
     public bool AllowsItemBeneath => false;
-    public int Bartering => _owner.Bartering;
+    public float Bartering => _owner.Bartering;
     public int Gold => _owner.Gold;
 
     public ShopTradeStand(ItemContainer wares, ResourceI hp, Trader owner)

@@ -13,4 +13,8 @@ public interface Item : Entity
     public ItemCategory Category { get; }
     public void AlterCondition(int deltaCondition, EventBag eventBag);
     public void AlterQuality(int deltaQuality, EventBag eventBag);
+    public int GetThrowDistance(int throwingPower);
+    public int GetThrowDamage(int throwingPower);
+    public int GetThrowPrecision(int throwingPower, int distance);
+    public int GetThrowSpCost();
 }

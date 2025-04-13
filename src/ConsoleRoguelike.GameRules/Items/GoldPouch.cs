@@ -27,4 +27,24 @@ public class GoldPouch : Item
     {
 
     }
+
+    public int GetThrowDistance(int throwingPower)
+    {
+        throw new NotImplementedException();
+    }
+
+    public int GetThrowDamage(int throwingPower)
+    {
+        throw new NotImplementedException();
+    }
+
+    public int GetThrowPrecision(int throwingPower, int distance)
+    {
+        throw new NotImplementedException();
+    }
+
+    public int GetThrowSpCost()
+    {
+        throw new NotImplementedException();
+    }
 }

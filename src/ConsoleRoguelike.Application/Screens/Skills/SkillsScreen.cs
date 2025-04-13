@@ -85,12 +85,12 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
         {
-            _skillsListScreen.SelectPreviousItem();
+            _skillsListScreen.ScrollUp();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
         {
-            _skillsListScreen.SelectNextItem();
+            _skillsListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.F))
