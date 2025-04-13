@@ -140,12 +140,12 @@ public class SellScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
         {
-            _sellListScreen.SelectPreviousItem();
+            _sellListScreen.ScrollUp();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
         {
-            _sellListScreen.SelectNextItem();
+            _sellListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.B))

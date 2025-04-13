@@ -4,5 +4,5 @@ namespace ConsoleRoguelike.GameRules.Trades;
 
 public interface Trader : ItemCarrier
 {
-    public int Bartering { get; }
+    public float Bartering { get; }
 }

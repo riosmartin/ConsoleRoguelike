@@ -12,12 +12,12 @@ namespace ConsoleRoguelike.GameRules.Characters;
 public abstract class BaseHumanoid : BaseCharacter, Humanoid
 {
     private readonly Dictionary<BodyPart, Item> _equipment;
-    private ItemContainer _inventory;
+    private readonly ItemContainer _inventory;
     public int Gold { get; private set; }
 
     public List<BodyPart> AttackableBodyParts => throw new NotImplementedException();
 
-    public int Bartering => GetSkill(CharacterSkill.Persuasion);
+    public float Bartering => GetSkill(CharacterSkill.Persuasion);
 
     protected BaseHumanoid(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
     {

@@ -36,7 +36,7 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
         }
 
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"Current level [{context.Character.GetSkill(element.Skill)}/100]", new Point(1, row++), Color.AnsiWhite, controls);
-        ListDetailsWriterUtils.CreateDefaultLabel($"Current XP [{context.Character.GetSkillXp(element.Skill)}/100]", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Current level [{context.Character.GetSkill(element.Skill)}]", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Current XP [{context.Character.GetSkillXp(element.Skill)}]", new Point(1, row++), Color.AnsiWhite, controls);
     }
 }

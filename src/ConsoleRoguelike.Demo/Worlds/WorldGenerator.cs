@@ -73,7 +73,7 @@ public class WorldGenerator
         sword1.AddMutator(new SkillMutator(CharacterSkill.HeavyArmor, 12));
 
         hero.AddItem(sword1);
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 50; i++)
         {
             hero.AddItem(_itemGenerator.GenerateApple());
         }

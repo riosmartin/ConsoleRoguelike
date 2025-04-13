@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
+using ConsoleRoguelike.Shared;
 
 namespace ConsoleRoguelike.GameRules.Maps;
 
@@ -32,6 +33,25 @@ public class TileMap
     {
         return Inhabitants.ContainsKey(inhabitant.Id);
     }
+
+    public Point GetRandomAdjacentTile(Point tile)
+    {
+        List<Point> adjacentPoints = new List<Point>();
+
+        adjacentPoints.Add(tile + new Point(1, 0));
+        adjacentPoints.Add(tile + new Point(1, 1));
+        adjacentPoints.Add(tile + new Point(1, -1));
+        adjacentPoints.Add(tile + new Point(0, 1));
+        adjacentPoints.Add(tile + new Point(0, -1));
+        adjacentPoints.Add(tile + new Point(-1, 0));
+        adjacentPoints.Add(tile + new Point(-1, 1));
+        adjacentPoints.Add(tile + new Point(-1, -1));
+
+        adjacentPoints.RemoveAll(x => IsOutOfBounds(x));
+
+        return adjacentPoints.Random();
+    }
+
     public Point GetRandomTilePosition(Func<Tile, bool> predicate, Func<Point, bool> positionPredicate = null)
     {
         int tries = 0;

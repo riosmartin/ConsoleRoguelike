@@ -6,9 +6,9 @@ namespace ConsoleRoguelike.GameRules.Characters.Mutators;
 public class SkillMutator : CharacterMutator
 {
     public CharacterSkill Skill { get; private set; }
-    public int Value { get; private set; }
+    public float Value { get; private set; }
 
-    public SkillMutator(CharacterSkill skill, int value)
+    public SkillMutator(CharacterSkill skill, float value)
     {
         if (value == 0)
             throw new ArgumentException($"Mutator value must be nonzero");

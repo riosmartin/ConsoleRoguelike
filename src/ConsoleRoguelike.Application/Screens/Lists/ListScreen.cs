@@ -6,6 +6,8 @@ namespace ConsoleRoguelike.Application.Screens.Lists;
 
 public class ListScreen<ParentType, ChildType> : MarginContainer where ParentType : Parent<ChildType>
 {
+    private readonly int _visibleRowCount;
+
     public delegate void RowsNotification(List<ParentType> selectedParents, List<ChildType> selectedChildren);
     public event RowsNotification OnSelectedRowsUpdated;
 
@@ -17,7 +19,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     protected readonly List<ListRow> _rows;
     private readonly ListOptions _options;
     private List<ParentType> _data;
-    private int TopVisibleRow = 0;
+    private int _topVisibleRow = 0;
 
     public ListScreen(string title, 
                       int width, 
@@ -28,6 +30,8 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     {
         if (columns.Sum(x => x.Width) + columns.Count > Width)
             throw new ArgumentException("Sum of columns' width exceedes ItemListScreen's Width");
+
+        _visibleRowCount = height - 3;
 
         _options = options;
         _rows = new List<ListRow>();
@@ -88,6 +92,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     {
         ParentRow<ParentType, ChildType> parentRow = (ParentRow<ParentType, ChildType>)_rows[index];
         parentRow.Collapse();
+        _topVisibleRow = Math.Max(0, _topVisibleRow - parentRow.Count);
         for(int i = index + 1; i < index + parentRow.GetChildren().Count; i++)
         {
             if (_rows[i].IsSelected)
@@ -145,7 +150,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count)
         {
             bool multiSelect = _options.AllowMultiselect && Game.Instance.Keyboard.IsKeyDown(Keys.LeftShift);
-            OnRowManuallySelected(state.CellPosition.Y + TopVisibleRow, multiSelect);
+            OnRowManuallySelected(state.CellPosition.Y + _topVisibleRow, multiSelect);
         }
     }
 
@@ -153,7 +158,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     {
         if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count)
         {
-            int rowIndex = state.CellPosition.Y + TopVisibleRow;
+            int rowIndex = state.CellPosition.Y + _topVisibleRow;
             if (_rows[rowIndex] is ParentRow<ParentType, ChildType> parentRow && parentRow.Count > 0)
             {
                 ToggleCollapseRow(rowIndex);
@@ -163,14 +168,22 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         }
     }
 
-    public void SelectPreviousItem()
+    public void ScrollUp()
     {
-        //SelectItem((_selectedItemIndex - 1).Modulo(_items.Count));
+        if (_topVisibleRow > 0)
+        {
+            _topVisibleRow--;
+            RedrawScreen();
+        }
     }
 
-    public void SelectNextItem()
+    public void ScrollDown()
     {
-        //SelectItem((_selectedItemIndex + 1).Modulo(_items.Count));
+        if (_topVisibleRow + _visibleRowCount < _rows.Count)
+        {
+            _topVisibleRow++;
+            RedrawScreen();
+        }
     }
 
     private void OnRowManuallySelected(int rowIndex, bool multiSelect)
@@ -285,7 +298,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
             throw new Exception("Tried to unselect an non selected item");
 
         _rows[rowIndex].Unselect();
-        InvertRowColors(rowIndex - TopVisibleRow);
+        InvertRowColors(rowIndex - _topVisibleRow);
     }
 
     public void SelectRow(int rowIndex)
@@ -294,7 +307,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
             throw new Exception("Tried to select an already selected item");
 
         _rows[rowIndex].Select();
-        InvertRowColors(rowIndex - TopVisibleRow);
+        InvertRowColors(rowIndex - _topVisibleRow);
     }
 
     private void InvertRowColors(int index)
@@ -316,24 +329,24 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     private void RedrawRows()
     {
         Clear();
-        //TODO : implement Scrolling
-        for (int i = 0; i < Math.Min(_rows.Count, Height - 1); i++)
+        for (int y = 0; y < Math.Min(_rows.Count, _visibleRowCount); y++)
         {
-            ListRow row = _rows[i + TopVisibleRow];
+            int currentRowIndex = y + _topVisibleRow;
+            ListRow row = _rows[currentRowIndex];
 
             if (row is ParentRow<ParentType, ChildType> parentRow)
             {
-                PrintParentRow(parentRow, i);
+                PrintParentRow(parentRow, y);
             }
             else if (row is ChildRow<ChildType> childRow)
             {
-                int nextRowIndex = i + TopVisibleRow + 1;
+                int nextRowIndex = currentRowIndex + 1;
                 string prefix = nextRowIndex >= _rows.Count || _rows[nextRowIndex] is ParentRow<ParentType, ChildType> ? $"{(char)192} " : $"{(char)195} ";
-                PrintChildRow(childRow, i + TopVisibleRow, prefix);
+                PrintChildRow(childRow, y, prefix);
             }
 
             if (row.IsSelected)
-                InvertRowColors(i);
+                InvertRowColors(y);
         }
     }
 

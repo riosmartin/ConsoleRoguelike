@@ -96,12 +96,12 @@ public class LootScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
         {
-            _lootingListScreen.SelectPreviousItem();
+            _lootingListScreen.ScrollUp();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
         {
-            _lootingListScreen.SelectNextItem();
+            _lootingListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.G)) //Grab

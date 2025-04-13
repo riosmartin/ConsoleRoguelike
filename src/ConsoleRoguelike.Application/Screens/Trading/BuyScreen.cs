@@ -144,12 +144,12 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
         {
-            _buyListScreen.SelectPreviousItem();
+            _buyListScreen.ScrollUp();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
         {
-            _buyListScreen.SelectNextItem();
+            _buyListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.B))

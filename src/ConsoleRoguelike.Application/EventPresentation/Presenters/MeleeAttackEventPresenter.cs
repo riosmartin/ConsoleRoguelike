@@ -56,7 +56,7 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
         
 
         if (_evt.Attacker is Hero)
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You attacked dealt {_evt.AttackResult.DamageDealt} Damage");
+            _rootScreen.MainScreen.LogScreen.PrintMessage($"You attacked {_evt.Target.GetType().Name} for {_evt.AttackResult.DamageDealt} Damage");
         else if (_evt.Target is Hero)
             _rootScreen.MainScreen.LogScreen.PrintMessage($"Character {_evt.Attacker.Name} Attacked you for {_evt.AttackResult.DamageDealt} Damage");
 

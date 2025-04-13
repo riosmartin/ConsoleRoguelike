@@ -31,10 +31,10 @@ public interface Character : Entity,
     public void AlterResourceMaxValue(CharacterResource resource, int delta, EventBag eventBag);
     public int GetAttribute(CharacterAttribute attribute);
     public void AlterAttribute(CharacterAttribute attribute, int delta, EventBag eventBag);
-    public int GetSkill(CharacterSkill skill);
-    public void AlterSkill(CharacterSkill skill, int delta, EventBag eventBag);
-    public int GetSkillXp(CharacterSkill skill);
-    public void AlterSkillXp(CharacterSkill skill, int delta, EventBag eventBag);
+    public float GetBaseSkill(CharacterSkill skill);
+    public float GetSkill(CharacterSkill skill);
+    public void AlterSkill(CharacterSkill skill, float delta, EventBag eventBag);
+    public void AlterBaseSkill(CharacterSkill skill, float delta, EventBag eventBag);
     public int GetStat(CharacterStat stat);
     public void AlterAttribute(CharacterStat stat, int delta, EventBag eventBag);
     public int GetMeleeAttacksCost();

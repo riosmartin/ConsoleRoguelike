@@ -26,7 +26,7 @@ public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAb
     public ColoredString GetParentContent(SkillWithAbilities parent)
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(parent.Skill);
-        string rawText = $" {skillIdentity.GetSymbolString()} [{_character.GetSkill(parent.Skill)}/100] {skillIdentity.Name}";
+        string rawText = $" {skillIdentity.GetSymbolString()} [{_character.GetSkill(parent.Skill)}] {skillIdentity.Name}";
         rawText = $"{StringAlignment.Left(rawText, Width)}";
         return StringParsing.Parse(rawText);
     }
