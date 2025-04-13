@@ -9,7 +9,7 @@ public static class CharacterMutatorExtensions
 {
     public static string GetString(this CharacterMutator mutator)
     {
-        if (mutator is SkillMutator skillMutator)
+        if (mutator is BonusSkillMutator skillMutator)
         {
             SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(skillMutator.Skill);
             return $"{(skillMutator.Value > 0 ? "+" : "")}{skillMutator.Value} {skillIdentity.Name}";
@@ -40,7 +40,7 @@ public static class CharacterMutatorExtensions
 
     public static Color GetTextColor(this CharacterMutator mutator)
     {
-        if (mutator is SkillMutator skillMutator)
+        if (mutator is BonusSkillMutator skillMutator)
             return skillMutator.Value > 0 ? Color.AnsiGreenBright : Color.AnsiRedBright;
 
         if (mutator is AttributeMutator attributeMutator)

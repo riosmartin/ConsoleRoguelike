@@ -3,12 +3,12 @@ using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Characters.Mutators;
 
-public class SkillMutator : CharacterMutator
+public class BonusSkillMutator : CharacterMutator
 {
     public CharacterSkill Skill { get; private set; }
-    public float Value { get; private set; }
+    public int Value { get; private set; }
 
-    public SkillMutator(CharacterSkill skill, float value)
+    public BonusSkillMutator(CharacterSkill skill, int value)
     {
         if (value == 0)
             throw new ArgumentException($"Mutator value must be nonzero");
@@ -18,11 +18,11 @@ public class SkillMutator : CharacterMutator
 
     public void Mutate(Character character, EventBag eventBag)
     {
-        character.AlterSkill(Skill, Value, eventBag);
+        character.AlterBonusSkill(Skill, Value, eventBag);
     }
 
     public void Unmutate(Character character, EventBag eventBag)
     {
-        character.AlterSkill(Skill, -Value, eventBag);
+        character.AlterBonusSkill(Skill, -Value, eventBag);
     }
 }

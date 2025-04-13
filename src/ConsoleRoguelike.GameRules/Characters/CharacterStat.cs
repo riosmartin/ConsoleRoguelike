@@ -27,5 +27,4 @@ public enum CharacterStat
     ShieldBlock,
     DualWeapons,
     TrapDisarming,
-
 }

@@ -32,9 +32,10 @@ public interface Character : Entity,
     public int GetAttribute(CharacterAttribute attribute);
     public void AlterAttribute(CharacterAttribute attribute, int delta, EventBag eventBag);
     public float GetBaseSkill(CharacterSkill skill);
-    public float GetSkill(CharacterSkill skill);
-    public void AlterSkill(CharacterSkill skill, float delta, EventBag eventBag);
+    public int GetBonusSkill(CharacterSkill skill);
+    public void AlterBonusSkill(CharacterSkill skill, int delta, EventBag eventBag);
     public void AlterBaseSkill(CharacterSkill skill, float delta, EventBag eventBag);
+    public int GetSkill(CharacterSkill skill);
     public int GetStat(CharacterStat stat);
     public void AlterAttribute(CharacterStat stat, int delta, EventBag eventBag);
     public int GetMeleeAttacksCost();
