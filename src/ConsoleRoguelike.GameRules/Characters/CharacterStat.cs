@@ -2,7 +2,6 @@
 
 public enum CharacterStat
 {
-    Spellpower,
     RedSpellpower,
     BlueSpellpower,
     BlackSpellpower,
@@ -10,12 +9,10 @@ public enum CharacterStat
     Dodge,
     MeleeHit,
     MeleeCrit,
+    MeleeAS,
     RangedHit,
+    RangedAS,
     RangedCrit,
-    CraftingToolUse,
-    CraftingPower,
-    RepairPower,
-    DeconstructionQuality,
     ThrowingPower,
     ThrowingPrecision,
     StealthDetection,

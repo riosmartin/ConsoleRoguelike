@@ -26,9 +26,9 @@ public class TurnQueue
 
     public void RemoveCharacter(Character character)
     {
-        if (Characters.FindIndex(x => x.Id == character.Id) > CurrentIndex)
+        if (Characters.FindIndex(x => x.Id == character.Id) < CurrentIndex)
         {
-
+            CurrentIndex--;
         }
         Characters.Remove(character);
     }

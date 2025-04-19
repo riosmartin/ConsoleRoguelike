@@ -5,7 +5,9 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 
 public class BluePotion : BaseManaPotion
 {
-    public BluePotion(ItemCondition condition, ItemQuality quality) : base(condition, quality, CharacterResource.BlueMana)
+    public BluePotion(Guid id, 
+                      ItemCondition condition, 
+                      ItemQuality quality) : base(id, condition, quality, CharacterResource.BlueMana)
     {
 
     }

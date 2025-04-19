@@ -6,6 +6,7 @@ using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Buffs;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -16,14 +17,11 @@ public interface Character : Entity,
     public string Name { get; }
     public TurnState TurnState { get; }
     //Derived Stats
-
-    /*
-    public int Poison { get; }
     
     public void AddBuff(Buff buff, EventBag eventBag);
     public void RemoveBuff(Buff buff, EventBag eventBag);
     public void ReplaceBuff(Buff newBuff, EventBag eventBag);
-    public bool HasBuff(Type buffType);*/
+    public bool HasBuff(Type buffType);
     public int GetResourceCurrentValue(CharacterResource resource);
     public int GetResourceMaxValue(CharacterResource resource);
     public bool IsResourceFull(CharacterResource resource);

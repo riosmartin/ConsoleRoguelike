@@ -36,7 +36,7 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
         }
 
         row++;
-        List<ColoredString> useDescriptionRows = StringSplit.SplitElegantly(StringParsing.Parse(abilityIdentity.CastDescriptor.GetDescription(context.Character, element)), 40);
+        List<ColoredString> useDescriptionRows = StringSplit.SplitElegantly(StringParsing.Parse(abilityIdentity.CastDescriptor.GetDescription(context.Hero, element)), 40);
         foreach (ColoredString descriptionRow in useDescriptionRows)
         {
             ListDetailsWriterUtils.CreateDefaultColoredLabel(descriptionRow, new Point(1, row++), HorizontalAlignment.Center, controls);

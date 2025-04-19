@@ -9,9 +9,9 @@ using ConsoleRoguelike.GameRules.Worlds;
 using RandomNameGeneratorLibrary;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 
 namespace ConsoleRoguelike.Demo.Worlds;
 

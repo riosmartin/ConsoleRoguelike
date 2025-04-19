@@ -35,7 +35,7 @@ public class SparkAbility : TileTargetAbility, CharacterAbility
     public void Cast(Character caster, Point tilePosition, World world, EventBag eventBag)
     {
         TileInhabitant target = world.CurrentMap.GetInhabitantAt(tilePosition);
-        AttackResult attackResult = target.ReceiveAttack(new Attack(caster, AttackType.Magic, DamageType.Magical, GetScaledDamage(caster)), world, eventBag);
+        AttackResult attackResult = target.ReceiveAttack(new Attack(caster, AttackType.Magic, DamageType.Magical, GetScaledDamage(caster), 2000, 0, null), world, eventBag);
         eventBag.AddEvent(new SparkAbilityEvent(caster, target, attackResult));
     }
 

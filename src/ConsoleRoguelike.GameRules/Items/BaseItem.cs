@@ -28,8 +28,7 @@ public class BaseItem : Item
         _throwDamageMultiplier = throwDamageMultiplier;
     }
 
-    //TODO : Add Quality to the equation.
-    public int Value => (int)(BaseValue * (0.5f + Condition.Ratio() / 2));
+    public int Value => this.GetAdjustedValue(BaseValue);
 
     public void AlterCondition(int deltaCondition, EventBag eventBag)
     {

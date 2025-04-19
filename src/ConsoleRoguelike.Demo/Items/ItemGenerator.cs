@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items;
@@ -14,37 +15,37 @@ public class ItemGenerator
 
     public Apple GenerateApple()
     {
-        return new Apple(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new Apple(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public RedPotion GenerateRedPotion()
     {
-        return new RedPotion(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new RedPotion(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public BluePotion GenerateBluePotion()
     {
-        return new BluePotion(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new BluePotion(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public BlackPotion GenerateBlackPotion()
     {
-        return new BlackPotion(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new BlackPotion(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public GreenPotion GenerateGreenPotion()
     {
-        return new GreenPotion(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new GreenPotion(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public SparkWand GenerateSparkWand()
     {
-        return new SparkWand(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new SparkWand(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public ShortSword GenerateShortSword()
     {
-        return new ShortSword(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new ShortSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public LongSword GenerateLongSword()
@@ -54,11 +55,11 @@ public class ItemGenerator
 
     public LeatherArmor GenerateLeatherArmor()
     {
-        return new LeatherArmor(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new LeatherArmor(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public PlateArmor GeneratePlateArmor()
     {
-        return new PlateArmor(new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new PlateArmor(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 }

@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
@@ -16,6 +17,7 @@ public abstract class BaseCharacter : Character
     private readonly Dictionary<CharacterSkill, int> _bonusSkills;
     private readonly Dictionary<CharacterResource, ResourceI> _resources;
     private readonly Dictionary<CharacterStat, int> _stats;
+    private readonly Dictionary<Type, Buff> _buffs;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
     public TurnState TurnState { get; private set; }
@@ -63,7 +65,26 @@ public abstract class BaseCharacter : Character
         }
     }
 
-    
+    public void AddBuff(Buff buff, EventBag eventBag)
+    {
+        if (_buffs.ContainsKey(buff.GetType()))
+            throw new Exception("Tried adding an existing buff into a character");
+    }
+
+    public void RemoveBuff(Buff buff, EventBag eventBag)
+    {
+        _buffs.Remove(buff.GetType());
+    }
+
+    public void ReplaceBuff(Buff newBuff, EventBag eventBag)
+    {
+        _buffs[newBuff.GetType()] = newBuff ;
+    }
+
+    public bool HasBuff(Type buffType)
+    {
+        return _buffs.ContainsKey(buffType);
+    }
 
     public int GetResourceCurrentValue(CharacterResource resource)
     {
@@ -105,6 +126,28 @@ public abstract class BaseCharacter : Character
 
     public void AlterBaseSkill(CharacterSkill skill, float delta, EventBag eventBag)
     {
+        if (delta == 0)
+            throw new ArgumentException("delta cannot be 0");
+
+        if (delta > 0)
+        {
+            float newValue = _baseSkills[skill].CurrentValue + delta;
+            if ((int)newValue > (int)_baseSkills[skill].CurrentValue)
+            {
+                eventBag.AddEvent(new CharacterBaseSkillLeveledEvent(this, skill, (int)newValue));
+                //Check buffs and shit?
+            }
+        } 
+        else
+        {
+            float newValue = _baseSkills[skill].CurrentValue - delta;
+            if ((int)newValue < (int)_baseSkills[skill].CurrentValue)
+            {
+                eventBag.AddEvent(new CharacterBaseSkillDeleveledEvent(this, skill, (int)newValue));
+                //Check buffs and shit?
+            }
+        }
+        
         _baseSkills[skill].AlterCurrentValue(delta);
     }
 

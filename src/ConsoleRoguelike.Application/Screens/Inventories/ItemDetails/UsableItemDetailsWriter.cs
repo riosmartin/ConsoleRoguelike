@@ -19,12 +19,12 @@ public class UsableItemDetailsWriter : ElementDetailsWriter<Item>
         if (element is UsableOnSelfItem usableOnSelfItem)
         {
             useCosts = new Dictionary<CharacterResource, int>(usableOnSelfItem.UseCost);
-            useDescription = itemIdentity.UseOnSelfDescriptor.GetDescription(context.Character, element);
+            useDescription = itemIdentity.UseOnSelfDescriptor.GetDescription(context.Hero, element);
         }    
         else if (element is UsableOnTileItem usableOnTileItem)
         {
             useCosts = new Dictionary<CharacterResource, int>(usableOnTileItem.UseCost);
-            useDescription = itemIdentity.UseOnTileDescriptor.GetDescription(context.Character, element);
+            useDescription = itemIdentity.UseOnTileDescriptor.GetDescription(context.Hero, element);
         } 
         else
         {

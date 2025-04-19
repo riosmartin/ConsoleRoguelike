@@ -10,7 +10,7 @@ public class AbilityActionsWriter : ElementDetailsWriter<CharacterAbility>
 {
     public void Write(CharacterAbility element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
-        if (!context.Character.HasEnoughSkill(element))
+        if (!context.Hero.HasEnoughSkill(element))
         {
             ListDetailsWriterUtils.CreateDefaultLabel($"Skill level {element.MinimumSkillRequired} required", new Point(1, row++), Color.AnsiRedBright, controls);
             return;
@@ -18,7 +18,7 @@ public class AbilityActionsWriter : ElementDetailsWriter<CharacterAbility>
         
         if (element is ActiveAbility activeAbility)
         {
-            if (!context.Character.HasEnoughResources(activeAbility.AbilityCosts))
+            if (!context.Hero.HasEnoughResources(activeAbility.AbilityCosts))
                 ListDetailsWriterUtils.CreateDefaultLabel($"Not enough resources to cast", new Point(1, row++), Color.AnsiRedBright, controls);
             else
             {

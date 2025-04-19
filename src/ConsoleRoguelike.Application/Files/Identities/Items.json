@@ -14,7 +14,6 @@
       "Type": "ManaPotionDescriptor",
       "Template": "Restores {manaRestoration}{manaSymbols}"
     }
-
   },
   "RedPotion": {
     "Name": "Red Potion",
@@ -80,6 +79,14 @@
       "Template": "Restores {manaRestoration}{greenMana} & {foodRestoration}{food}"
     }
   },
+  "PurpleBerry": {
+    "Name": "Purple Berry",
+    "Description": "A small, coal-smelling purple berry",
+    "UseOnSelfDescriptor": {
+      "Type": "GenericDescriptor",
+      "Template": "Cures Poison"
+    }
+  },
   "Apple": {
     "Name": "Apple",
     "Description": "A small and delicious apple",
@@ -88,13 +95,157 @@
       "Template": "Restores {FoodRestoration}{food}"
     }
   },
-  "ShortSword": {
-    "Name": "Short Sword",
-    "Description": "A short sword"
+  "BroadSword": {
+    "Name": "Broad Sword",
+    "Description": "A sturdy, wide-bladed sword, forged for brute force and battlefield endurance"
+  },
+  "Claymore": {
+    "Name": "Claymore",
+    "Description": "A massive two-handed sword born from the highlands and battlefields of rugged warriors, the claymore is a weapon of dominance stretching nearly five feet in total length"
+  },
+  "Gladius": {
+    "Name": "Gladius",
+    "Description": "Short, brutal and efficient, the gladius is a sword built for tight ranks and quick kills"
+  },
+  "GreatSword": {
+    "Name": "Great Sword",
+    "Description": "A towering weapon forged for war, the greatsword is a massive, two-handed blade designed to demolish armor, shields, and bones in a single brutal strike"
   },
   "LongSword": {
     "Name": "Long Sword",
-    "Description": "A sword longer than the short sword"
+    "Description": "A finely balanced weapon favored by knights, mercenaries, and battle-hardened adventurers across the realms"
+  },
+  "Scimitar": {
+    "Name": "Scimitar",
+    "Description": "Graceful and deadly, the scimitar features a slightly curved, single-edged blade designed for lightning-fast slashes and sweeping arcs"
+  },
+  "ShortSword": {
+    "Name": "Short Sword",
+    "Description": "Blurring the line between a dagger and a sword, it's designed for quick slashing and thrusting"
+  },
+  "Cinquedea": {
+    "Name": "Cinquedea",
+    "Description": "A wide-bladed dagger with a blade that flares dramatically near the base. Its name meaning 'five fingers' for the width of its root"
+  },
+  "MainGauche": {
+    "Name": "Main Gauche",
+    "Description": "A parrying dagger usually used in conjunction with a rapier or other dueling blade. Crafted to catch, trap, or deflect enemy blades"
+  },
+  "Pugio": {
+    "Name": "Pugio",
+    "Description": "A short weapon featuring a leaf-shaped blade with wide shoulders and a sharp tapering point"
+  },
+  "Rondel": {
+    "Name": "Rondel",
+    "Description": "A weapon of cold, surgical precision. Its long, needle-like blade is reinforced for thrusting through armor and flesh"
+  },
+  "Stiletto": {
+    "Name": "Stiletto",
+    "Description": "A sleek, slender blade made almost exclusively for one thing: Piercing"
+  },
+  "Tomahawk": {
+    "Name": "Tomahawk",
+    "Description": "Lightweight and wickedly fast, the tomahawk is a single-handed axe born of survival and ambush"
+  },
+  "HandAxe": {
+    "Name": "Hand Axe",
+    "Description": "The hand axe is a no-nonsense weapon. With a single-edged blade and compact haft, it's easy to carry and quick to draw"
+  },
+  "BeardedAxe": {
+    "Name": "Bearded Axe",
+    "Description": "The bearded axe features a distinctive hook-like 'beard' at the base of its blade, giving it both a deadly edge and unexpected utility"
+  },
+  "Hatchet": {
+    "Name": "Hatchet",
+    "Description": "The hatchet is a smaller cousin to the hand axe, compact enough to hang from a belt or be hidden under a cloak"
+  },
+  "BattleAxe": {
+    "Name": "Battle Axe",
+    "Description": "An iconic weapon, heavy-headed and made to shatter armor and bone with a single blow"
+  },
+  "LochaberAxe": {
+    "Name": "Lochaber Axe",
+    "Description": "A massive poleaxe, forged for breaking ranks and dragging horsemen from their saddles"
+  },
+  "Labrys": {
+    "Name": "Labrys",
+    "Description": "An axe with massive mirrored blades on each side of the haft, allowing for continuous whirling strikes in the hands of a skilled warrior"
+  },
+  "MorningStar": {
+    "Name": "Morning Star",
+    "Description": "A solid metal ball bristling with spikes, mounted on a short haft. It's a weapon of savage elegance"
+  },
+  "Mace": {
+    "Name": "Mace",
+    "Description": "Simple, solid, and absolutely unforgiving, the mace is a weapon built to crush"
+  },
+  "SpikedMace": {
+    "Name": "Spiked Mace",
+    "Description": "Blending the crushing force of a mace with the rending bite of a blade, the spiked mace is a cruel hybrid"
+  },
+  "WarHammer": {
+    "Name": "War Hammer",
+    "Description": "The War Hammer is a tool of precise brutality - a weapon forged to break bones and breach armor with brutal strikes"
+  },
+  "GreatHammer": {
+    "Name": "Great Hammer",
+    "Description": "A towering two-handed weapon, the great hammer is pure destructive force given form"
+  },
+  "GreatFlail": {
+    "Name": "Great Flail",
+    "Description": "The Great Flail is a chaotic juggernaut of a weapon — a long-handled polearm with mutliple heavy spiked heads dangling on chains"
+  },
+  "ShortBow": {
+    "Name": "Short Bow",
+    "Description": "Compact, quick, and easy to handle, the short bow is the weapon of choice for skirmishers, scouts, and agile rangers"
+  },
+  "RecurveBow": {
+    "Name": "Recurve Bow",
+    "Description": "The recurve bow features elegant, outward-curving limbs that store more energy and deliver greater force in a compact frame"
+  },
+  "LongBow": {
+    "Name": "Long Bow",
+    "Description": "The long bow is a towering weapon of war, standing nearly as tall as its wielder."
+  },
+  "CrabBow": {
+    "Name": "Crab Bow",
+    "Description": "The crab bow is a rare and exotic weapon, known for its short, thick limbs and heavily recurved shape, resembling the claws of its namesake"
+  },
+  "CompoundBow": {
+    "Name": "Compound Bow",
+    "Description": "The compound bow uses a system of pulleys, cams, and tension cables to deliver extraordinary power with minimal draw effort"
+  },
+  "HandCrossbow": {
+    "Name": "Hand Crossbow",
+    "Description": "The hand crossbow is a small, concealable weapon favored by spies, rogues, and assassins"
+  },
+  "Arbalest": {
+    "Name": "Arbalest",
+    "Description": "The arbalest is the titan of crossbows. Massive, reinforced, and built to launch thick, armor-shredding bolts over long distances"
+  },
+  "LightCrossbow": {
+    "Name": "Light Crossbow",
+    "Description": "The light crossbow is the go-to weapon for militias, travelers, and adventurers, offering a balance of ease and reliability"
+  },
+  "LeverCrossbow": {
+    "Name": "Lever Crossbow",
+    "Description": "The lever crossbow is a clever and efficient weapon, using a lever action system for quick reloading without compromising power"
+  },
+  "WindlassCrossbow": {
+    "Name": "Windlass Crossbow",
+    "Description": "This crossbow has a slower, more deliberate process to reload which provides an immense power and armor-piercing capabilities"
+  },
+  "Quarterstaff": {
+    "Name": "Quarterstaff",
+    "Description": "A long, smooth shaft of hardwood around seven feet in length"
+  },
+  "GnarledStaff": {
+    "Name": "Gnarled Staff",
+    "Description": "Twisted, weathered, and brimming with character, the gnarled staff looks more like a branch torn from an ancient tree than a crafted weapon"
+  },
+  "GreatStaff": {
+    "Name": "Great Staff",
+    "Description": "The great staff is a massive, imposing implement—longer, thicker, and heavier than a standard staff, forged for power and presence"
   },
   "LeatherArmor": {
     "Name": "Leather Armor",
@@ -109,7 +260,7 @@
     "Description": "A magic wand which emits small energy arcs every once in a while",
     "UseOnTileDescriptor": {
       "Type": "WandDescriptor",
-      "Template" : "{placeholder}, this takes the description from the WandDescriptor"
+      "Template": "{placeholder}, this takes the description from the WandDescriptor"
     }
   }
 }

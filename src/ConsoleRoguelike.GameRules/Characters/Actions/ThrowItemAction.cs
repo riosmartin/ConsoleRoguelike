@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
@@ -38,7 +39,8 @@ public class ThrowItemAction : CharacterAction
         }
         
         int throwDamage = Item.GetThrowDamage(throwingPower);
-        Attack attack = new Attack(performer, AttackType.Ranged, DamageType.Physical, throwDamage);
+        List<OnHitEffect> onHitEffects = Item is MeleeWeapon meleeWeapon ? meleeWeapon.OnHitEffects : null;
+        Attack attack = new Attack(performer, AttackType.Ranged, DamageType.Physical, throwDamage, 200, 0, onHitEffects);
         inhabitant.ReceiveAttack(attack, world, eventBag);
         inhabitant = world.CurrentMap.GetInhabitantAt(targetTile);
         

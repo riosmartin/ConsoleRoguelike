@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
@@ -10,9 +11,13 @@ namespace ConsoleRoguelike.Demo.Items;
 
 public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
 {
+    private const float CombatSkillHitFactor = 1f;
+    private const float CombatSkillCritFactor = 0.25f;
+    private const float CombatSkillASFactor = 1f;
+    public CharacterSkill CombatSkill { get; }
     public List<OnHitEffect> OnHitEffects { get; }
-    public int MeleeDamage { get; private set; }
-    protected int _baseSpCost;
+    private readonly int _baseSpCost;
+    private int _baseMeleeDamage;
     protected BaseMeleeWeapon(Guid id, 
                               ItemCategory itemCategory, 
                               ItemCondition condition, 
@@ -21,18 +26,45 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
                               int baseValue, 
                               BodyPart[] bodyParts,
                               int baseSpCost,
-                              int meleeDamage) : base(id, itemCategory, condition, quality, weight, baseValue, bodyParts)
+                              int baseMeleeDamage,
+                              List<OnHitEffect> onHitEffects,
+                              CharacterSkill combatSkill) : base(id, itemCategory, condition, quality, weight, baseValue, bodyParts)
     {
+        OnHitEffects = onHitEffects ?? new List<OnHitEffect>();
+        _baseMeleeDamage = baseMeleeDamage;
         _baseSpCost = baseSpCost;
-        MeleeDamage = meleeDamage;
+        CombatSkill = combatSkill;
     }
 
-    public abstract Attack GetMeleeAttack(Humanoid attacker, Attackable defender);
-    public abstract int GetMeleeSpCost(Humanoid attacker);
+    public int GetHitChance(Humanoid attacker)
+    {
+        return (int)(attacker.GetStat(CharacterStat.MeleeHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor);
+    }
 
+    public int GetCritChance(Humanoid attacker)
+    {
+        return (int)(attacker.GetStat(CharacterStat.MeleeCrit) + (attacker.GetSkill(CombatSkill) * CombatSkillCritFactor));
+    }
+
+    public int GetMeleeSpCost(Humanoid attacker)
+    {
+        int totalAS = (int) (attacker.GetStat(CharacterStat.MeleeAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor);
+        return (_baseSpCost / (totalAS / 100));
+    }
+
+    public int GetMeleeDamage(Humanoid attacker)
+    {
+        return this.GetAdjustedValue(_baseMeleeDamage);
+    }
+
+    public Attack GetMeleeAttack(Humanoid attacker, Attackable defender)
+    {
+        return new Attack(attacker, AttackType.Melee, DamageType.Physical, GetMeleeDamage(attacker), GetHitChance(attacker), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects));
+    }
+    
     public void AlterMeleeDamage(int delta, EventBag eventBag)
     {
-        MeleeDamage += delta;
+        _baseMeleeDamage += delta;
     }
 
     public void AddOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag)

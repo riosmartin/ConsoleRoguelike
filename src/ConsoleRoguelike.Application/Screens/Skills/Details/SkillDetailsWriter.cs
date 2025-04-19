@@ -35,9 +35,9 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
             ListDetailsWriterUtils.CreateDefaultLabel($"{levelingBenefits}", new Point(1, row++), Color.AnsiWhite, controls);
         }
 
-        int xp = (int) ((context.Character.GetBaseSkill(element.Skill) - (int)context.Character.GetBaseSkill(element.Skill)) * 100);
+        int xp = (int) ((context.Hero.GetBaseSkill(element.Skill) - (int)context.Hero.GetBaseSkill(element.Skill)) * 100);
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"Current level : {context.Character.GetSkill(element.Skill)}", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel($"Current level : {context.Hero.GetSkill(element.Skill)}", new Point(1, row++), Color.AnsiWhite, controls);
         ListDetailsWriterUtils.CreateDefaultLabel($"Current XP : {xp}%", new Point(1, row++), Color.AnsiWhite, controls);
     }
 }

@@ -29,8 +29,13 @@
     "Symbol": 100,
     "SymbolColor": [ 123, 123, 123 ]
   },
-  "WeaponBladed": {
-    "Name": "Weapon - Bladed",
+  "WeaponSword": {
+    "Name": "Weapon - Sword",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "WeaponAxe": {
+    "Name": "Weapon - Axe",
     "Symbol": 100,
     "SymbolColor": [ 123, 123, 123 ]
   },
@@ -39,13 +44,18 @@
     "Symbol": 100,
     "SymbolColor": [ 123, 123, 123 ]
   },
-  "WeaponPiercing": {
-    "Name": "Weapon - Piercing",
+  "WeaponDagger": {
+    "Name": "Weapon - Dagger",
     "Symbol": 100,
     "SymbolColor": [ 123, 123, 123 ]
   },
-  "WeaponRanged": {
-    "Name": "Weapon - Ranged",
+  "WeaponBow": {
+    "Name": "Weapon - Bow",
+    "Symbol": 100,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "WeaponCrossbow": {
+    "Name": "Weapon - Crossbow",
     "Symbol": 100,
     "SymbolColor": [ 123, 123, 123 ]
   },

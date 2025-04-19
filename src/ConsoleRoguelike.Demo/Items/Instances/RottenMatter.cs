@@ -9,7 +9,9 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 public class RottenMatter : BaseUsableOnSelfItem
 {
     public const int BaseFoodValue = 25;
-    public RottenMatter() : base(Guid.NewGuid(), ItemCategory.Rotten, new ItemCondition(100), new ItemQuality(100), 0.25f, 5, 25, 0, 0)
+    public RottenMatter(Guid id,
+                        ItemCondition condition,
+                        ItemQuality quality) : base(id, ItemCategory.Rotten, condition, quality, 0.25f, 5, 25, 0, 0)
     {
 
     }

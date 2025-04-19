@@ -5,7 +5,9 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 
 public class GreenPotion : BaseManaPotion
 {
-    public GreenPotion(ItemCondition condition, ItemQuality quality) : base(condition, quality, CharacterResource.GreenMana)
+    public GreenPotion(Guid id,
+                       ItemCondition condition, 
+                       ItemQuality quality) : base(id, condition, quality, CharacterResource.GreenMana)
     {
 
     }

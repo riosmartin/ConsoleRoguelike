@@ -177,6 +177,6 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
 
     private Attack GetUnarmedAttack(Attackable target)
     {
-        return new Attack(this, AttackType.Melee, DamageType.Physical, 1);
+        return new Attack(this, AttackType.Melee, DamageType.Physical, 1, 100, 0, null);
     }
 }

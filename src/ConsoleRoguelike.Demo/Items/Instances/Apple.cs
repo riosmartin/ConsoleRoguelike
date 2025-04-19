@@ -9,7 +9,9 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 public class Apple : BaseUsableOnSelfItem
 {
     public const int BaseFoodValue = 100;
-    public Apple(ItemCondition condition, ItemQuality quality) : base(Guid.NewGuid(), ItemCategory.ConsumableFood, condition, quality, 0.15f, 20, 25, 0, 0)
+    public Apple(Guid id, 
+                 ItemCondition condition, 
+                 ItemQuality quality) : base(id, ItemCategory.ConsumableFood, condition, quality, 0.15f, 20, 25, 0, 0)
     {
 
     }

@@ -19,15 +19,17 @@ public abstract class BaseManaPotion : BasePotion
     public List<CharacterResource> ManaTypes { get; }
     public const int BaseRestoration = 15;
 
-    public BaseManaPotion(ItemCondition condition,
+    public BaseManaPotion(Guid id, 
+                          ItemCondition condition,
                           ItemQuality quality,
-                          CharacterResource manaType) : this(condition, quality, new List<CharacterResource> { manaType })
+                          CharacterResource manaType) : this(id, condition, quality, new List<CharacterResource> { manaType })
     {
     }
 
-    public BaseManaPotion(ItemCondition condition, 
+    public BaseManaPotion(Guid id,
+                          ItemCondition condition, 
                           ItemQuality quality,
-                          List<CharacterResource> manaTypes) : base(condition, quality, 35)
+                          List<CharacterResource> manaTypes) : base(id, condition, quality, 35)
     {
         if (manaTypes.Any(x => !_validManaTypes.Contains(x)))
             throw new Exception("Can't create a BaseManaPotion with a non-mana Resource ManaType");

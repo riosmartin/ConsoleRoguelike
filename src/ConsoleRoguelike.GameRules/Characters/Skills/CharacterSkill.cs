@@ -2,24 +2,31 @@
 
 public enum CharacterSkill
 {
+    //Magic
     RedMagic,
     BlueMagic,
     GreenMagic,
     BlackMagic,
-    Crafting,
-    Sneaking,
-    Perception,
-    Legerdemain,
+    //Combat
     BluntWeapons,
-    BladedWeapons,
-    PiercingWeapons,
-    DualWeapons,
-    BowsAndCrossbows,
+    Swords,
+    Axes,
+    Daggers,
+    Bows,
+    Crossbows,
     UnarmedCombat,
+    DualWeapons,
+    Throwing,
+    //Defense
     LightArmor,
     HeavyArmor,
-    Throwing,
     Shields,
+    Evasion,
+    //Nasty Deeds
+    Sneaking,
+    Legerdemain,
+    //General
     Persuasion,
-    Evasion
+    Perception,
+    Crafting,
 }

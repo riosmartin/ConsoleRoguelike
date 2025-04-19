@@ -11,7 +11,9 @@ public class MulticolorPotion : BaseManaPotion
         CharacterResource.RedMana,
         CharacterResource.GreenMana
     };
-    public MulticolorPotion(ItemCondition condition, ItemQuality quality) : base(condition, quality, _manaTypes)
+    public MulticolorPotion(Guid id, 
+                            ItemCondition condition, 
+                            ItemQuality quality) : base(id, condition, quality, _manaTypes)
     {
 
     }

@@ -44,7 +44,7 @@ public class RottingFeastAbility : ItemTargetAbility, CharacterAbility
     {
         Humanoid humanoid = (Humanoid)caster;
         humanoid.RemoveItem(targetItem);
-        humanoid.AddItem(new RottenMatter());
+        humanoid.AddItem(new RottenMatter(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(100)));
         int healing = GetTotalHealing(caster, targetItem);
         caster.AlterResourceCurrentValue(CharacterResource.Hp, healing, eventBag);
         eventBag.AddEvent(new RottingFeastAbilityEvent(caster, targetItem, healing));

@@ -9,7 +9,9 @@ public class LeatherArmor : BaseArmor
 {
     private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.Chest };
 
-    public LeatherArmor(ItemCondition condition, ItemQuality quality) : base(Guid.NewGuid(), ItemCategory.ArmorLight, condition, quality, 4, 75, _bodyParts, 10)
+    public LeatherArmor(Guid id, 
+                        ItemCondition condition, 
+                        ItemQuality quality) : base(id, ItemCategory.ArmorLight, condition, quality, 4, 75, _bodyParts, 10)
     {
 
     }

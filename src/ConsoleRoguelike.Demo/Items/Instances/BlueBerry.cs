@@ -5,7 +5,9 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 
 public class BlueBerry : BaseBerry
 {
-    public BlueBerry(ItemCondition condition, ItemQuality quality) : base(condition, quality, CharacterResource.BlueMana)
+    public BlueBerry(Guid id, 
+                     ItemCondition condition, 
+                     ItemQuality quality) : base(id, condition, quality, CharacterResource.BlueMana)
     {
 
     }

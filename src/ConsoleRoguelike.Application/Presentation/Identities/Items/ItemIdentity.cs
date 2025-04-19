@@ -9,7 +9,7 @@ public class ItemIdentity
     public string Name { get; set; }
     public string Description { get; set; }
     [JsonConverter(typeof(DescriptorJsonConverter))]
-    public Descriptor<Item> UseOnSelfDescriptor { get; set; }
+    public Descriptor<object> UseOnSelfDescriptor { get; set; }
     [JsonConverter(typeof(DescriptorJsonConverter))]
     public Descriptor<Item> UseOnTileDescriptor { get; set; }
 }

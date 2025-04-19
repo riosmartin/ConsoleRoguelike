@@ -5,7 +5,9 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 
 public class BlackPotion : BaseManaPotion
 {
-    public BlackPotion(ItemCondition condition, ItemQuality quality) : base(condition, quality, CharacterResource.BlackMana)
+    public BlackPotion(Guid id, 
+                       ItemCondition condition, 
+                       ItemQuality quality) : base(id, condition, quality, CharacterResource.BlackMana)
     {
 
     }

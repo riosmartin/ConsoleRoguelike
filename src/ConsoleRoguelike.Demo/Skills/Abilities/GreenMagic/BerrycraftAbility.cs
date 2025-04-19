@@ -42,10 +42,10 @@ public class BerrycraftAbility : SelfTargetAbility, CharacterAbility
 
         BaseBerry berry = berryIndex switch
         {
-            0 => new BlackBerry(new ItemCondition(100), new ItemQuality(quality)),
-            1 => new BlueBerry(new ItemCondition(100), new ItemQuality(quality)),
-            2 => new RedBerry(new ItemCondition(100), new ItemQuality(quality)),
-            3 => new GreenBerry(new ItemCondition(100), new ItemQuality(quality)),
+            0 => new BlackBerry(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(quality)),
+            1 => new BlueBerry(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(quality)),
+            2 => new RedBerry(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(quality)),
+            3 => new GreenBerry(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(quality)),
             _ => throw new Exception("Berry index out of bounds"),
         };
         return berry;
