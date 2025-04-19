@@ -1,6 +1,4 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
-using ConsoleRoguelike.GameRules.Characters.Equipments;
-using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances;

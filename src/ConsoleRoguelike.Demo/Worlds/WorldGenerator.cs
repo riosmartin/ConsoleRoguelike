@@ -79,6 +79,11 @@ public class WorldGenerator
             hero.AddItem(_itemGenerator.GenerateApple());
         }
 
+        for (int i = 0; i < 4; i++)
+        {
+            hero.AddItem(_itemGenerator.GeneratePurpleBerry());
+        }
+
         for (int i = 0; i < 5; i++)
         {
             hero.AddItem(_itemGenerator.GenerateRedPotion());

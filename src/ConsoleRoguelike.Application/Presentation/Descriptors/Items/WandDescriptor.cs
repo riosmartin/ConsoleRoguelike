@@ -1,18 +1,17 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
-public class WandDescriptor : Descriptor<Item>
+public class WandDescriptor : Descriptor
 {
     public WandDescriptor(string template) : base(template, typeof(BaseMagicWand))
     {
 
     }
 
-    protected override string BuildDescription(Character character, Item element)
+    protected override string BuildDescription(Character character, object element)
     {
         BaseMagicWand wand = (BaseMagicWand)element;
         AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(wand.Ability);

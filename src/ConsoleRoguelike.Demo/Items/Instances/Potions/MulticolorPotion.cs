@@ -1,7 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.Demo.Items.Instances;
+namespace ConsoleRoguelike.Demo.Items.Instances.Potions;
 
 public class MulticolorPotion : BaseManaPotion
 {
@@ -11,8 +11,8 @@ public class MulticolorPotion : BaseManaPotion
         CharacterResource.RedMana,
         CharacterResource.GreenMana
     };
-    public MulticolorPotion(Guid id, 
-                            ItemCondition condition, 
+    public MulticolorPotion(Guid id,
+                            ItemCondition condition,
                             ItemQuality quality) : base(id, condition, quality, _manaTypes)
     {
 

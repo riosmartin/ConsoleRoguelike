@@ -1,17 +1,16 @@
 ﻿using ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Abilities;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
 
-public class BerrycraftAbilityCastDescriptor : Descriptor<Ability>
+public class BerrycraftAbilityCastDescriptor : Descriptor
 {
     public BerrycraftAbilityCastDescriptor(string template) : base(template, typeof(BerrycraftAbility))
     {
 
     }
 
-    protected override string BuildDescription(Character character, Ability element)
+    protected override string BuildDescription(Character character, object element)
     {
         return _template;
     }

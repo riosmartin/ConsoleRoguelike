@@ -1,10 +1,9 @@
 ﻿using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
-public class BerryDescriptor : Descriptor<Item>
+public class BerryDescriptor : Descriptor
 {
     private static readonly string FoodRestorationToken = "{FoodRestoration}";
     private static readonly string ManaRestorationToken = "{ManaRestoration}";
@@ -13,7 +12,7 @@ public class BerryDescriptor : Descriptor<Item>
 
     }
 
-    protected override string BuildDescription(Character character, Item element)
+    protected override string BuildDescription(Character character, object element)
     {
         BaseBerry berry = (BaseBerry)element;
         return _template.Replace(ManaRestorationToken, $"{berry.GetManaRestoration()}", StringComparison.CurrentCultureIgnoreCase)

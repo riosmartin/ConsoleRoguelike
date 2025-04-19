@@ -1,4 +1,7 @@
 ﻿using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Potions;
+using ConsoleRoguelike.Demo.Items.Instances.Wands;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.GameRules.Items;
 
@@ -16,6 +19,11 @@ public class ItemGenerator
     public Apple GenerateApple()
     {
         return new Apple(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+    }
+
+    public PurpleBerry GeneratePurpleBerry()
+    {
+        return new PurpleBerry(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
     public RedPotion GenerateRedPotion()

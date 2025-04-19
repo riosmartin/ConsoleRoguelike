@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
-using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Bows;
 

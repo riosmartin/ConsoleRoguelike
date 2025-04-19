@@ -6,7 +6,7 @@ using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
-public class ManaPotionDescriptor : Descriptor<Item>
+public class ManaPotionDescriptor : Descriptor
 {
     private static readonly string RestorationValueToken = "{manaRestoration}";
     private static readonly string ManaSymbolsToken = "{manaSymbols}";
@@ -15,7 +15,7 @@ public class ManaPotionDescriptor : Descriptor<Item>
 
     }
 
-    protected override string BuildDescription(Character character, Item element)
+    protected override string BuildDescription(Character character, object element)
     {
         BaseManaPotion manaPotion = (BaseManaPotion)element;
 
@@ -26,7 +26,7 @@ public class ManaPotionDescriptor : Descriptor<Item>
             manaSymbols += StringParsing.SetColor(manaIdentity.Color, $"{manaIdentity.Symbol}");
         }
 
-        return _template.Replace(RestorationValueToken, $"{element.GetAdjustedValue(BaseManaPotion.BaseRestoration)}")
+        return _template.Replace(RestorationValueToken, $"{manaPotion.GetAdjustedValue(BaseManaPotion.BaseRestoration)}")
                         .Replace(ManaSymbolsToken, manaSymbols);
     }
 }

@@ -1,10 +1,9 @@
 ﻿using ConsoleRoguelike.Demo.Skills.Abilities.BlueMagic;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Abilities;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
 
-public class MysticAugmentAbilityCastDescriptor : Descriptor<Ability>
+public class MysticAugmentAbilityCastDescriptor : Descriptor
 {
     private static readonly string QualityImprovementToken = "{qualityImprovement}";
     public MysticAugmentAbilityCastDescriptor(string template) : base(template, typeof(MysticAugmentAbility))
@@ -12,7 +11,7 @@ public class MysticAugmentAbilityCastDescriptor : Descriptor<Ability>
 
     }
 
-    protected override string BuildDescription(Character character, Ability element)
+    protected override string BuildDescription(Character character, object element)
     {
         MysticAugmentAbility mysticAugmentAbility = (MysticAugmentAbility)element;
         return _template.Replace(QualityImprovementToken, $"{mysticAugmentAbility.GetAdjustedQualityImprovement(character)}", StringComparison.CurrentCultureIgnoreCase);

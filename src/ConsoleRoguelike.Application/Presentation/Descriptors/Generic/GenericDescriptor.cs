@@ -1,9 +1,8 @@
-﻿using ConsoleRoguelike.Demo.Skills.Abilities.BlueMagic;
-using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.GameRules.Characters;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Generic;
 
-public class GenericDescriptor : Descriptor<object>
+public class GenericDescriptor : Descriptor
 {
     public GenericDescriptor(string template) : base(template, typeof(object))
     {

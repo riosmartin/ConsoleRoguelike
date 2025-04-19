@@ -2,7 +2,7 @@
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors;
 
-public abstract class Descriptor<T>
+public abstract class Descriptor
 {
     protected readonly string _template;
     private readonly Type _expectedElementType;
@@ -20,12 +20,12 @@ public abstract class Descriptor<T>
         _expectedElementType = expectedElementType ?? throw new ArgumentNullException(nameof(expectedElementType));
     }
 
-    protected abstract string BuildDescription(Character character, T element);
+    protected abstract string BuildDescription(Character character, object element);
 
-    public string GetDescription(Character character, T element)
+    public string GetDescription(Character character, object element)
     {
         if (!element.GetType().IsAssignableTo(_expectedElementType))
-            throw new InvalidDescriptorElementException<T>(_expectedElementType);
+            throw new InvalidDescriptorElementException(this, _expectedElementType);
         
         return ReplaceCommonTokens(BuildDescription(character, element));
     }

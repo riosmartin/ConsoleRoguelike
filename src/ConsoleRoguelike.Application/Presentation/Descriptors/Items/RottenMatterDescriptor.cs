@@ -1,10 +1,9 @@
 ﻿using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
-public class RottenMatterDescriptor : Descriptor<Item>
+public class RottenMatterDescriptor : Descriptor
 {
     private readonly string FoodValueToken = "{foodRestoration}";
     public RottenMatterDescriptor(string template) : base(template, typeof(RottenMatter))
@@ -12,7 +11,7 @@ public class RottenMatterDescriptor : Descriptor<Item>
 
     }
 
-    protected override string BuildDescription(Character character, Item element)
+    protected override string BuildDescription(Character character, object element)
     {
         RottenMatter rottenMatter = (RottenMatter)element;   
         return _template.Replace(FoodValueToken, $"{rottenMatter.GetFoodValue()}", StringComparison.CurrentCultureIgnoreCase);

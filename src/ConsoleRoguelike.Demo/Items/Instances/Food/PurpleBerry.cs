@@ -1,0 +1,32 @@
+﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Worlds;
+
+namespace ConsoleRoguelike.Demo.Items.Instances.Food;
+
+public class PurpleBerry : BaseUsableOnSelfItem
+{
+    public PurpleBerry(Guid id,
+                       ItemCondition condition,
+                       ItemQuality quality) : base(id, ItemCategory.ConsumableFood, condition, quality, 0.05f, 5, 25, 0, 0)
+    {
+
+    }
+
+    public override void AfterUsed(Humanoid user, World world, EventBag eventBag)
+    {
+        user.RemoveItem(this);
+    }
+
+    public override void Use(Humanoid user, World world, EventBag eventBag)
+    {
+        return; //Cure Poison
+    }
+
+    public override ActionResult ValidateUse(Humanoid user, World world)
+    {
+        return new SuccessfulActionResult();
+    }
+}
