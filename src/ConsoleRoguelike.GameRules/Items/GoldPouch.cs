@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Items.Enchantments;
 
 namespace ConsoleRoguelike.GameRules.Items;
 
@@ -11,6 +12,10 @@ public class GoldPouch : Item
     public float Weight => 0;
     public int Value => BaseValue;
     public ItemCategory Category => ItemCategory.ValuableGold;
+
+    public ItemRarity Rarity => throw new NotImplementedException();
+
+    public ItemEnchantment Enchantment => throw new NotImplementedException();
 
     public GoldPouch(Guid id, int amount)
     {
@@ -44,6 +49,16 @@ public class GoldPouch : Item
     }
 
     public int GetThrowSpCost()
+    {
+        throw new NotImplementedException();
+    }
+
+    public void SetEnchantment(ItemEnchantment enchantment)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void SetRarity(ItemRarity rarity)
     {
         throw new NotImplementedException();
     }

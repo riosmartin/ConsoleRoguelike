@@ -12,6 +12,7 @@
     <None Remove="Files\Identities\CharacterResources.json" />
     <None Remove="Files\Identities\ItemCategories.json" />
     <None Remove="Files\Identities\Items.json" />
+    <None Remove="Files\Identities\Stats.json" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,6 +26,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Files\Identities\Attributes.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Files\Identities\Stats.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Files\TestMap.txt">

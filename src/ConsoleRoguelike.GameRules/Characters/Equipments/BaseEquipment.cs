@@ -7,7 +7,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Equipments;
 
 public abstract class BaseEquipment : BaseItem, Equipment
 {
-
     public IList<CharacterMutator> Mutators { get; private set; }
     public BodyPart[] BodyParts { get; }
 

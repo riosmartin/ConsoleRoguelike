@@ -48,8 +48,9 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
 
     public int GetMeleeSpCost(Humanoid attacker)
     {
-        int totalAS = (int) (attacker.GetStat(CharacterStat.MeleeAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor);
-        return (_baseSpCost / (totalAS / 100));
+        float totalAS = (int) (attacker.GetStat(CharacterStat.MeleeAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor);
+        float asRatio = (totalAS / 100f);
+        return (int)(_baseSpCost / (asRatio == 0 ? 1 : asRatio));
     }
 
     public int GetMeleeDamage(Humanoid attacker)

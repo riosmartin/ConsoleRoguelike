@@ -23,7 +23,7 @@ public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
     {
         int currentRow = 0;
         List<ControlBase> actionLabels = new List<ControlBase>();
-        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[Q] Drop", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[G] Drop", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         
         if (element is UsableOnSelfItem )
             actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Use on self", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));

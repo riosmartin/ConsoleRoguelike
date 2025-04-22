@@ -312,6 +312,9 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
 
     private void InvertRowColors(int index)
     {
+        if (index < 0 || index >= _visibleRowCount)
+            return;
+
         for (int i = 0; i < _contents.Width; i++)
         {
             _contents.SetBackground(i, index, _contents.GetBackground(i, index).InvertColor());
