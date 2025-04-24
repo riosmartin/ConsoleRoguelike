@@ -66,8 +66,8 @@ public class ItemGenerator
         return new LeatherArmor(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 
-    public PlateArmor GeneratePlateArmor()
+    public PlateCuirass GeneratePlateArmor()
     {
-        return new PlateArmor(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new PlateCuirass(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
     }
 }

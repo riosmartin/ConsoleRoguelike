@@ -251,8 +251,8 @@
     "Name": "Leather Armor",
     "Description": "An armor made of leather"
   },
-  "PlateArmor": {
-    "Name": "Plate Armor",
+  "PlateCuirass": {
+    "Name": "Plate Cuirass",
     "Description": "An armor made of plates (duh)"
   },
   "SparkWand": {

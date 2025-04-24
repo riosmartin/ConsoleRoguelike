@@ -5,6 +5,9 @@ namespace ConsoleRoguelike.GameRules.Combat;
 
 public interface Attackable
 {
-    //TODO : Add Resistances
+    public int PhysicalResistance { get; }
+    public int MagicalResistance { get; }
+    public int PhantasmalResistance { get; }
     public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag);
+    public bool CanBeAttacked();
 }

@@ -4,6 +4,6 @@ public enum DamageType
 {
     Physical,
     Magical,
-    Necrotic,
+    Phantasmal,
     True
 }

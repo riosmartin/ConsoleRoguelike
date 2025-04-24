@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -25,6 +26,14 @@ public class MeleeAttackAction : CharacterAction
             int eventIndex = eventBag.Events.Count;
             AttackResult attackResult = inhabitant.ReceiveAttack(attack, world, eventBag);
             eventBag.InsertEvent(new MeleeAttackEvent(performer, inhabitant, attackResult), eventIndex);
+            
+            if (attackResult.Type == AttackResultType.Hit)
+            {
+                foreach (OnHitEffect onHitEffect in attack.OnHitEffects)
+                {
+                    onHitEffect.Apply(attack.Attacker, inhabitant, world, eventBag);
+                }
+            }
         }
     }
 

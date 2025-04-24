@@ -1,8 +1,10 @@
-﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
 
@@ -16,11 +18,23 @@ public class MeleeItemDetailsWriter : ElementDetailsWriter<Item>
             return;
 
         ListDetailsWriterUtils.CreateDefaultLabel("[Melee]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
-        row++;
         ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, meleeWeapon.GetMeleeSpCost(context.Hero) } });
         ListDetailsWriterUtils.CreateDefaultColoredLabel(costMessage, new Point(1, row++), HorizontalAlignment.Center, controls);
-        row++;
         ListDetailsWriterUtils.CreateDefaultLabel($"Damage: {meleeWeapon.GetMeleeDamage(context.Hero)}", new Point(1, row++), Color.AnsiWhite, controls);
+        row++;
+
+        if (meleeWeapon.OnHitEffects.Any())
+        {
+            ListDetailsWriterUtils.CreateDefaultLabel($"<On Hit>", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+
+            foreach(OnHitEffect onHitEffect in meleeWeapon.OnHitEffects)
+            {
+                OnHitEffectIdentity onHitEffectIdentity = GameIdentities.Instance.OnHitEffectIdentityProvider.Get(onHitEffect);
+                ListDetailsWriterUtils.CreateDefaultLabel($"{onHitEffectIdentity.EffectDescriptor.GetDescription(context.Hero, onHitEffect)}", new Point(1, row++), Color.AnsiWhite, controls);
+                row++;
+            }
+
+        }
         row++;
     }
 }

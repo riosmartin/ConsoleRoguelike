@@ -17,6 +17,9 @@ public class ShopTradeStand : Trader, TileInhabitant
     public bool AllowsItemBeneath => false;
     public float Bartering => _owner.Bartering;
     public int Gold => _owner.Gold;
+    public int PhysicalResistance => 0;
+    public int MagicalResistance => 0;
+    public int PhantasmalResistance => int.MaxValue;
 
     public ShopTradeStand(ItemContainer wares, ResourceI hp, Trader owner)
     {
@@ -63,5 +66,10 @@ public class ShopTradeStand : Trader, TileInhabitant
 
         }
         return new AttackResult(attack.Damage);
+    }
+
+    public bool CanBeAttacked()
+    {
+        return _hp.CurrentValue > 0;
     }
 }

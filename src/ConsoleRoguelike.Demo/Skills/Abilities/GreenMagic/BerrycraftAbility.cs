@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.Demo.Items;
-using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Skills.Abilities.Events;
 using ConsoleRoguelike.GameRules.Characters;

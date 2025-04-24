@@ -3,7 +3,6 @@ using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
-using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -178,7 +177,7 @@ public abstract class BaseCharacter : Character
         return _stats[stat];
     }
 
-    public void AlterAttribute(CharacterStat stat, int delta, EventBag eventBag)
+    public void AlterStat(CharacterStat stat, int delta, EventBag eventBag)
     {
         _stats[stat] += delta;
         eventBag.AddEvent(new CharacterStatChangedEvent(this, stat, delta));
@@ -191,26 +190,38 @@ public abstract class BaseCharacter : Character
         return new HealingResult(totalHealing);
     }
 
+    private int ApplyProtectionReductionToDamage(int damage, DamageType damageType)
+    {
+        return damageType switch
+        {
+            DamageType.True => damage,
+            DamageType.Physical => (int)(damage / (1f + (_stats[CharacterStat.PhysicalResistance] / 100f))),
+            DamageType.Magical => (int)(damage / (1f + (_stats[CharacterStat.MagicalResistance] / 100f))),
+            DamageType.Phantasmal => (int)(damage / (1f + (_stats[CharacterStat.PhantasmalResistance] / 100f))),
+            _ => throw new Exception("Invalid Damage type detected"),
+        };
+    }
+
     public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag)
     {
-        //Apply Protection, Resistance & Warding reduction
-        
-        _resources[CharacterResource.Hp].AlterCurrentValue(-attack.Damage);
-        
-        foreach (OnHitEffect onHitEffect in attack.OnHitEffects)
-        {
-            onHitEffect.Apply(attack.Attacker, this);
-        }
+        if (_resources[CharacterResource.Hp].CurrentValue == 0)
+            return AttackResult.Ignored;
+
+        int damageAfterProtection = ApplyProtectionReductionToDamage(attack.Damage, attack.DamageType);
+        AlterResourceCurrentValue(CharacterResource.Hp, -damageAfterProtection, eventBag);
+
+        AttackResult attackResult = new AttackResult(damageAfterProtection);
 
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
             OnDied(world, eventBag);
 
-        return new AttackResult(attack.Damage);
+        return attackResult;
     }
 
     private void OnDied(World world, EventBag eventBag)
     {
         world.RemoveCharacter(this);
+        //TODO : Drop items
         eventBag.AddEvent(new CharacterDiedEvent(this));
     }
 
@@ -264,9 +275,18 @@ public abstract class BaseCharacter : Character
         TurnState = TurnState.WaitingForTurn;
     }
 
+    public int PhysicalResistance => _stats[CharacterStat.PhysicalResistance];
+    public int MagicalResistance => _stats[CharacterStat.MagicalResistance];
+    public int PhantasmalResistance => _stats[CharacterStat.PhantasmalResistance];
+
     public abstract CharacterAction GetAction(World world);
     public abstract int GetMeleeAttacksCost();
     public abstract List<Attack> GetMeleeAttacks(Attackable attackable);
     public abstract int GetRangedAttacksCost();
     public abstract List<Attack> GetRangedAttacks(Attackable attackable);
+
+    public bool CanBeAttacked()
+    {
+        return _resources[CharacterResource.Hp].CurrentValue > 0;
+    }
 }

@@ -1,0 +1,15 @@
+{
+  "Physical": {
+    "Name": "Physical"
+  },
+  "Magical": {
+    "Name": "Magical"
+  },
+  "Phantasmal": {
+    "Name": "Phantasmal"
+  },
+  "True": {
+    "Name": "True"
+  }
+}
+

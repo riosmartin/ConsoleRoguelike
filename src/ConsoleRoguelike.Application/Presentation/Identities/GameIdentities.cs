@@ -1,7 +1,9 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities;
@@ -15,6 +17,10 @@ public class GameIdentities
     public AbilityIdentityProvider AbilityIdentityProvider { get; private set; }
     public CharacterResourceIdentityProvider CharacterResourceIdentityProvider { get; private set; }
     public CharacterAttributeIdentityProvider CharacterAttributeIdentityProvider { get; private set; }
+    public StatIdentityProvider StatIdentityProvider { get; private set; }
+    public DamageTypeIdentityProvider DamageTypeIdentityProvider { get; private set; }
+    public OnHitEffectIdentityProvider OnHitEffectIdentityProvider { get; private set; }
+
     private GameIdentities()
     {
         
@@ -24,8 +30,11 @@ public class GameIdentities
                            AbilityIdentityProvider abilityIdentityProvider,
                            CharacterResourceIdentityProvider characterResourceIdentityProvider,
                            CharacterAttributeIdentityProvider characterAttributeIdentityProvider,
+                           StatIdentityProvider statIdentityProvider,
                            ItemCategoryIdentityProvider itemCategoryIdentityProvider,
-                           ItemIdentityProvider itemIdentityProvider)
+                           ItemIdentityProvider itemIdentityProvider,
+                           DamageTypeIdentityProvider damageTypeIdentityProvider,
+                           OnHitEffectIdentityProvider onHitEffectIdentityProvider)
     {
         SkillIdentityProvider = skillIdentityProvider;
         AbilityIdentityProvider = abilityIdentityProvider;
@@ -33,5 +42,8 @@ public class GameIdentities
         CharacterAttributeIdentityProvider = characterAttributeIdentityProvider;
         ItemCategoryIdentityProvider = itemCategoryIdentityProvider;
         ItemIdentityProvider = itemIdentityProvider;
+        StatIdentityProvider = statIdentityProvider;
+        DamageTypeIdentityProvider = damageTypeIdentityProvider;
+        OnHitEffectIdentityProvider = onHitEffectIdentityProvider;
     }
 }

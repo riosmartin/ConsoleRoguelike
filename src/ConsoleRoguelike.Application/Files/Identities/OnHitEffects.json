@@ -1,0 +1,16 @@
+{
+  "DealDamageOnHitEffect": {
+    "EffectDescriptor": {
+      "Type": "DealDamageOnHitEffectDescriptor",
+      "Template": "Deal {damage} {damageType} damage"
+    },
+    "OnEnemyDescriptor": {
+      "Type": "DealDamageOnHitEffectDescriptor",
+      "Template": "You dealt an extra {damage} {damageType} damage"
+    },
+    "OnSelfDescriptor": {
+      "Type": "DealDamageOnHitEffectDescriptor",
+      "Template": "You have been dealt {damage} {damageType} extra damage"
+    }
+  }
+}

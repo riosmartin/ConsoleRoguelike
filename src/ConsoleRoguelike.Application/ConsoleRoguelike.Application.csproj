@@ -10,12 +10,17 @@
   <ItemGroup>
     <None Remove="Files\Identities\Attributes.json" />
     <None Remove="Files\Identities\CharacterResources.json" />
+    <None Remove="Files\Identities\DamageTypes.json" />
     <None Remove="Files\Identities\ItemCategories.json" />
     <None Remove="Files\Identities\Items.json" />
+    <None Remove="Files\Identities\OnHitEffects.json" />
     <None Remove="Files\Identities\Stats.json" />
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Files\Identities\DamageTypes.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
     <EmbeddedResource Include="Files\Identities\Items.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -26,6 +31,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Files\Identities\Attributes.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Files\Identities\OnHitEffects.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Files\Identities\Stats.json">

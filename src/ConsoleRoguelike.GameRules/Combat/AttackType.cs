@@ -4,5 +4,6 @@ public enum AttackType
 {
     Melee,
     Ranged,
-    Magic
+    Magic,
+    OnHit
 }

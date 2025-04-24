@@ -1,12 +1,15 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 using Newtonsoft.Json;
 using SadConsole.Configuration;
@@ -36,8 +39,11 @@ IScreenObject CreateStartingScreen(GameHost host)
                               CreateAbilityIdentityProvider(),
                               CreateCharacterResourceIdentityProvider(),
                               CreateCharacterAttributeIdentityProvider(),
+                              CreateCharacterStatIdentityProvider(),
                               CreateItemCategoryIdentityProvider(),
-                              CreateItemIdentityProvider());
+                              CreateItemIdentityProvider(),
+                              CreateDamageTypeIdentityProvider(),
+                              CreateOnHitEffectIdentityProvider());
 
     return new RootScreen(worldGenerator.Generate());
 }
@@ -105,6 +111,19 @@ CharacterAttributeIdentityProvider CreateCharacterAttributeIdentityProvider()
     return new CharacterAttributeIdentityProvider(identities);
 }
 
+StatIdentityProvider CreateCharacterStatIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Stats.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<CharacterStat, StatIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterStat, StatIdentity>>(identitiesString);
+    return new StatIdentityProvider(identities);
+}
+
 ItemCategoryIdentityProvider CreateItemCategoryIdentityProvider()
 {
     var resourceName = $"ConsoleRoguelike.Application.Files.Identities.ItemCategories.json";
@@ -140,4 +159,41 @@ ItemIdentityProvider CreateItemIdentityProvider()
     }
 
     return new ItemIdentityProvider(identities);
+}
+
+DamageTypeIdentityProvider CreateDamageTypeIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.DamageTypes.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<DamageType, DamageTypeIdentity> identities = JsonConvert.DeserializeObject<Dictionary<DamageType, DamageTypeIdentity>>(identitiesString);
+    return new DamageTypeIdentityProvider(identities);
+}
+
+OnHitEffectIdentityProvider CreateOnHitEffectIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.OnHitEffects.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<string, OnHitEffectIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, OnHitEffectIdentity>>(identitiesString);
+    Dictionary<Type, OnHitEffectIdentity> identities = new Dictionary<Type, OnHitEffectIdentity>();
+
+    foreach (KeyValuePair<string, OnHitEffectIdentity> pair in identitiesData)
+    {
+        Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+        Type onHitEffectType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key);
+        if (onHitEffectType is null)
+            throw new Exception($"OnHitEffect Type {pair.Key} couldn't be found in Demo assembly");
+        identities.Add(onHitEffectType, pair.Value);
+    }
+
+    return new OnHitEffectIdentityProvider(identities);
 }

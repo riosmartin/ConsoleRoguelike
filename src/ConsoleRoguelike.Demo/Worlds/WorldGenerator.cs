@@ -1,17 +1,19 @@
 ﻿using ConsoleRoguelike.Demo.Characters;
-using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.Demo.Combat.OnHitEffects;
+using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using RandomNameGeneratorLibrary;
-using ConsoleRoguelike.GameRules.Characters.Skills;
-using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.Demo.Items;
-using ConsoleRoguelike.GameRules.Characters.Abilities;
-using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 
 namespace ConsoleRoguelike.Demo.Worlds;
 
@@ -72,6 +74,7 @@ public class WorldGenerator
         sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.GreenMana, 9));
         sword1.AddMutator(new BonusSkillMutator(CharacterSkill.BluntWeapons, 2));
         sword1.AddMutator(new BonusSkillMutator(CharacterSkill.HeavyArmor, 12));
+        sword1.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.Magical, 5), new EventBag());
 
         hero.AddItem(sword1);
         for (int i = 0; i < 50; i++)

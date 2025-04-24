@@ -35,7 +35,7 @@ public interface Character : Entity,
     public void AlterBaseSkill(CharacterSkill skill, float delta, EventBag eventBag);
     public int GetSkill(CharacterSkill skill);
     public int GetStat(CharacterStat stat);
-    public void AlterAttribute(CharacterStat stat, int delta, EventBag eventBag);
+    public void AlterStat(CharacterStat stat, int delta, EventBag eventBag);
     public int GetMeleeAttacksCost();
     public List<Attack> GetMeleeAttacks(Attackable target);
     public int GetRangedAttacksCost();

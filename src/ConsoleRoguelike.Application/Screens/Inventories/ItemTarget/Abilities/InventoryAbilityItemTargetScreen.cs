@@ -38,7 +38,6 @@ public class InventoryAbilityItemTargetScreen : MarginContainer, TopLevelScreen
             new CommonItemPropertiesWriter(),
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
-            new ArmorItemDetailsWriter(),
             new UsableItemDetailsWriter(),
             new InventoryAbilityTargetItemWriter()
         };

@@ -1,6 +1,102 @@
 {
-  "StatName": {
-    "Name": "Red Magic",
-    "Description": "Bend the elements to your will. Very flexible school of magic, allowing you to excel in every scenario",
+  "RedSpellpower": {
+    "Name": "Red Spellpower",
+    "Description": ""
+  },
+  "BlueSpellpower": {
+    "Name": "Blue Spellpower",
+    "Description": ""
+  },
+  "BlackSpellpower": {
+    "Name": "Black Spellpower",
+    "Description": ""
+  },
+  "GreenSpellpower": {
+    "Name": "Green Spellpower",
+    "Description": ""
+  },
+  "Dodge": {
+    "Name": "Dodge chance",
+    "Description": ""
+  },
+  "PhysicalResistance": {
+    "Name": "Physical resistance",
+    "Description": ""
+  },
+  "MagicalResistance": {
+    "Name": "Magical resistance",
+    "Description": ""
+  },
+  "PhantasmalResistance": {
+    "Name": "Phantasmal resistance",
+    "Description": ""
+  },
+  "MeleeHit": {
+    "Name": "Melee hit chance",
+    "Description": ""
+  },
+  "MeleeCrit": {
+    "Name": "Melee crit chance",
+    "Description": ""
+  },
+  "MeleeAS": {
+    "Name": "Melee attack speed",
+    "Description": ""
+  },
+  "RangedHit": {
+    "Name": "Ranged hit chance",
+    "Description": ""
+  },
+  "RangedAS": {
+    "Name": "Ranged attack speed",
+    "Description": ""
+  },
+  "RangedCrit": {
+    "Name": "Ranged crit chance",
+    "Description": ""
+  },
+  "ThrowingPower": {
+    "Name": "Throwing power",
+    "Description": ""
+  },
+  "ThrowingPrecision": {
+    "Name": "Throwing precision",
+    "Description": ""
+  },
+  "StealthDetection": {
+    "Name": "Stealth Detection",
+    "Description": ""
+  },
+  "TrapDetection": {
+    "Name": "Trap Detection",
+    "Description": ""
+  },
+  "Stealth": {
+    "Name": "Stealth",
+    "Description": ""
+  },
+  "Lockpicking": {
+    "Name": "Lockpicking",
+    "Description": ""
+  },
+  "Bartering": {
+    "Name": "Bartering",
+    "Description": ""
+  },
+  "PickPocketing": {
+    "Name": "Pickpocketing",
+    "Description": ""
+  },
+  "ShieldBlock": {
+    "Name": "Shield Block",
+    "Description": ""
+  },
+  "DualWeapons": {
+    "Name": "Dual weapons",
+    "Description": ""
+  },
+  "TrapDisarming": {
+    "Name": "Trap Disarming",
+    "Description": ""
   }
 }

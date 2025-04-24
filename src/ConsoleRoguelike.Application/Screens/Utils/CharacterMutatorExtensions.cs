@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 
 namespace ConsoleRoguelike.Application.Screens.Utils;
@@ -28,11 +29,16 @@ public static class CharacterMutatorExtensions
             return $"{(currentResourceValueMutator.Value > 0 ? "+" : "")}{currentResourceValueMutator.Value} {resourceIdentity.Name}";
         }
             
-
         if (mutator is MaxResourceValueMutator maxResourceValueMutator)
         {
             CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(maxResourceValueMutator.Resource);
             return $"{(maxResourceValueMutator.Value > 0 ? "+" : "")}{maxResourceValueMutator.Value} {resourceIdentity.Name}";
+        }
+
+        if (mutator is StatMutator statMutator)
+        {
+            StatIdentity statIdentity = GameIdentities.Instance.StatIdentityProvider.Get(statMutator.Stat);
+            return $"{(statMutator.Value > 0 ? "+" : "")}{statMutator.Value} {statIdentity.Name}";
         }
 
         throw new Exception($"Mutator {mutator.GetType()} could not be found");
@@ -51,6 +57,9 @@ public static class CharacterMutatorExtensions
 
         if (mutator is MaxResourceValueMutator maxResourceValueMutator)
             return maxResourceValueMutator.Value > 0 ? Color.AnsiGreenBright : Color.AnsiRedBright;
+
+        if (mutator is StatMutator statMutator)
+            return statMutator.Value > 0 ? Color.AnsiGreenBright : Color.AnsiRedBright;
 
         throw new Exception($"Mutator {mutator.GetType()} could not be found");
     }
