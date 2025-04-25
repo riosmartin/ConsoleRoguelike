@@ -1,4 +1,6 @@
-﻿namespace ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.GameRules.Items;
+
+namespace ConsoleRoguelike.Application.Utils;
 
 public static class ColorExtensions
 {
@@ -12,5 +14,18 @@ public static class ColorExtensions
     public static string GetColorString(this Color color)
     {
         return $"{color.R},{color.G},{color.B}";
+    }
+
+    public static Color GetItemRarityColor(ItemRarity itemRarity)
+    {
+        return itemRarity switch
+        {
+            ItemRarity.Common => Color.AnsiWhiteBright,
+            ItemRarity.Uncommon => Color.AnsiGreenBright,
+            ItemRarity.Rare => Color.AnsiBlueBright,
+            ItemRarity.Epic => Color.AnsiMagentaBright,
+            ItemRarity.Unique => Color.Orange,
+            _ => throw new Exception("Unidentified ItemRarity"),
+        };
     }
 }

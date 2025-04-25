@@ -2,19 +2,21 @@
 using SadConsole.UI.Controls;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.GameRules.Maps;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
-public class CharacterInfoScreen : MarginContainer
+public class InhabitantInfoScreen : MarginContainer
 {
     private readonly Dictionary<CharacterResource, ProgressBar> _resourceBars;
     private readonly Dictionary<CharacterResource, Label> _resourceLabels;
     private readonly Label _nameLabel;
-    private Character _currentCharacter;
+    private TileInhabitant _currentInhabitant;
     
-    public CharacterInfoScreen(int width, int height, Character currentCharacter) : base("CHARACTER", new ScreenSurface(width - 2, height - 2))
+    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant) : base("CHARACTER", new ScreenSurface(width - 2, height - 2))
     {
-        _currentCharacter = currentCharacter ?? throw new ArgumentException("currentCharacter cannot be null");
+        _currentInhabitant = currentInhabitant ?? throw new ArgumentException($"{nameof(currentInhabitant)} cannot be null");
         
         _resourceBars = new Dictionary<CharacterResource, ProgressBar>();
         _resourceLabels = new Dictionary<CharacterResource, Label>();
@@ -58,9 +60,9 @@ public class CharacterInfoScreen : MarginContainer
         return (barTitle, bar);
     }
 
-    public void SetCharacter(Character character)
+    public void SetInhabitant(TileInhabitant inhabitant)
     {
-        _currentCharacter = character;
+        _currentInhabitant = inhabitant;
         UpdateView();
     }
 
@@ -89,28 +91,53 @@ public class CharacterInfoScreen : MarginContainer
 
     public void UpdateView()
     {
-        if (_currentCharacter is null)
-        {
-            ClearControls();
-            return;
-        }
+        ClearControls();
 
+        if (_currentInhabitant is null)
+            UpdateViewWithNullInhabitant();
+        else if (_currentInhabitant is Character character)
+            UpdateViewWithCharacter(character);
+        else
+            UpdateViewWithInhabitant(_currentInhabitant);
+    }
+
+    private void UpdateViewWithNullInhabitant()
+    {
+        _nameLabel.Position = new Point(1, 1);
+        _nameLabel.DisplayText = "No target selected";
+    }
+
+    private void UpdateViewWithInhabitant(TileInhabitant inhabitant)
+    {
         int y = 1;
-
         _nameLabel.Position = new Point(1, y);
-        _nameLabel.DisplayText = _currentCharacter.GetType().Name;
+        TileInhabitantIdentity characterIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitant);
+        _nameLabel.DisplayText = characterIdentity.Name;
+    }
+
+    private void UpdateViewWithCharacter(Character character)
+    {
+        int y = 1;
+        _nameLabel.Position = new Point(1, y);
+        TileInhabitantIdentity characterIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(character);
+        string characterName = characterIdentity.Name;
+
+        if (character.Name.Length > 0)
+            characterName = $"{characterName} {character.Name}";
+
+        _nameLabel.DisplayText = characterName;
         y += 2;
 
         foreach (CharacterResource resource in Enum.GetValues(typeof(CharacterResource)))
         {
-            
-            if (_currentCharacter.GetResourceMaxValue(resource) == 0)
+
+            if (character.GetResourceMaxValue(resource) == 0)
             {
                 _resourceBars[resource].IsVisible = false;
                 _resourceLabels[resource].IsVisible = false;
                 continue;
             }
-            UpdateResourceBar(resource, _currentCharacter.GetResourceCurrentValue(resource), _currentCharacter.GetResourceMaxValue(resource), y);
+            UpdateResourceBar(resource, character.GetResourceCurrentValue(resource), character.GetResourceMaxValue(resource), y);
             y += 2;
         }
     }

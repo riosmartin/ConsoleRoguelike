@@ -49,7 +49,7 @@ public class Bandit : BaseHumanoid
     {
         _currentTarget = null;
         _currentPath = null;
-        MapObject<TileInhabitant> hero = world.CurrentMap.Inhabitants.Values.SingleOrDefault(x => x.Object is Hero);
+        MapObject<TileInhabitant> hero = world.CurrentMap.Inhabitants.Values.SingleOrDefault(x => x.Object is PlayerCharacter);
 
         if (hero is not null && hero.Position.Distance(performerPosition) < AggroDistance)
             _currentTarget = hero;

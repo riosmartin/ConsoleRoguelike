@@ -68,12 +68,12 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
         _baseMeleeDamage += delta;
     }
 
-    public void AddOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag)
+    public void AddOnHitEffect(OnHitEffect onHitEffect)
     {
         OnHitEffects.Add(onHitEffect);
     }
 
-    public void RemoveOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag)
+    public void RemoveOnHitEffect(OnHitEffect onHitEffect)
     {
         OnHitEffects.Remove(onHitEffect);
     }

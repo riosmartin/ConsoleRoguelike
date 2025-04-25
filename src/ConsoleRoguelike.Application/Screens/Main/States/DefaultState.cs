@@ -11,11 +11,6 @@ public class DefaultState : MainScreenState
 
     }
 
-    public override void OnStateActivated()
-    {
-        _mainScreen.TargetScreen.SetTarget(_world.CurrentMap.GetInhabitantPosition(_world.Hero));
-    }
-
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
         Command command = null;
@@ -57,6 +52,10 @@ public class DefaultState : MainScreenState
             _rootScreen.OpenSkillsScreen();
             return true;
         }
+        else if (keyboard.IsKeyPressed(Keys.L))
+        {
+            _mainScreen.SetState(new LookAtState(_mainScreen, _world, _rootScreen));
+        }
         else if (keyboard.IsKeyPressed(Keys.Escape))
         {
             Game.Instance.MonoGameInstance.Exit();
@@ -71,6 +70,11 @@ public class DefaultState : MainScreenState
         return false;
     }
 
+    public override void OnStateActivated()
+    {
+        _mainScreen.InhabitantInfoScreen.SetInhabitant(_world.Hero);
+    }
+
     public override void OnTileMouseOver(Point tilePosition)
     {
         
@@ -78,7 +82,7 @@ public class DefaultState : MainScreenState
 
     public override void OnFinishedPresentingEvents()
     {
-        _mainScreen.TargetScreen.SetTarget(_world.CurrentMap.GetInhabitantPosition(_world.Hero));
+        
     }
 
     public override void OnStateDeactivated()

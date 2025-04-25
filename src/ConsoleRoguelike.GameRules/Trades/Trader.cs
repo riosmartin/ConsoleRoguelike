@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.GameRules.Trades;
+namespace ConsoleRoguelike.GameRules.Trading;
 
 public interface Trader : ItemCarrier
 {

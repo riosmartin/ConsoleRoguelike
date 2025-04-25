@@ -3,18 +3,18 @@ using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class SellPriceMultipleItemDetailsWriter : MultiSelectionDetailsWriter<ItemStack, Item>
 {
-    private readonly Hero _hero;
+    private readonly PlayerCharacter _hero;
     private Trader _buyer;
     private readonly TradingCalculator _tradingCalculator;
 
-    public SellPriceMultipleItemDetailsWriter(Hero hero)
+    public SellPriceMultipleItemDetailsWriter(PlayerCharacter hero)
     {
         _hero = hero ?? throw new ArgumentNullException(nameof(hero));
         _tradingCalculator = new TradingCalculator();

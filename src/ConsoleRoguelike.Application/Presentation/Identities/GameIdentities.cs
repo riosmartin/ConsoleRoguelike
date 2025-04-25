@@ -5,12 +5,14 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
+using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities;
 
 public class GameIdentities
 {
     public static readonly GameIdentities Instance = new GameIdentities();
+    public TileInhabitantIdentityProvider TileInhabitantIdentityProvider { get; private set; }
     public SkillIdentityProvider SkillIdentityProvider { get; private set; }
     public ItemCategoryIdentityProvider ItemCategoryIdentityProvider { get; private set; }
     public ItemIdentityProvider ItemIdentityProvider { get; private set; }
@@ -20,13 +22,14 @@ public class GameIdentities
     public StatIdentityProvider StatIdentityProvider { get; private set; }
     public DamageTypeIdentityProvider DamageTypeIdentityProvider { get; private set; }
     public OnHitEffectIdentityProvider OnHitEffectIdentityProvider { get; private set; }
-
+    public ItemEnchantmentIdentityProvider ItemEnchantmentIdentityProvider { get; private set; }
     private GameIdentities()
     {
         
     }
 
-    public void Initialize(SkillIdentityProvider skillIdentityProvider,
+    public void Initialize(TileInhabitantIdentityProvider tileInhabitantIdentityProvider,
+                           SkillIdentityProvider skillIdentityProvider,
                            AbilityIdentityProvider abilityIdentityProvider,
                            CharacterResourceIdentityProvider characterResourceIdentityProvider,
                            CharacterAttributeIdentityProvider characterAttributeIdentityProvider,
@@ -34,8 +37,10 @@ public class GameIdentities
                            ItemCategoryIdentityProvider itemCategoryIdentityProvider,
                            ItemIdentityProvider itemIdentityProvider,
                            DamageTypeIdentityProvider damageTypeIdentityProvider,
-                           OnHitEffectIdentityProvider onHitEffectIdentityProvider)
+                           OnHitEffectIdentityProvider onHitEffectIdentityProvider,
+                           ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider)
     {
+        TileInhabitantIdentityProvider = tileInhabitantIdentityProvider;
         SkillIdentityProvider = skillIdentityProvider;
         AbilityIdentityProvider = abilityIdentityProvider;
         CharacterResourceIdentityProvider = characterResourceIdentityProvider;
@@ -45,5 +50,6 @@ public class GameIdentities
         StatIdentityProvider = statIdentityProvider;
         DamageTypeIdentityProvider = damageTypeIdentityProvider;
         OnHitEffectIdentityProvider = onHitEffectIdentityProvider;
+        ItemEnchantmentIdentityProvider = itemEnchantmentIdentityProvider;
     }
 }

@@ -3,18 +3,18 @@ using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class SellPriceColumn : ListColumn<ItemStack, Item>
 {
     private readonly TradingCalculator _tradingCalculator;
-    private readonly Hero _hero;
+    private readonly PlayerCharacter _hero;
     private Trader _buyer;
     public int Width { get; }
 
-    public SellPriceColumn(int width, Hero hero)
+    public SellPriceColumn(int width, PlayerCharacter hero)
     {
         Width = width;
         _tradingCalculator = new TradingCalculator();

@@ -1,16 +1,16 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class TradeFooter : ListFooter<ItemStack>
 {
-    private readonly Hero _hero;
+    private readonly PlayerCharacter _hero;
     private Trader _trader;
-    public TradeFooter(Hero hero)
+    public TradeFooter(PlayerCharacter hero)
     {
         _hero = hero ?? throw new ArgumentNullException(nameof(hero));
     }

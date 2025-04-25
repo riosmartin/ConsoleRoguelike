@@ -1,7 +1,9 @@
 ﻿using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Enchantments;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
+using ConsoleRoguelike.Demo.Trading;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
@@ -11,7 +13,6 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
-using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using RandomNameGeneratorLibrary;
 
@@ -29,7 +30,7 @@ public class WorldGenerator
     public World Generate()
     {
         MapGenerator mapGenerator = new MapGenerator();
-        Hero hero = CreateHero();
+        PlayerCharacter hero = CreateHero();
         hero.AlterBaseSkill(CharacterSkill.RedMagic, 0.26f, new EventBag());
         TileMap tileMap = mapGenerator.Generate(160, 70);
         tileMap.AddInhabitant(hero, new Point(30, 30));
@@ -56,9 +57,9 @@ public class WorldGenerator
         return abilities;
     }
 
-    private Hero CreateHero()
+    private PlayerCharacter CreateHero()
     {
-        Hero hero = new Hero(100, 100);
+        PlayerCharacter hero = new Hero("Potamia", 100, 100);
         hero.AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.RedMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.BlackMagic, 10, new EventBag());
@@ -74,9 +75,22 @@ public class WorldGenerator
         sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.GreenMana, 9));
         sword1.AddMutator(new BonusSkillMutator(CharacterSkill.BluntWeapons, 2));
         sword1.AddMutator(new BonusSkillMutator(CharacterSkill.HeavyArmor, 12));
-        sword1.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.Magical, 5), new EventBag());
-
+        sword1.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.Magical, 5));
+        
         hero.AddItem(sword1);
+
+        Item longSword = _itemGenerator.GenerateLongSword();
+        longSword.SetEnchantment(new ArcanistEnchantment());
+        Item leatherArmor = _itemGenerator.GenerateLeatherArmor();
+        leatherArmor.SetEnchantment(new WardingEnchantment());
+        Item plateArmor = _itemGenerator.GeneratePlateArmor();
+        plateArmor.SetEnchantment(new ArchmageEnchantment());
+        hero.AddItem(longSword);
+        hero.AddItem(leatherArmor);
+        hero.AddItem(plateArmor);
+
+        hero.AddItem(_itemGenerator.GenerateLongSword());
+
         for (int i = 0; i < 50; i++)
         {
             hero.AddItem(_itemGenerator.GenerateApple());
@@ -95,10 +109,7 @@ public class WorldGenerator
             hero.AddItem(_itemGenerator.GenerateBlackPotion());
         }
 
-        hero.AddItem(_itemGenerator.GenerateShortSword());
-        hero.AddItem(_itemGenerator.GenerateLongSword());
-        hero.AddItem(_itemGenerator.GenerateLeatherArmor());
-        hero.AddItem(_itemGenerator.GeneratePlateArmor());
+        
         hero.AddItem(_itemGenerator.GenerateSparkWand());
         hero.AddItem(_itemGenerator.GenerateSparkWand());
         hero.AlterResourceMaxValue(CharacterResource.RedMana, 10, new EventBag());
@@ -142,7 +153,7 @@ public class WorldGenerator
             wares.AddItem(_itemGenerator.GenerateShortSword());
         }
 
-        tileMap.AddInhabitant(new ShopTradeStand(wares, new ResourceI(10, 10), new Citizen("TRADER")), new Point(29, 30));
+        tileMap.AddInhabitant(new WeaponRack(wares, new ResourceI(10, 10), new Citizen("TRADER")), new Point(29, 30));
 
 
         for (int i = 0; i < rnd.Next(10, 20); i++)

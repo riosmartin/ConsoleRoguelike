@@ -24,7 +24,7 @@ public class CharacterSoldItemsEventPresenter : EventPresenter<CharacterSoldItem
 
     protected override void Start()
     {
-        if (_evt.Character is Hero)
+        if (_evt.Character is PlayerCharacter)
         {
             if (_evt.Items.Count > 1)
                 _rootScreen.MainScreen.LogScreen.PrintMessage($"You sold {_evt.Items.Count} items for ${_evt.TotalSellPrice}");

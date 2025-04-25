@@ -26,7 +26,7 @@ public class MysticAugmentAbilityEventPresenter : EventPresenter<MysticAugmentAb
 
     protected override void Start()
     {
-        if (_evt.Caster is Hero)
+        if (_evt.Caster is PlayerCharacter)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.TargetItem);
             _rootScreen.MainScreen.LogScreen.PrintMessage($"You improve your {itemIdentity.Name}'s quality by {_evt.QualityDelta}!");

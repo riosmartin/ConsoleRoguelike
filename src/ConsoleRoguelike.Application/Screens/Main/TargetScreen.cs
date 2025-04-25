@@ -5,6 +5,7 @@ using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.StringParser;
+using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
@@ -105,7 +106,7 @@ public class TargetScreen : ScreenSurface
     private void PrintInhabitant()
     {
         TileInhabitant inhabitant = _map.GetInhabitantAt(_target);
-
+        
         if (inhabitant is null)
         {
             _inhabitantLabel.DisplayText = string.Empty;
@@ -114,14 +115,25 @@ public class TargetScreen : ScreenSurface
             return;
         }
 
+        TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitant);
         _inhabitantPositionLabel.DisplayText = $"{_map.GetInhabitantPosition(inhabitant)}";
-        _inhabitantGlyphLabel.DisplayText = $"{(char)inhabitant.GetGlyph().Glyph}";
-        _inhabitantGlyphLabel.TextColor = inhabitant.GetGlyph().Foreground;
+        _inhabitantGlyphLabel.DisplayText = $"{inhabitantIdentity.Symbol}";
+        _inhabitantGlyphLabel.TextColor = inhabitantIdentity.Color;
+
+        
 
         if (inhabitant is Character character)
-            _inhabitantLabel.DisplayText = $"{character.GetType().Name} {character.Name}";
-        else //Display other inhabitant types
+        {
+            string characterName = inhabitantIdentity.Name;
+            if (character.Name.Length > 0)
+                characterName = $"{characterName} {character.Name}";
+            _inhabitantLabel.DisplayText = characterName;
+        }
+        else
+        {
             _inhabitantLabel.DisplayText = $"{inhabitant.GetType().Name}";
+        }
+            
     }
 
     private void PrintItemContainer()

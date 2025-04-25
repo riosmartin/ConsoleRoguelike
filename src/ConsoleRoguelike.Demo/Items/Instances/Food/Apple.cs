@@ -1,36 +1,13 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Actions.Results;
-using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Worlds;
+﻿using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Food;
 
-public class Apple : BaseUsableOnSelfItem
+public class Apple : BaseFood
 {
-    public const int BaseFoodValue = 100;
     public Apple(Guid id,
                  ItemCondition condition,
-                 ItemQuality quality) : base(id, ItemCategory.ConsumableFood, condition, quality, 0.15f, 20, 25, 0, 0)
+                 ItemQuality quality) : base(id, condition, quality, 0.15f, 15, 25, 50)
     {
 
-    }
-
-    public override void AfterUsed(Humanoid user, World world, EventBag eventBag)
-    {
-        user.RemoveItem(this);
-    }
-
-    public override void Use(Humanoid user, World world, EventBag eventBag)
-    {
-        user.AlterResourceCurrentValue(CharacterResource.Food, this.GetAdjustedValue(BaseFoodValue), eventBag);
-    }
-
-    public override ActionResult ValidateUse(Humanoid user, World world)
-    {
-        if (user.GetResourceCurrentValue(CharacterResource.Food) == user.GetResourceMaxValue(CharacterResource.Food))
-            return new ResourceAlreadyFullResult(user, CharacterResource.Food);
-
-        return new SuccessfulActionResult();
     }
 }

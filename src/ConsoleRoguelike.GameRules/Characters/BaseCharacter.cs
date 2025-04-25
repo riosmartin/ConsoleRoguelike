@@ -213,17 +213,19 @@ public abstract class BaseCharacter : Character
         AttackResult attackResult = new AttackResult(damageAfterProtection);
 
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
-            OnDied(world, eventBag);
+            Die(world, eventBag);
 
         return attackResult;
     }
 
-    private void OnDied(World world, EventBag eventBag)
+    public void Die(World world, EventBag eventBag)
     {
+        OnBeforeDying(world, eventBag);
         world.RemoveCharacter(this);
-        //TODO : Drop items
         eventBag.AddEvent(new CharacterDiedEvent(this));
     }
+
+    protected abstract void OnBeforeDying(World world, EventBag eventBag);
 
     public bool HasEnoughSkill(CharacterAbility ability)
     {

@@ -2,7 +2,7 @@
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 

@@ -1,0 +1,28 @@
+{
+  "Bandit": {
+    "Name": "Bandit",
+    "Symbol": 64,
+    "Color": [ 255, 25, 25 ]
+  },
+  "Citizen": {
+    "Name": "Citizen",
+    "Symbol": 64,
+    "Color": [ 25, 25, 255 ]
+  },
+  "Wolf": {
+    "Name": "Wolf",
+    "Symbol": 64,
+    "Color": [ 125, 125, 125 ]
+  },
+  "Hero": {
+    "Name": "Hero",
+    "Symbol": 64,
+    "Color": [ 255, 255, 255 ]
+  },
+  "WeaponRack": {
+    "Name": "Weapon Rack",
+    "Symbol": 64,
+    "Color": [ 255, 85, 255 ]
+  }
+}
+

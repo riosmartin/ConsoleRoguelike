@@ -117,6 +117,19 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         throw new NotImplementedException();
     }
 
+    protected override void OnBeforeDying(World world, EventBag eventBag)
+    {
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(this);
+        List<Item> items = new List<Item>(_inventory.GetItems());
+        foreach (Item item in items)
+        {
+            RemoveItem(item);
+            world.CurrentMap.AddItem(item, performerPosition, eventBag);
+        }
+
+        eventBag.AddEvent(new CharacterDroppedItemsEvent(this, items, performerPosition));
+    }
+
     public override List<Attack> GetMeleeAttacks(Attackable target)
     {
         List<Attack> attacks = new List<Attack>();

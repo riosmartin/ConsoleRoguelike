@@ -5,6 +5,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
+using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
@@ -35,7 +36,8 @@ IScreenObject CreateStartingScreen(GameHost host)
     WorldGenerator worldGenerator = new WorldGenerator();
     GameIdentities gameIdentities = GameIdentities.Instance;
 
-    gameIdentities.Initialize(CreateSkillIdentityProvider(),
+    gameIdentities.Initialize(CreateTileInhabitantIdentityProvider(),
+                              CreateSkillIdentityProvider(),
                               CreateAbilityIdentityProvider(),
                               CreateCharacterResourceIdentityProvider(),
                               CreateCharacterAttributeIdentityProvider(),
@@ -43,7 +45,8 @@ IScreenObject CreateStartingScreen(GameHost host)
                               CreateItemCategoryIdentityProvider(),
                               CreateItemIdentityProvider(),
                               CreateDamageTypeIdentityProvider(),
-                              CreateOnHitEffectIdentityProvider());
+                              CreateOnHitEffectIdentityProvider(),
+                              CreateItemEnchantmentIdentityProvider());
 
     return new RootScreen(worldGenerator.Generate());
 }
@@ -196,4 +199,52 @@ OnHitEffectIdentityProvider CreateOnHitEffectIdentityProvider()
     }
 
     return new OnHitEffectIdentityProvider(identities);
+}
+
+ItemEnchantmentIdentityProvider CreateItemEnchantmentIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.ItemEnchantments.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<string, ItemEnchantmentIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, ItemEnchantmentIdentity>>(identitiesString);
+    Dictionary<Type, ItemEnchantmentIdentity> identities = new Dictionary<Type, ItemEnchantmentIdentity>();
+
+    foreach (KeyValuePair<string, ItemEnchantmentIdentity> pair in identitiesData)
+    {
+        Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+        Type enchantmentType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key);
+        if (enchantmentType is null)
+            throw new Exception($"ItemEnchantment Type {pair.Key} couldn't be found in Demo assembly");
+        identities.Add(enchantmentType, pair.Value);
+    }
+
+    return new ItemEnchantmentIdentityProvider(identities);
+}
+
+TileInhabitantIdentityProvider CreateTileInhabitantIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.TileInhabitants.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<string, TileInhabitantIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, TileInhabitantIdentity>>(identitiesString);
+    Dictionary<Type, TileInhabitantIdentity> identities = new Dictionary<Type, TileInhabitantIdentity>();
+
+    foreach (KeyValuePair<string, TileInhabitantIdentity> pair in identitiesData)
+    {
+        Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+        Type abilityType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key);
+        if (abilityType is null)
+            throw new Exception($"TileInhabitant Type {pair.Key} couldn't be found in Demo assembly");
+        identities.Add(abilityType, pair.Value);
+    }
+
+    return new TileInhabitantIdentityProvider(identities);
 }

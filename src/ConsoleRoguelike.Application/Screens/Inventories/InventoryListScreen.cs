@@ -11,12 +11,12 @@ public class InventoryListScreen : ListScreen<ItemStack, Item>
     public InventoryListScreen(int width, 
                                int height,
                                ListFooter<ItemStack> footer,
-                               Hero hero) : base("INVENTORY", width, height, CreateColumns(hero), new ListOptions(true, false), footer)
+                               PlayerCharacter hero) : base("INVENTORY", width, height, CreateColumns(hero), new ListOptions(true, false), footer)
     {
         
     }
 
-    private static List<ListColumn<ItemStack, Item>> CreateColumns(Hero hero)
+    private static List<ListColumn<ItemStack, Item>> CreateColumns(PlayerCharacter hero)
     {
         return new List<ListColumn<ItemStack, Item>>()
         {

@@ -2,18 +2,18 @@
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class BuyPriceItemStackDetailsWriter : ElementDetailsWriter<ItemStack>
 {
-    private readonly Hero _hero;
+    private readonly PlayerCharacter _hero;
     private Trader _seller;
     private readonly TradingCalculator _tradingCalculator;
 
-    public BuyPriceItemStackDetailsWriter(Hero hero)
+    public BuyPriceItemStackDetailsWriter(PlayerCharacter hero)
     {
         _hero = hero ?? throw new ArgumentNullException(nameof(hero));
         _tradingCalculator = new TradingCalculator();

@@ -5,10 +5,10 @@ namespace ConsoleRoguelike.Application.Screens.Lists.Details;
 
 public class DetailsWriterContext
 {
-    public Hero Hero { get; }
+    public PlayerCharacter Hero { get; }
     public World World { get; }
 
-    public DetailsWriterContext(Hero hero, World world)
+    public DetailsWriterContext(PlayerCharacter hero, World world)
     {
         Hero = hero ?? throw new ArgumentNullException(nameof(hero));
         World = world ?? throw new ArgumentNullException(nameof(world));

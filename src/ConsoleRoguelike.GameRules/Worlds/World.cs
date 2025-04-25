@@ -7,10 +7,10 @@ public class World
 {
     private readonly TurnQueue _turnQueue;
     public TileMap CurrentMap { get; private set; }
-    public Hero Hero { get; private set; }
+    public PlayerCharacter Hero { get; private set; }
     public WorldProperties Properties { get; private set; }
     public int CurrentRound { get; private set; }
-    public World(TileMap currentMap, Hero hero, WorldProperties properties)
+    public World(TileMap currentMap, PlayerCharacter hero, WorldProperties properties)
     {
         CurrentMap = currentMap;
 

@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 

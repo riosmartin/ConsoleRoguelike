@@ -47,4 +47,5 @@ public interface Character : Entity,
     public void StartTurn(World world, EventBag eventBag);
     public void Pass(World world, EventBag eventBag);
     public CharacterAction GetAction(World world);
+    public void Die(World world, EventBag eventBag);
 }

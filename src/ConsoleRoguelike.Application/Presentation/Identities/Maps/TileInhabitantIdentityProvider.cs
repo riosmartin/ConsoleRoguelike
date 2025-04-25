@@ -1,0 +1,18 @@
+﻿using ConsoleRoguelike.GameRules.Maps;
+
+namespace ConsoleRoguelike.Application.Presentation.Identities.Maps;
+
+public class TileInhabitantIdentityProvider
+{
+    private readonly Dictionary<Type, TileInhabitantIdentity> _identities;
+
+    public TileInhabitantIdentityProvider(Dictionary<Type, TileInhabitantIdentity> identities)
+    {
+        _identities = identities ?? throw new ArgumentNullException(nameof(identities));
+    }
+
+    public TileInhabitantIdentity Get(TileInhabitant character)
+    {
+        return _identities[character.GetType()];
+    }
+}

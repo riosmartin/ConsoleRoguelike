@@ -11,12 +11,12 @@ public class SkillsListScreen : ListScreen<SkillWithAbilities, CharacterAbility>
 {
     public SkillsListScreen(int width,
                             int height,
-                            Hero hero) : base("SKILLS", width, height, CreateColumns(hero), new ListOptions(false), CreateFooter(hero))
+                            PlayerCharacter hero) : base("SKILLS", width, height, CreateColumns(hero), new ListOptions(false), CreateFooter(hero))
     {
 
     }
 
-    private static List<ListColumn<SkillWithAbilities, CharacterAbility>> CreateColumns(Hero hero)
+    private static List<ListColumn<SkillWithAbilities, CharacterAbility>> CreateColumns(PlayerCharacter hero)
     {
         return new List<ListColumn<SkillWithAbilities, CharacterAbility>>()
         {
@@ -24,7 +24,7 @@ public class SkillsListScreen : ListScreen<SkillWithAbilities, CharacterAbility>
         };
     }
 
-    private static ListFooter<SkillWithAbilities> CreateFooter(Hero hero)
+    private static ListFooter<SkillWithAbilities> CreateFooter(PlayerCharacter hero)
     {
         return new SkillsListFooter(hero);
     }

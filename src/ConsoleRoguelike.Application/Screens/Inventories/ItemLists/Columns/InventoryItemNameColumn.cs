@@ -27,8 +27,10 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
     {
         ItemCategoryIdentity itemCategoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(parent.ItemCategory);
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(parent.Children.FirstOrDefault());
-       
-        string rawText = parent.Count() == 1 ? $" {itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left(itemIdentity.Name, Width - 2)}" : $" {itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{parent.Count()} {itemIdentity.Name}s", Width - 3)}";
+        if (parent.Count() == 1)
+            return GetChildContent(parent.Children.First());
+        
+        string rawText = $"{itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{parent.Count()} {itemIdentity.Name}s", Width - 3)}";
         return StringParsing.Parse(rawText);
     }
 
@@ -36,7 +38,13 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
     {
         ItemCategoryIdentity itemCategoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(child.Category);
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(child);
+        string itemName = itemIdentity.Name;
+        if (child.Enchantment is not null)
+        {
+            ItemEnchantmentIdentity enchantmentIdentity = GameIdentities.Instance.ItemEnchantmentIdentityProvider.Get(child.Enchantment);
+            itemName = enchantmentIdentity.NameDescriptor.GetDescription(null, child);
+        }
         string equippedString = $"{(child is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E) " : "")}";
-        return StringParsing.Parse($"{itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{equippedString}{itemIdentity.Name}", Width - 5)}");
+        return StringParsing.Parse(StringParsing.SetColor(ColorExtensions.GetItemRarityColor(child.Rarity), $"{itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{equippedString}{itemName}", Width - 6)}"));
     }
 }

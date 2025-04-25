@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Screens.Utils;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
@@ -127,7 +128,8 @@ public class MapScreen : ScreenSurface
             if (IsOutOfScreen(screenPosition))
                 continue;
 
-            inhabitantMapObject.Object.GetGlyph().CopyAppearanceTo(_charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
+            TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitantMapObject.Object);
+            inhabitantIdentity.GetGlyph().CopyAppearanceTo(_charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
         }
     }
 
@@ -168,7 +170,7 @@ public class MapScreen : ScreenSurface
 
     public void UpdateView()
     {
-        MapObject<TileInhabitant> hero = _inhabitants.Values.SingleOrDefault(x => x.Object is Hero);
+        MapObject<TileInhabitant> hero = _inhabitants.Values.SingleOrDefault(x => x.Object is PlayerCharacter);
         if (hero is not null)
         {
             _cameraOrigin = new Point(Math.Min(Math.Max(hero.Position.X - Width / 2, 0), _map.Width - Width),

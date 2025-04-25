@@ -15,7 +15,7 @@ public interface MeleeWeapon
     public int GetMeleeDamage(Humanoid attacker);
     public Attack GetMeleeAttack(Humanoid attacker, Attackable defender);
     public void AlterMeleeDamage(int delta, EventBag eventBag);
-    public void AddOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag);
-    public void RemoveOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag);
+    public void AddOnHitEffect(OnHitEffect onHitEffect);
+    public void RemoveOnHitEffect(OnHitEffect onHitEffect);
 
 }

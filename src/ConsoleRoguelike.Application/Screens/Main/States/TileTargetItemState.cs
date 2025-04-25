@@ -39,7 +39,6 @@ public class TileTargetItemState : MainScreenState
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        _mainScreen.TargetScreen.SetTarget(tilePosition);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
     }
 

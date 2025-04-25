@@ -11,7 +11,7 @@ using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 

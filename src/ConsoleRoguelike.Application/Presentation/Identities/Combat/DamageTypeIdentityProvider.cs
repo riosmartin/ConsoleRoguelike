@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Combat;
+﻿using ConsoleRoguelike.GameRules.Combat;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
 

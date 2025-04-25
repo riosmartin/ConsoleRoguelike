@@ -1,0 +1,20 @@
+{
+  "ArcanistEnchantment": {
+    "NameDescriptor": {
+      "Type": "ItemEnchantmentDescriptor",
+      "Template": "{itemName} of the Arcanist"
+    }
+  },
+  "ArchmageEnchantment": {
+    "NameDescriptor": {
+      "Type": "ItemEnchantmentDescriptor",
+      "Template": "{itemName} of the Archmage"
+    }
+  },
+  "WardingEnchantment": {
+    "NameDescriptor": {
+      "Type": "ItemEnchantmentDescriptor",
+      "Template": "{itemName} of Warding"
+    }
+  }
+}

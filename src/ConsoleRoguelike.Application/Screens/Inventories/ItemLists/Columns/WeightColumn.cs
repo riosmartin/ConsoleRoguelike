@@ -20,11 +20,11 @@ public class WeightColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetParentContent(ItemStack parent)
     {
-        return StringParsing.Parse($"{StringAlignment.Center(parent.Weight + "kg", Width)}");
+        return StringParsing.Parse($"{StringAlignment.Center($"{parent.Weight:0.00}kg", Width)}");
     }
 
     public ColoredString GetChildContent(Item child)
     {
-        return StringParsing.Parse($"{StringAlignment.Center(child.Weight + "kg", Width)}");
+        return StringParsing.Parse($"{StringAlignment.Center($"{child.Weight:0.00}kg", Width)}");
     }
 }

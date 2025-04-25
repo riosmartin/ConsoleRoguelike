@@ -3,7 +3,7 @@ using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Maps;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Commands;

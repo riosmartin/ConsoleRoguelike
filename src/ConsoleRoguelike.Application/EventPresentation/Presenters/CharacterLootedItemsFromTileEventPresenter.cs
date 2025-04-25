@@ -25,7 +25,7 @@ public class CharacterLootedItemsFromTileEventPresenter : EventPresenter<Charact
 
     protected override void Start()
     {
-        if (_evt.Character is Hero)
+        if (_evt.Character is PlayerCharacter)
         {
             if (_evt.Items.Count > 1)
                 _rootScreen.MainScreen.LogScreen.PrintMessage($"You picked up {_evt.Items.Count} items");

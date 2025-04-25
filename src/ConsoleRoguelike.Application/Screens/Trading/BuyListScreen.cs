@@ -3,7 +3,7 @@ using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Trading;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
@@ -13,7 +13,7 @@ public class BuyListScreen : ListScreen<ItemStack, Item>
 
     public BuyListScreen(int width,
                           int height,
-                          Hero hero,
+                          PlayerCharacter hero,
                           ListFooter<ItemStack> footer) : base("BUY", width, height, CreateColumns(hero), new ListOptions(true, false), footer)
     {
         _buyPriceColumn = (BuyPriceColumn)_columns.Single(x => x is BuyPriceColumn);
@@ -25,7 +25,7 @@ public class BuyListScreen : ListScreen<ItemStack, Item>
         SetItems(seller.GetItems());
     }
 
-    private static List<ListColumn<ItemStack, Item>> CreateColumns(Hero hero)
+    private static List<ListColumn<ItemStack, Item>> CreateColumns(PlayerCharacter hero)
     {
         return new List<ListColumn<ItemStack, Item>>()
         {

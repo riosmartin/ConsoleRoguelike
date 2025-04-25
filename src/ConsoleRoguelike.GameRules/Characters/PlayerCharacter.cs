@@ -3,11 +3,11 @@ using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public class Hero : BaseHumanoid, Humanoid
+public abstract class PlayerCharacter : BaseHumanoid, Humanoid
 {
     private CharacterAction _nextAction;
 
-    public Hero(int maxHp, int maxSp) : base("Potamia", maxHp, maxSp)
+    protected PlayerCharacter(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
     {
         _nextAction = null;
     }

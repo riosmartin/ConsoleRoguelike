@@ -14,6 +14,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
     public delegate void OnCloseSignalEvent();
     public event OnCloseSignalEvent OnCloseSignal;
 
+    private List<Item> _itemsToLoot;
     private readonly World _world;
     private readonly LootingListScreen _lootingListScreen;
     private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
@@ -48,7 +49,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
             new LootActionsItemStackWriter()
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), world);
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new LootingNullDetailsWriter(), world);
         _itemDetailsScreen.Position = new Point(_lootingListScreen.Width + 1, 0);
 
         _lootingListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;
@@ -60,7 +61,9 @@ public class LootScreen : MarginContainer, TopLevelScreen
     public void SetTilePosition(Point position)
     {
         _tilePosition = position;
-        _lootingListScreen.SetItems(_world.CurrentMap.GetItemContainerAt(position).Items);
+        _itemsToLoot = _world.CurrentMap.GetItemContainerAt(position).Items;
+        _lootingListScreen.SetItems(_itemsToLoot);
+        _itemDetailsScreen.PrintNullSelection();
     }
 
     public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)
@@ -111,6 +114,10 @@ public class LootScreen : MarginContainer, TopLevelScreen
                 Close();
                 return true;
             }
+
+            _world.Hero.SetNextAction(new LootItemsFromTileAction(new List<Item>(_itemsToLoot), _tilePosition));
+            Close();
+            return true;
         }
 
         return false;

@@ -13,8 +13,16 @@ public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
     {
         ItemCategoryIdentity categoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(element.Category);
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(element);
-        
-        ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse($"{categoryIdentity.GetSymbolString()} {itemIdentity.Name} {categoryIdentity.GetSymbolString()}"), new Point(1, row++), HorizontalAlignment.Center, controls);
+
+        string itemName = itemIdentity.Name;
+
+        if (element.Enchantment is not null)
+        {
+            ItemEnchantmentIdentity enchantmentIdentity = GameIdentities.Instance.ItemEnchantmentIdentityProvider.Get(element.Enchantment);
+            itemName = enchantmentIdentity.NameDescriptor.GetDescription(context.Hero, element);
+        }
+
+        ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse(StringParsing.SetColor(ColorExtensions.GetItemRarityColor(element.Rarity), $"{categoryIdentity.GetSymbolString()} {itemName} {categoryIdentity.GetSymbolString()}")), new Point(1, row++), HorizontalAlignment.Center, controls);
         ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse(StringParsing.SetColor(Color.AnsiWhite, $"[{categoryIdentity.Name}]")), new Point(1, row++), HorizontalAlignment.Center, controls);
         row++;
 

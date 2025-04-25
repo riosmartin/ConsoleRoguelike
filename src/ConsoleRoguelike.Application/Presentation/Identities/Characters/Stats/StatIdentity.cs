@@ -1,7 +1,4 @@
-﻿using ConsoleRoguelike.Application.Utils;
-using Newtonsoft.Json;
-
-namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
+﻿namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 
 public class StatIdentity
 {

@@ -1,10 +1,18 @@
 {
+  "RawMeat": {
+    "Name": "Raw Meat",
+    "Description": "A slab of freshly cut meat, still dripping with blood and exuding a strong iron-rich scent. Best cooked before consumption",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "Template": "Restores {FoodRestoration}{food} and has 10% chance to apply a disease"
+    }
+  },
   "RottenMatter": {
     "Name": "Rotten Matter",
     "Description": "A mass of rotting organic remains, from decayed meat to spoiled fruits and vegetables",
     "UseOnSelfDescriptor": {
-      "Type": "RottenMatterDescriptor",
-      "Template": "Restores {FoodRestoration}{food} & has a high chance of applying a disease"
+      "Type": "FoodDescriptor",
+      "Template": "Restores {FoodRestoration}{food} & has 75% of applying a disease"
     }
   },
   "BlackPotion": {

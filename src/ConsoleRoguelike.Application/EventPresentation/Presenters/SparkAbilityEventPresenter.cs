@@ -25,7 +25,7 @@ public class SparkAbilityEventPresenter : EventPresenter<SparkAbilityEvent>
 
     protected override void Start()
     {        
-        if (_evt.Caster is Hero)
+        if (_evt.Caster is PlayerCharacter)
         {
             string targetName;
             if (_evt.Target is Character character)

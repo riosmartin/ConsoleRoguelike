@@ -11,12 +11,12 @@ public class LootingListScreen : ListScreen<ItemStack, Item>
 {
     public LootingListScreen(int width,
                              int height,
-                             Hero hero) : base("LOOT", width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
+                             PlayerCharacter hero) : base("LOOT", width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
     {
 
     }
 
-    private static List<ListColumn<ItemStack, Item>> CreateColumns(Hero hero)
+    private static List<ListColumn<ItemStack, Item>> CreateColumns(PlayerCharacter hero)
     {
         return new List<ListColumn<ItemStack, Item>>()
         {
@@ -28,7 +28,7 @@ public class LootingListScreen : ListScreen<ItemStack, Item>
         };
     }
 
-    private static ListFooter<ItemStack> CreateFooter(Hero hero)
+    private static ListFooter<ItemStack> CreateFooter(PlayerCharacter hero)
     {
         return new InventoryFooter(hero);
     }

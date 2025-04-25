@@ -10,14 +10,12 @@ namespace ConsoleRoguelike.Application.Screens.Main;
 public class MainScreen : MarginContainer, TopLevelScreen
 {
     private static readonly Point MapSize = new Point(RootScreen.ScreenSize.X - 37, 33);
-    private static readonly Point PlayerInfoSize = new Point(26, 29);
-    private static readonly Point TargetSize = new Point(24, 12);
+    private static readonly Point InhabitantInfoSize = new Point(26, MapSize.Y + 2);
     public World World { get; private set; }
     public RootScreen RootScreen { get; private set; }
     public MapScreen MapScreen { get; private set; }
-    public CharacterInfoScreen CharacterInfoScreen { get; private set; }
+    public InhabitantInfoScreen InhabitantInfoScreen { get; private set; }
     public LogScreen LogScreen { get; private set; }
-    public TargetScreen TargetScreen { get; private set; }
     public MainScreenState State { get; private set; }
 
     public MainScreen(World world,
@@ -34,21 +32,16 @@ public class MainScreen : MarginContainer, TopLevelScreen
         MarginContainer mapContainer = new MarginContainer("MAP", MapScreen);
         mapContainer.Position = new Point(0, 0);
 
-        CharacterInfoScreen = new CharacterInfoScreen(PlayerInfoSize.X, PlayerInfoSize.Y, World.Hero);
-        CharacterInfoScreen.Position = new(mapContainer.Position.X + mapContainer.Width + 1, 0);
+        InhabitantInfoScreen = new InhabitantInfoScreen(InhabitantInfoSize.X, InhabitantInfoSize.Y, World.Hero);
+        InhabitantInfoScreen.Position = new(mapContainer.Position.X + mapContainer.Width + 1, 0);
 
-        LogScreen = new LogScreen(mapContainer.Width - 4, 6);
+        LogScreen = new LogScreen(RootScreen.ScreenSize.X - 8, 6);
         MarginContainer logContainer = new MarginContainer("LOGS", LogScreen);
         logContainer.Position = new(0, mapContainer.Position.Y + mapContainer.Height);
 
-        TargetScreen = new TargetScreen(TargetSize.X, TargetSize.Y, World.CurrentMap);
-        MarginContainer targetContainer = new MarginContainer("TARGET", TargetScreen);
-        targetContainer.Position = new(logContainer.Position.X + logContainer.Width + 1, CharacterInfoScreen.Position.Y + CharacterInfoScreen.Height);
-
         ContainedScreen.Children.Add(mapContainer);
-        ContainedScreen.Children.Add(CharacterInfoScreen);
+        ContainedScreen.Children.Add(InhabitantInfoScreen);
         ContainedScreen.Children.Add(logContainer);
-        ContainedScreen.Children.Add(targetContainer);
 
         SetState(new DefaultState(this, World, RootScreen));
     }
@@ -89,7 +82,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
     private void UpdateUI()
     {
-        CharacterInfoScreen.UpdateView();
+        InhabitantInfoScreen.UpdateView();
         MapScreen.UpdateView();
     }
 

@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Application.Utils;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities.Items;
 
@@ -19,6 +18,6 @@ public class ItemCategoryIdentity
 
     public string GetSymbolString()
     {
-        return $"[c:r f:{SymbolColor.GetColorString()}]{Symbol}[c:u]";
+        return $"{Symbol}";
     }
 }
