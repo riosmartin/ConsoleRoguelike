@@ -11,7 +11,7 @@
   "BlackMagic": {
     "Name": "Black Magic",
     "Description": "Corrupt and infect your foes with the darkest of magic arts",
-    "LevelingBenefits": [ "+1 Black Mana", "+Black spell power" ],
+    "LevelingBenefits": [ "+1 Black Mana", "+1 Black spell power" ],
     "TrainedBy": [ "Casting Black spells", "Creating Black spell scrolls" ],
     "BrightColor": [ 238, 130, 238 ],
     "DarkColor": [ 119, 65, 116 ],
@@ -146,7 +146,7 @@
   "Sneaking": {
     "Name": "Sneaking",
     "Description": "Become a shadow in the night and strike unseen",
-    "LevelingBenefits": [ "-1% sneaking movement speed penalty", "+1 Stealth", "+2% sneak attack damage", "+1 Stealth Detection", "+0.5 traps detection", "+0.5 Stealing effectiveness" ],
+    "LevelingBenefits": [ "-1% sneaking movement speed penalty", "+2 Stealth", "+2% Backstab Power", "+1 Stealth Detection", "+1 Trap detection", "+1 Stealing" ],
     "TrainedBy": [ "Sneaking past characters undetected", "Performing sneak attacks", "Slightly by stealing" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
@@ -155,7 +155,7 @@
   "Crafting": {
     "Name": "Crafting",
     "Description": "Build and repair all kind of items. Be the artisan you always dreamt.",
-    "LevelingBenefits": [ "+1% Crafting effectiveness", "+1% Repair effectiveness", "+1% Tool use efficiency", "+1% Deconstruction effectiveness" ],
+    "LevelingBenefits": [ "+1 Crafting Power", "+1% Repair effectiveness", "+1% Tool use efficiency", "+1% Deconstruction effectiveness" ],
     "TrainedBy": [ "Crafting any item", "Deconstructing any item", "Repairing any item" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
@@ -164,7 +164,7 @@
   "Legerdemain": {
     "Name": "Legerdemain",
     "Description": "Nothing can evade your fingers' dexterity, neither a precious item, nor loot behind a lock",
-    "LevelingBenefits": [ "+1 Lockpicking", "+1 Stealing", "+0.5 Stealth", "+1 Trap Disarming" ],
+    "LevelingBenefits": [ "+1 Lockpicking", "+1 Stealing", "+1 Stealth", "+1 Trap Disarming" ],
     "TrainedBy": [ "Picking Locks", "Stealing", "Disarming Traps", "Laying traps" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
@@ -173,7 +173,7 @@
   "Perception": {
     "Name": "Perception",
     "Description": "Nothing and nobody can hide under your eagle's eye.",
-    "LevelingBenefits": [ "+1% Vision range", "+1 Stealth Detection", "+1 Trap Detection"],
+    "LevelingBenefits": [ "+1% Vision range", "+2 Stealth Detection", "+2 Trap Detection"],
     "TrainedBy": [ "Identifying characters", "Detecting sneaking foes", "Detecting traps", "Detecting hidden objects" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
@@ -182,8 +182,8 @@
   "Persuasion": {
     "Name": "Persuasion",
     "Description": "Achieve your goals by convincing allies and foes for your own benefit",
-    "LevelingBenefits": [ "Better prices at trading", "Better mercenary prices", "+1% chance of convincing people" ],
-    "TrainedBy": [ "Buying and selling items", "Hiring Mercenaries", "Talking with people" ],
+    "LevelingBenefits": [ "+1 Bartering" ],
+    "TrainedBy": [ "Buying and selling items", "Hiring Mercenaries"],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 1

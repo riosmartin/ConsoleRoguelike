@@ -43,7 +43,7 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
 
     public int GetCritChance(Humanoid attacker)
     {
-        return (int)(attacker.GetStat(CharacterStat.MeleeCrit) + (attacker.GetSkill(CombatSkill) * CombatSkillCritFactor));
+        return (int)(attacker.GetStat(CharacterStat.MeleeCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor);
     }
 
     public int GetMeleeSpCost(Humanoid attacker)

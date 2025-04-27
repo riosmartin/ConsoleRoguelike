@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Characters.Skills.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Shared;
@@ -11,6 +12,32 @@ namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class BaseCharacter : Character
 {
+    private static readonly Dictionary<CharacterSkill, SkillLevelingHandler> _skillLevelingHandlers = new Dictionary<CharacterSkill, SkillLevelingHandler>
+    {
+        {CharacterSkill.Axes, new AxesSkillLevelingHandler()},
+        {CharacterSkill.BlackMagic, new BlackMagicSkillLevelingHandler()},
+        {CharacterSkill.BlueMagic, new BlueMagicSkillLevelingHandler()},
+        {CharacterSkill.BluntWeapons, new BluntWeaponsSkillLevelingHandler()},
+        {CharacterSkill.Bows, new BowsSkillLevelingHandler()},
+        {CharacterSkill.Crafting, new CraftingSkillLevelingHandler()},
+        {CharacterSkill.Crossbows, new CrossbowsSkillLevelingHandler()},
+        {CharacterSkill.Daggers, new DaggersSkillLevelingHandler()},
+        {CharacterSkill.DualWeapons, new DualWeaponsSkillLevelingHandler()},
+        {CharacterSkill.Evasion, new EvasionSkillLevelingHandler()},
+        {CharacterSkill.GreenMagic, new GreenMagicSkillLevelingHandler()},
+        {CharacterSkill.HeavyArmor, new HeavyArmorSkillLevelingHandler()},
+        {CharacterSkill.Legerdemain, new LegerdemainSkillLevelingHandler()},
+        {CharacterSkill.LightArmor, new LightArmorSkillLevelingHandler()},
+        {CharacterSkill.Perception, new PerceptionSkillLevelingHandler()},
+        {CharacterSkill.Persuasion, new PersuasionSkillLevelingHandler()},
+        {CharacterSkill.RedMagic, new RedMagicSkillLevelingHandler()},
+        {CharacterSkill.Shields, new ShieldsSkillLevelingHandler()},
+        {CharacterSkill.Sneaking, new SneakingSkillLevelingHandler()},
+        {CharacterSkill.Swords, new SwordsSkillLevelingHandler()},
+        {CharacterSkill.Throwing, new ThrowingSkillLevelingHandler()},
+        {CharacterSkill.UnarmedCombat, new UnarmedCombatSkillLevelingHandler()},
+    };
+
     private readonly Dictionary<CharacterAttribute, int> _attributes;
     private readonly Dictionary<CharacterSkill, ResourceF> _baseSkills;
     private readonly Dictionary<CharacterSkill, int> _bonusSkills;
@@ -128,26 +155,17 @@ public abstract class BaseCharacter : Character
         if (delta == 0)
             throw new ArgumentException("delta cannot be 0");
 
-        if (delta > 0)
-        {
-            float newValue = _baseSkills[skill].CurrentValue + delta;
-            if ((int)newValue > (int)_baseSkills[skill].CurrentValue)
-            {
-                eventBag.AddEvent(new CharacterBaseSkillLeveledEvent(this, skill, (int)newValue));
-                //Check buffs and shit?
-            }
-        } 
-        else
-        {
-            float newValue = _baseSkills[skill].CurrentValue - delta;
-            if ((int)newValue < (int)_baseSkills[skill].CurrentValue)
-            {
-                eventBag.AddEvent(new CharacterBaseSkillDeleveledEvent(this, skill, (int)newValue));
-                //Check buffs and shit?
-            }
-        }
-        
+        float newValue = _baseSkills[skill].CurrentValue + delta;
+        float currentValue = _baseSkills[skill].CurrentValue;
+
         _baseSkills[skill].AlterCurrentValue(delta);
+
+        if ((int)currentValue != (int)newValue)
+        {
+            _skillLevelingHandlers[skill].OnSkillLevelChanged((int)currentValue, (int)newValue, this, eventBag);
+            eventBag.AddEvent(new CharacterBaseSkillLevelChangedEvent(this, skill, (int)newValue));
+        }
+        eventBag.AddEvent(new CharacterSkillChangedEvent(this, skill, delta));
     }
 
     public float GetBaseSkill(CharacterSkill skill)
@@ -167,8 +185,13 @@ public abstract class BaseCharacter : Character
 
     public void AlterBonusSkill(CharacterSkill skill, int delta, EventBag eventBag)
     {
+        float newValue = _bonusSkills[skill] + delta;
+        float currentValue = _bonusSkills[skill];
+
         _bonusSkills[skill] += delta;
-        //TODO : Alter stats. Do the same with Attributes.
+
+        _skillLevelingHandlers[skill].OnSkillLevelChanged((int)currentValue, (int)newValue, this, eventBag);
+        
         eventBag.AddEvent(new CharacterSkillChangedEvent(this, skill, delta));
     }
 

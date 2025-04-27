@@ -21,10 +21,15 @@ public enum CharacterStat
     StealthDetection,
     TrapDetection,
     Stealth,
+    BackstabPower,
     Lockpicking,
     Bartering,
     Stealing,
     ShieldBlock,
     DualWeapons,
     TrapDisarming,
+    TrapAvoiding,
+    CraftingPower,
+    RepairPower,
+    VisionRange
 }

@@ -16,47 +16,47 @@
     "Description": ""
   },
   "Dodge": {
-    "Name": "Dodge chance",
+    "Name": "Dodge Chance",
     "Description": ""
   },
   "PhysicalResistance": {
-    "Name": "Physical resistance",
+    "Name": "Physical Resistance",
     "Description": ""
   },
   "MagicalResistance": {
-    "Name": "Magical resistance",
+    "Name": "Magical Resistance",
     "Description": ""
   },
   "PhantasmalResistance": {
-    "Name": "Phantasmal resistance",
+    "Name": "Phantasmal Resistance",
     "Description": ""
   },
   "MeleeHit": {
-    "Name": "Melee hit chance",
+    "Name": "Melee Hit chance",
     "Description": ""
   },
   "MeleeCrit": {
-    "Name": "Melee crit chance",
+    "Name": "Melee Crit chance",
     "Description": ""
   },
   "MeleeAS": {
-    "Name": "Melee attack speed",
+    "Name": "Melee Attack speed",
     "Description": ""
   },
   "RangedHit": {
-    "Name": "Ranged hit chance",
+    "Name": "Ranged Hit chance",
     "Description": ""
   },
   "RangedAS": {
-    "Name": "Ranged attack speed",
+    "Name": "Ranged Attack speed",
     "Description": ""
   },
   "RangedCrit": {
-    "Name": "Ranged crit chance",
+    "Name": "Ranged Crit chance",
     "Description": ""
   },
   "ThrowingPower": {
-    "Name": "Throwing power",
+    "Name": "Throwing Power",
     "Description": ""
   },
   "ThrowingPrecision": {
@@ -73,6 +73,10 @@
   },
   "Stealth": {
     "Name": "Stealth",
+    "Description": ""
+  },
+  "BackstabPower": {
+    "Name": "Backstab Power",
     "Description": ""
   },
   "Lockpicking": {
@@ -92,11 +96,28 @@
     "Description": ""
   },
   "DualWeapons": {
-    "Name": "Dual weapons",
+    "Name": "Dual Weapons",
     "Description": ""
   },
   "TrapDisarming": {
     "Name": "Trap Disarming",
     "Description": ""
+  },
+  "CraftingPower": {
+    "Name": "Crafting Power",
+    "Description": ""
+  },
+  "RepairPower": {
+    "Name": "Repair Power",
+    "Description": ""
+  },
+  "TrapAvoiding": {
+    "Name": "Trap Avoiding",
+    "Description": ""
+  },
+  "VisionRange": {
+    "Name": "Vision Range",
+    "Description": ""
   }
+
 }
