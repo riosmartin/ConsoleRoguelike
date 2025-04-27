@@ -14,6 +14,6 @@ public class LeatherArmor : BaseChestPiece
                         ItemCondition condition, 
                         ItemQuality quality) : base(id, condition, quality, 4, 75, ItemCategory.ArmorLight)
     {
-        AddMutator(new StatMutator(CharacterStat.PhysicalResistance, 15));
+        AddCharacterMutator(new StatMutator(CharacterStat.PhysicalResistance, 15));
     }
 }

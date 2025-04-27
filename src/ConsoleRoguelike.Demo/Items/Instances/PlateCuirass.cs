@@ -11,6 +11,6 @@ public class PlateCuirass : BaseChestPiece
                       ItemCondition condition, 
                       ItemQuality quality) : base(id, condition, quality, 7, 75, ItemCategory.ArmorHeavy)
     {
-        AddMutator(new StatMutator(CharacterStat.PhysicalResistance, 30));
+        AddCharacterMutator(new StatMutator(CharacterStat.PhysicalResistance, 30));
     }
 }

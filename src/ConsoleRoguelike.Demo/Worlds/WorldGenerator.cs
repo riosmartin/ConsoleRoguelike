@@ -66,15 +66,15 @@ public class WorldGenerator
         hero.AlterBonusSkill(CharacterSkill.BlueMagic, 10, new EventBag());
         //hero.AlterSkill(CharacterSkill.Persuasion, 100, new EventBag());
         ShortSword sword1 = _itemGenerator.GenerateShortSword();
-        sword1.AddMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
-        sword1.AddMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));
-        sword1.AddMutator(new AttributeMutator(CharacterAttribute.Agility, -1));
-        sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.BlueMana, 5));
-        sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.BlackMana, 6));
-        sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.RedMana, 7));
-        sword1.AddMutator(new MaxResourceValueMutator(CharacterResource.GreenMana, 9));
-        sword1.AddMutator(new BonusSkillMutator(CharacterSkill.BluntWeapons, 2));
-        sword1.AddMutator(new BonusSkillMutator(CharacterSkill.HeavyArmor, 12));
+        sword1.AddCharacterMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
+        sword1.AddCharacterMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));
+        sword1.AddCharacterMutator(new AttributeMutator(CharacterAttribute.Agility, -1));
+        sword1.AddCharacterMutator(new MaxResourceValueMutator(CharacterResource.BlueMana, 5));
+        sword1.AddCharacterMutator(new MaxResourceValueMutator(CharacterResource.BlackMana, 6));
+        sword1.AddCharacterMutator(new MaxResourceValueMutator(CharacterResource.RedMana, 7));
+        sword1.AddCharacterMutator(new MaxResourceValueMutator(CharacterResource.GreenMana, 9));
+        sword1.AddCharacterMutator(new BonusSkillMutator(CharacterSkill.BluntWeapons, 2));
+        sword1.AddCharacterMutator(new BonusSkillMutator(CharacterSkill.HeavyArmor, 12));
         sword1.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.Magical, 5));
         
         hero.AddItem(sword1);
@@ -89,7 +89,10 @@ public class WorldGenerator
         hero.AddItem(leatherArmor);
         hero.AddItem(plateArmor);
 
-        hero.AddItem(_itemGenerator.GenerateLongSword());
+        Item goldenLongSword = _itemGenerator.GenerateLongSword();
+        goldenLongSword.SetEnchantment(new GildedEnchantment());
+
+        hero.AddItem(goldenLongSword);
 
         for (int i = 0; i < 50; i++)
         {

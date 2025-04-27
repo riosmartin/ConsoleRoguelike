@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
+using ConsoleRoguelike.GameRules.Items.Mutators;
 
 namespace ConsoleRoguelike.GameRules.Items;
 
@@ -16,6 +17,8 @@ public class GoldPouch : Item
     public ItemRarity Rarity => throw new NotImplementedException();
 
     public ItemEnchantment Enchantment => throw new NotImplementedException();
+
+    public IList<ItemMutator> Mutators => throw new NotImplementedException();
 
     public GoldPouch(Guid id, int amount)
     {
@@ -59,6 +62,21 @@ public class GoldPouch : Item
     }
 
     public void SetRarity(ItemRarity rarity)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void AddMutator(ItemMutator mutator)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void RemoveMutator(ItemMutator mutator)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void AlterBaseValue(int deltaValue)
     {
         throw new NotImplementedException();
     }

@@ -16,5 +16,11 @@
       "Type": "ItemEnchantmentDescriptor",
       "Template": "{itemName} of Warding"
     }
+  },
+  "GildedEnchantment": {
+    "NameDescriptor": {
+      "Type": "ItemEnchantmentDescriptor",
+      "Template": "Gilded {itemName}"
+    }
   }
 }

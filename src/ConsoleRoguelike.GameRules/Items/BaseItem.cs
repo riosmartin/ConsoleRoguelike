@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
+using ConsoleRoguelike.GameRules.Items.Mutators;
 
 namespace ConsoleRoguelike.GameRules.Items;
 
@@ -14,6 +15,7 @@ public class BaseItem : Item
     public ItemCategory Category { get; }
     public ItemEnchantment Enchantment { get; private set; }
     public ItemRarity Rarity { get; private set; }
+    public IList<ItemMutator> Mutators { get; }
     public BaseItem(Guid id,
                     ItemCategory category,
                     ItemCondition condition,
@@ -30,6 +32,7 @@ public class BaseItem : Item
         Quality = quality;
         Category = category;
         _throwDamageMultiplier = throwDamageMultiplier;
+        Mutators = new List<ItemMutator>();
     }
 
     public int Value => this.GetAdjustedValue(BaseValue);
@@ -80,5 +83,20 @@ public class BaseItem : Item
     public void SetRarity(ItemRarity rarity)
     {
         Rarity = rarity;
+    }
+
+    public void AddMutator(ItemMutator mutator)
+    {
+        Mutators.Add(mutator);
+    }
+
+    public void RemoveMutator(ItemMutator mutator)
+    {
+        Mutators.Remove(mutator);
+    }
+
+    public void AlterBaseValue(int deltaValue)
+    {
+        BaseValue += deltaValue;
     }
 }

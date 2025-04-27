@@ -3,24 +3,27 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Items.Enchantments;
 
 namespace ConsoleRoguelike.Demo.Items.Enchantments;
 
-public class ArchmageEnchantment : ItemEnchantment
+public class ArchmageEnchantment : BaseItemEnchantment
 {
-    public ItemRarity Rarity => ItemRarity.Epic;
-
-    public void Apply(Item item)
+    public ArchmageEnchantment() : base(1f)
     {
-        Equipment equipment = (Equipment)item;
-        equipment.AddMutator(new StatMutator(CharacterStat.RedSpellpower, 15));
-        equipment.AddMutator(new StatMutator(CharacterStat.GreenSpellpower, 15));
-        equipment.AddMutator(new StatMutator(CharacterStat.BlackSpellpower, 15));
-        equipment.AddMutator(new StatMutator(CharacterStat.BlueSpellpower, 15));
     }
 
-    public bool CanBeAppliedTo(Item item)
+    public override ItemRarity Rarity => ItemRarity.Epic;
+
+    protected override void InternalApply(Item item)
+    {
+        Equipment equipment = (Equipment)item;
+        equipment.AddCharacterMutator(new StatMutator(CharacterStat.RedSpellpower, 15));
+        equipment.AddCharacterMutator(new StatMutator(CharacterStat.GreenSpellpower, 15));
+        equipment.AddCharacterMutator(new StatMutator(CharacterStat.BlackSpellpower, 15));
+        equipment.AddCharacterMutator(new StatMutator(CharacterStat.BlueSpellpower, 15));
+    }
+
+    public override bool CanBeAppliedTo(Item item)
     {
         return item is BaseGloves || 
                item is BaseChestPiece;

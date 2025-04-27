@@ -1,11 +1,13 @@
 ﻿using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
+using ConsoleRoguelike.GameRules.Items.Mutators;
 using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.GameRules.Items;
 
 public interface Item : Entity
 {
+    public IList<ItemMutator> Mutators { get; }
     public int BaseValue { get; }
     public int Value { get; }
     public ItemCondition Condition { get; }
@@ -22,4 +24,7 @@ public interface Item : Entity
     public int GetThrowSpCost();
     public void SetEnchantment(ItemEnchantment enchantment);
     public void SetRarity(ItemRarity rarity);
+    public void AddMutator(ItemMutator mutator);
+    public void RemoveMutator(ItemMutator mutator);
+    public void AlterBaseValue(int deltaValue);
 }

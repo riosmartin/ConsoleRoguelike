@@ -22,10 +22,15 @@ public abstract class BaseEquipment : BaseItem, Equipment
         BodyParts = bodyParts;
     }
 
-    public void AddMutator(CharacterMutator mutator)
+    public void AddCharacterMutator(CharacterMutator mutator)
     {
         //TODO : Identify existing (matching) mutator and add value instead of duplicating.
         Mutators.Add(mutator);
+    }
+
+    public void RemoveCharacterMutator(CharacterMutator mutator)
+    {
+        Mutators.Remove(mutator);
     }
 
     public void OnEquipped(Character character, EventBag eventBag)
