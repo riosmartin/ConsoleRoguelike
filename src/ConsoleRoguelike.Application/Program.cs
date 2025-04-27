@@ -1,9 +1,9 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
-using ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
+using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Screens;

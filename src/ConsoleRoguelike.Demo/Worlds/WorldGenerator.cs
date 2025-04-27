@@ -40,7 +40,7 @@ public class WorldGenerator
         return new World(tileMap, hero, worldProperties);
     }
 
-    private CharacterAbilities CreateAbilities()
+    private static CharacterAbilities CreateAbilities()
     {
         CharacterAbilities abilities = new CharacterAbilities();
 
@@ -191,7 +191,7 @@ public class WorldGenerator
         tileMap.AddInhabitant(bandit, GetRandomEmptyPosition(tileMap));
     }
 
-    private Point GetRandomEmptyPosition(TileMap tileMap)
+    private static Point GetRandomEmptyPosition(TileMap tileMap)
     {
         return tileMap.GetRandomTilePosition(x => x is Tile.StoneFloor, x => !tileMap.IsOccupied(x));
     }

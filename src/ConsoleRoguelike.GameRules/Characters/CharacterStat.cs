@@ -23,7 +23,7 @@ public enum CharacterStat
     Stealth,
     Lockpicking,
     Bartering,
-    PickPocketing,
+    Stealing,
     ShieldBlock,
     DualWeapons,
     TrapDisarming,

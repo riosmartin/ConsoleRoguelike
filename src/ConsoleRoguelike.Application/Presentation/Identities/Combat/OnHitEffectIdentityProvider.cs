@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 
-namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
+namespace ConsoleRoguelike.Application.Presentation.Identities.Combat;
 
 public class OnHitEffectIdentityProvider
 {

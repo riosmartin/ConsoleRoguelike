@@ -6,12 +6,13 @@ using ConsoleRoguelike.Application.Screens.Looting;
 using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Application.Screens.Skills;
+using ConsoleRoguelike.Application.Screens.Stealing;
 using ConsoleRoguelike.Application.Screens.Trading;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
@@ -21,17 +22,18 @@ public class RootScreen : ScreenObject
 {
     public static readonly Point ScreenSize = new Point(160, 45);
     
-    public World World { get; private set; }
-    public GameEngine Engine { get; private set; }
-    public EventPresentationEngine EventPresentationEngine { get; private set; }
-    public MainScreen MainScreen { get; private set; }
-    public InventoryScreen InventoryScreen { get; private set; }
-    public LootScreen LootScreen { get; private set; }
-    public BuyScreen BuyScreen { get; private set; }
-    public SellScreen SellScreen { get; private set; }
-    public SkillsScreen SkillsScreen { get; private set; }
-    public InventoryItemTargetScreen InventoryItemTargetScreen { get; private set; }
-    public InventoryAbilityItemTargetScreen InventoryAbilityItemTargetScreen { get; private set; }
+    public World World { get; set; }
+    public GameEngine Engine { get; set; }
+    public EventPresentationEngine EventPresentationEngine { get; set; }
+    public MainScreen MainScreen { get; set; }
+    public InventoryScreen InventoryScreen { get; set; }
+    public LootScreen LootScreen { get; set; }
+    public StealingScreen StealingScreen { get; set; }  
+    public BuyScreen BuyScreen { get; set; }
+    public SellScreen SellScreen { get; set; }
+    public SkillsScreen SkillsScreen { get; set; }
+    public InventoryItemTargetScreen InventoryItemTargetScreen { get; set; }
+    public InventoryAbilityItemTargetScreen InventoryAbilityItemTargetScreen { get; set; }
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
@@ -53,11 +55,15 @@ public class RootScreen : ScreenObject
         InventoryScreen.OnCloseSignal += OnInventoryClosing;
         InventoryScreen.OnUseItemOnTileSignal += OnUseItemOnTile;
 
-
         LootScreen = new LootScreen(World);
         LootScreen.Position = new Point(0, 0);
         LootScreen.IsVisible = false;
         LootScreen.OnCloseSignal += OnLootScreenClosing;
+
+        StealingScreen = new StealingScreen(World);
+        StealingScreen.Position = new Point(0, 0);
+        StealingScreen.IsVisible = false;
+        StealingScreen.OnCloseSignal += OnStealingScreenClosing;
 
         BuyScreen = new BuyScreen(World, this);
         BuyScreen.Position = new Point(0, 0);
@@ -88,9 +94,12 @@ public class RootScreen : ScreenObject
         InventoryAbilityItemTargetScreen.OnCloseSignal += OnInventoryAbilityTargetScreenClosing;
         InventoryAbilityItemTargetScreen.OnCastOnItemSignal += OnInventoryAbilityTargetScreenCasting;
 
+
+
         Screens.Add(MainScreen);
         Screens.Add(InventoryScreen);
         Screens.Add(LootScreen);
+        Screens.Add(StealingScreen);
         Screens.Add(BuyScreen);
         Screens.Add(SellScreen);
         Screens.Add(SkillsScreen);
@@ -120,6 +129,11 @@ public class RootScreen : ScreenObject
     }
 
     private void OnLootScreenClosing()
+    {
+        OpenMainScreen();
+    }
+
+    private void OnStealingScreenClosing()
     {
         OpenMainScreen();
     }

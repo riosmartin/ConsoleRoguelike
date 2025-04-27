@@ -14,7 +14,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     private readonly ScreenSurface _header;
     private readonly ScreenSurface _contents;
     private readonly ScreenSurface _selectorSurface;
-    private readonly ListFooter<ParentType> _footer;
+    protected readonly ListFooter<ParentType> _footer;
     protected readonly List<ListColumn<ParentType, ChildType>> _columns;
     protected readonly List<ListRow> _rows;
     private readonly ListOptions _options;

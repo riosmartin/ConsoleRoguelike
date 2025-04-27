@@ -1,14 +1,14 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Trades;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
 public class BuyPriceColumn : ListColumn<ItemStack, Item>
 {
-    private readonly TradingCalculator _tradingCalculator;
     private readonly Trader _buyer;
     private Trader _seller;
     public int Width { get; }
@@ -16,7 +16,6 @@ public class BuyPriceColumn : ListColumn<ItemStack, Item>
     public BuyPriceColumn(int width, Trader buyer)
     {
         Width = width;
-        _tradingCalculator = new TradingCalculator();
         _buyer = buyer;
     }
 
@@ -32,12 +31,12 @@ public class BuyPriceColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetParentContent(ItemStack parent)
     {
-        int totalBuyPrice = parent.Children.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _buyer, _seller));
+        int totalBuyPrice = parent.Children.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _buyer, _seller));
         return StringParsing.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${totalBuyPrice}", Width)}");
     }
 
     public ColoredString GetChildContent(Item child)
     {
-        return StringParsing.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${_tradingCalculator.CalculateBuyPrice(child, _buyer, _seller)}", Width)}");
+        return StringParsing.Parse($"[c:r f:AnsiYellowBright]{StringAlignment.Center($"${BuyItemsAction.CalculateBuyPrice(child, _buyer, _seller)}", Width)}");
     }
 }

@@ -1,13 +1,13 @@
 ﻿using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Bows;
+namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Crossbows;
 
 public class HandCrossbow : BaseCrossbow
 {
-    public HandCrossbow(Guid id, 
-                        ItemCondition condition, 
+    public HandCrossbow(Guid id,
+                        ItemCondition condition,
                         ItemQuality quality) : base(id,
-                                                    condition, 
+                                                    condition,
                                                     quality,
                                                     1f,
                                                     43,

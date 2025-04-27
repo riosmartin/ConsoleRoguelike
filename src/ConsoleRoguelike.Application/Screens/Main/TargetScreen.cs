@@ -4,7 +4,6 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Items;
-using SadConsole.StringParser;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
@@ -145,7 +144,6 @@ public class TargetScreen : ScreenSurface
             _itemContainerLabel.DisplayText = "";
             return;
         }
-        IParser parser = new Default();
         _itemContainerLabel.DisplayText = $"{(char)248} {itemContainer.Count()} Item{(itemContainer.Count() > 1 ? "s" : "")} on floor";
     }
 }

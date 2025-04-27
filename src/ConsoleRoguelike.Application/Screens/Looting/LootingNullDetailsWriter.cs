@@ -3,7 +3,7 @@ using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using SadConsole.UI;
 
-namespace ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+namespace ConsoleRoguelike.Application.Screens.Looting;
 
 public class LootingNullDetailsWriter : NullDetailsWriter
 {

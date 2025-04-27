@@ -1,15 +1,15 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class SellItemsAction : CharacterAction
 {
+    private const float SellMultiplier = 0.5f;
     private const int BaseSpCost = 25;
-    private readonly TradingCalculator _tradingCalculator;
     public List<Item> Items { get; private set; }
     public Trader Buyer { get; private set; }
 
@@ -17,13 +17,12 @@ public class SellItemsAction : CharacterAction
     {
         Items = items;
         Buyer = buyer;
-        _tradingCalculator = new TradingCalculator();
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
         Trader seller = (Trader)performer;
-        int totalSellPrice = Items.Sum(x => _tradingCalculator.CalculateSellPrice(x, Buyer, seller));
+        int totalSellPrice = Items.Sum(x => CalculateSellPrice(x, Buyer, seller));
         
         foreach (Item item in Items)
         {
@@ -48,7 +47,7 @@ public class SellItemsAction : CharacterAction
                 return new ItemNotFoundResult(item);
         }
 
-        int totalSellPrice = Items.Sum(x => _tradingCalculator.CalculateSellPrice(x, Buyer, seller));
+        int totalSellPrice = Items.Sum(x => CalculateSellPrice(x, Buyer, seller));
 
         if (Buyer.Gold < totalSellPrice)
             return new InsufficientGoldResult();
@@ -59,5 +58,10 @@ public class SellItemsAction : CharacterAction
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
         return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+    }
+
+    public static int CalculateSellPrice(Item item, Trader buyer, Trader seller)
+    {
+        return (int)(item.Value * (SellMultiplier + buyer.Bartering / 400f));
     }
 }

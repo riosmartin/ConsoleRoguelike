@@ -1,7 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Descriptors;
 using Newtonsoft.Json;
 
-namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
+namespace ConsoleRoguelike.Application.Presentation.Identities.Combat;
 
 public class OnHitEffectIdentity
 {
@@ -20,4 +20,3 @@ public class OnHitEffectIdentity
     }
 }
 
-    

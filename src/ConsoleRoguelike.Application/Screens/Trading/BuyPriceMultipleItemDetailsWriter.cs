@@ -2,8 +2,9 @@
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
@@ -12,12 +13,10 @@ public class BuyPriceMultipleItemDetailsWriter : MultiSelectionDetailsWriter<Ite
 {
     private readonly PlayerCharacter _hero;
     private Trader _seller;
-    private readonly TradingCalculator _tradingCalculator;
 
     public BuyPriceMultipleItemDetailsWriter(PlayerCharacter hero)
     {
         _hero = hero ?? throw new ArgumentNullException(nameof(hero));
-        _tradingCalculator = new TradingCalculator();
     }
 
     public void SetSeller(Trader seller)
@@ -29,7 +28,7 @@ public class BuyPriceMultipleItemDetailsWriter : MultiSelectionDetailsWriter<Ite
     public void Write(List<ItemStack> parents, List<Item> children, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
         List<Item> items = ItemSelectionUtils.GetItemsFromSelection(parents, children);
-        int totalBuyPrice = items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _hero, _seller));
+        int totalBuyPrice = items.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _hero, _seller));
         row++;
         ListDetailsWriterUtils.CreateDefaultLabel($"Buy price : ${totalBuyPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;

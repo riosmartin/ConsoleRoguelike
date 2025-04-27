@@ -30,4 +30,11 @@ public static class ItemPresentationUtils
         return Color.AnsiRedBright;
     }
 
+    public static string GetStealChanceString(float stealChance)
+    {
+        if (stealChance < 0.01f)
+            return "<1%";
+        return $"{(int)(stealChance*100)}%";
+    }
+
 }

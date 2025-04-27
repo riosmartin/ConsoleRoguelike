@@ -1,0 +1,90 @@
+﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Shared;
+using ConsoleRoguelike.GameRules.Worlds;
+using ConsoleRoguelike.Shared;
+
+namespace ConsoleRoguelike.GameRules.Characters.Actions;
+
+public class StealItemsAction : CharacterAction
+{
+    private const int BaseSpCost = 20;
+    private const int BaseStealChance = 50;
+    private const float SkillRatio = 2.5f;
+    private const float WeightPenalty = 10f;
+    public List<Item> Items { get; private set; }
+    public Stealable Target { get; private set; }
+
+    public StealItemsAction(List<Item> items, Stealable target)
+    {
+        Items = items;
+        Target = target;
+    }
+
+    public void Perform(Character performer, World world, EventBag eventBag)
+    {
+        Random rnd = new Random();
+        if (rnd.NextDouble() > GetStealChance(performer, Target, Items))
+        {
+            eventBag.AddEvent(new CharacterFailedToStealItemsEvent(performer, Target, Items));
+            return;
+        }
+
+        Humanoid humanoidPerformer = (Humanoid)performer;
+        foreach (Item item in Items)
+        {
+            Target.RemoveItem(item);
+            humanoidPerformer.AddItem(item);
+        }
+
+        eventBag.AddEvent(new CharacterStoleItemsEvent(performer, Target, Items));
+    }
+
+    public ActionResult Validate(Character performer, World world)
+    {
+        if (performer is not Humanoid)
+            return new InvalidPerformerResult(performer);
+
+        if (Target is not TileInhabitant tileInhabitant)
+            return new InvalidTargetResult();
+
+        if (world.CurrentMap.GetInhabitantPosition(tileInhabitant).Distance(world.CurrentMap.GetInhabitantPosition(performer)) > 1)
+            return new OutOfRangeResult();
+
+        foreach (Item item in Items)
+        {
+            if (!Target.HasItem(item))
+                return new ItemNotFoundResult(item);
+        }
+
+        return new SuccessfulActionResult();
+    }
+
+    public static float GetItemStealChance(Character performer, Stealable target, Item item)
+    {
+        int performerStealing = performer.GetStat(CharacterStat.Stealing);
+        float effectiveDetection = target.StealthDetection + (item.Weight - 0.1f) * WeightPenalty;
+        return Math.Clamp(BaseStealChance + (performerStealing - effectiveDetection) * SkillRatio, 0f, 100f) / 100f;
+    }
+
+    public static float GetStealChance(Character performer, Stealable target, List<Item> items)
+    {
+        float stealChance = 0f;
+        foreach (Item item in items)
+        {
+            float itemStealChance = GetItemStealChance(performer, target, item);
+            if (stealChance == 0f)
+                stealChance = itemStealChance;
+            else
+                stealChance *= itemStealChance;
+        }
+        return stealChance;
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+    }
+}

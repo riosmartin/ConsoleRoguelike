@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
+﻿namespace ConsoleRoguelike.Application.Presentation.Identities.Combat;
 
 public class DamageTypeIdentity
 {

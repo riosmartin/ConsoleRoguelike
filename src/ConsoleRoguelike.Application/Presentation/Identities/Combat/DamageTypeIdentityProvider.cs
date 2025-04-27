@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Combat;
 
-namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
+namespace ConsoleRoguelike.Application.Presentation.Identities.Combat;
 
 public class DamageTypeIdentityProvider
 {

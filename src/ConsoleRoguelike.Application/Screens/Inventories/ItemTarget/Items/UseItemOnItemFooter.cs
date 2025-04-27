@@ -1,8 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Items;
-using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Items;
 
@@ -26,7 +26,6 @@ public class UseItemOnItemFooter : ListFooter<ItemStack>
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get((Item)_item);
         string text = $"< Using {itemIdentity.Name} >";
 
-        IParser parser = new Default();
-        return parser.Parse($"{text}");
+        return StringParsing.Parse($"{text}");
     }
 }

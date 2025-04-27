@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Shared;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Trades;
 
 namespace ConsoleRoguelike.Demo.Trading;
 

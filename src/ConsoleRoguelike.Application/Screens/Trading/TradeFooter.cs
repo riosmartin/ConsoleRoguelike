@@ -1,8 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Trading;
-using SadConsole.StringParser;
+using ConsoleRoguelike.GameRules.Trades;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
@@ -26,8 +26,7 @@ public class TradeFooter : ListFooter<ItemStack>
         float totalWeight = data.Sum(x => x.Weight);
         string text = $"< Your Gold : [c:r f:AnsiYellowBright]${_hero.Gold}[c:u] - Trader's Gold : [c:r f:AnsiYellowBright]${_trader.Gold}[c:u] >";
 
-        IParser parser = new Default();
-        return parser.Parse($"{text}");
+        return StringParsing.Parse($"{text}");
     }
 
     public void Draw(ScreenSurface contents, List<ItemStack> data)

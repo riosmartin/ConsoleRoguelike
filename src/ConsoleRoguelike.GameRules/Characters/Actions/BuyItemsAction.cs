@@ -1,15 +1,15 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class BuyItemsAction : CharacterAction
 {
+    private const float BuyMultiplier = 2f;
     private const int BaseSpCost = 20;
-    private readonly TradingCalculator _tradingCalculator;
     public List<Item> Items { get; private set; }
     public Trader Seller { get; private set; }
 
@@ -17,13 +17,12 @@ public class BuyItemsAction : CharacterAction
     {
         Items = items;
         Seller = seller;
-        _tradingCalculator = new TradingCalculator();
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
         Trader buyer = (Trader)performer;
-        int totalBuyPrice = Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, buyer, Seller));
+        int totalBuyPrice = Items.Sum(x => CalculateBuyPrice(x, buyer, Seller));
         
         foreach (Item item in Items)
         {
@@ -48,7 +47,7 @@ public class BuyItemsAction : CharacterAction
                 return new ItemNotFoundResult(item);
         }
 
-        int totalBuyPrice = Items.Sum(x => _tradingCalculator.CalculateBuyPrice(x, buyer, Seller));
+        int totalBuyPrice = Items.Sum(x => CalculateBuyPrice(x, buyer, Seller));
 
         if (buyer.Gold < totalBuyPrice)
             return new InsufficientGoldResult();
@@ -59,5 +58,10 @@ public class BuyItemsAction : CharacterAction
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
         return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+    }
+
+    public static int CalculateBuyPrice(Item item, Trader buyer, Trader seller)
+    {
+        return (int)(item.Value * (BuyMultiplier - buyer.Bartering / 200f));
     }
 }

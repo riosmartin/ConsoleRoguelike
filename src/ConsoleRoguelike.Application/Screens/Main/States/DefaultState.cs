@@ -56,6 +56,10 @@ public class DefaultState : MainScreenState
         {
             _mainScreen.SetState(new LookAtState(_mainScreen, _world, _rootScreen));
         }
+        else if (keyboard.IsKeyPressed(Keys.T))
+        {
+            _mainScreen.SetState(new StealingState(_mainScreen, _world, _rootScreen));
+        }
         else if (keyboard.IsKeyPressed(Keys.Escape))
         {
             Game.Instance.MonoGameInstance.Exit();

@@ -3,8 +3,9 @@ using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 
@@ -14,12 +15,10 @@ public class SellActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemSta
 {
     private readonly PlayerCharacter _hero;
     private Trader _buyer;
-    private readonly TradingCalculator _tradingCalculator;
 
     public SellActionsMultipleItemWriter(PlayerCharacter hero)
     {
         _hero = hero;
-        _tradingCalculator = new TradingCalculator();
     }
 
     public void SetBuyer(Trader buyer)
@@ -33,7 +32,7 @@ public class SellActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemSta
         List<ControlBase> actionLabels = new List<ControlBase>();
 
         List<Item> items = ItemSelectionUtils.GetItemsFromSelection(parents, children);
-        int totalBuyPrice = items.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _hero));
+        int totalBuyPrice = items.Sum(x => SellItemsAction.CalculateSellPrice(x, _buyer, _hero));
 
         if (_buyer.Gold < totalBuyPrice)
             actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[B] Sell all (Trader lacks enough gold) ", new Point(1, currentRow++), Color.AnsiRedBright, null));

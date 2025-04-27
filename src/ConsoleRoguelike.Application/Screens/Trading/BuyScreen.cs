@@ -4,7 +4,7 @@ using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
@@ -27,7 +27,6 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     private readonly BuyActionsItemStackWriter _buyActionsItemStackWriter;
     private readonly BuyActionsMultipleItemWriter _buyActionsMultipleItemWriter;
     private readonly TradeFooter _footer;
-    private readonly TradingCalculator _tradingCalculator;
     private Trader _seller;
     private List<Item> _selectedItems = new List<Item>();
 
@@ -38,7 +37,6 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         _rootScreen = rootScreen;
         UseMouse = true;
         ContainedScreen.UseMouse = true;
-        _tradingCalculator = new TradingCalculator();
 
         _buyPriceColumn = new BuyPriceColumn(10, world.Hero);
         _buyPriceSingleItemDetailsWriter = new BuyPriceSingleItemDetailsWriter(world.Hero);
@@ -154,7 +152,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         else if (keyboard.IsKeyPressed(Keys.B))
         {
             
-            if (_selectedItems.Sum(x => _tradingCalculator.CalculateBuyPrice(x, _world.Hero, _seller)) > _world.Hero.Gold)
+            if (_selectedItems.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _world.Hero, _seller)) > _world.Hero.Gold)
                 return true;
 
             if (_selectedItems.Count > 0)

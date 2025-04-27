@@ -5,7 +5,7 @@ using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
 
-namespace ConsoleRoguelike.GameRules.Trading;
+namespace ConsoleRoguelike.GameRules.Trades;
 
 public abstract class TradeStand : Trader, TileInhabitant
 {
@@ -20,6 +20,7 @@ public abstract class TradeStand : Trader, TileInhabitant
     public int PhysicalResistance => 0;
     public int MagicalResistance => 0;
     public int PhantasmalResistance => int.MaxValue;
+    public int StealthDetection => _owner.StealthDetection;
 
     protected TradeStand(ItemContainer wares, ResourceI hp, Trader owner)
     {

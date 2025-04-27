@@ -3,7 +3,8 @@ using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Trading;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Trades;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 
@@ -13,12 +14,10 @@ public class SellActionsItemStackWriter : ElementDetailsWriter<ItemStack>
 {
     private readonly PlayerCharacter _hero;
     private Trader _buyer;
-    private readonly TradingCalculator _tradingCalculator;
 
     public SellActionsItemStackWriter(PlayerCharacter hero)
     {
         _hero = hero;
-        _tradingCalculator = new TradingCalculator();
     }
 
     public void SetBuyer(Trader buyer)
@@ -30,7 +29,7 @@ public class SellActionsItemStackWriter : ElementDetailsWriter<ItemStack>
     {
         int currentRow = 0;
         List<ControlBase> actionLabels = new List<ControlBase>();
-        int totalBuyPrice = element.Children.Sum(x => _tradingCalculator.CalculateSellPrice(x, _buyer, _hero));
+        int totalBuyPrice = element.Children.Sum(x => SellItemsAction.CalculateSellPrice(x, _buyer, _hero));
 
         if (_buyer.Gold < totalBuyPrice)
             actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[B] Sell all (Trader lacks enough gold) ", new Point(1, currentRow++), Color.AnsiRedBright, null));

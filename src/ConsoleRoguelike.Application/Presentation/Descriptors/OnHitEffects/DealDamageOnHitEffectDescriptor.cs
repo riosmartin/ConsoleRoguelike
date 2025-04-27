@@ -1,8 +1,8 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Characters;
 
-namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
+namespace ConsoleRoguelike.Application.Presentation.Descriptors.OnHitEffects;
 
 public class DealDamageOnHitEffectDescriptor : Descriptor
 {

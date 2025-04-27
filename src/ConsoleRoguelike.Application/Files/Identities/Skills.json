@@ -146,8 +146,8 @@
   "Sneaking": {
     "Name": "Sneaking",
     "Description": "Become a shadow in the night and strike unseen",
-    "LevelingBenefits": [ "-1% sneaking movement speed penalty", "+1 Stealth", "+2% sneak attack damage", "+1 Stealth Detection", "+0.5% traps detection", "+0.5% Pickpocket effectiveness" ],
-    "TrainedBy": [ "Sneaking past characters undetected", "Performing sneak attacks", "Slightly by pickpocketing" ],
+    "LevelingBenefits": [ "-1% sneaking movement speed penalty", "+1 Stealth", "+2% sneak attack damage", "+1 Stealth Detection", "+0.5 traps detection", "+0.5 Stealing effectiveness" ],
+    "TrainedBy": [ "Sneaking past characters undetected", "Performing sneak attacks", "Slightly by stealing" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 21
@@ -164,8 +164,8 @@
   "Legerdemain": {
     "Name": "Legerdemain",
     "Description": "Nothing can evade your fingers' dexterity, neither a precious item, nor loot behind a lock",
-    "LevelingBenefits": [ "+1% Lockpicking effectiveness", "+1% Pickpocket effectiveness", "+0.5 Stealth", "+1% Trap disarming effectiveness" ],
-    "TrainedBy": [ "Picking Locks", "Pickpocketing", "Disarming Traps", "Laying traps" ],
+    "LevelingBenefits": [ "+1 Lockpicking", "+1 Stealing", "+0.5 Stealth", "+1 Trap Disarming" ],
+    "TrainedBy": [ "Picking Locks", "Stealing", "Disarming Traps", "Laying traps" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 21
@@ -173,7 +173,7 @@
   "Perception": {
     "Name": "Perception",
     "Description": "Nothing and nobody can hide under your eagle's eye.",
-    "LevelingBenefits": [ "+1% Vision range", "+1% Stealth Detection", "+1% Trap Detection"],
+    "LevelingBenefits": [ "+1% Vision range", "+1 Stealth Detection", "+1 Trap Detection"],
     "TrainedBy": [ "Identifying characters", "Detecting sneaking foes", "Detecting traps", "Detecting hidden objects" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],

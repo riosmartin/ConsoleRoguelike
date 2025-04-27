@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Combat;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;

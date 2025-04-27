@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
-using SadConsole.StringParser;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 
@@ -24,9 +24,8 @@ public class InventoryFooter : ListFooter<ItemStack>
         float totalWeight = items.Sum(x => x.Weight);
         int itemCount = items.Sum(x => x.Count());
 
-        string text = $"< {itemCount} Items ({totalWeight}kg) - Carrying [c:r f:AnsiYellowBright]${_owner.Gold}[c:u] >";
+        string text = $"< Carrying {itemCount} Items ({totalWeight}kg) and [c:r f:AnsiYellowBright]${_owner.Gold}[c:u] >";
 
-        IParser parser = new Default();
-        return parser.Parse($"{text}");
+        return StringParsing.Parse($"{text}");
     }
 }

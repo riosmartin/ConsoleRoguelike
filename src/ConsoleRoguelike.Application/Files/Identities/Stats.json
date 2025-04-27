@@ -83,8 +83,8 @@
     "Name": "Bartering",
     "Description": ""
   },
-  "PickPocketing": {
-    "Name": "Pickpocketing",
+  "Stealing": {
+    "Name": "Stealing",
     "Description": ""
   },
   "ShieldBlock": {

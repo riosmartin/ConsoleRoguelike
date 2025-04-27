@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Items;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.EventPresentation.Presenters;
@@ -27,10 +28,14 @@ public class CharacterSoldItemsEventPresenter : EventPresenter<CharacterSoldItem
         if (_evt.Character is PlayerCharacter)
         {
             if (_evt.Items.Count > 1)
+            {
                 _rootScreen.MainScreen.LogScreen.PrintMessage($"You sold {_evt.Items.Count} items for ${_evt.TotalSellPrice}");
+            }
             else
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You sold a {_evt.Items.First().GetType().Name} for ${_evt.TotalSellPrice}");
+            {
+                ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
+                _rootScreen.MainScreen.LogScreen.PrintMessage($"You sold a {itemIdentity.Name} for ${_evt.TotalSellPrice}");
+            }
         }
-
     }
 }
