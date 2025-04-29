@@ -1,5 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Attributes;
+using ConsoleRoguelike.GameRules.Characters.Attributes.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Characters.Skills.LevelingHandlers;
@@ -12,6 +14,16 @@ namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class BaseCharacter : Character
 {
+    private static readonly Dictionary<CharacterAttribute, AttributeLevelingHandler> _attributeLevelingHandlers = new Dictionary<CharacterAttribute, AttributeLevelingHandler>
+    {
+        {CharacterAttribute.Strength, new StrengthLevelingHandler()},
+        {CharacterAttribute.Agility, new AgilityLevelingHandler()},
+        {CharacterAttribute.Intelligence, new IntelligenceLevelingHandler()},
+        {CharacterAttribute.Dexterity, new DexterityLevelingHandler()},
+        {CharacterAttribute.Vitality, new VitalityLevelingHandler()},
+
+    };
+
     private static readonly Dictionary<CharacterSkill, SkillLevelingHandler> _skillLevelingHandlers = new Dictionary<CharacterSkill, SkillLevelingHandler>
     {
         {CharacterSkill.Axes, new AxesSkillLevelingHandler()},
@@ -42,7 +54,7 @@ public abstract class BaseCharacter : Character
     private readonly Dictionary<CharacterSkill, ResourceF> _baseSkills;
     private readonly Dictionary<CharacterSkill, int> _bonusSkills;
     private readonly Dictionary<CharacterResource, ResourceI> _resources;
-    private readonly Dictionary<CharacterStat, int> _stats;
+    private readonly Dictionary<CharacterStat, float> _stats;
     private readonly Dictionary<Type, Buff> _buffs;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
@@ -63,11 +75,11 @@ public abstract class BaseCharacter : Character
         _attributes = new Dictionary<CharacterAttribute, int>();
         _baseSkills = new Dictionary<CharacterSkill, ResourceF>();
         _bonusSkills = new Dictionary<CharacterSkill, int>();
-        _stats = new Dictionary<CharacterStat, int>();
+        _stats = new Dictionary<CharacterStat, float>();
 
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
         _resources[CharacterResource.Sp] = new ResourceI(maxSp, maxSp, true);
-        _resources[CharacterResource.Food] = new ResourceI(1000, 1000, false);
+        _resources[CharacterResource.Food] = new ResourceI(100, 100, false);
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
         _resources[CharacterResource.RedMana] = new ResourceI(0, 0, false);
         _resources[CharacterResource.BlueMana] = new ResourceI(0, 0, false);
@@ -146,7 +158,9 @@ public abstract class BaseCharacter : Character
 
     public void AlterAttribute(CharacterAttribute attribute, int delta, EventBag eventBag)
     {
-        _attributes[attribute] += delta;
+        int newValue = _attributes[attribute] + delta;
+        _attributeLevelingHandlers[attribute].OnAttributeLevelChanged(_attributes[attribute], newValue, this, eventBag);
+        _attributes[attribute] = newValue;
         eventBag.AddEvent(new CharacterAttributeChangedEvent(this, attribute, delta));
     }
 
@@ -195,12 +209,12 @@ public abstract class BaseCharacter : Character
         eventBag.AddEvent(new CharacterSkillChangedEvent(this, skill, delta));
     }
 
-    public int GetStat(CharacterStat stat)
+    public float GetStat(CharacterStat stat)
     {
         return _stats[stat];
     }
 
-    public void AlterStat(CharacterStat stat, int delta, EventBag eventBag)
+    public void AlterStat(CharacterStat stat, float delta, EventBag eventBag)
     {
         _stats[stat] += delta;
         eventBag.AddEvent(new CharacterStatChangedEvent(this, stat, delta));
@@ -296,13 +310,23 @@ public abstract class BaseCharacter : Character
     public void EndTurn(World world, EventBag eventBag)
     {
         //Trigger end of turn buffs & effects
-        _resources[CharacterResource.Food].AlterCurrentValue(-1);
+        ProcessFoodConsumption(world, eventBag);
         TurnState = TurnState.WaitingForTurn;
     }
 
-    public int PhysicalResistance => _stats[CharacterStat.PhysicalResistance];
-    public int MagicalResistance => _stats[CharacterStat.MagicalResistance];
-    public int PhantasmalResistance => _stats[CharacterStat.PhantasmalResistance];
+    private void ProcessFoodConsumption(World world, EventBag eventBag)
+    {
+        if (_resources[CharacterResource.Food].CurrentValue == 0) 
+            //Create a "Starve" action or something like that to encapsulate
+            //the behaviour and create its own CharacterStarvedEvent.
+            ReceiveAttack(new Attack(this, AttackType.True, DamageType.True, 1, 99999, 0, null), world, eventBag);
+        else if (world.CurrentRound % 10 == 0)
+            _resources[CharacterResource.Food].AlterCurrentValue(-1);
+    }
+
+    public int PhysicalResistance => (int)_stats[CharacterStat.PhysicalResistance];
+    public int MagicalResistance => (int)_stats[CharacterStat.MagicalResistance];
+    public int PhantasmalResistance => (int)_stats[CharacterStat.PhantasmalResistance];
 
     public abstract CharacterAction GetAction(World world);
     public abstract int GetMeleeAttacksCost();

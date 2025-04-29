@@ -11,7 +11,7 @@ public class BaseBerry : BaseUsableOnSelfItem
 {
     public CharacterResource ManaType { get; }
     public const int BaseManaRestoration = 3;
-    public const int BaseFoodRestoration = 15;
+    public const int BaseFoodRestoration = 1;
     public BaseBerry(Guid id,
                      ItemCondition condition,
                      ItemQuality quality,

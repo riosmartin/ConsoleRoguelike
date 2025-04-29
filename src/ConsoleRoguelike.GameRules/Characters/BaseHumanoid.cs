@@ -19,7 +19,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
 
     public float Bartering => GetSkill(CharacterSkill.Persuasion);
 
-    public int StealthDetection => GetStat(CharacterStat.StealthDetection);
+    public int StealthDetection => (int)GetStat(CharacterStat.StealthDetection);
 
     protected BaseHumanoid(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
     {

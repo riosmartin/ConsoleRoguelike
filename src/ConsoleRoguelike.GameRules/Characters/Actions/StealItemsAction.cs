@@ -64,7 +64,7 @@ public class StealItemsAction : CharacterAction
 
     public static float GetItemStealChance(Character performer, Stealable target, Item item)
     {
-        int performerStealing = performer.GetStat(CharacterStat.Stealing);
+        int performerStealing = (int)performer.GetStat(CharacterStat.Stealing);
         float effectiveDetection = target.StealthDetection + (item.Weight - 0.1f) * WeightPenalty;
         return Math.Clamp(BaseStealChance + (performerStealing - effectiveDetection) * SkillRatio, 0f, 100f) / 100f;
     }

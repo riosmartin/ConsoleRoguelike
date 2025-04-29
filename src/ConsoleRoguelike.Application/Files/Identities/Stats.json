@@ -31,6 +31,18 @@
     "Name": "Phantasmal Resistance",
     "Description": ""
   },
+  "PoisonResistance": {
+    "Name": "Poison Resistance",
+    "Description": ""
+  },
+  "BleedingResistance": {
+    "Name": "Bleeding Resistance",
+    "Description": ""
+  },
+  "DiseaseResistance": {
+    "Name": "Disease Resistance",
+    "Description": ""
+  },
   "MeleeHit": {
     "Name": "Melee Hit chance",
     "Description": ""
@@ -117,6 +129,14 @@
   },
   "VisionRange": {
     "Name": "Vision Range",
+    "Description": ""
+  },
+  "SkillLearning": {
+    "Name": "Skill learning",
+    "Description": ""
+  },
+  "CarryingCapacity": {
+    "Name": "Carrying capacity",
     "Description": ""
   }
 

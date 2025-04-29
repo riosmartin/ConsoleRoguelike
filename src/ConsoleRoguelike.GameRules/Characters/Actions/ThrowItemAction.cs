@@ -23,7 +23,7 @@ public class ThrowItemAction : CharacterAction
     public void Perform(Character performer, World world, EventBag eventBag)
     {
         Point performerTile = world.CurrentMap.GetInhabitantPosition(performer);
-        int throwingPower = performer.GetStat(CharacterStat.ThrowingPower);
+        int throwingPower = (int)performer.GetStat(CharacterStat.ThrowingPower);
         int throwDistance = (int)performerTile.Distance(TargetTile);
         int throwPrecision = Item.GetThrowPrecision(throwingPower, throwDistance);
         Random rnd = new Random();
@@ -56,7 +56,7 @@ public class ThrowItemAction : CharacterAction
             return new InvalidPerformerResult(performer);
 
         Point performerTile = world.CurrentMap.GetInhabitantPosition(performer);
-        if (performerTile.Distance(TargetTile) > (int)Item.GetThrowDistance(humanoid.GetStat(CharacterStat.ThrowingPower)))
+        if (performerTile.Distance(TargetTile) > Item.GetThrowDistance((int)humanoid.GetStat(CharacterStat.ThrowingPower)))
             return new OutOfRangeResult();
 
         return new SuccessfulActionResult();

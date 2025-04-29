@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.GameRules.Characters;
+﻿namespace ConsoleRoguelike.GameRules.Characters.Attributes;
 
 public enum CharacterAttribute
 {

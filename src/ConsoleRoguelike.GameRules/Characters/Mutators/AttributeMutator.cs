@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Events;
+﻿using ConsoleRoguelike.GameRules.Characters.Attributes;
+using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Characters.Mutators;
 

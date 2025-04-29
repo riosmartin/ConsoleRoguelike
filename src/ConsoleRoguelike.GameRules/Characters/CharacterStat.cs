@@ -10,6 +10,9 @@ public enum CharacterStat
     PhysicalResistance,
     MagicalResistance,
     PhantasmalResistance,
+    PoisonResistance,
+    DiseaseResistance,
+    BleedingResistance,
     MeleeHit,
     MeleeCrit,
     MeleeAS,
@@ -31,5 +34,7 @@ public enum CharacterStat
     TrapAvoiding,
     CraftingPower,
     RepairPower,
-    VisionRange
+    VisionRange,
+    SkillLearning,
+    CarryingCapacity
 }

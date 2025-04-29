@@ -9,7 +9,7 @@ public class RawMeat : BaseFood
 {
     public RawMeat(Guid id,
                    ItemCondition itemCondition,
-                   ItemQuality itemQuality) : base(id, itemCondition, itemQuality, 0.1f, 15, 25, 50)
+                   ItemQuality itemQuality) : base(id, itemCondition, itemQuality, 0.1f, 15, 25, 5)
     {
 
     }

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.GameRules.Characters.Attributes;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
 

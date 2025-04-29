@@ -7,6 +7,7 @@ using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
+using ConsoleRoguelike.GameRules.Characters.Attributes;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -34,8 +35,8 @@ public interface Character : Entity,
     public void AlterBonusSkill(CharacterSkill skill, int delta, EventBag eventBag);
     public void AlterBaseSkill(CharacterSkill skill, float delta, EventBag eventBag);
     public int GetSkill(CharacterSkill skill);
-    public int GetStat(CharacterStat stat);
-    public void AlterStat(CharacterStat stat, int delta, EventBag eventBag);
+    public float GetStat(CharacterStat stat);
+    public void AlterStat(CharacterStat stat, float delta, EventBag eventBag);
     public int GetMeleeAttacksCost();
     public List<Attack> GetMeleeAttacks(Attackable target);
     public int GetRangedAttacksCost();
