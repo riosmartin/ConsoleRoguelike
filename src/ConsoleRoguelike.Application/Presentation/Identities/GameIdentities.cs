@@ -12,6 +12,7 @@ namespace ConsoleRoguelike.Application.Presentation.Identities;
 public class GameIdentities
 {
     public static readonly GameIdentities Instance = new GameIdentities();
+    public TileIdentityProvider TileIdentityProvider { get; private set; }
     public TileInhabitantIdentityProvider TileInhabitantIdentityProvider { get; private set; }
     public SkillIdentityProvider SkillIdentityProvider { get; private set; }
     public ItemCategoryIdentityProvider ItemCategoryIdentityProvider { get; private set; }
@@ -29,6 +30,7 @@ public class GameIdentities
     }
 
     public void Initialize(TileInhabitantIdentityProvider tileInhabitantIdentityProvider,
+                           TileIdentityProvider tileIdentityProvider,
                            SkillIdentityProvider skillIdentityProvider,
                            AbilityIdentityProvider abilityIdentityProvider,
                            CharacterResourceIdentityProvider characterResourceIdentityProvider,
@@ -41,6 +43,7 @@ public class GameIdentities
                            ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider)
     {
         TileInhabitantIdentityProvider = tileInhabitantIdentityProvider;
+        TileIdentityProvider = tileIdentityProvider;
         SkillIdentityProvider = skillIdentityProvider;
         AbilityIdentityProvider = abilityIdentityProvider;
         CharacterResourceIdentityProvider = characterResourceIdentityProvider;

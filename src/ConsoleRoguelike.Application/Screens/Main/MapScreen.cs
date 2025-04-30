@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Maps;
-using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
@@ -113,7 +112,8 @@ public class MapScreen : ScreenSurface
         {
             for (int row = 0; row < Height; row++)
             {
-                _map.Tiles[col + _cameraOrigin.X, row + _cameraOrigin.Y].GetGlyph().CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
+                TileIdentity tileIdentity = GameIdentities.Instance.TileIdentityProvider.Get(_map.Tiles[col + _cameraOrigin.X, row + _cameraOrigin.Y]);
+                tileIdentity.GetGlyph().CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
             }
         }
     }

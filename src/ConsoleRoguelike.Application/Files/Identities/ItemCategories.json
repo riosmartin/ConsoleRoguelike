@@ -1,52 +1,52 @@
 {
   "ConsumablePotion": {
     "Name": "Consumable - Potion",
-    "Symbol": 173,
+    "Symbol": 257,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ConsumableFood": {
     "Name": "Consumable - Food",
-    "Symbol": 100,
+    "Symbol": 258,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollRed": {
     "Name": "Scroll - Red",
-    "Symbol": 100,
+    "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollGreen": {
     "Name": "Scroll - Green",
-    "Symbol": 100,
+    "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollBlue": {
     "Name": "Scroll - Blue",
-    "Symbol": 100,
+    "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollBlack": {
     "Name": "Scroll - Black",
-    "Symbol": 100,
+    "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponSword": {
     "Name": "Weapon - Sword",
-    "Symbol": 100,
+    "Symbol": 261,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponAxe": {
     "Name": "Weapon - Axe",
-    "Symbol": 100,
+    "Symbol": 262,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponBlunt": {
     "Name": "Weapon - Blunt",
-    "Symbol": 100,
+    "Symbol": 263,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponDagger": {
     "Name": "Weapon - Dagger",
-    "Symbol": 100,
+    "Symbol": 266,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponBow": {
@@ -56,57 +56,57 @@
   },
   "WeaponCrossbow": {
     "Name": "Weapon - Crossbow",
-    "Symbol": 100,
+    "Symbol": 267,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Shield": {
     "Name": "Shield",
-    "Symbol": 100,
+    "Symbol": 260,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ArmorHeavy": {
     "Name": "Armor - Heavy",
-    "Symbol": 100,
+    "Symbol": 284,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ArmorLight": {
     "Name": "Armor - Light",
-    "Symbol": 100,
+    "Symbol": 283,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Ring": {
     "Name": "Ring",
-    "Symbol": 100,
+    "Symbol": 268,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Necklace": {
     "Name": "Necklace",
-    "Symbol": 100,
+    "Symbol": 270,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Tool": {
     "Name": "Tool",
-    "Symbol": 100,
+    "Symbol": 226,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Wand": {
     "Name": "Wand",
-    "Symbol": 100,
+    "Symbol": 265,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Rotten": {
     "Name": "Rotten Matter",
-    "Symbol": 100,
+    "Symbol": 258,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Valuable": {
     "Name": "Valuable",
-    "Symbol": 100,
+    "Symbol": 21,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ValuableGold": {
     "Name": "Valuable - Gold",
-    "Symbol": 100,
+    "Symbol": 21,
     "SymbolColor": [ 123, 123, 123 ]
   }
 }

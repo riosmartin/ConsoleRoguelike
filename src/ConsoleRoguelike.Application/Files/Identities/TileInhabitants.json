@@ -1,12 +1,12 @@
 {
   "Bandit": {
     "Name": "Bandit",
-    "Symbol": 64,
+    "Symbol": 288,
     "Color": [ 255, 25, 25 ]
   },
   "Citizen": {
     "Name": "Citizen",
-    "Symbol": 64,
+    "Symbol": 288,
     "Color": [ 25, 25, 255 ]
   },
   "Wolf": {
@@ -16,12 +16,12 @@
   },
   "Hero": {
     "Name": "Hero",
-    "Symbol": 64,
+    "Symbol": 288,
     "Color": [ 255, 255, 255 ]
   },
   "WeaponRack": {
     "Name": "Weapon Rack",
-    "Symbol": 64,
+    "Symbol": 289,
     "Color": [ 255, 85, 255 ]
   }
 }

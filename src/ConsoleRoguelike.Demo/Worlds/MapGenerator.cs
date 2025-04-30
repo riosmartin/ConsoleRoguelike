@@ -60,7 +60,7 @@ public class MapGenerator
         {
             for (int row = position.Y - 1; row < position.Y + size.Y + 1; row++)
             {
-                if (tiles[col, row] == Tile.Wall || tiles[col, row] == Tile.StoneFloor)
+                if (tiles[col, row] == Tile.StoneWall || tiles[col, row] == Tile.StoneFloor)
                     return false;
             }
         }
@@ -70,7 +70,7 @@ public class MapGenerator
             for (int row = position.Y; row < position.Y + size.Y; row++)
             {
                 if (col == position.X || col == position.X + size.X - 1 || row == position.Y || row == position.Y + size.Y - 1)
-                    tiles[col, row] = Tile.Wall;
+                    tiles[col, row] = Tile.StoneWall;
                 else
                     tiles[col, row] = Tile.StoneFloor;
             }

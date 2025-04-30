@@ -6,7 +6,7 @@
     "TrainedBy": [ "Casting Red spells", "Creating Red spell scrolls" ],
     "BrightColor": [ 200, 60, 60 ],
     "DarkColor": [ 100, 30, 30 ],
-    "Symbol": 5
+    "Symbol": 275
   },
   "BlackMagic": {
     "Name": "Black Magic",
@@ -15,7 +15,7 @@
     "TrainedBy": [ "Casting Black spells", "Creating Black spell scrolls" ],
     "BrightColor": [ 238, 130, 238 ],
     "DarkColor": [ 119, 65, 116 ],
-    "Symbol": 15
+    "Symbol": 259
   },
   "BlueMagic": {
     "Name": "Blue Magic",
@@ -24,7 +24,7 @@
     "TrainedBy": [ "Casting Blue spells", "Creating Blue spell scrolls" ],
     "BrightColor": [ 40, 40, 255 ],
     "DarkColor": [ 20, 20, 128 ],
-    "Symbol": 9
+    "Symbol": 276
   },
   "GreenMagic": {
     "Name": "Green Magic",
@@ -33,7 +33,7 @@
     "TrainedBy": [ "Casting Green spells", "Creating Green spell scrolls" ],
     "BrightColor": [ 85, 250, 85 ],
     "DarkColor": [ 42, 125, 42 ],
-    "Symbol": 3
+    "Symbol": 277
   },
   "Swords": {
     "Name": "Swords",
@@ -42,7 +42,7 @@
     "TrainedBy": [ "Striking foes with swords", "Missing attacks with swords", "Repairing swords", "Crafting swords" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 241
+    "Symbol": 261
   },
   "Axes": {
     "Name": "Axes",
@@ -51,7 +51,7 @@
     "TrainedBy": [ "Striking foes with axes", "Missing attacks with axes", "Repairing axes", "Crafting axes" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 241
+    "Symbol": 262
   },
   "Daggers": {
     "Name": "Daggers",
@@ -60,7 +60,7 @@
     "TrainedBy": [ "Striking foes with daggers", "Missing attacks with daggers", "Repairing daggers", "Crafting daggers" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 241
+    "Symbol": 266
   },
   "BluntWeapons": {
     "Name": "Blunt Weapons",
@@ -69,7 +69,7 @@
     "TrainedBy": [ "Striking foes with blunt weapons", "Missing attacks with blunt weapons", "Repairing blunt weapons", "Crafting blunt weapons" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 241
+    "Symbol": 263
   },
   "Bows": {
     "Name": "Bows",
@@ -78,7 +78,7 @@
     "TrainedBy": [ "Striking foes with bows", "Missing attacks with bows", "Repairing bows", "Crafting bows" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 28
+    "Symbol": 267
   },
   "Crossbows": {
     "Name": "Crossbows",
@@ -87,7 +87,7 @@
     "TrainedBy": [ "Striking foes with crossbows", "Missing attacks with crossbows", "Repairing crossbows", "Crafting crossbows" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 28
+    "Symbol": 267
   },
   "UnarmedCombat": {
     "Name": "Unarmed Combat",
@@ -96,7 +96,7 @@
     "TrainedBy": [ "Striking foes with your hands", "Missing attacks with your hands" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 241
+    "Symbol": 272
   },
   "DualWeapons": {
     "Name": "Dual Weapons",
@@ -105,7 +105,7 @@
     "TrainedBy": [ "Striking foes while dual wielding", "Missing attacks while dual wielding" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 186
+    "Symbol": 285
   },
   "Shields": {
     "Name": "Shields",
@@ -114,7 +114,7 @@
     "TrainedBy": [ "Blocking attacks with your shield", "Receiving attacks while wearing a shield" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 30
+    "Symbol": 260
   },
   "Throwing": {
     "Name": "Throwing",
@@ -123,7 +123,7 @@
     "TrainedBy": [ "Throwing items" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 30
+    "Symbol": 282
   },
   "HeavyArmor": {
     "Name": "Heavy Armor",
@@ -132,7 +132,7 @@
     "TrainedBy": [ "Receiving attacks while wearing heavy armor", "Slightly by avoiding attacks while wearing heavy armor", "Repairing heavy armor", "Crafting heavy armor" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 30
+    "Symbol": 284
   },
   "LightArmor": {
     "Name": "Light Armor",
@@ -141,7 +141,7 @@
     "TrainedBy": [ "Receiving attacks while wearing light armor", "Slightly by avoiding attacks while wearing light armor", "Repairing light armor", "Crafting light armor" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 30
+    "Symbol": 283
   },
   "Sneaking": {
     "Name": "Sneaking",
@@ -150,7 +150,7 @@
     "TrainedBy": [ "Sneaking past characters undetected", "Performing sneak attacks", "Slightly by stealing" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 21
+    "Symbol": 279
   },
   "Crafting": {
     "Name": "Crafting",
@@ -159,7 +159,7 @@
     "TrainedBy": [ "Crafting any item", "Deconstructing any item", "Repairing any item" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 127
+    "Symbol": 278
   },
   "Legerdemain": {
     "Name": "Legerdemain",
@@ -168,7 +168,7 @@
     "TrainedBy": [ "Picking Locks", "Stealing", "Disarming Traps", "Laying traps" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 21
+    "Symbol": 279
   },
   "Perception": {
     "Name": "Perception",
@@ -177,7 +177,7 @@
     "TrainedBy": [ "Identifying characters", "Detecting sneaking foes", "Detecting traps", "Detecting hidden objects" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 237
+    "Symbol": 280
   },
   "Persuasion": {
     "Name": "Persuasion",
@@ -186,7 +186,7 @@
     "TrainedBy": [ "Buying and selling items", "Hiring Mercenaries"],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 1
+    "Symbol": 287
   },
   "Evasion": {
     "Name": "Evasion",
@@ -195,6 +195,6 @@
     "TrainedBy": [ "Dodging attacks", "Avoiding and triggering traps" ],
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 28
+    "Symbol": 274
   }
 }

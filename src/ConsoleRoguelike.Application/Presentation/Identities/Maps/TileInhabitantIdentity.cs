@@ -8,6 +8,7 @@ public class TileInhabitantIdentity
     [JsonConverter(typeof(ColorJsonConverter))]
     public Color Color { get; private set; }
     public char Symbol { get; private set; }
+    private ColoredGlyph Glyph;
 
     public TileInhabitantIdentity(string name, Color color, char symbol)
     {
@@ -18,6 +19,7 @@ public class TileInhabitantIdentity
 
     public ColoredGlyph GetGlyph()
     {
-        return new ColoredGlyph(Color, Color.Transparent, Symbol);
+        Glyph ??= new ColoredGlyph(Color, Color.Transparent, Symbol);
+        return Glyph;
     }
 }

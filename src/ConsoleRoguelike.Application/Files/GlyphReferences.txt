@@ -1,0 +1,35 @@
+﻿Basic ASCII Table : https://www.asciitable.com/
+256 : Scroll
+257 : Potion
+258 : Apple
+259 : Skull
+260 : Shield
+261 : Sword
+262 : Axe
+263 : Mace
+264 : Spear?
+265 : SpearLittle?
+266 : Dagger
+267 : Bow
+268 : Ring
+269 : Helm
+270 : Pendant - Necklace
+271 : Pants
+272 : Gloves - hand
+273 : Heart
+274 : Lightning
+275 : Fire
+276 : Magic
+277 : Leaf
+278 : Hammer
+279 : Antifaz
+280 : Eye
+281 : Lock
+282 : Arrow
+283 : LightArmor
+284 : HeavyArmor
+285 : Dual Weapons
+286 : Target
+287 : Conversation Globe
+288 : Man
+289 : Table

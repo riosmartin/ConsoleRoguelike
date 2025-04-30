@@ -35,7 +35,7 @@ public class TileMapParser
         {
             '.' => Tile.Grass,
             '/' => Tile.StoneFloor,
-            '#' => Tile.Wall,
+            '#' => Tile.StoneWall,
             _ => throw new Exception($"Tile character {character} not recognized."),
         };
     }

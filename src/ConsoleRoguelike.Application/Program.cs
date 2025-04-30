@@ -13,6 +13,7 @@ using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Maps;
 using Newtonsoft.Json;
 using SadConsole.Configuration;
 using System.Reflection;
@@ -24,6 +25,7 @@ Builder configuration = new Builder()
     .SetScreenSize(RootScreen.ScreenSize.X, RootScreen.ScreenSize.Y)
     .SetStartingScreen(CreateStartingScreen)
     .IsStartingScreenFocused(true)
+    .ConfigureFonts("Fonts\\DefaultFont.font")
     ;
 
 // Setup the engine and start the game
@@ -33,11 +35,12 @@ Game.Instance.Dispose();
 
 IScreenObject CreateStartingScreen(GameHost host)
 {
-    //Game.Instance.ToggleFullScreen();
+    Game.Instance.ToggleFullScreen();
     WorldGenerator worldGenerator = new WorldGenerator();
     GameIdentities gameIdentities = GameIdentities.Instance;
 
     gameIdentities.Initialize(CreateTileInhabitantIdentityProvider(),
+                              CreateTileIdentityProvider(),
                               CreateSkillIdentityProvider(),
                               CreateAbilityIdentityProvider(),
                               CreateCharacterResourceIdentityProvider(),
@@ -248,4 +251,17 @@ TileInhabitantIdentityProvider CreateTileInhabitantIdentityProvider()
     }
 
     return new TileInhabitantIdentityProvider(identities);
+}
+
+TileIdentityProvider CreateTileIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Tiles.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<Tile, TileIdentity> identities = JsonConvert.DeserializeObject<Dictionary<Tile, TileIdentity>>(identitiesString);
+    return new TileIdentityProvider(identities);
 }

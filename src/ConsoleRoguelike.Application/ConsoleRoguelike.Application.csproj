@@ -8,18 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Files\Identities\Attributes.json" />
-    <None Remove="Files\Identities\CharacterResources.json" />
-    <None Remove="Files\Identities\DamageTypes.json" />
-    <None Remove="Files\Identities\ItemCategories.json" />
-    <None Remove="Files\Identities\ItemEnchantments.json" />
-    <None Remove="Files\Identities\Items.json" />
-    <None Remove="Files\Identities\OnHitEffects.json" />
-    <None Remove="Files\Identities\Stats.json" />
-    <None Remove="Files\Identities\TileInhabitants.json" />
+    <None Remove="Files\Identities\Tiles.json" />
   </ItemGroup>
-
+  
   <ItemGroup>
+    <EmbeddedResource Include="Files\Identities\Tiles.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
     <EmbeddedResource Include="Files\Identities\TileInhabitants.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -56,6 +51,12 @@
     <EmbeddedResource Include="Files\Identities\Abilities.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Fonts\DefaultFont.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Fonts\DefaultFont.font">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
   </ItemGroup>
 
   <ItemGroup>
@@ -75,10 +76,6 @@
     <ProjectReference Include="..\ConsoleRoguelike.Demo\ConsoleRoguelike.Demo.csproj" />
     <ProjectReference Include="..\ConsoleRoguelike.GameRules\ConsoleRoguelike.GameRules.csproj" />
     <ProjectReference Include="..\ConsoleRoguelike.Shared\ConsoleRoguelike.Shared.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Screens\Crafting\" />
   </ItemGroup>
 
   <ProjectExtensions><VisualStudio><UserProperties files_4identities_4items_1json__JsonSchema="https://carafe.fm/schema/draft-02/bundle.schema.json" /></VisualStudio></ProjectExtensions>

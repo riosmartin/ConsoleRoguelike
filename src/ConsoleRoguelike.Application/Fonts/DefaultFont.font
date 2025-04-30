@@ -1,0 +1,10 @@
+{
+  "$type": "SadConsole.SadFont, SadConsole",
+  "Name": "Default",
+  "FilePath": "DefaultFont.png",
+  "GlyphWidth": 8,
+  "GlyphHeight": 16,
+  "GlyphPadding": 1,
+  "SolidGlyphIndex": 219,
+  "IsSadExtended": false
+}

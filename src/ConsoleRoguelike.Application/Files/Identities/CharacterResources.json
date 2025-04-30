@@ -1,37 +1,37 @@
 {
   "Hp": {
     "Name": "Hp",
-    "Symbol": 3,
+    "Symbol": 273,
     "Color": [ 200, 0, 0 ]
   },
   "Sp": {
     "Name": "Sp",
-    "Symbol": 175,
+    "Symbol": 274,
     "Color": [ 247, 255, 3 ]
   },
   "Food": {
     "Name": "Food",
-    "Symbol": 1,
+    "Symbol": 258,
     "Color": [ 255, 217, 3 ]
   },
   "RedMana": {
     "Name": "Red Mana",
-    "Symbol": 5,
+    "Symbol": 275,
     "Color": [ 200, 60, 60 ]
   },
   "BlackMana": {
     "Name": "Black Mana",
-    "Symbol": 15,
+    "Symbol": 259,
     "Color": [ 238, 130, 238 ]
   },
   "BlueMana": {
     "Name": "Blue Mana",
-    "Symbol": 9,
+    "Symbol": 276,
     "Color": [ 40, 40, 255 ]
   },
   "GreenMana": {
     "Name": "Green Mana",
-    "Symbol": 3,
+    "Symbol": 277,
     "Color": [ 85, 250, 85 ]
   }
 }
