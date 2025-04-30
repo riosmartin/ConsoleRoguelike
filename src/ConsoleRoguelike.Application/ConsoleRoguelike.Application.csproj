@@ -78,6 +78,6 @@
     <ProjectReference Include="..\ConsoleRoguelike.Shared\ConsoleRoguelike.Shared.csproj" />
   </ItemGroup>
 
-  <ProjectExtensions><VisualStudio><UserProperties files_4identities_4items_1json__JsonSchema="https://carafe.fm/schema/draft-02/bundle.schema.json" /></VisualStudio></ProjectExtensions>
+  <ProjectExtensions><VisualStudio><UserProperties files_4identities_4items_1json__JsonSchema="https://carafe.fm/schema/draft-02/bundle.schema.json" files_4identities_4tiles_1json__JsonSchema="https://blockprotocol.org/schemas/block-metadata.json" /></VisualStudio></ProjectExtensions>
 
 </Project>

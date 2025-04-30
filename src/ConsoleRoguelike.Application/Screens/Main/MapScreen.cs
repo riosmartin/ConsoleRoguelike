@@ -7,33 +7,36 @@ using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
-public class MapScreen : ScreenSurface
+public class MapScreen : MarginContainer
 {
     public delegate void OnTileMouseNotification(Point point);
     public event OnTileMouseNotification OnTileMouseOver;
     public event OnTileMouseNotification OnTileClicked;
-
+    
     private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
     private TileMap _map;
     private readonly ScreenSurface _tileMapScreen;
     private readonly ScreenSurface _charactersScreen;
     private readonly ScreenSurface _itemContainersScreen;
     private Point _cameraOrigin;
+    private Point _cameraSize;
     private Dictionary<Guid, MapObject<TileInhabitant>> _inhabitants;
     private Dictionary<Point,ItemContainer> _itemContainers;
-    
-    
-    public MapScreen(TileMap map, int screenWidth, int screenHeight) : base(screenWidth, screenHeight)
+
+    public int CameraZoom { get; private set; }
+
+    public MapScreen(TileMap map, int screenWidth, int screenHeight) : base("MAP", new ScreenSurface(screenWidth - 2, screenHeight - 2))
     {
         _map = map;
         LoadInhabitants(_map.Inhabitants);
         LoadItemContainers(_map.ItemContainers);
-        _tileMapScreen = new ScreenSurface(screenWidth, screenHeight);
-        _charactersScreen = new ScreenSurface(screenWidth, screenHeight);
-        _itemContainersScreen = new ScreenSurface(screenWidth, screenHeight);
-        Children.Add(_tileMapScreen);
-        Children.Add(_itemContainersScreen);
-        Children.Add(_charactersScreen);
+        _tileMapScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
+        _charactersScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
+        _itemContainersScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
+        SetZoom(1);
+        ContainedScreen.Children.Add(_tileMapScreen);
+        ContainedScreen.Children.Add(_itemContainersScreen);
+        ContainedScreen.Children.Add(_charactersScreen);
         _charactersScreen.UseMouse = false;
         _itemContainersScreen.UseMouse = false;
         _tileMapScreen.UseMouse = true;
@@ -41,6 +44,35 @@ public class MapScreen : ScreenSurface
         _tileMapScreen.MouseMove += OnMouseMoved;
         _tileMapScreen.MouseExit += OnMouseExit;
         _tileMapScreen.MouseButtonClicked += OnMouseButtonClicked;
+    }
+
+    public void ZoomIn()
+    {
+        if (CameraZoom == 1)
+            SetZoom(2);
+        else if (CameraZoom == 2)
+            SetZoom(4);
+    }
+
+    public void ZoomOut()
+    {
+        if (CameraZoom == 4)
+            SetZoom(2);
+        else if (CameraZoom == 2)
+            SetZoom(1);
+    }
+
+    private void SetZoom(int zoom)
+    {
+        CameraZoom = zoom;
+        _tileMapScreen.Clear();
+        _charactersScreen.Clear();
+        _itemContainersScreen.Clear();
+        _tileMapScreen.FontSize = FontSize * zoom;
+        _charactersScreen.FontSize = FontSize * zoom;
+        _itemContainersScreen.FontSize = FontSize * zoom;
+        _cameraSize = new Point(ContainedScreen.Width / zoom, ContainedScreen.Height / zoom);
+        UpdateView();
     }
 
     public void AddItemContainer(Point position, ItemContainer itemContainer)
@@ -102,15 +134,15 @@ public class MapScreen : ScreenSurface
 
     public bool IsOutOfScreen(Point screenPosition)
     {
-        return screenPosition.X < 0 || screenPosition.Y < 0 || screenPosition.X >= Width || screenPosition.Y >= Height;
+        return screenPosition.X < 0 || screenPosition.Y < 0 || screenPosition.X >= _cameraSize.X || screenPosition.Y >= _cameraSize.Y;
     }
 
     public void DrawMap()
     {
         
-        for (int col = 0; col < Width; col++)
+        for (int col = 0; col < _cameraSize.X; col++)
         {
-            for (int row = 0; row < Height; row++)
+            for (int row = 0; row < _cameraSize.Y; row++)
             {
                 TileIdentity tileIdentity = GameIdentities.Instance.TileIdentityProvider.Get(_map.Tiles[col + _cameraOrigin.X, row + _cameraOrigin.Y]);
                 tileIdentity.GetGlyph().CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
@@ -173,8 +205,8 @@ public class MapScreen : ScreenSurface
         MapObject<TileInhabitant> hero = _inhabitants.Values.SingleOrDefault(x => x.Object is PlayerCharacter);
         if (hero is not null)
         {
-            _cameraOrigin = new Point(Math.Min(Math.Max(hero.Position.X - Width / 2, 0), _map.Width - Width),
-                                  Math.Min(Math.Max(hero.Position.Y - Height / 2, 0), _map.Height - Height));
+            _cameraOrigin = new Point(Math.Min(Math.Max(hero.Position.X - _cameraSize.X / 2, 0), _map.Width - _cameraSize.X),
+                                      Math.Min(Math.Max(hero.Position.Y - _cameraSize.Y / 2, 0), _map.Height - _cameraSize.Y));
         }
 
         DrawMap();

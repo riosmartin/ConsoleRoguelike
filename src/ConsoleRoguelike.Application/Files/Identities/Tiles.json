@@ -12,7 +12,7 @@
   "Grass": {
     "Name": "Grass",
     "Color": [ 85, 255, 85 ],
-    "Symbol": 0
+    "Symbol": 46
   },
   "Tree": {
     "Name": "Tree",
