@@ -28,7 +28,7 @@ public class MapScreen : MarginContainer
     public MapScreen(TileMap map, int screenWidth, int screenHeight) : base("MAP", new ScreenSurface(screenWidth - 2, screenHeight - 2))
     {
         _map = map;
-        LoadInhabitants(_map.Inhabitants);
+        LoadInhabitants(_map.Inhabitants);  
         LoadItemContainers(_map.ItemContainers);
         _tileMapScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
         _charactersScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);

@@ -34,6 +34,11 @@ public class TileMap
         return Inhabitants.ContainsKey(inhabitant.Id);
     }
 
+    public void SetTile(int x, int y, Tile newTile)
+    {
+        Tiles[x, y] = newTile;
+    }
+
     public Point GetRandomAdjacentTile(Point tile)
     {
         List<Point> adjacentPoints = new List<Point>();

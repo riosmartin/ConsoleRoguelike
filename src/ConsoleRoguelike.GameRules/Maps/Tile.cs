@@ -2,13 +2,18 @@
 
 public enum Tile
 {
-    StoneWall,
-    Grass,
-    Tree,
-    StoneFloor
+    VoidFloor = 0,
+    GrassFloor,
+    StonePath,
+    StoneFloor,
+    Water,
+    StoneWall = 16,
+    WoodenWall,
+    WoodenDoor = 32,
+    Tree = 48,
 }
 
-public static class TileMethods
+public static class TileExtensions
 {
     public static bool IsWalkable(this Tile tileType)
     {

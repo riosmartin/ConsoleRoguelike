@@ -1,22 +1,37 @@
 {
+  "VoidFloor": {
+    "Name": "Void Floor",
+    "Color": [ 123, 123, 123 ],
+    "Symbol": 0
+  },
   "StoneWall": {
     "Name": "Stone Wall",
     "Color": [ 123, 123, 123 ],
-    "Symbol": 178
+    "Symbol": 219
   },
   "StoneFloor": {
     "Name": "Stone Floor",
     "Color": [ 123, 123, 123 ],
-    "Symbol": 46
+    "Symbol": 178
   },
-  "Grass": {
-    "Name": "Grass",
-    "Color": [ 85, 255, 85 ],
-    "Symbol": 46
+  "StonePath": {
+    "Name": "Stone Path",
+    "Color": [ 123, 123, 123 ],
+    "Symbol": 176
+  },
+  "GrassFloor": {
+    "Name": "Grass Floor",
+    "Color": [ 37, 134, 3 ],
+    "Symbol": 176
   },
   "Tree": {
     "Name": "Tree",
     "Color": [ 40, 255, 40 ],
     "Symbol": 157
+  },
+  "Water": {
+    "Name": "Water",
+    "Color": [ 0, 212, 217 ],
+    "Symbol": 290
   }
-}
+} 

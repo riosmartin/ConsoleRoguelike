@@ -1,0 +1,90 @@
+{
+  "name": "ConsoleRoguelike",
+  "ogmoVersion": "3.4.0",
+  "levelPaths": ["."],
+  "backgroundColor": "#282c34ff",
+  "gridColor": "#3c4049cc",
+  "anglesRadians": true,
+  "directoryDepth": 5,
+  "layerGridDefaultSize": {"x": 8, "y": 16},
+  "levelDefaultSize": {"x": 320, "y": 240},
+  "levelMinSize": {"x": 122, "y": 33},
+  "levelMaxSize": {"x": 4096, "y": 4096},
+  "levelValues": [],
+  "defaultExportMode": ".json",
+  "compactExport": false,
+  "externalScript": "",
+  "playCommand": "",
+  "entityTags": [],
+  "layers": [
+    {
+      "definition": "tile",
+      "name": "Tiles",
+      "gridSize": {"x": 8, "y": 16},
+      "exportID": "23092839",
+      "exportMode": 0,
+      "arrayMode": 1,
+      "defaultTileset": "Tiles"
+    },
+    {
+      "definition": "entity",
+      "name": "TileInhabitants",
+      "gridSize": {"x": 8, "y": 16},
+      "exportID": "25888190",
+      "requiredTags": [],
+      "excludedTags": []
+    }
+  ],
+  "entities": [
+    {
+      "exportID": "25069032",
+      "name": "Character",
+      "limit": -1,
+      "size": {"x": 8, "y": 16},
+      "origin": {"x": 0, "y": 0},
+      "originAnchored": true,
+      "shape": {
+        "label": "Rectangle",
+        "points": [
+          {"x": -1, "y": -1},
+          {"x": 1, "y": -1},
+          {"x": -1, "y": 1},
+          {"x": 1, "y": -1},
+          {"x": -1, "y": 1},
+          {"x": 1, "y": 1}
+        ]
+      },
+      "color": "#ff0000ff",
+      "tileX": false,
+      "tileY": false,
+      "tileSize": {"x": 16, "y": 16},
+      "resizeableX": false,
+      "resizeableY": false,
+      "rotatable": false,
+      "rotationDegrees": 360,
+      "canFlipX": false,
+      "canFlipY": false,
+      "canSetColor": false,
+      "hasNodes": false,
+      "nodeLimit": 0,
+      "nodeDisplay": 0,
+      "nodeGhost": true,
+      "tags": [],
+      "values": [
+        {
+          "name": "Type",
+          "definition": "Enum",
+          "display": 0,
+          "choices": [""],
+          "defaults": 0
+        },
+        {"name": "BoolValue", "definition": "Boolean", "display": 0, "defaults": false},
+        {"name": "intValue", "definition": "Integer", "display": 0, "defaults": 0, "bounded": false, "min": 0, "max": 100},
+        {"name": "ColorValue", "definition": "Color", "display": 0, "defaults": "#000000ff", "includeAlpha": false}
+      ]
+    }
+  ],
+  "tilesets": [
+    {"label": "Tiles", "path": "Resources/MapTiles.png", "image": "data:image/png;base64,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", "tileWidth": 8, "tileHeight": 16, "tileSeparationX": 1, "tileSeparationY": 1, "tileMarginX": 0, "tileMarginY": 0}
+  ]
+}

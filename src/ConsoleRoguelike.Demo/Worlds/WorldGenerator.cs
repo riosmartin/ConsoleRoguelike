@@ -4,6 +4,7 @@ using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Enchantments;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.Demo.Trading;
+using ConsoleRoguelike.Demo.Worlds.MapBuilding;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
@@ -30,12 +31,13 @@ public class WorldGenerator
 
     public World Generate()
     {
-        MapGenerator mapGenerator = new MapGenerator();
+        //OldMapGenerator mapGenerator = new OldMapGenerator();
+        MapLoader mapLoader = new MapLoader();
         PlayerCharacter hero = CreateHero();
         hero.AlterBaseSkill(CharacterSkill.RedMagic, 0.26f, new EventBag());
-        TileMap tileMap = mapGenerator.Generate(160, 70);
-        tileMap.AddInhabitant(hero, new Point(30, 30));
-        CreateNpcs(tileMap);
+        TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json");
+        tileMap.AddInhabitant(hero, new Point(5, 5));
+        //CreateNpcs(tileMap);
         WorldProperties worldProperties = new WorldProperties(CreateAbilities());
 
         return new World(tileMap, hero, worldProperties);

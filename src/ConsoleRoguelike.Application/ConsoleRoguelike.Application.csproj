@@ -8,10 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="Files\Identities\Tiles.json" />
-  </ItemGroup>
-  
-  <ItemGroup>
     <EmbeddedResource Include="Files\Identities\Tiles.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>

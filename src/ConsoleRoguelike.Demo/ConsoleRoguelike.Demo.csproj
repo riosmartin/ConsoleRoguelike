@@ -21,4 +21,9 @@
     <ProjectReference Include="..\ConsoleRoguelike.Shared\ConsoleRoguelike.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Files\Ogmo\Levels\Lindernix.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>
