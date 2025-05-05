@@ -33,7 +33,7 @@ public class MapScreen : MarginContainer
         _tileMapScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
         _charactersScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
         _itemContainersScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
-        SetZoom(1);
+        SetZoom(2);
         ContainedScreen.Children.Add(_tileMapScreen);
         ContainedScreen.Children.Add(_itemContainersScreen);
         ContainedScreen.Children.Add(_charactersScreen);

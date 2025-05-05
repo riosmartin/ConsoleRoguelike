@@ -4,6 +4,7 @@ using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Worlds;
+using System.Xml.Linq;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
@@ -12,7 +13,7 @@ public class Bandit : BaseHumanoid
     private static readonly int AggroDistance = 7;
     private List<Point> _currentPath = new List<Point>();
     private MapObject<TileInhabitant> _currentTarget;
-    public Bandit(string name) : base(name, 100, 60)
+    public Bandit(Guid id, string name) : base(id, name, 100, 60)
     {
 
     }

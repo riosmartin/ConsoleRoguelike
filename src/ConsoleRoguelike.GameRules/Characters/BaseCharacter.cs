@@ -62,9 +62,9 @@ public abstract class BaseCharacter : Character
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
 
-    public BaseCharacter(string name, int maxHp, int maxSp)
+    public BaseCharacter(Guid id, string name, int maxHp, int maxSp)
     {
-        Id = Guid.NewGuid();
+        Id = id;
         Name = name;
         
 

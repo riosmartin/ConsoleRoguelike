@@ -22,8 +22,9 @@ public abstract class TradeStand : Trader, TileInhabitant
     public int PhantasmalResistance => int.MaxValue;
     public int StealthDetection => _owner.StealthDetection;
 
-    protected TradeStand(ItemContainer wares, ResourceI hp, Trader owner)
+    protected TradeStand(Guid id, ItemContainer wares, ResourceI hp, Trader owner)
     {
+        Id = id;
         _wares = wares;
         _hp = hp;
         _owner = owner;

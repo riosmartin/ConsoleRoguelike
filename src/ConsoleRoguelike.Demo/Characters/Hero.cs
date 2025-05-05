@@ -1,10 +1,11 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
+using System.Xml.Linq;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
 public class Hero : PlayerCharacter
 {
-    public Hero(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
+    public Hero(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
     {
 
     }

@@ -11,13 +11,14 @@ public class Citizen : BaseHumanoid
 
     private List<Point> _currentPath = new List<Point>();
 
-    public Citizen(string name) : base(name, 100, 50)
+    public Citizen(Guid id, string name) : base(id, name, 100, 50)
     {
 
     }
 
     public override CharacterAction GetAction(World world)
-    {   
+    {
+        /*
         if (!_currentPath.Any())
             _currentPath = world.CurrentMap.FindPath(world.CurrentMap.GetInhabitantPosition(this), world.CurrentMap.GetRandomTilePosition(x => x is Tile.StoneFloor));
         
@@ -32,8 +33,8 @@ public class Citizen : BaseHumanoid
             return new PassAction();
         }
 
-        _currentPath.RemoveAt(0);
-
-        return action;
+        _currentPath.RemoveAt(0);*/
+        return new PassAction();
+        //return action;
     }
 }

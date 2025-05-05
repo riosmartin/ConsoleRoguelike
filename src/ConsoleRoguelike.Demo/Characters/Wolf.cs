@@ -10,7 +10,7 @@ namespace ConsoleRoguelike.Demo.Characters;
 
 public class Wolf : BaseCharacter
 {
-    public Wolf(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
+    public Wolf(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
     {
 
     }

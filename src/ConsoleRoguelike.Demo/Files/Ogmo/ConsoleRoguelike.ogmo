@@ -57,7 +57,7 @@
       "color": "#ff0000ff",
       "tileX": false,
       "tileY": false,
-      "tileSize": {"x": 16, "y": 16},
+      "tileSize": {"x": 8, "y": 16},
       "resizeableX": false,
       "resizeableY": false,
       "rotatable": false,
@@ -71,20 +71,65 @@
       "nodeGhost": true,
       "tags": [],
       "values": [
+        {"name": "Id", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true},
+        {"name": "Name", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true},
         {
-          "name": "Type",
+          "name": "CharacterType",
           "definition": "Enum",
           "display": 0,
-          "choices": [""],
+          "choices": ["Bandit", "Citizen"],
           "defaults": 0
-        },
-        {"name": "BoolValue", "definition": "Boolean", "display": 0, "defaults": false},
-        {"name": "intValue", "definition": "Integer", "display": 0, "defaults": 0, "bounded": false, "min": 0, "max": 100},
-        {"name": "ColorValue", "definition": "Color", "display": 0, "defaults": "#000000ff", "includeAlpha": false}
+        }
+      ]
+    },
+    {
+      "exportID": "47630393",
+      "name": "TradeStand",
+      "limit": -1,
+      "size": {"x": 8, "y": 16},
+      "origin": {"x": 0, "y": 0},
+      "originAnchored": true,
+      "shape": {
+        "label": "Rectangle",
+        "points": [
+          {"x": -1, "y": -1},
+          {"x": 1, "y": -1},
+          {"x": -1, "y": 1},
+          {"x": 1, "y": -1},
+          {"x": -1, "y": 1},
+          {"x": 1, "y": 1}
+        ]
+      },
+      "color": "#ec00ffff",
+      "tileX": false,
+      "tileY": false,
+      "tileSize": {"x": 8, "y": 16},
+      "resizeableX": false,
+      "resizeableY": false,
+      "rotatable": false,
+      "rotationDegrees": 360,
+      "canFlipX": false,
+      "canFlipY": false,
+      "canSetColor": false,
+      "hasNodes": false,
+      "nodeLimit": 0,
+      "nodeDisplay": 0,
+      "nodeGhost": true,
+      "tags": [],
+      "values": [
+        {"name": "OwnerId", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true},
+        {"name": "Id", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true},
+        {
+          "name": "TradeStandType",
+          "definition": "Enum",
+          "display": 0,
+          "choices": ["WeaponRack"],
+          "defaults": 0
+        }
       ]
     }
   ],
   "tilesets": [
-    {"label": "Tiles", "path": "Resources/MapTiles.png", "image": "data:image/png;base64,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", "tileWidth": 8, "tileHeight": 16, "tileSeparationX": 1, "tileSeparationY": 1, "tileMarginX": 0, "tileMarginY": 0}
+    {"label": "Tiles", "path": "Resources/MapTiles.png", "image": "data:image/png;base64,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", "tileWidth": 8, "tileHeight": 16, "tileSeparationX": 1, "tileSeparationY": 1, "tileMarginX": 0, "tileMarginY": 0}
   ]
 }

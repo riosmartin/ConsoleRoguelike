@@ -31,13 +31,11 @@ public class WorldGenerator
 
     public World Generate()
     {
-        //OldMapGenerator mapGenerator = new OldMapGenerator();
         MapLoader mapLoader = new MapLoader();
         PlayerCharacter hero = CreateHero();
         hero.AlterBaseSkill(CharacterSkill.RedMagic, 0.26f, new EventBag());
         TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json");
-        tileMap.AddInhabitant(hero, new Point(5, 5));
-        //CreateNpcs(tileMap);
+        tileMap.AddInhabitant(hero, new Point(5, 32));
         WorldProperties worldProperties = new WorldProperties(CreateAbilities());
 
         return new World(tileMap, hero, worldProperties);
@@ -62,7 +60,7 @@ public class WorldGenerator
 
     private PlayerCharacter CreateHero()
     {
-        PlayerCharacter hero = new Hero("Potamia", 100, 100);
+        PlayerCharacter hero = new Hero(Guid.NewGuid(), "Potamia", 100, 100);
         hero.AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.RedMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.BlackMagic, 10, new EventBag());
@@ -128,7 +126,7 @@ public class WorldGenerator
         hero.AlterResourceCurrentValue(CharacterResource.GreenMana, 10, new EventBag());
         return hero;
     }
-
+    /*
     private void CreateNpcs(TileMap tileMap)
     {
         ItemContainer wares = new ItemContainer();
@@ -171,8 +169,9 @@ public class WorldGenerator
         {
             CreateAndSpawnBandit(tileMap);
         }
-    }
+    }*/
 
+    /*
     private void CreateAndSpawnCitizen(TileMap tileMap)
     {
         Random rnd = new Random();
@@ -200,5 +199,5 @@ public class WorldGenerator
     private static Point GetRandomEmptyPosition(TileMap tileMap)
     {
         return tileMap.GetRandomTilePosition(x => x is Tile.StoneFloor, x => !tileMap.IsOccupied(x));
-    }
+    }*/
 }

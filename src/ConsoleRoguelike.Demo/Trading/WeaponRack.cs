@@ -6,9 +6,10 @@ namespace ConsoleRoguelike.Demo.Trading;
 
 public class WeaponRack : TradeStand
 {
-    public WeaponRack(ItemContainer wares, 
-                      ResourceI hp, 
-                      Trader owner) : base(wares, hp, owner)
+    public WeaponRack(Guid id,
+                      ItemContainer wares, 
+                      int currentHp, 
+                      Trader owner) : base(id, wares, new ResourceI(currentHp, 100), owner)
     {
 
     }

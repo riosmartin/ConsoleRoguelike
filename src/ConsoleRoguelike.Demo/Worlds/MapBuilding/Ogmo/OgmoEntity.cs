@@ -12,6 +12,5 @@ public class OgmoEntity
     public int Y { get; set; }
     public int OriginX { get; set; }
     public int OriginY { get; set; }
-    //Dictionary<string, string> Values { get; set; }
-    //Create an "EntityValues" class and read values into it.
+    public Dictionary<string, string> Values { get; set; }
 }

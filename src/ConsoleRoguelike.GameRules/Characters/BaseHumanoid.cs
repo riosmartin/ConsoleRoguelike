@@ -6,6 +6,7 @@ using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Worlds;
+using System.Xml.Linq;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -21,7 +22,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
 
     public int StealthDetection => (int)GetStat(CharacterStat.StealthDetection);
 
-    protected BaseHumanoid(string name, int maxHp, int maxSp) : base(name, maxHp, maxSp)
+    protected BaseHumanoid(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
     {
         _equipment = new Dictionary<BodyPart, Item>();
         foreach (BodyPart bodyPart in Enum.GetValues(typeof(BodyPart)))

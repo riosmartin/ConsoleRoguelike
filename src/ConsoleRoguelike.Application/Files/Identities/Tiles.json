@@ -12,7 +12,7 @@
   "StoneFloor": {
     "Name": "Stone Floor",
     "Color": [ 123, 123, 123 ],
-    "Symbol": 178
+    "Symbol": 220
   },
   "StonePath": {
     "Name": "Stone Path",
@@ -33,5 +33,50 @@
     "Name": "Water",
     "Color": [ 0, 212, 217 ],
     "Symbol": 290
+  },
+  "SlightRoad1": {
+    "Name": "Water",
+    "Color": [ 123, 123, 123 ],
+    "Symbol": 291
+  },
+  "SlightRoad2": {
+    "Name": "Water",
+    "Color": [ 123, 123, 123 ],
+    "Symbol": 292
+  },
+  "SlightRoad3": {
+    "Name": "Water",
+    "Color": [ 123, 123, 123 ],
+    "Symbol": 293
+  },
+  "TiledFloor": {
+    "Name": "Water",
+    "Color": [ 83, 83, 83 ],
+    "Symbol": 296
+  },
+  "Signpost": {
+    "Name": "Water",
+    "Color": [ 128, 99, 99 ],
+    "Symbol": 294
+  },
+  "Door": {
+    "Name": "Water",
+    "Color": [ 128, 99, 0 ],
+    "Symbol": 295
+  },
+  "FenceMiddle": {
+    "Name": "Water",
+    "Color": [ 235, 186, 17 ],
+    "Symbol": 203
+  },
+  "FenceLeft": {
+    "Name": "Water",
+    "Color": [ 235, 186, 17 ],
+    "Symbol": 213
+  },
+  "FenceRight": {
+    "Name": "Water",
+    "Color": [ 235, 186, 17 ],
+    "Symbol": 203
   }
 } 
