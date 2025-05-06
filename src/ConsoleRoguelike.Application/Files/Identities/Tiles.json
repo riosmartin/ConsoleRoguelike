@@ -67,7 +67,7 @@
   "FenceMiddle": {
     "Name": "Water",
     "Color": [ 235, 186, 17 ],
-    "Symbol": 203
+    "Symbol": 209
   },
   "FenceLeft": {
     "Name": "Water",
@@ -77,6 +77,6 @@
   "FenceRight": {
     "Name": "Water",
     "Color": [ 235, 186, 17 ],
-    "Symbol": 203
+    "Symbol": 184
   }
 } 

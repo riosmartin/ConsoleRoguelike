@@ -35,7 +35,7 @@ Game.Instance.Dispose();
 
 IScreenObject CreateStartingScreen(GameHost host)
 {
-    Game.Instance.ToggleFullScreen();
+    //Game.Instance.ToggleFullScreen();
     WorldGenerator worldGenerator = new WorldGenerator();
     GameIdentities gameIdentities = GameIdentities.Instance;
 
