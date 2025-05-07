@@ -6,7 +6,6 @@ using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Worlds;
-using System.Xml.Linq;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -15,11 +14,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
     private readonly Dictionary<BodyPart, Item> _equipment;
     private readonly ItemContainer _inventory;
     public int Gold { get; private set; }
-
-    public List<BodyPart> AttackableBodyParts => throw new NotImplementedException();
-
     public float Bartering => GetSkill(CharacterSkill.Persuasion);
-
     public int StealthDetection => (int)GetStat(CharacterStat.StealthDetection);
 
     protected BaseHumanoid(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
@@ -29,7 +24,6 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         {
             _equipment[bodyPart] = null;
         }
-        Gold = 123;
         _inventory = new ItemContainer();
     }
 

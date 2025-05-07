@@ -4,7 +4,7 @@ using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Armors;
 
-public class BaseGloves : BaseEquipment
+public abstract class BaseGloves : BaseEquipment
 {
     public BaseGloves(Guid id, 
                       ItemCondition condition, 

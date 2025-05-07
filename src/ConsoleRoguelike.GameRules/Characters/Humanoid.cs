@@ -7,6 +7,6 @@ namespace ConsoleRoguelike.GameRules.Characters;
 
 public interface Humanoid : Character, Trader, Equipper, Stealable
 {
-    public List<BodyPart> AttackableBodyParts { get; }
+    
     
 }

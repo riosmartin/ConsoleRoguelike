@@ -8,7 +8,7 @@ using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
-public class Wolf : BaseCharacter
+public class Wolf : Creature
 {
     public Wolf(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
     {

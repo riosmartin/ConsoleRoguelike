@@ -4,6 +4,7 @@ using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.GameRules.Trades;
+using ConsoleRoguelike.GameRules.Worlds;
 using Newtonsoft.Json;
 using System.Reflection;
 using System.Xml.Linq;
@@ -12,15 +13,14 @@ namespace ConsoleRoguelike.Demo.Worlds.MapBuilding;
 
 public class MapLoader
 {
-    public TileMap LoadMap(string path)
+    public TileMap LoadMap(string path, World world)
     {
-        
         OgmoLevel ogmoLevel = LoadLevel(path);
         OgmoLayer tilesLayer = ogmoLevel.Layers.Single(x => x.Name == OgmoConstants.TilesLayerName);
         OgmoLayer tileInhabitantsLayer = ogmoLevel.Layers.Single(x => x.Name == OgmoConstants.TileInhabitantsLayerName);
         Tile[,] tiles = LoadTiles(tilesLayer);
         TileMap tileMap = new TileMap(tiles);
-        List<BaseMapObject<TileInhabitant>> inhabitants = LoadInhabitants(tileInhabitantsLayer);
+        List<BaseMapObject<TileInhabitant>> inhabitants = LoadInhabitants(tileInhabitantsLayer, world);
         foreach(BaseMapObject<TileInhabitant> inhabitant in inhabitants)
         {
             tileMap.AddInhabitant(inhabitant.Object, inhabitant.Position);
@@ -28,23 +28,23 @@ public class MapLoader
         return tileMap;
     }
 
-    private List<BaseMapObject<TileInhabitant>> LoadInhabitants(OgmoLayer tileInhabitantsLayer)
+    private List<BaseMapObject<TileInhabitant>> LoadInhabitants(OgmoLayer tileInhabitantsLayer, World world)
     {
         Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
         List<BaseMapObject<TileInhabitant>> inhabitants = new List<BaseMapObject<TileInhabitant>>();
         List<Character> characters = new List<Character>();
         IEnumerable<OgmoEntity> tradeStandEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "TradeStand");
-        IEnumerable<OgmoEntity> charactersEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "Character");
+        IEnumerable<OgmoEntity> humanoidEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "Humanoid");
 
-        foreach (OgmoEntity characterEntity in charactersEntities)
+        foreach (OgmoEntity humanoidEntity in humanoidEntities)
         {
-            string name = characterEntity.Values["Name"];
-            Guid id = new Guid(characterEntity.Values["Id"]);
-            Type type = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == characterEntity.Values["CharacterType"]);
-            Point position = new Point(characterEntity.X / 8, characterEntity.Y / 16);
-            Character character = Activator.CreateInstance(type, id, name) as Character;
-            inhabitants.Add(new BaseMapObject<TileInhabitant>(position, character));
-            characters.Add(character);
+            string name = humanoidEntity.Values["Name"];
+            Guid id = new Guid(humanoidEntity.Values["Id"]);
+            Type type = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == humanoidEntity.Values["HumanoidType"]);
+            Point position = new Point(humanoidEntity.X / 8, humanoidEntity.Y / 16);
+            Humanoid humanoid = world.Properties.HumanoidBlueprints[type].Create(id, name, world);
+            inhabitants.Add(new BaseMapObject<TileInhabitant>(position, humanoid));
+            characters.Add(humanoid);
         }
 
         foreach (OgmoEntity tradeStandEntity in tradeStandEntities)

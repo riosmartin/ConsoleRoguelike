@@ -6,11 +6,24 @@ public class TurnQueue
 {
     public readonly List<Character> Characters;
     public int CurrentIndex { get; private set; }
+    public TurnQueue()
+    {
+        Characters = new List<Character>();
+        CurrentIndex = 0;
+    }
+
     public TurnQueue(List<Character> characters, int currentIndex)
     {
         Characters = new List<Character>();
         Characters.AddRange(characters);
         CurrentIndex = currentIndex;
+    }
+
+    public void SetCharacters(List<Character> characters)
+    {
+        Characters.Clear();
+        Characters.AddRange(characters);
+        CurrentIndex = 0;
     }
 
     public Character Current => Characters[CurrentIndex];

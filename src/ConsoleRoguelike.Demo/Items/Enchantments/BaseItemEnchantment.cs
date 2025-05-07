@@ -5,17 +5,17 @@ namespace ConsoleRoguelike.Demo.Items.Enchantments;
 
 public abstract class BaseItemEnchantment : ItemEnchantment
 {
-    private readonly float _baseValueModifier;
+    public float ValueModifier { get; }
     public abstract ItemRarity Rarity { get; }
 
-    protected BaseItemEnchantment(float baseValueModifier)
+    protected BaseItemEnchantment(float valueModifier)
     {
-        _baseValueModifier = baseValueModifier;
+        ValueModifier = valueModifier;
     }
 
     public void Apply(Item item)
     {
-        item.AlterBaseValue((int)(item.BaseValue * _baseValueModifier));
+        item.AlterBaseValue((int)(item.BaseValue * ValueModifier));
         InternalApply(item);
     }
 
