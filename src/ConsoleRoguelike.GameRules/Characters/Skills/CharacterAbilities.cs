@@ -6,9 +6,9 @@ public class CharacterAbilities
 {
     private readonly Dictionary<Type, CharacterAbility> _abilities;
 
-    public CharacterAbilities()
+    public CharacterAbilities(Dictionary<Type, CharacterAbility> abilities)
     {
-        _abilities = new Dictionary<Type, CharacterAbility>();
+        _abilities = abilities;
     }
 
     public void AddAbility(CharacterAbility ability)

@@ -10,13 +10,21 @@ public class World
     public PlayerCharacter Hero { get; private set; }
     public WorldProperties Properties { get; private set; }
     public int CurrentRound { get; private set; }
-    public World(TileMap currentMap, PlayerCharacter hero, WorldProperties properties)
+    public World(PlayerCharacter hero, WorldProperties properties)
     {
-        CurrentMap = currentMap;
-
         Hero = hero;
-        _turnQueue = new TurnQueue(CurrentMap.Inhabitants.Values.Where(x => x.Object is Character).Select(x => x.Object as Character).ToList(), 0);
+        _turnQueue = new TurnQueue(new List<Character>(), 0);
         Properties = properties;
+    }
+
+    public void SetMap(TileMap tileMap)
+    {
+        CurrentMap = tileMap;
+    }
+
+    public void Initialize()
+    {
+        _turnQueue.SetCharacters(CurrentMap.Inhabitants.Values.Where(x => x.Object is Character).Select(x => x.Object as Character).ToList());
     }
 
     public Character CurrentCharacter()

@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Characters.Blueprints;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Enchantments;
@@ -13,10 +14,12 @@ using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Items.Enchantments;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
 using RandomNameGeneratorLibrary;
+using System.Collections.Generic;
 
 namespace ConsoleRoguelike.Demo.Worlds;
 
@@ -33,30 +36,84 @@ public class WorldGenerator
     {
         MapLoader mapLoader = new MapLoader();
         PlayerCharacter hero = CreateHero();
-        hero.AlterBaseSkill(CharacterSkill.RedMagic, 0.26f, new EventBag());
-        TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json");
+        WorldProperties worldProperties = new WorldProperties(CreateAbilities(),
+                                                              CreateItemEnchantments(),
+                                                              CreateItemTypes(),
+                                                              CreateHumanoidBlueprints());
+        World world = new World(hero, worldProperties);
+        TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json", world);
         tileMap.AddInhabitant(hero, new Point(5, 32));
-        WorldProperties worldProperties = new WorldProperties(CreateAbilities());
-
-        return new World(tileMap, hero, worldProperties);
+        world.SetMap(tileMap);
+        world.Initialize();
+        return world;
     }
 
     private static CharacterAbilities CreateAbilities()
     {
-        CharacterAbilities abilities = new CharacterAbilities();
-
         var interfaceType = typeof(CharacterAbility);
         var types = AppDomain.CurrentDomain.GetAssemblies()
             .SelectMany(s => s.GetTypes())
             .Where(p => interfaceType.IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract);
 
+        Dictionary<Type, CharacterAbility> abilities = new Dictionary<Type, CharacterAbility>();
+
         foreach (Type type in types)
         {
-            abilities.AddAbility((CharacterAbility)Activator.CreateInstance(type));
+            abilities.Add(type, (CharacterAbility)Activator.CreateInstance(type));
+        }
+        CharacterAbilities characterAbilities = new CharacterAbilities(abilities);
+
+        return characterAbilities;
+    }
+
+    private static ItemEnchantments CreateItemEnchantments()
+    {
+        var interfaceType = typeof(ItemEnchantment);
+        var types = AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(s => s.GetTypes())
+            .Where(p => interfaceType.IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract);
+
+        List<ItemEnchantment> enchantments = new List<ItemEnchantment>();
+
+        foreach (Type type in types)
+        {
+            enchantments.Add((ItemEnchantment)Activator.CreateInstance(type));
+        }
+        ItemEnchantments itemEnchantments = new ItemEnchantments(enchantments);
+
+        return itemEnchantments;
+    }
+
+    private static List<Type> CreateItemTypes()
+    {
+        var interfaceType = typeof(Item);
+        var types = AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(s => s.GetTypes())
+            .Where(p => interfaceType.IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract)
+            .ToList();
+
+        return types;
+    }
+
+    private static Dictionary<Type, HumanoidBlueprint> CreateHumanoidBlueprints()
+    {
+        var interfaceType = typeof(HumanoidBlueprint);
+        var types = AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(s => s.GetTypes())
+            .Where(p => interfaceType.IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract)
+            .ToList();
+
+        Dictionary<Type, HumanoidBlueprint> blueprints = new Dictionary<Type, HumanoidBlueprint>();
+        foreach (Type type in types)
+        {
+            HumanoidBlueprint blueprint = (HumanoidBlueprint)Activator.CreateInstance(type);
+            blueprints.Add(blueprint.HumanoidType, blueprint);
         }
 
-        return abilities;
+        return blueprints;
     }
+
+    
 
     private PlayerCharacter CreateHero()
     {
