@@ -28,9 +28,9 @@ public class BlueprintExecutor
     public List<Item> Execute(World world)
     {
         List<Item> items = new List<Item>();
-        int itemCount = Rng.Int(MinAmount, MaxAmount);
         if (Rng.Float(0, 100) < Chance) 
         {
+            int itemCount = Rng.Int(MinAmount, MaxAmount);
             for (int i = 0; i < itemCount; i++)
             {
                 items.Add(Blueprint.Build(world));

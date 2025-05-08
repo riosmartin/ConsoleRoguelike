@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Demo.Worlds.MapBuilding.Ogmo;
+﻿using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Worlds.MapBuilding.Ogmo;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
