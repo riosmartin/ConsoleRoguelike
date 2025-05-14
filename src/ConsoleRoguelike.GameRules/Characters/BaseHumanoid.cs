@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
@@ -17,7 +18,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
     public float Bartering => GetSkill(CharacterSkill.Persuasion);
     public int StealthDetection => (int)GetStat(CharacterStat.StealthDetection);
 
-    protected BaseHumanoid(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
+    protected BaseHumanoid(Guid id, string name, int maxHp, int maxSp, Conversation conversation) : base(id, name, maxHp, maxSp, conversation)
     {
         _equipment = new Dictionary<BodyPart, Item>();
         foreach (BodyPart bodyPart in Enum.GetValues(typeof(BodyPart)))

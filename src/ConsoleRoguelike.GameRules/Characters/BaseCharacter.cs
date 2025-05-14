@@ -3,6 +3,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Attributes.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
+using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Characters.Skills.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Combat;
@@ -61,15 +62,14 @@ public abstract class BaseCharacter : Character
     public TurnState TurnState { get; private set; }
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
-
-    public BaseCharacter(Guid id, string name, int maxHp, int maxSp)
+    public Conversation Conversation { get; }
+    public BaseCharacter(Guid id, string name, int maxHp, int maxSp, Conversation conversation)
     {
         Id = id;
         Name = name;
-        
-
         BlocksVision = false;
         AllowsItemBeneath = true;
+        Conversation = conversation;
 
         _resources = new Dictionary<CharacterResource, ResourceI>();
         _attributes = new Dictionary<CharacterAttribute, int>();

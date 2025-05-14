@@ -1,6 +1,9 @@
 ﻿using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Trades;
@@ -27,10 +30,16 @@ public class WalkCommand : Command
             {
                 world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
             }
-            else if (tileInhabitant is Trader trader)
+            else if (tileInhabitant is TradeStand tradeStand)
             {
-                rootScreen.OpenBuyScreen(trader);
-            } else if (tileInhabitant is Attackable)
+                rootScreen.OpenBuyScreen(tradeStand);
+            }
+            else if (tileInhabitant is Character character && character.Conversation is not null)
+            {
+                rootScreen.MainScreen.SetState(new DialogState(rootScreen.MainScreen, world, rootScreen, character));
+                //rootScreen.OpenBuyScreen(trader);
+            }
+            else if (tileInhabitant is Attackable)
             {
                 world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
             }

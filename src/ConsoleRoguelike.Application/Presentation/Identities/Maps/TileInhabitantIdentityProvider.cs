@@ -11,8 +11,8 @@ public class TileInhabitantIdentityProvider
         _identities = identities ?? throw new ArgumentNullException(nameof(identities));
     }
 
-    public TileInhabitantIdentity Get(TileInhabitant character)
+    public TileInhabitantIdentity Get(TileInhabitant inhabitant)
     {
-        return _identities[character.GetType()];
+        return _identities[inhabitant.GetType()];
     }
 }

@@ -10,8 +10,8 @@ public class SellItemsAction : CharacterAction
 {
     private const float SellMultiplier = 0.5f;
     private const int BaseSpCost = 25;
-    public List<Item> Items { get; private set; }
-    public Trader Buyer { get; private set; }
+    public List<Item> Items { get; }
+    public Trader Buyer { get; }
 
     public SellItemsAction(List<Item> items, Trader buyer)
     {

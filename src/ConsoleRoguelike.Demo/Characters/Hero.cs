@@ -1,5 +1,4 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
-using System.Xml.Linq;
 
 namespace ConsoleRoguelike.Demo.Characters;
 

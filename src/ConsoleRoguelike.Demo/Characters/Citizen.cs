@@ -1,17 +1,16 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Demo.Characters.Conversations;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Characters.Actions.Results;
-using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
 public class Citizen : BaseHumanoid
 {
-
     private List<Point> _currentPath = new List<Point>();
 
-    public Citizen(Guid id, string name) : base(id, name, 100, 50)
+    public Citizen(Guid id, string name) : base(id, name, 100, 50, null)
     {
 
     }

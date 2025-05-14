@@ -8,8 +8,8 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class CastItemTargetAbilityAction : CharacterAction
 {
-    public ItemTargetAbility Ability { get; private set; }
-    public Item TargetItem { get; private set; }
+    public ItemTargetAbility Ability { get; }
+    public Item TargetItem { get; }
 
     public CastItemTargetAbilityAction(ItemTargetAbility ability, Item targetItem)
     {

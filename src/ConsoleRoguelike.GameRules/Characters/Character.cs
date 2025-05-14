@@ -8,6 +8,7 @@ using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
+using ConsoleRoguelike.GameRules.Characters.Conversations;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -18,7 +19,7 @@ public interface Character : Entity,
     public string Name { get; }
     public TurnState TurnState { get; }
     //Derived Stats
-    
+    public Conversation Conversation { get; }
     public void AddBuff(Buff buff, EventBag eventBag);
     public void RemoveBuff(Buff buff, EventBag eventBag);
     public void ReplaceBuff(Buff newBuff, EventBag eventBag);

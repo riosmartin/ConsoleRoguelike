@@ -8,8 +8,8 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 public class LootItemsFromTileAction : CharacterAction
 {
     private const int BaseSpCost = 25;
-    public List<Item> Items { get; private set; }
-    public Point Position { get; private set; }
+    public List<Item> Items { get; }
+    public Point Position { get; }
 
     public LootItemsFromTileAction(List<Item> items, Point position)
     {

@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
+﻿using ConsoleRoguelike.Application.Presentation;
+using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
@@ -50,7 +51,8 @@ IScreenObject CreateStartingScreen(GameHost host)
                               CreateItemIdentityProvider(),
                               CreateDamageTypeIdentityProvider(),
                               CreateOnHitEffectIdentityProvider(),
-                              CreateItemEnchantmentIdentityProvider());
+                              CreateItemEnchantmentIdentityProvider(),
+                              CreateConversationStringProvider());
 
     return new RootScreen(worldGenerator.Generate());
 }
@@ -265,3 +267,17 @@ TileIdentityProvider CreateTileIdentityProvider()
     Dictionary<Tile, TileIdentity> identities = JsonConvert.DeserializeObject<Dictionary<Tile, TileIdentity>>(identitiesString);
     return new TileIdentityProvider(identities);
 }
+
+StringProvider CreateConversationStringProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Strings.Conversations.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<string, string> strings = JsonConvert.DeserializeObject<Dictionary<string, string>>(identitiesString);
+    return new StringProvider(strings);
+}
+

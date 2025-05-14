@@ -77,7 +77,7 @@
           "name": "HumanoidType",
           "definition": "Enum",
           "display": 0,
-          "choices": ["Bandit", "Citizen"],
+          "choices": ["Bandit", "Citizen", "Blacksmith"],
           "defaults": 0
         }
       ]

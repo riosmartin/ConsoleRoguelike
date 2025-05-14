@@ -9,6 +9,11 @@
     "Symbol": 288,
     "Color": [ 25, 25, 255 ]
   },
+  "Blacksmith": {
+    "Name": "Blacksmith",
+    "Symbol": 288,
+    "Color": [ 255, 85, 255 ]
+  },
   "Wolf": {
     "Name": "Wolf",
     "Symbol": 64,

@@ -3,8 +3,6 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Items.Enchantments;
-using ConsoleRoguelike.GameRules.Items.Mutators;
 
 namespace ConsoleRoguelike.Demo.Items.Enchantments;
 

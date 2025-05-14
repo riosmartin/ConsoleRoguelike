@@ -24,6 +24,7 @@ public class GameIdentities
     public DamageTypeIdentityProvider DamageTypeIdentityProvider { get; private set; }
     public OnHitEffectIdentityProvider OnHitEffectIdentityProvider { get; private set; }
     public ItemEnchantmentIdentityProvider ItemEnchantmentIdentityProvider { get; private set; }
+    public StringProvider ConversationStrings { get; private set; }
     private GameIdentities()
     {
         
@@ -40,7 +41,8 @@ public class GameIdentities
                            ItemIdentityProvider itemIdentityProvider,
                            DamageTypeIdentityProvider damageTypeIdentityProvider,
                            OnHitEffectIdentityProvider onHitEffectIdentityProvider,
-                           ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider)
+                           ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider,
+                           StringProvider conversationStrings)
     {
         TileInhabitantIdentityProvider = tileInhabitantIdentityProvider;
         TileIdentityProvider = tileIdentityProvider;
@@ -54,5 +56,6 @@ public class GameIdentities
         DamageTypeIdentityProvider = damageTypeIdentityProvider;
         OnHitEffectIdentityProvider = onHitEffectIdentityProvider;
         ItemEnchantmentIdentityProvider = itemEnchantmentIdentityProvider;
+        ConversationStrings = conversationStrings;
     }
 }

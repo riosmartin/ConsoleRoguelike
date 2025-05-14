@@ -8,7 +8,7 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 public class DropItemsAction : CharacterAction
 {
     private const int BaseSpCost = 20;
-    public List<Item> Items { get; private set; }
+    public List<Item> Items { get; }
 
     public DropItemsAction(List<Item> items)
     {

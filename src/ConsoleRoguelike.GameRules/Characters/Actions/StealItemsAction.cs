@@ -14,8 +14,8 @@ public class StealItemsAction : CharacterAction
     private const int BaseStealChance = 50;
     private const float SkillRatio = 2.5f;
     private const float WeightPenalty = 10f;
-    public List<Item> Items { get; private set; }
-    public Stealable Target { get; private set; }
+    public List<Item> Items { get; }
+    public Stealable Target { get; }
 
     public StealItemsAction(List<Item> items, Stealable target)
     {

@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
-using ConsoleRoguelike.GameRules.Characters.Equipments;
+﻿using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Trades;
 
