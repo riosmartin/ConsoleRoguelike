@@ -44,7 +44,10 @@
     <EmbeddedResource Include="Files\Identities\Stats.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
-    <EmbeddedResource Include="Files\Strings\Conversations.json">
+    <EmbeddedResource Include="Files\Strings\ConversationPages.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Files\Strings\ConversationChoices.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Files\TestMap.txt">

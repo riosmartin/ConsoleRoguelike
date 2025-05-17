@@ -1,7 +1,5 @@
-﻿using ConsoleRoguelike.Demo.Characters.Conversations;
-using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Characters;

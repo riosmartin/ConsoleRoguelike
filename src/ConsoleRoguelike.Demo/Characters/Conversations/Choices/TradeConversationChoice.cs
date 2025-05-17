@@ -7,15 +7,15 @@ namespace ConsoleRoguelike.Demo.Characters.Conversations.Choices;
 public class TradeConversationChoice : ConversationChoice
 {
     public string TextKey { get; }
-    public int NextPage { get; }
+    public string NextPageKey { get; }
 
-    public TradeConversationChoice(string textKey, int nextPage)
+    public TradeConversationChoice(string textKey, string nextPageKey)
     {
         TextKey = textKey;
-        NextPage = nextPage;
+        NextPageKey = nextPageKey;
     }
 
-    public void Execute(Conversation conversation, World world, EventBag eventBag)
+    public void Execute(Dialog dialog, World world, EventBag eventBag)
     {
         
     }

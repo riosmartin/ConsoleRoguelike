@@ -38,12 +38,7 @@ public class InventoryItemNameColumn : ListColumn<ItemStack, Item>
     {
         ItemCategoryIdentity itemCategoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(child.Category);
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(child);
-        string itemName = itemIdentity.Name;
-        if (child.Enchantment is not null)
-        {
-            ItemEnchantmentIdentity enchantmentIdentity = GameIdentities.Instance.ItemEnchantmentIdentityProvider.Get(child.Enchantment);
-            itemName = enchantmentIdentity.NameDescriptor.GetDescription(null, child);
-        }
+        string itemName = itemIdentity.GetFullName(child);
         string equippedString = $"{(child is Equipment equipment && _owner.LocateEquipment(equipment) is not null ? "(E) " : "")}";
         return StringParsing.Parse(StringParsing.SetColor(ColorExtensions.GetItemRarityColor(child.Rarity), $"{itemCategoryIdentity.GetSymbolString()} {StringAlignment.Left($"{equippedString}{itemName}", Width - 6)}"));
     }

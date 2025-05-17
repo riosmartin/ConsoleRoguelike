@@ -15,8 +15,8 @@ public class SellItemsAction : CharacterAction
 
     public SellItemsAction(List<Item> items, Trader buyer)
     {
-        Items = items;
-        Buyer = buyer;
+        Items = items ?? throw new ArgumentNullException(nameof(items));
+        Buyer = buyer ?? throw new ArgumentNullException(nameof(buyer));
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)

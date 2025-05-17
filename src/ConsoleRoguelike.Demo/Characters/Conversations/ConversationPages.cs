@@ -2,7 +2,8 @@
 
 public static class ConversationPages
 {
-    public readonly static string CitizenGreeting = "Citizen/Greeting";
+    public readonly static string BlacksmithGreeting = "Citizen/Home";
+    public readonly static string BlacksmithWaresDescription = "Blacksmith/WaresDescription";
 
 }
 

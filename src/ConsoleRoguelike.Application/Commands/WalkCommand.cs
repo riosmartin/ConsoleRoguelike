@@ -3,7 +3,6 @@ using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Trades;
@@ -37,7 +36,6 @@ public class WalkCommand : Command
             else if (tileInhabitant is Character character && character.Conversation is not null)
             {
                 rootScreen.MainScreen.SetState(new DialogState(rootScreen.MainScreen, world, rootScreen, character));
-                //rootScreen.OpenBuyScreen(trader);
             }
             else if (tileInhabitant is Attackable)
             {

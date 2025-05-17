@@ -32,6 +32,7 @@ public class WorldGenerator
     {
         MapLoader mapLoader = new MapLoader();
         PlayerCharacter hero = CreateHero();
+        hero.AlterGold(500, new EventBag());
         WorldProperties worldProperties = new WorldProperties(CreateAbilities(),
                                                               CreateItemEnchantments(),
                                                               CreateItemTypes(),

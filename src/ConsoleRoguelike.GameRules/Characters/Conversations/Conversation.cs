@@ -10,9 +10,13 @@ public class Conversation
         Pages = pages ?? throw new ArgumentNullException(nameof(pages));
     }
 
+    public ConversationPage HomePage => Pages.First();
+
     public ConversationPage GetPage(string key)
     {
-        return Pages.Single(x => x.TextKey == key);
+        return Pages.Single(x => x.PageKey == key);
     }
+
+    
 }
 

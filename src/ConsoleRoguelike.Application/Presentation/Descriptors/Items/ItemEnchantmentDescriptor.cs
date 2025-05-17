@@ -9,6 +9,7 @@ public class ItemEnchantmentDescriptor : Descriptor
     private static readonly string ItemNameToken = "{ItemName}";
     public ItemEnchantmentDescriptor(string template) : base(template, typeof(Item))
     {
+
     }
 
     protected override string BuildDescription(Character character, object element)

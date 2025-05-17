@@ -1,7 +1,9 @@
 ﻿using ConsoleRoguelike.Application.Screens.Conversations;
+using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
-using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
@@ -10,7 +12,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 public class DialogState : MainScreenState
 {
     private readonly DialogScreen _dialogScreen;
-    private readonly Character _interlocutor;
+    private readonly Dialog _dialog;
     public DialogState(MainScreen mainScreen, 
                        World world, 
                        RootScreen rootScreen,
@@ -20,32 +22,36 @@ public class DialogState : MainScreenState
         {
             //Show null conversation screen? Or throw Exception?
         }
-        _interlocutor = interlocutor;
-        _dialogScreen = new DialogScreen("Dialog", world, interlocutor);
+        _dialog = new Dialog(interlocutor);
+        _dialogScreen = new DialogScreen("Dialog", world, _dialog);
         _dialogScreen.Parent = mainScreen;
         _dialogScreen.Position = new Point(mainScreen.MapScreen.Width / 2 - _dialogScreen.Width / 2, mainScreen.MapScreen.Height / 2 - _dialogScreen.Height / 2);
         _dialogScreen.IsVisible = true;
         _dialogScreen.DrawDialog();
-        _dialogScreen.OnExitedDialog += OnExitedDialog;
         _dialogScreen.OnChoiceSelected += OnChoiceSelected;
     }
 
     private void OnChoiceSelected(ConversationChoice choice)
     {
-        EventBag eventBag = new EventBag();
-        choice.Execute(_interlocutor.Conversation, _world, eventBag);
-        _rootScreen.EventPresentationEngine.AddEvents(eventBag);
-        if (choice.NextPage == -1)
+        _world.Hero.SetNextAction(new ExecuteConversationChoiceAction(_dialog, choice));
+    }
+
+    public void AfterChoiceExecuted(ConversationChoice choice)
+    {
+        if (choice is ByeConversationChoice)
         {
-            //_main
+            CloseDialog();
         }
-        else
+        else if (choice is TradeConversationChoice)
         {
-            //SetCurrentPage(_conversation.GetPage(choice.NextPage));
+            if (_dialog.Interlocutor is not Trader trader)
+                throw new Exception("Tried trading with a non-trader character");
+            
+            _rootScreen.OpenBuyScreen(trader);
         }
     }
 
-    private void OnExitedDialog()
+    private void CloseDialog()
     {
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
     }
@@ -62,7 +68,7 @@ public class DialogState : MainScreenState
 
     public override void OnStateDeactivated()
     {
-        //Hide DialogScreen
+        _dialogScreen.IsVisible = false;
     }
 
     public override void OnTileClicked(Point tilePosition)
@@ -79,7 +85,12 @@ public class DialogState : MainScreenState
     {
         //Scroll through options?
         //Esc should return to DefaultState
-        return true;
+        if (keyboard.IsKeyPressed(Keys.Escape))
+        {
+            CloseDialog();
+            return true;
+        }
+        return false;
     }
 }
 

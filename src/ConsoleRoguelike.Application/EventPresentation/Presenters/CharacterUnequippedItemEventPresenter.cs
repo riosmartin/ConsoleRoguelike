@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Items;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.EventPresentation.Presenters;
@@ -26,6 +27,10 @@ public class CharacterUnequippedItemEventPresenter : EventPresenter<CharacterUne
     protected override void Start()
     {
         if (_evt.Character is PlayerCharacter)
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You unequipped {_evt.Item.GetType().Name} off {_evt.BodyPart}");
+        {
+            ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Item);
+            _rootScreen.MainScreen.LogScreen.PrintMessage($"You unequipped {itemIdentity.GetFullNameWithSymbol(_evt.Item)} off {_evt.BodyPart}");
+        }
+            
     }
 }

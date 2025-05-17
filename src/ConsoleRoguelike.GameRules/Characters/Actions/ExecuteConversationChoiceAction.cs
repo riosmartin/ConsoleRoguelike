@@ -5,24 +5,29 @@ using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
-public class ExecuteConversationOptionAction : CharacterAction
+public class ExecuteConversationChoiceAction : CharacterAction
 {
     private const int BaseSpCost = 0;
-    public ConversationChoice Option { get; }
+    public Dialog Dialog { get; }
+    public ConversationChoice Choice { get; }
 
-    public ExecuteConversationOptionAction(ConversationChoice option)
+    public ExecuteConversationChoiceAction(Dialog dialog, ConversationChoice choice)
     {
-        Option = option;
+        Dialog = dialog ?? throw new ArgumentNullException(nameof(dialog));
+        Choice = choice ?? throw new ArgumentNullException(nameof(choice));
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
-        /*
-        Option.Execute(Dialog, world, eventBag);
-        if (Option.NextPage is not null)
+        Choice.Execute(Dialog, world, eventBag);
+        eventBag.AddEvent(new ConversationChoiceExecutedEvent(Dialog, Choice));
+        if (Choice.NextPageKey is not null)
         {
-            //eventBag.AddEvent(new DialogPageChanged(Dialog, Dialog.Conversation.GetPage(Option.NextPage)));
-        }*/
+            if (Choice.NextPageKey == "Home")
+                Dialog.SetPage(Dialog.GetHomePageKey(), eventBag);
+            else
+                Dialog.SetPage(Choice.NextPageKey, eventBag);
+        }
     }
 
     public ActionResult Validate(Character performer, World world)

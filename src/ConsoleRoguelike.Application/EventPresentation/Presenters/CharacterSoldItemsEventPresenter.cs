@@ -34,7 +34,7 @@ public class CharacterSoldItemsEventPresenter : EventPresenter<CharacterSoldItem
             else
             {
                 ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You sold a {itemIdentity.Name} for ${_evt.TotalSellPrice}");
+                _rootScreen.MainScreen.LogScreen.PrintMessage($"You sold a {itemIdentity.GetFullNameWithSymbol(_evt.Items.First())} for ${_evt.TotalSellPrice}");
             }
         }
     }

@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Items;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.EventPresentation.Presenters;
@@ -28,9 +29,15 @@ public class CharacterLootedItemsFromTileEventPresenter : EventPresenter<Charact
         if (_evt.Character is PlayerCharacter)
         {
             if (_evt.Items.Count > 1)
+            {
                 _rootScreen.MainScreen.LogScreen.PrintMessage($"You picked up {_evt.Items.Count} items");
+            }
             else
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You picked up a {_evt.Items.First().GetType().Name}");
+            {
+                ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
+                _rootScreen.MainScreen.LogScreen.PrintMessage($"You picked up a {itemIdentity.GetFullNameWithSymbol(_evt.Items.First())}");
+            }
+                
         }
             
     }
