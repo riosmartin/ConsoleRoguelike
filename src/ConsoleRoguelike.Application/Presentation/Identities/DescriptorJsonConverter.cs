@@ -21,11 +21,7 @@ public class DescriptorJsonConverter : JsonConverter
 
         try
         {
-            Type type = assembly.GetTypes().SingleOrDefault(x => x.Name == typeName);
-
-            if (type == null)
-                throw new JsonSerializationException($"Type '{typeName}' not found in assembly '{assembly.GetName()}'.");
-
+            Type type = assembly.GetTypes().SingleOrDefault(x => x.Name == typeName) ?? throw new JsonSerializationException($"Type '{typeName}' not found in assembly '{assembly.GetName()}'.");
             return Activator.CreateInstance(type, template);
         }
         catch (Exception ex)

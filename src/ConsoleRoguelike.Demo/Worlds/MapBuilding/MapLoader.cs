@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Characters;
-using ConsoleRoguelike.Demo.Worlds.MapBuilding.Ogmo;
+﻿using ConsoleRoguelike.Demo.Worlds.MapBuilding.Ogmo;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
@@ -8,7 +7,6 @@ using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using Newtonsoft.Json;
 using System.Reflection;
-using System.Xml.Linq;
 
 namespace ConsoleRoguelike.Demo.Worlds.MapBuilding;
 

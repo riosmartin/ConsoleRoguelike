@@ -1,14 +1,13 @@
 ﻿using ConsoleRoguelike.Demo.Characters;
-using ConsoleRoguelike.Demo.Characters.Blueprints;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Enchantments;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
-using ConsoleRoguelike.Demo.Trading;
 using ConsoleRoguelike.Demo.Worlds.MapBuilding;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
+using ConsoleRoguelike.GameRules.Characters.Blueprints;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
@@ -16,10 +15,7 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
 using ConsoleRoguelike.GameRules.Maps;
-using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
-using RandomNameGeneratorLibrary;
-using System.Collections.Generic;
 
 namespace ConsoleRoguelike.Demo.Worlds;
 
@@ -36,6 +32,7 @@ public class WorldGenerator
     {
         MapLoader mapLoader = new MapLoader();
         PlayerCharacter hero = CreateHero();
+        hero.AlterGold(500, new EventBag());
         WorldProperties worldProperties = new WorldProperties(CreateAbilities(),
                                                               CreateItemEnchantments(),
                                                               CreateItemTypes(),

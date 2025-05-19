@@ -104,7 +104,7 @@
           "y": 416,
           "originX": 0,
           "originY": 0,
-          "values": {"Id": "4aeaf7a4-3399-4762-bb89-84d878259039", "Name": "Rickard", "HumanoidType": "Citizen"}
+          "values": {"Id": "4aeaf7a4-3399-4762-bb89-84d878259039", "Name": "Rickard", "HumanoidType": "Blacksmith"}
         },
         {
           "name": "TradeStand",

@@ -36,7 +36,7 @@ public class CharacterStoleItemsEventPresenter : EventPresenter<CharacterStoleIt
             else
             {
                 ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You stole a {itemIdentity.Name} from {targetIdentity.Name}");
+                _rootScreen.MainScreen.LogScreen.PrintMessage($"You stole a {itemIdentity.GetFullNameWithSymbol(_evt.Items.First())} from {targetIdentity.Name}");
             }
                 
         }

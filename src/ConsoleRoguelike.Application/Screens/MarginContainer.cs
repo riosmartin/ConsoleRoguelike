@@ -20,12 +20,15 @@ public class MarginContainer : ScreenSurface
 
     private void DrawBorder()
     {
-        ColoredGlyph topLeftCornerGlyph = new ColoredGlyph(Color.White, Color.Transparent, 201);
-        ColoredGlyph topRightCornerGlyph = new ColoredGlyph(Color.White, Color.Transparent, 187);
-        ColoredGlyph bottomLeftCornerGlyph = new ColoredGlyph(Color.White, Color.Transparent, 200);
-        ColoredGlyph bottomRightCornerGlyph = new ColoredGlyph(Color.White, Color.Transparent, 188);
-        ColoredGlyph horizontalLineGlyph = new ColoredGlyph(Color.White, Color.Transparent, 205);
-        ColoredGlyph verticalLineGlyph = new ColoredGlyph(Color.White, Color.Transparent, 186);
+        ColoredGlyph topLeftCornerGlyph = new ColoredGlyph(Color.White, Color.Black, 201);
+        ColoredGlyph topRightCornerGlyph = new ColoredGlyph(Color.White, Color.Black, 187);
+        ColoredGlyph bottomLeftCornerGlyph = new ColoredGlyph(Color.White, Color.Black, 200);
+        ColoredGlyph bottomRightCornerGlyph = new ColoredGlyph(Color.White, Color.Black, 188);
+        ColoredGlyph horizontalLineGlyph = new ColoredGlyph(Color.White, Color.Black, 205);
+        ColoredGlyph verticalLineGlyph = new ColoredGlyph(Color.White, Color.Black, 186);
+        ColoredGlyph blackBackgroundGlyph = new ColoredGlyph(Color.Black, Color.Black, 178);
+
+        this.Fill(blackBackgroundGlyph);
 
         this.SetCellAppearance(0, 0, topLeftCornerGlyph);
         this.SetCellAppearance(Width - 1, 0, topRightCornerGlyph);

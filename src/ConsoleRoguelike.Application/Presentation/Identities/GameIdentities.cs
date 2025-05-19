@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Conversations;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
@@ -24,6 +25,8 @@ public class GameIdentities
     public DamageTypeIdentityProvider DamageTypeIdentityProvider { get; private set; }
     public OnHitEffectIdentityProvider OnHitEffectIdentityProvider { get; private set; }
     public ItemEnchantmentIdentityProvider ItemEnchantmentIdentityProvider { get; private set; }
+    public ConversationPageIdentityProvider ConversationPageIdentityProvider { get; private set; }
+    public ConversationChoiceIdentityProvider ConversationChoiceIdentityProvider { get; private set; }
     private GameIdentities()
     {
         
@@ -40,7 +43,9 @@ public class GameIdentities
                            ItemIdentityProvider itemIdentityProvider,
                            DamageTypeIdentityProvider damageTypeIdentityProvider,
                            OnHitEffectIdentityProvider onHitEffectIdentityProvider,
-                           ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider)
+                           ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider,
+                           ConversationPageIdentityProvider conversationPageIdentityProvider,
+                           ConversationChoiceIdentityProvider conversationChoiceIdentityProvider)
     {
         TileInhabitantIdentityProvider = tileInhabitantIdentityProvider;
         TileIdentityProvider = tileIdentityProvider;
@@ -54,5 +59,7 @@ public class GameIdentities
         DamageTypeIdentityProvider = damageTypeIdentityProvider;
         OnHitEffectIdentityProvider = onHitEffectIdentityProvider;
         ItemEnchantmentIdentityProvider = itemEnchantmentIdentityProvider;
+        ConversationPageIdentityProvider = conversationPageIdentityProvider;
+        ConversationChoiceIdentityProvider = conversationChoiceIdentityProvider;
     }
 }

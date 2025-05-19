@@ -1,6 +1,4 @@
-﻿using System.Xml.Linq;
-
-namespace ConsoleRoguelike.Shared;
+﻿namespace ConsoleRoguelike.Shared;
 
 public static class Rng
 {

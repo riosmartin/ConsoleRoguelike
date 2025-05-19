@@ -36,7 +36,7 @@ public class CharacterFailedToStealItemsEventPresenter : EventPresenter<Characte
             else
             {
                 ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You [c:r f:AnsiRedBright]failed[c:u] to steal a {itemIdentity.Name} from {targetIdentity.Name}!");
+                _rootScreen.MainScreen.LogScreen.PrintMessage($"You [c:r f:AnsiRedBright]failed[c:u] to steal a {itemIdentity.GetFullNameWithSymbol(_evt.Items.First())} from {targetIdentity.Name}!");
             }
                 
         }

@@ -1,6 +1,4 @@
-﻿
-using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Worlds;
+﻿using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared;
 
 namespace ConsoleRoguelike.GameRules.Items.Blueprints;

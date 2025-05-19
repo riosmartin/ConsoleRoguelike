@@ -29,7 +29,7 @@ public class CharacterEquippedItemEventPresenter : EventPresenter<CharacterEquip
         if (_evt.Character is PlayerCharacter)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Item);
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You equipped {itemIdentity.Name} on {_evt.BodyPart}");
+            _rootScreen.MainScreen.LogScreen.PrintMessage($"You equipped {itemIdentity.GetFullNameWithSymbol(_evt.Item)} on {_evt.BodyPart}");
         }
             
     }

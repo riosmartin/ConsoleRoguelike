@@ -8,7 +8,7 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 public class WalkAction : CharacterAction
 {
     private const int BaseSpCost = 50;
-    public Point Direction { get; private set; }
+    public Point Direction { get; }
 
     public WalkAction(Point direction)
     {

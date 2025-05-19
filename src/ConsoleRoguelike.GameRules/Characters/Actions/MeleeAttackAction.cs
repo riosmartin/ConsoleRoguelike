@@ -10,16 +10,16 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class MeleeAttackAction : CharacterAction
 {
-    private readonly Point _target;
+    public Point Target { get; }
 
     public MeleeAttackAction(Point target)
     {
-        _target = target;
+        Target = target;
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {   
-        TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(_target);
+        TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(Target);
         List<Attack> attacks = performer.GetMeleeAttacks(inhabitant);
         foreach (Attack attack in attacks)
         {
@@ -41,10 +41,10 @@ public class MeleeAttackAction : CharacterAction
     {
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
 
-        if (!_target.IsAdjacent(performerPosition))
+        if (!Target.IsAdjacent(performerPosition))
             return new OutOfRangeResult();
 
-        TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(_target);
+        TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(Target);
 
         if (inhabitant is null || inhabitant is not Attackable)
         {

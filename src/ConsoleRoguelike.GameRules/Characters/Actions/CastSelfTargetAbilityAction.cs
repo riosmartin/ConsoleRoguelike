@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class CastSelfTargetAbilityAction : CharacterAction
 {
-    public SelfTargetAbility Ability { get; private set; }
+    public SelfTargetAbility Ability { get; }
 
     public CastSelfTargetAbilityAction(SelfTargetAbility ability)
     {

@@ -6,14 +6,15 @@ using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Blueprints;
 using ConsoleRoguelike.GameRules.Worlds;
 
-namespace ConsoleRoguelike.Demo.Characters.Blueprints;
+namespace ConsoleRoguelike.GameRules.Characters.Blueprints;
 
 public abstract class HumanoidBlueprint
 {
     public Type HumanoidType { get; }
     private readonly List<BlueprintExecutor> _startingItems;
 
-    public HumanoidBlueprint(Type humanoidType, List<BlueprintExecutor> startingItems)
+    public HumanoidBlueprint(Type humanoidType,
+                             List<BlueprintExecutor> startingItems)
     {
         HumanoidType = humanoidType ?? throw new ArgumentNullException(nameof(humanoidType));
         _startingItems = startingItems ?? throw new ArgumentNullException(nameof(startingItems));
@@ -21,6 +22,7 @@ public abstract class HumanoidBlueprint
 
     public Humanoid Create(Guid id, string name, World world)
     {
+        
         Humanoid humanoid = (Humanoid)Activator.CreateInstance(HumanoidType, id, name);
         EventBag mockEventBag = new EventBag();
         foreach (BlueprintExecutor executor in _startingItems)

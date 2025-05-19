@@ -7,8 +7,8 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class CastTileTargetAbilityAction : CharacterAction
 {
-    public TileTargetAbility Ability { get; private set; }
-    public Point TargetTile { get; private set; }
+    public TileTargetAbility Ability { get; }
+    public Point TargetTile { get; }
 
     public CastTileTargetAbilityAction(TileTargetAbility ability, Point targetTile)
     {

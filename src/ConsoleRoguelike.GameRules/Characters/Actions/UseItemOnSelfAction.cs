@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class UseItemOnSelfAction : CharacterAction
 {
-    public UsableOnSelfItem Item { get; private set; }
+    public UsableOnSelfItem Item { get; }
 
     public UseItemOnSelfAction(UsableOnSelfItem item)
     {
