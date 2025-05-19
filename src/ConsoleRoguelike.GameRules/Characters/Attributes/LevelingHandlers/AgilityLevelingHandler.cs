@@ -1,7 +1,6 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Attributes.LevelingHandlers;
-using ConsoleRoguelike.GameRules.Events;
+﻿using ConsoleRoguelike.GameRules.Events;
 
-namespace ConsoleRoguelike.GameRules.Characters.Skills.LevelingHandlers;
+namespace ConsoleRoguelike.GameRules.Characters.Attributes.LevelingHandlers;
 
 public class AgilityLevelingHandler : AttributeLevelingHandler
 {

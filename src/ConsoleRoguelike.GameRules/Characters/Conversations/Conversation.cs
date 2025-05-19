@@ -12,11 +12,9 @@ public class Conversation
 
     public ConversationPage HomePage => Pages.First();
 
-    public ConversationPage GetPage(string key)
+    public bool ContainsPage(ConversationPage page)
     {
-        return Pages.Single(x => x.PageKey == key);
+        return Pages.Contains(page);
     }
-
-    
 }
 

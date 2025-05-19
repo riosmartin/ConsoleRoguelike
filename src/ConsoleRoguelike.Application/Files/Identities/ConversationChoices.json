@@ -1,7 +1,9 @@
 {
-  "CitizenMainPage": {
-    "DisplayText": "Hey man! I'm a citizen"
-    
+  "ByeConversationChoice": {
+    "Text": "Bye bye!"
+  },
+  "TradeConversationChoice": {
+    "Text": "Let's trade!"
   }
 }
 

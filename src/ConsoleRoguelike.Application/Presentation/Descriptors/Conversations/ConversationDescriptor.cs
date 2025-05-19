@@ -1,6 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 
-namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
+namespace ConsoleRoguelike.Application.Presentation.Descriptors.Conversations;
 
 public class ConversationDescriptor : Descriptor
 {

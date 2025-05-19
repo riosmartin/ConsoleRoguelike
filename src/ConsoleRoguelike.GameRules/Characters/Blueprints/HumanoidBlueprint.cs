@@ -6,7 +6,7 @@ using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Blueprints;
 using ConsoleRoguelike.GameRules.Worlds;
 
-namespace ConsoleRoguelike.Demo.Characters.Blueprints;
+namespace ConsoleRoguelike.GameRules.Characters.Blueprints;
 
 public abstract class HumanoidBlueprint
 {

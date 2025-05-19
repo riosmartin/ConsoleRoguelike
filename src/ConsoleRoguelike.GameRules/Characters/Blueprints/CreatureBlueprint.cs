@@ -1,7 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Worlds;
 
-namespace ConsoleRoguelike.Demo.Characters.Blueprints;
+namespace ConsoleRoguelike.GameRules.Characters.Blueprints;
 
 public class CreatureBlueprint
 {

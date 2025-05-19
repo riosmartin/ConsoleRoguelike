@@ -21,13 +21,6 @@ public class ExecuteConversationChoiceAction : CharacterAction
     {
         Choice.Execute(Dialog, world, eventBag);
         eventBag.AddEvent(new ConversationChoiceExecutedEvent(Dialog, Choice));
-        if (Choice.NextPageKey is not null)
-        {
-            if (Choice.NextPageKey == "Home")
-                Dialog.SetPage(Dialog.GetHomePageKey(), eventBag);
-            else
-                Dialog.SetPage(Choice.NextPageKey, eventBag);
-        }
     }
 
     public ActionResult Validate(Character performer, World world)

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Characters.Blueprints;
+﻿using ConsoleRoguelike.GameRules.Characters.Blueprints;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
 
