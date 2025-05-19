@@ -27,7 +27,8 @@ public class StealingState : MainScreenState
         _animation.Repeat = true;
         _animation.Position = targetPosition;
         _animation.AnimationDuration = TimeSpan.FromSeconds(1);
-        _rootScreen.MainScreen.MapScreen.Children.Add(_animation);
+        _animation.FontSize = _animation.FontSize * new Point(_mainScreen.MapScreen.CameraZoom, _mainScreen.MapScreen.CameraZoom);
+        _rootScreen.MainScreen.MapScreen.ContainedScreen.Children.Add(_animation);
         _animation.Start();
     }
 

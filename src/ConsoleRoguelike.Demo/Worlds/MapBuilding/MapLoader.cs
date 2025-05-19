@@ -51,7 +51,9 @@ public class MapLoader
             Type tradeStandType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == tradeStandEntity.Values["TradeStandType"]);
             Guid id = new Guid(tradeStandEntity.Values["Id"]);
             Point position = new Point(tradeStandEntity.X / 8, tradeStandEntity.Y / 16);
+
             ItemContainer items = new ItemContainer();
+
             Trader owner = characters.Single(x => x.Id == new Guid(tradeStandEntity.Values["OwnerId"])) as Trader;
             TradeStand tradeStand = Activator.CreateInstance(tradeStandType, id, items, 100, owner) as TradeStand;
 

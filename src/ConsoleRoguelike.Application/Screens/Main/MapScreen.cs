@@ -129,7 +129,7 @@ public class MapScreen : MarginContainer
 
     public Point WorldToScreenPosition(Point position)
     {
-        return position - _cameraOrigin;
+        return (position - _cameraOrigin);
     }
 
     public bool IsOutOfScreen(Point screenPosition)
@@ -156,7 +156,7 @@ public class MapScreen : MarginContainer
 
         foreach (MapObject<TileInhabitant> inhabitantMapObject in _inhabitants.Values)
         {
-            Point screenPosition = inhabitantMapObject.Position - _cameraOrigin;
+            Point screenPosition = WorldToScreenPosition(inhabitantMapObject.Position);
             if (IsOutOfScreen(screenPosition))
                 continue;
 
@@ -171,7 +171,7 @@ public class MapScreen : MarginContainer
 
         foreach (KeyValuePair<Point, ItemContainer> itemContainer in _itemContainers)
         {
-            Point screenPosition = itemContainer.Key - _cameraOrigin;
+            Point screenPosition = WorldToScreenPosition(itemContainer.Key);
             if (IsOutOfScreen(screenPosition))
                 continue;
 

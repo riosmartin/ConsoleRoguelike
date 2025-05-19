@@ -25,7 +25,8 @@ public class LookAtState : MainScreenState
         _animation.Repeat = true;
         _animation.Position = targetPosition;
         _animation.AnimationDuration = TimeSpan.FromSeconds(1);
-        _rootScreen.MainScreen.MapScreen.Children.Add(_animation);
+        _animation.FontSize = _animation.FontSize * new Point(_mainScreen.MapScreen.CameraZoom, _mainScreen.MapScreen.CameraZoom);
+        _rootScreen.MainScreen.MapScreen.ContainedScreen.Children.Add(_animation);
         _animation.Start();
     }
 
@@ -39,6 +40,7 @@ public class LookAtState : MainScreenState
         TileInhabitant inhabitant = _world.CurrentMap.GetInhabitantAt(tilePosition);
         _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        _mainScreen.LogScreen.PrintMessage($"Current position : {_animation.Position}");
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)
