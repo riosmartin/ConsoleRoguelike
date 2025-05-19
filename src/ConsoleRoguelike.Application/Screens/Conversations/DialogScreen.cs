@@ -106,6 +106,9 @@ public class DialogScreen : MarginContainer
     public void DrawDialog()
     {
         ContainedScreen.Fill(new ColoredGlyph(Color.Black, Color.Black, 178));
+        _pageDisplayText.Clear();
+        _choiceList.Clear();
+
         string pageDisplayText = GameIdentities.Instance.ConversationPageIdentityProvider.GetText(_world.Hero, _dialog.Interlocutor, _dialog.CurrentPage);
         ConversationDescriptor pageConversationDescriptor = new ConversationDescriptor(pageDisplayText);
         ColoredString parsedText = StringParsing.Parse(pageConversationDescriptor.GetDescription(_world.Hero, _dialog.Interlocutor));

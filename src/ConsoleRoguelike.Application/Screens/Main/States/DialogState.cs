@@ -49,6 +49,7 @@ public class DialogState : MainScreenState
             
             _rootScreen.OpenBuyScreen(trader);
         }
+        _dialogScreen.DrawDialog();
     }
 
     private void CloseDialog()

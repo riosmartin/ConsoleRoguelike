@@ -4,6 +4,12 @@
   },
   "TradeConversationChoice": {
     "Text": "Let's trade!"
+  },
+  "GoToHomeConversationChoice": {
+    "Text": "[Go Back]"
+  },
+  "BlacksmithStoryChoice": {
+    "Text": "Tell me your story"
   }
 }
 

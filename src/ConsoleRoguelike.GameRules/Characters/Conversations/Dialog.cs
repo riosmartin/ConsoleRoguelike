@@ -13,10 +13,13 @@ public class Dialog
         CurrentPage = interlocutor.Conversation.HomePage;
     }
 
+    public ConversationPage GetHomePage()
+    {
+        return Interlocutor.Conversation.HomePage;
+    }
+
     public void SetPage(ConversationPage nextPage, EventBag eventBag)
     {
-        if (!Interlocutor.Conversation.ContainsPage(nextPage))
-            throw new ArgumentException($"Page {nextPage.GetType().Name} not found on {Interlocutor.Conversation.GetType()} conversation");
         CurrentPage = nextPage;
         eventBag.AddEvent(new ConversationPageChangedEvent(this, nextPage));
     }

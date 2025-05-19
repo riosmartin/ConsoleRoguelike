@@ -3,18 +3,10 @@ namespace ConsoleRoguelike.GameRules.Characters.Conversations;
 
 public class Conversation
 {
-    public List<ConversationPage> Pages { get; }
-
-    public Conversation(List<ConversationPage> pages)
+    public ConversationPage HomePage { get; }
+    public Conversation(ConversationPage homePage)
     {
-        Pages = pages ?? throw new ArgumentNullException(nameof(pages));
-    }
-
-    public ConversationPage HomePage => Pages.First();
-
-    public bool ContainsPage(ConversationPage page)
-    {
-        return Pages.Contains(page);
+        HomePage = homePage ?? throw new ArgumentNullException(nameof(homePage));
     }
 }
 
