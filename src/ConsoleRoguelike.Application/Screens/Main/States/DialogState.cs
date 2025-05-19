@@ -84,9 +84,17 @@ public class DialogState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        //Scroll through options?
-        //Esc should return to DefaultState
-        if (keyboard.IsKeyPressed(Keys.Escape))
+        
+        if (keyboard.KeysPressed.Any(x => x.Key >= Keys.D1 && x.Key <= Keys.D9))
+        {
+            int choiceIndex = keyboard.KeysPressed.Min(x => (int)x.Key) - (int)Keys.D1;
+            if (_dialog.CurrentPage.Choices.Count <= choiceIndex)
+                return false;
+
+            OnChoiceSelected(_dialog.CurrentPage.Choices[choiceIndex]);
+            return true;
+        } 
+        else if (keyboard.IsKeyPressed(Keys.Escape))
         {
             CloseDialog();
             return true;
