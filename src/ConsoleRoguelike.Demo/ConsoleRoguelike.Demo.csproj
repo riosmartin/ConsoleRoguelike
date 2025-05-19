@@ -28,7 +28,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Characters\NewFolder\" />
     <Folder Include="Items\Factories\" />
   </ItemGroup>
 </Project>

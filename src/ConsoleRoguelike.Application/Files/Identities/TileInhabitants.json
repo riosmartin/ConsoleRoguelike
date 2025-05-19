@@ -28,6 +28,11 @@
     "Name": "Weapon Rack",
     "Symbol": 289,
     "Color": [ 255, 85, 255 ]
+  },
+  "Signpost": {
+    "Name": "Signpost",
+    "Symbol": 294,
+    "Color": [ 226, 154, 0 ]
   }
 }
 

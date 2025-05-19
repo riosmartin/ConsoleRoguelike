@@ -4,6 +4,8 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
@@ -22,7 +24,6 @@ public class InhabitantInfoScreen : MarginContainer
         _resourceLabels = new Dictionary<CharacterResource, Label>();
         _nameLabel = new Label(22);
         _nameLabel.Alignment = HorizontalAlignment.Center;
-
         ControlHost controls = new();
         ContainedScreen.SadComponents.Add(controls);
         controls.Add(_nameLabel);
@@ -111,8 +112,8 @@ public class InhabitantInfoScreen : MarginContainer
     {
         int y = 1;
         _nameLabel.Position = new Point(1, y);
-        TileInhabitantIdentity characterIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitant);
-        _nameLabel.DisplayText = characterIdentity.Name;
+        TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitant);
+        _nameLabel.DisplayText = inhabitantIdentity.Name;
     }
 
     private void UpdateViewWithCharacter(Character character)

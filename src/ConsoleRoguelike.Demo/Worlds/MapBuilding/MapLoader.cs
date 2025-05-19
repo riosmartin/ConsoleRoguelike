@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Demo.Worlds.MapBuilding.Ogmo;
+﻿using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+using ConsoleRoguelike.Demo.Worlds.MapBuilding.Ogmo;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
@@ -34,11 +35,12 @@ public class MapLoader
         List<Character> characters = new List<Character>();
         IEnumerable<OgmoEntity> tradeStandEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "TradeStand");
         IEnumerable<OgmoEntity> humanoidEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "Humanoid");
+        IEnumerable<OgmoEntity> signpostEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "Signpost");
 
         foreach (OgmoEntity humanoidEntity in humanoidEntities)
         {
             string name = humanoidEntity.Values["Name"];
-            Guid id = new Guid(humanoidEntity.Values["Id"]);
+            Guid id = GenerateGuid(humanoidEntity.Values["Id"]);
             Type type = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == humanoidEntity.Values["HumanoidType"]);
             Point position = new Point(humanoidEntity.X / 8, humanoidEntity.Y / 16);
             Humanoid humanoid = world.Properties.HumanoidBlueprints[type].Create(id, name, world);
@@ -49,7 +51,7 @@ public class MapLoader
         foreach (OgmoEntity tradeStandEntity in tradeStandEntities)
         {
             Type tradeStandType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == tradeStandEntity.Values["TradeStandType"]);
-            Guid id = new Guid(tradeStandEntity.Values["Id"]);
+            Guid id = GenerateGuid(tradeStandEntity.Values["Id"]);
             Point position = new Point(tradeStandEntity.X / 8, tradeStandEntity.Y / 16);
 
             ItemContainer items = new ItemContainer();
@@ -60,7 +62,24 @@ public class MapLoader
             inhabitants.Add(new BaseMapObject<TileInhabitant>(position, tradeStand));
         }
 
+        foreach (OgmoEntity signpostEntity in signpostEntities)
+        {
+            SignpostMessage signpostMessage = Enum.Parse<SignpostMessage>(signpostEntity.Values["SignpostMessage"]); 
+            Guid id = GenerateGuid(signpostEntity.Values["Id"]);
+            Point position = new Point(signpostEntity.X / 8, signpostEntity.Y / 16);
+            Signpost signPost = new Signpost(id, signpostMessage);
+
+            inhabitants.Add(new BaseMapObject<TileInhabitant>(position, signPost));
+        }
+
         return inhabitants;
+    }
+
+    private Guid GenerateGuid(string guid)
+    {
+        if (string.IsNullOrEmpty(guid))
+            return Guid.NewGuid();
+        return new Guid(guid);
     }
 
     private Tile[,] LoadTiles(OgmoLayer tilesLayer)

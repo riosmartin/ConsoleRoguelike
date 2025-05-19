@@ -3,7 +3,7 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 
-namespace ConsoleRoguelike.GameRules.Inhabitants.Signposts;
+namespace ConsoleRoguelike.Demo.Inhabitants.Signposts;
 
 public class Signpost : TileInhabitant
 {
@@ -18,6 +18,14 @@ public class Signpost : TileInhabitant
     public int PhantasmalResistance => 0;
 
     public Guid Id { get; }
+
+    public SignpostMessage Message { get; }
+
+    public Signpost(Guid id, SignpostMessage message)
+    {
+        Id = id;
+        Message = message;
+    }
 
     public bool CanBeAttacked()
     {

@@ -1,9 +1,11 @@
 ﻿using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -25,7 +27,11 @@ public class WalkCommand : Command
         TileInhabitant tileInhabitant = world.CurrentMap.GetInhabitantAt(targetPosition);
         if (tileInhabitant is not null)
         {
-            if (tileInhabitant is Bandit bandit)
+            if (tileInhabitant is Signpost signpost)
+            {
+                world.Hero.SetNextAction(new ReadSignpostAction(signpost));
+            } 
+            else if (tileInhabitant is Bandit bandit)
             {
                 world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
             }

@@ -10,9 +10,9 @@ public class TileTargetItemState : MainScreenState
     private AnimatedScreenObject _animation;
     private readonly UsableOnTileItem _item;
     public TileTargetItemState(MainScreen mainScreen, 
-                                  World world, 
-                                  RootScreen rootScreen,
-                                  UsableOnTileItem item) : base(mainScreen, world, rootScreen)
+                               World world, 
+                               RootScreen rootScreen,
+                               UsableOnTileItem item) : base(mainScreen, world, rootScreen)
     {
         _item = item;
     }

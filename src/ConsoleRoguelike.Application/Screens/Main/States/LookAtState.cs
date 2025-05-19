@@ -40,7 +40,6 @@ public class LookAtState : MainScreenState
         TileInhabitant inhabitant = _world.CurrentMap.GetInhabitantAt(tilePosition);
         _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
-        _mainScreen.LogScreen.PrintMessage($"Current position : {_animation.Position}");
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

@@ -7,6 +7,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities;
 
@@ -27,6 +28,7 @@ public class GameIdentities
     public ItemEnchantmentIdentityProvider ItemEnchantmentIdentityProvider { get; private set; }
     public ConversationPageIdentityProvider ConversationPageIdentityProvider { get; private set; }
     public ConversationChoiceIdentityProvider ConversationChoiceIdentityProvider { get; private set; }
+    public SignpostMessageIdentityProvider SignpostMessageIdentityProvider { get; private set; }
     private GameIdentities()
     {
         
@@ -45,7 +47,8 @@ public class GameIdentities
                            OnHitEffectIdentityProvider onHitEffectIdentityProvider,
                            ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider,
                            ConversationPageIdentityProvider conversationPageIdentityProvider,
-                           ConversationChoiceIdentityProvider conversationChoiceIdentityProvider)
+                           ConversationChoiceIdentityProvider conversationChoiceIdentityProvider,
+                           SignpostMessageIdentityProvider signpostMessageIdentityProvider)
     {
         TileInhabitantIdentityProvider = tileInhabitantIdentityProvider;
         TileIdentityProvider = tileIdentityProvider;
@@ -61,5 +64,6 @@ public class GameIdentities
         ItemEnchantmentIdentityProvider = itemEnchantmentIdentityProvider;
         ConversationPageIdentityProvider = conversationPageIdentityProvider;
         ConversationChoiceIdentityProvider = conversationChoiceIdentityProvider;
+        SignpostMessageIdentityProvider = signpostMessageIdentityProvider;
     }
 }

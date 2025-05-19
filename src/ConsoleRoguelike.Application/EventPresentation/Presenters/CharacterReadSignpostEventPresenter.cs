@@ -1,0 +1,32 @@
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Events;
+
+namespace ConsoleRoguelike.Application.EventPresentation.Presenters;
+
+public class CharacterReadSignpostEventPresenter : EventPresenter<CharacterReadSignpostEvent>
+{
+    public CharacterReadSignpostEventPresenter(Event evt) : base(evt)
+    {
+
+    }
+
+    public override bool Ended => true;
+
+    public override void Dispose()
+    {
+
+    }
+
+    public override void Update(TimeSpan delta)
+    {
+    }
+    protected override void Start()
+    {        
+        if (_evt.Character is PlayerCharacter)
+        {
+            SignpostMessageIdentity signpostMessageIdentity = GameIdentities.Instance.SignpostMessageIdentityProvider.Get(_evt.Signpost);
+            _rootScreen.MainScreen.LogScreen.PrintMessage($"The signpost reads : '{signpostMessageIdentity.Text}'");       
+        }
+    }
+}

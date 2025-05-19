@@ -33,3 +33,10 @@
 287 : Conversation Globe
 288 : Man
 289 : Table
+290 : Water
+291 : Slight Road 1
+292 : Slight Road 2
+293 : Slight Road 3
+294 : Signpost
+295 : Door
+296 : Tiled Floor

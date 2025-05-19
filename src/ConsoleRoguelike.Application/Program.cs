@@ -8,7 +8,9 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
@@ -54,7 +56,8 @@ IScreenObject CreateStartingScreen(GameHost host)
                               CreateOnHitEffectIdentityProvider(),
                               CreateItemEnchantmentIdentityProvider(),
                               CreateConversationPageIdentityProvider(),
-                              CreateConversationChoiceIdentityProvider());
+                              CreateConversationChoiceIdentityProvider(),
+                              CreateSignpostMessageIdentityProvider());
 
     return new RootScreen(worldGenerator.Generate());
 }
@@ -302,4 +305,17 @@ ConversationChoiceIdentityProvider CreateConversationChoiceIdentityProvider()
     }
 
     return new ConversationChoiceIdentityProvider(identities);
+}
+
+SignpostMessageIdentityProvider CreateSignpostMessageIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.SignpostMessages.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<SignpostMessage, SignpostMessageIdentity> identities = JsonConvert.DeserializeObject<Dictionary<SignpostMessage, SignpostMessageIdentity>>(identitiesString);
+    return new SignpostMessageIdentityProvider(identities);
 }
