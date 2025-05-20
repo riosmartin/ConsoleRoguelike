@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation;
-using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Conversations;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
@@ -11,6 +10,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
@@ -52,6 +52,7 @@ IScreenObject CreateStartingScreen(GameHost host)
                               CreateCharacterStatIdentityProvider(),
                               CreateItemCategoryIdentityProvider(),
                               CreateItemIdentityProvider(),
+                              CreateMaterialIdentityProvider(),
                               CreateDamageTypeIdentityProvider(),
                               CreateOnHitEffectIdentityProvider(),
                               CreateItemEnchantmentIdentityProvider(),
@@ -318,4 +319,17 @@ SignpostMessageIdentityProvider CreateSignpostMessageIdentityProvider()
 
     Dictionary<SignpostMessage, SignpostMessageIdentity> identities = JsonConvert.DeserializeObject<Dictionary<SignpostMessage, SignpostMessageIdentity>>(identitiesString);
     return new SignpostMessageIdentityProvider(identities);
+}
+
+MaterialIdentityProvider CreateMaterialIdentityProvider()
+{
+    var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Materials.json";
+
+    var assembly = Assembly.GetExecutingAssembly();
+    using Stream stream = assembly.GetManifestResourceStream(resourceName);
+    using StreamReader reader = new StreamReader(stream);
+    string identitiesString = reader.ReadToEnd();
+
+    Dictionary<Material, MaterialIdentity> identities = JsonConvert.DeserializeObject<Dictionary<Material, MaterialIdentity>>(identitiesString);
+    return new MaterialIdentityProvider(identities);
 }

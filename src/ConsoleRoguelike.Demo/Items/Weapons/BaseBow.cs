@@ -1,14 +1,16 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.Demo.Items;
+namespace ConsoleRoguelike.Demo.Items.Weapons;
 
 public abstract class BaseBow : BaseRangedWeapon
 {
     public BaseBow(Guid id, 
                    ItemCondition condition, 
                    ItemQuality quality, 
+                   Material material,
                    float weight,
                    int baseValue,
                    int baseSpCost,
@@ -16,7 +18,8 @@ public abstract class BaseBow : BaseRangedWeapon
                    int baseRange) : base(id, 
                                            ItemCategory.WeaponBow, 
                                            condition, 
-                                           quality, 
+                                           quality,
+                                           material,
                                            weight, 
                                            baseValue, 
                                            new BodyPart[] { BodyPart.MainHand}, 

@@ -1,0 +1,14 @@
+{
+  "Wood": {
+    "Name": "Wood",
+    "ItemNameTemplate": "Wooden {itemName}"
+  },
+  "Iron": {
+    "Name": "Iron",
+    "ItemNameTemplate": "Iron {itemName}"
+  },
+  "Steel": {
+    "Name": "Steel",
+    "ItemNameTemplate": "Steel {itemName}"
+  }
+}

@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Characters.Skills;
@@ -7,21 +8,25 @@ using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.Demo.Items;
+namespace ConsoleRoguelike.Demo.Items.Weapons;
 
-public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
+public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMaterial
 {
     private const float CombatSkillHitFactor = 1f;
     private const float CombatSkillCritFactor = 0.25f;
     private const float CombatSkillASFactor = 1f;
     public CharacterSkill CombatSkill { get; }
     public List<OnHitEffect> OnHitEffects { get; }
+
+    public Material Material { get; private set; }
+
     private readonly int _baseSpCost;
     private int _baseMeleeDamage;
     protected BaseMeleeWeapon(Guid id, 
                               ItemCategory itemCategory, 
                               ItemCondition condition, 
-                              ItemQuality quality, 
+                              ItemQuality quality,
+                              Material material,
                               float weight, 
                               int baseValue, 
                               BodyPart[] bodyParts,
@@ -34,6 +39,7 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
         _baseMeleeDamage = baseMeleeDamage;
         _baseSpCost = baseSpCost;
         CombatSkill = combatSkill;
+        Material = material;
     }
 
     public int GetHitChance(Humanoid attacker)
@@ -49,13 +55,13 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
     public int GetMeleeSpCost(Humanoid attacker)
     {
         float totalAS = (int) (attacker.GetStat(CharacterStat.MeleeAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor);
-        float asRatio = (totalAS / 100f);
+        float asRatio = totalAS / 100f;
         return (int)(_baseSpCost / (asRatio == 0 ? 1 : asRatio));
     }
 
     public int GetMeleeDamage(Humanoid attacker)
     {
-        return this.GetAdjustedValue(_baseMeleeDamage);
+        return (int) (GetAdjustedValue(_baseMeleeDamage) * GetMaterialMultiplier());
     }
 
     public Attack GetMeleeAttack(Humanoid attacker, Attackable defender)
@@ -76,5 +82,25 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon
     public void RemoveOnHitEffect(OnHitEffect onHitEffect)
     {
         OnHitEffects.Remove(onHitEffect);
+    }
+
+    public void SetMaterial(Material material)
+    {
+        Material = material;
+    }
+
+    private float GetMaterialMultiplier()
+    {
+        switch (Material)
+        {
+            case Material.Wood:
+                return 0.75f;
+            case Material.Iron:
+                return 1f;
+            case Material.Steel:
+                return 1.25f;
+            default:
+                throw new Exception($"Material {Material} not found");
+        }
     }
 }

@@ -1,28 +1,32 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.Demo.Items;
+namespace ConsoleRoguelike.Demo.Items.Weapons;
 
-public abstract class BaseStaff : BaseMeleeWeapon
+public abstract class BaseSword : BaseMeleeWeapon
 {
-    public BaseStaff(Guid id, 
+    public BaseSword(Guid id, 
                      ItemCondition condition, 
-                     ItemQuality quality, 
+                     ItemQuality quality,
+                     Material material,
                      float weight,
                      int baseValue,
+                     BodyPart[] bodyParts,
                      int baseSpCost,
                      int meleeDamage) : base(id, 
-                                             ItemCategory.WeaponBlunt, 
+                                             ItemCategory.WeaponSword, 
                                              condition, 
                                              quality, 
+                                             material,
                                              weight, 
                                              baseValue, 
-                                             new BodyPart[] { BodyPart.MainHand }, 
+                                             bodyParts, 
                                              baseSpCost, 
                                              meleeDamage,
                                              null,
-                                             CharacterSkill.BluntWeapons)
+                                             CharacterSkill.Swords)
     {
 
     }

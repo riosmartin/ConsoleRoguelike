@@ -4,8 +4,6 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.GameRules.Maps;
-using ConsoleRoguelike.Demo.Inhabitants.Signposts;
-using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 

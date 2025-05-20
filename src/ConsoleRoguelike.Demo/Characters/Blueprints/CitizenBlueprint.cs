@@ -1,6 +1,6 @@
-﻿using ConsoleRoguelike.Demo.Items;
-using ConsoleRoguelike.Demo.Items.Armors;
+﻿using ConsoleRoguelike.Demo.Items.Armors;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Blueprints;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Blueprints;

@@ -1,26 +1,14 @@
 {
   "ArcanistEnchantment": {
-    "NameDescriptor": {
-      "Type": "ItemEnchantmentDescriptor",
-      "Template": "{itemName} of the Arcanist"
-    }
+    "ItemNameTemplate": "{itemName} of the Arcanist"
   },
   "ArchmageEnchantment": {
-    "NameDescriptor": {
-      "Type": "ItemEnchantmentDescriptor",
-      "Template": "{itemName} of the Archmage"
-    }
+    "ItemNameTemplate": "{itemName} of the Archmage",
   },
   "WardingEnchantment": {
-    "NameDescriptor": {
-      "Type": "ItemEnchantmentDescriptor",
-      "Template": "{itemName} of Warding"
-    }
+    "ItemNameTemplate": "{itemName} of Warding",
   },
   "GildedEnchantment": {
-    "NameDescriptor": {
-      "Type": "ItemEnchantmentDescriptor",
-      "Template": "Gilded {itemName}"
-    }
+    "ItemNameTemplate": "Gilded {itemName}",
   }
 }

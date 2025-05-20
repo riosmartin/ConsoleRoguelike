@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.GameRules.Items;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Weapons;
+using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Staves;
 
@@ -6,9 +8,11 @@ public class Quarterstaff : BaseStaff
 {
     public Quarterstaff(Guid id, 
                         ItemCondition condition, 
-                        ItemQuality quality) : base(id, 
+                        ItemQuality quality,
+                        Material material) : base(id, 
                                                     condition, 
-                                                    quality, 
+                                                    quality,
+                                                    material,
                                                     0.9f, 
                                                     14, 
                                                     80, 

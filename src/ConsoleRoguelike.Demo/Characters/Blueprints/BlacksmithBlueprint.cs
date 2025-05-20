@@ -1,6 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items;
-using ConsoleRoguelike.Demo.Items.Armors;
+﻿using ConsoleRoguelike.Demo.Items.Armors;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Blueprints;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Blueprints;
@@ -17,8 +18,17 @@ public class BlacksmithBlueprint : HumanoidBlueprint
         {ItemRarity.Epic, 1 },
     };
 
+    private static readonly Dictionary<Material, int> _materialTable = new Dictionary<Material, int>()
+    {
+        {Material.Wood, 600 },
+        {Material.Iron, 375 },
+        {Material.Steel, 25 },
+    };
+
+    
+
     private static readonly ItemBlueprint _weaponBlueprint = 
-        new GenericItemBlueprint(typeof(BaseMeleeWeapon), 25, 100, 20, 40, _enchantmentTable);
+        new MaterialItemBlueprint(typeof(BaseMeleeWeapon), 25, 100, 20, 40, _enchantmentTable, _materialTable);
 
     private static readonly ItemBlueprint _armorBlueprint =
         new GenericItemBlueprint(typeof(BaseChestPiece), 25, 75, 20, 40, _enchantmentTable);

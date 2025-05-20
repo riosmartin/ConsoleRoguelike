@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Weapons;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
@@ -9,9 +11,11 @@ public class BroadSword : BaseSword
 
     public BroadSword(Guid id, 
                       ItemCondition condition, 
-                      ItemQuality quality) : base(id,
+                      ItemQuality quality,
+                      Material material) : base(id,
                                                   condition, 
-                                                  quality, 
+                                                  quality,
+                                                  material,
                                                   1.4f,
                                                   81, 
                                                   _bodyParts, 

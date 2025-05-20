@@ -3,6 +3,7 @@ using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Instances.Potions;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items;
@@ -53,12 +54,12 @@ public class ItemGenerator
 
     public ShortSword GenerateShortSword()
     {
-        return new ShortSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new ShortSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)), Material.Wood);
     }
 
     public LongSword GenerateLongSword()
     {
-        return new LongSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
+        return new LongSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)), Material.Wood);
     }
 
     public LeatherArmor GenerateLeatherArmor()

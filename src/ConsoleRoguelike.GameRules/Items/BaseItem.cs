@@ -35,7 +35,12 @@ public class BaseItem : Item
         Mutators = new List<ItemMutator>();
     }
 
-    public int Value => this.GetAdjustedValue(BaseValue);
+    public int Value => GetAdjustedValue(BaseValue);
+
+    public int GetAdjustedValue(int baseValue)
+    {
+        return (int)(baseValue * (1f + Condition.CurrentValue / 200f + Quality.CurrentValue / 200f));
+    }
 
     public void AlterCondition(int deltaCondition, EventBag eventBag)
     {

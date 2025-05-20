@@ -2,7 +2,6 @@
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 

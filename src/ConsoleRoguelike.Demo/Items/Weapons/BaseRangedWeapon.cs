@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Characters.Skills;
@@ -7,15 +8,16 @@ using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.Demo.Items;
+namespace ConsoleRoguelike.Demo.Items.Weapons;
 
-public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon
+public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMaterial
 {
     private const float CombatSkillHitFactor = 1f;
     private const float CombatSkillCritFactor = 0.25f;
     private const float CombatSkillASFactor = 1f;
     public CharacterSkill CombatSkill { get; }
     public List<OnHitEffect> OnHitEffects { get; }
+    public Material Material { get; private set; }
 
     private readonly int _baseSpCost;
     private int _baseRangedDamage;
@@ -24,6 +26,7 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon
                                ItemCategory itemCategory, 
                                ItemCondition condition, 
                                ItemQuality quality, 
+                               Material material,
                                float weight, 
                                int baseValue, 
                                BodyPart[] bodyParts,
@@ -38,6 +41,7 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon
         _baseRange = baseRange;
         _baseSpCost = baseSpCost;
         CombatSkill = combatSkill;
+        Material = material;
     }
 
     public int GetHitChance(Humanoid attacker)
@@ -47,7 +51,7 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon
 
     public int GetCritChance(Humanoid attacker)
     {
-        return (int)(attacker.GetStat(CharacterStat.RangedCrit) + (attacker.GetSkill(CombatSkill) * CombatSkillCritFactor));
+        return (int)(attacker.GetStat(CharacterStat.RangedCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor);
     }
 
     public void AddOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag)
@@ -63,7 +67,7 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon
     public int GetRangedSpCost(Humanoid attacker)
     {
         int totalAS = (int)(attacker.GetStat(CharacterStat.RangedAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor);
-        return (_baseSpCost / (totalAS / 100));
+        return _baseSpCost / (totalAS / 100);
     }
 
     public Attack GetRangedAttack(Humanoid attacker, Attackable defender)
@@ -94,5 +98,10 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon
     public void AlterRange(int delta, EventBag eventBag)
     {
         _baseRange += delta;
+    }
+
+    public void SetMaterial(Material material)
+    {
+        Material = material;
     }
 }

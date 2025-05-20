@@ -18,6 +18,7 @@ public class GameIdentities
     public TileInhabitantIdentityProvider TileInhabitantIdentityProvider { get; private set; }
     public SkillIdentityProvider SkillIdentityProvider { get; private set; }
     public ItemCategoryIdentityProvider ItemCategoryIdentityProvider { get; private set; }
+    public MaterialIdentityProvider MaterialIdentityProvider { get; private set; }
     public ItemIdentityProvider ItemIdentityProvider { get; private set; }
     public AbilityIdentityProvider AbilityIdentityProvider { get; private set; }
     public CharacterResourceIdentityProvider CharacterResourceIdentityProvider { get; private set; }
@@ -29,6 +30,7 @@ public class GameIdentities
     public ConversationPageIdentityProvider ConversationPageIdentityProvider { get; private set; }
     public ConversationChoiceIdentityProvider ConversationChoiceIdentityProvider { get; private set; }
     public SignpostMessageIdentityProvider SignpostMessageIdentityProvider { get; private set; }
+    
     private GameIdentities()
     {
         
@@ -43,6 +45,7 @@ public class GameIdentities
                            StatIdentityProvider statIdentityProvider,
                            ItemCategoryIdentityProvider itemCategoryIdentityProvider,
                            ItemIdentityProvider itemIdentityProvider,
+                           MaterialIdentityProvider materialIdentityProvider,
                            DamageTypeIdentityProvider damageTypeIdentityProvider,
                            OnHitEffectIdentityProvider onHitEffectIdentityProvider,
                            ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider,
@@ -57,6 +60,7 @@ public class GameIdentities
         CharacterResourceIdentityProvider = characterResourceIdentityProvider;
         CharacterAttributeIdentityProvider = characterAttributeIdentityProvider;
         ItemCategoryIdentityProvider = itemCategoryIdentityProvider;
+        MaterialIdentityProvider = materialIdentityProvider;
         ItemIdentityProvider = itemIdentityProvider;
         StatIdentityProvider = statIdentityProvider;
         DamageTypeIdentityProvider = damageTypeIdentityProvider;

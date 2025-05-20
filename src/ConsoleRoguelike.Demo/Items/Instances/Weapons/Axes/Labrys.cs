@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Weapons;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Axes;
@@ -9,9 +11,11 @@ public class Labrys : BaseAxe
 
     public Labrys(Guid id, 
                   ItemCondition condition, 
-                  ItemQuality quality) : base(id,
+                  ItemQuality quality,
+                  Material material) : base(id,
                                               condition, 
                                               quality, 
+                                              material,
                                               3.5f,
                                               219,
                                               _bodyParts,

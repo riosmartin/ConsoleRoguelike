@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Weapons;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Daggers;
@@ -9,14 +11,16 @@ public class Cinquedea : BaseDagger
 
     public Cinquedea(Guid id,
                      ItemCondition condition,
-                     ItemQuality quality) : base(id,
+                     ItemQuality quality,
+                     Material material) : base(id,
                                                  condition,
                                                  quality,
-                                                  0.75f,
-                                                  39,
-                                                  _bodyParts,
-                                                  35,
-                                                  18)
+                                                 material,
+                                                 0.75f,
+                                                 39,
+                                                 _bodyParts,
+                                                 35,
+                                                 18)
     {
 
     }
