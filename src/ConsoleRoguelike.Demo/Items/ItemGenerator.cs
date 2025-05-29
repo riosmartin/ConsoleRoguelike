@@ -61,14 +61,4 @@ public class ItemGenerator
     {
         return new LongSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)), Material.Wood);
     }
-
-    public LeatherArmor GenerateLeatherArmor()
-    {
-        return new LeatherArmor(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
-    }
-
-    public PlateCuirass GeneratePlateArmor()
-    {
-        return new PlateCuirass(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)));
-    }
 }

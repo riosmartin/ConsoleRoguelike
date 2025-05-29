@@ -136,13 +136,7 @@ public class WorldGenerator
 
         Item longSword = _itemGenerator.GenerateLongSword();
         longSword.SetEnchantment(new ArcanistEnchantment());
-        Item leatherArmor = _itemGenerator.GenerateLeatherArmor();
-        leatherArmor.SetEnchantment(new WardingEnchantment());
-        Item plateArmor = _itemGenerator.GeneratePlateArmor();
-        plateArmor.SetEnchantment(new ArchmageEnchantment());
         hero.AddItem(longSword);
-        hero.AddItem(leatherArmor);
-        hero.AddItem(plateArmor);
 
         Item goldenLongSword = _itemGenerator.GenerateLongSword();
         goldenLongSword.SetEnchantment(new GildedEnchantment());

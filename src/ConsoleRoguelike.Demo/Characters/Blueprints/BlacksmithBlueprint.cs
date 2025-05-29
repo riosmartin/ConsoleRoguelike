@@ -1,4 +1,7 @@
 ﻿using ConsoleRoguelike.Demo.Items.Armors;
+using ConsoleRoguelike.Demo.Items.Blueprints;
+using ConsoleRoguelike.Demo.Items.Instances.Armor.Heavy;
+using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
@@ -25,19 +28,23 @@ public class BlacksmithBlueprint : HumanoidBlueprint
         {Material.Steel, 25 },
     };
 
-    
-
     private static readonly ItemBlueprint _weaponBlueprint = 
         new MaterialItemBlueprint(typeof(BaseMeleeWeapon), 25, 100, 20, 40, _enchantmentTable, _materialTable);
 
     private static readonly ItemBlueprint _armorBlueprint =
-        new GenericItemBlueprint(typeof(BaseChestPiece), 25, 75, 20, 40, _enchantmentTable);
+        new MaterialItemBlueprint(typeof(Platemail), 25, 75, 20, 40, _enchantmentTable, _materialTable);
 
-    private static readonly ItemBlueprint _glovesBlueprint =
-        new GenericItemBlueprint(typeof(BaseGloves), 25, 75, 20, 40, _enchantmentTable);
+    private static readonly ItemBlueprint _gauntletsBlueprint =
+        new MaterialItemBlueprint(typeof(Gauntlets), 25, 75, 20, 40, _enchantmentTable, _materialTable);
 
-    private static readonly ItemBlueprint _bootsBlueprint =
-        new GenericItemBlueprint(typeof(BaseGloves), 25, 75, 20, 40, _enchantmentTable);
+    private static readonly ItemBlueprint _greavesBlueprint =
+        new MaterialItemBlueprint(typeof(Greaves), 25, 75, 20, 40, _enchantmentTable, _materialTable);
+
+    private static readonly ItemBlueprint _helmetBlueprint =
+        new MaterialItemBlueprint(typeof(Helmet), 25, 75, 20, 40, _enchantmentTable, _materialTable);
+
+    private static readonly ItemBlueprint _legguardsBlueprint =
+        new MaterialItemBlueprint(typeof(Legguards), 25, 75, 20, 40, _enchantmentTable, _materialTable);
 
     private static readonly ItemBlueprint _foodBlueprint =
         new GenericItemBlueprint(typeof(Apple), 60, 100, 40, 80, null);
@@ -45,9 +52,11 @@ public class BlacksmithBlueprint : HumanoidBlueprint
     private static readonly List<BlueprintExecutor> _startingItems = new List<BlueprintExecutor>
     {
         new BlueprintExecutor(_weaponBlueprint, 100),
-        new BlueprintExecutor(_armorBlueprint, 60),
-        //new BlueprintExecutor(_glovesBlueprint, 10),
-        //new BlueprintExecutor(_bootsBlueprint, 10),
+        new BlueprintExecutor(_armorBlueprint, 100),
+        new BlueprintExecutor(_gauntletsBlueprint, 25),
+        new BlueprintExecutor(_greavesBlueprint, 25),
+        new BlueprintExecutor(_helmetBlueprint, 25),
+        new BlueprintExecutor(_legguardsBlueprint, 25),
         new BlueprintExecutor(_foodBlueprint, 100, 2, 6),
         new BlueprintExecutor(new GoldPouchBlueprint(25, 100), 100)
     };

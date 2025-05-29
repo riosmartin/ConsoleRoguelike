@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
+using ConsoleRoguelike.Demo.Events;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 

@@ -255,13 +255,45 @@
     "Name": "Great Staff",
     "Description": "The great staff is a massive, imposing implement—longer, thicker, and heavier than a standard staff, forged for power and presence"
   },
-  "LeatherArmor": {
-    "Name": "Leather Armor",
-    "Description": "An armor made of leather"
+  "Vest": {
+    "Name": "Vest",
+    "Description": "A light armor for protecting the chest area"
   },
-  "PlateCuirass": {
-    "Name": "Plate Cuirass",
-    "Description": "An armor made of plates (duh)"
+  "Gloves": {
+    "Name": "Gloves",
+    "Description": "Soft, warm gloves"
+  },
+  "Boots": {
+    "Name": "Boots",
+    "Description": "Comfortable boots for travelling"
+  },
+  "Coif": {
+    "Name": "Vest",
+    "Description": "A hood-like headpiece, both protective and fashionable"
+  },
+  "Pants": {
+    "Name": "Pants",
+    "Description": "A light armor for protecting the chest area"
+  },
+  "Platemail": {
+    "Name": "Plate Mail",
+    "Description": "A heavy breastplate and backplate set, forged to deflect blades and absorb blows to the torso."
+  },
+  "Gauntlets": {
+    "Name": "Gauntlets",
+    "Description": "Hard gloves articulated at the joints, protecting the hands while allowing grip and weapon control"
+  },
+  "Greaves": {
+    "Name": "Greaves",
+    "Description": "Shin guards that protect the lower legs and feet from strikes"
+  },
+  "Helmet": {
+    "Name": "Vest",
+    "Description": "A solid steel helm designed to protect the skull and face, often with a visor or nose guard"
+  },
+  "Legguards": {
+    "Name": "Legguards",
+    "Description": "Plated armor for the thighs and knees, offering strong defense without completely restricting leg movement."
   },
   "SparkWand": {
     "Name": "Wand of Sparks",

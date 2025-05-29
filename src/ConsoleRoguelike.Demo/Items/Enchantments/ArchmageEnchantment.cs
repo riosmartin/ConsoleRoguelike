@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Demo.Items.Armors;
+using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
@@ -25,7 +26,7 @@ public class ArchmageEnchantment : BaseItemEnchantment
 
     public override bool CanBeAppliedTo(Item item)
     {
-        return item is BaseGloves || 
-               item is BaseChestPiece;
+        return item is BaseLightArmor || 
+               item is BaseHeavyArmor;
     }
 }

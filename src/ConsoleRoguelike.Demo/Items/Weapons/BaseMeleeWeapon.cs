@@ -61,7 +61,7 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
 
     public int GetMeleeDamage(Humanoid attacker)
     {
-        return (int) (GetAdjustedValue(_baseMeleeDamage) * GetMaterialMultiplier());
+        return (int) (GetAdjustedValue(_baseMeleeDamage) * Material.GetMaterialMultiplier());
     }
 
     public Attack GetMeleeAttack(Humanoid attacker, Attackable defender)
@@ -82,25 +82,5 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
     public void RemoveOnHitEffect(OnHitEffect onHitEffect)
     {
         OnHitEffects.Remove(onHitEffect);
-    }
-
-    public void SetMaterial(Material material)
-    {
-        Material = material;
-    }
-
-    private float GetMaterialMultiplier()
-    {
-        switch (Material)
-        {
-            case Material.Wood:
-                return 0.75f;
-            case Material.Iron:
-                return 1f;
-            case Material.Steel:
-                return 1.25f;
-            default:
-                throw new Exception($"Material {Material} not found");
-        }
     }
 }

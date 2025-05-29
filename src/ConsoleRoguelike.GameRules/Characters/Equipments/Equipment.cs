@@ -6,7 +6,7 @@ namespace ConsoleRoguelike.GameRules.Characters.Equipments;
 
 public interface Equipment
 {
-    public IList<CharacterMutator> Mutators { get; }
+    public IList<CharacterMutator> CharacterMutators { get; }
     public BodyPart[] BodyParts { get; }
     public void AddCharacterMutator(CharacterMutator mutator);
     public void RemoveCharacterMutator(CharacterMutator mutator);

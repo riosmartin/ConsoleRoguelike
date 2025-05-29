@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Demo.Items.Armors;
+using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Blueprints;
@@ -21,13 +22,7 @@ public class CitizenBlueprint : HumanoidBlueprint
         new GenericItemBlueprint(typeof(BaseMeleeWeapon), 25, 100, 20, 40, _enchantmentTable);
 
     private static readonly ItemBlueprint _armorBlueprint =
-        new GenericItemBlueprint(typeof(BaseChestPiece), 25, 75, 20, 40, _enchantmentTable);
-
-    private static readonly ItemBlueprint _glovesBlueprint =
-        new GenericItemBlueprint(typeof(BaseGloves), 25, 75, 20, 40, _enchantmentTable);
-
-    private static readonly ItemBlueprint _bootsBlueprint =
-        new GenericItemBlueprint(typeof(BaseGloves), 25, 75, 20, 40, _enchantmentTable);
+        new GenericItemBlueprint(typeof(Vest), 25, 75, 20, 40, _enchantmentTable);
 
     private static readonly ItemBlueprint _foodBlueprint =
         new GenericItemBlueprint(typeof(Apple), 60, 100, 40, 80, null);
@@ -36,8 +31,6 @@ public class CitizenBlueprint : HumanoidBlueprint
     {
         new BlueprintExecutor(_weaponBlueprint, 100),
         new BlueprintExecutor(_armorBlueprint, 60),
-        //new BlueprintExecutor(_glovesBlueprint, 10),
-        //new BlueprintExecutor(_bootsBlueprint, 10),
         new BlueprintExecutor(_foodBlueprint, 100, 2, 6),
         new BlueprintExecutor(new GoldPouchBlueprint(25, 100), 100)
     };

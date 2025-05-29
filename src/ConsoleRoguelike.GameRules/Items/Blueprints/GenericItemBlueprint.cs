@@ -20,7 +20,7 @@ public class GenericItemBlueprint : ItemBlueprint
     {
         ItemType = itemType ?? throw new ArgumentNullException(nameof(itemType));
         if (!itemType.IsAssignableTo(typeof(Item)))
-            throw new ArgumentException($"Received blueprint type does not comply is not assignable to Equipment");
+            throw new ArgumentException($"Received blueprint type does not comply is not assignable to Item");
         MinCondition = minCondition;
         MaxCondition = maxCondition;
         MinQuality = minQuality;

@@ -1,0 +1,14 @@
+{
+  "Cloth": {
+    "Name": "Cloth",
+    "ItemNameTemplate": "Cloth {itemName}"
+  },
+  "Leather": {
+    "Name": "Leather",
+    "ItemNameTemplate": "Leather {itemName}"
+  },
+  "Hardleather": {
+    "Name": "Hardleather",
+    "ItemNameTemplate": "Hardleather {itemName}"
+  }
+}

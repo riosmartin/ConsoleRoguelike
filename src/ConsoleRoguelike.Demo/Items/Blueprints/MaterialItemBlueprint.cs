@@ -1,8 +1,10 @@
 ﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Items.Blueprints;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared;
 
-namespace ConsoleRoguelike.GameRules.Items.Blueprints;
+namespace ConsoleRoguelike.Demo.Items.Blueprints;
 
 public class MaterialItemBlueprint : ItemBlueprint
 {
@@ -23,7 +25,7 @@ public class MaterialItemBlueprint : ItemBlueprint
     {
         ItemType = itemType ?? throw new ArgumentNullException(nameof(itemType));
         if (!itemType.IsAssignableTo(typeof(Item)) || !itemType.IsAssignableTo(typeof(MadeOfMaterial)))
-            throw new ArgumentException($"Received blueprint type does not comply is not assignable to Equipment");
+            throw new ArgumentException($"Received blueprint type is not assignable to Item or MadeOfMaterial");
         MinCondition = minCondition;
         MaxCondition = maxCondition;
         MinQuality = minQuality;

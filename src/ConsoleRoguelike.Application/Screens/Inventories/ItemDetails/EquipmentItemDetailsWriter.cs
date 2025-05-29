@@ -29,15 +29,15 @@ public class EquipmentItemDetailsWriter : ElementDetailsWriter<Item>
         ListDetailsWriterUtils.CreateDefaultLabel($"[Can be Equipped on {equippableBodyParts}]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
         
 
-        if (equipment.Mutators.Count > 0)
+        if (equipment.CharacterMutators.Count > 0)
         {
             row++;
-            Panel panel = ListDetailsWriterUtils.CreatePanel(equipment.Mutators.Count, new Point(1, row++), controls);
+            Panel panel = ListDetailsWriterUtils.CreatePanel(equipment.CharacterMutators.Count, new Point(1, row++), controls);
             
-            for (int i = 0; i < equipment.Mutators.Count; i++)
+            for (int i = 0; i < equipment.CharacterMutators.Count; i++)
             {
-                Color textColor = equipment.Mutators[i].GetTextColor();
-                panel.Add(ListDetailsWriterUtils.CreateDefaultLabel(equipment.Mutators[i].GetString(), new Point(0, i), textColor, null));
+                Color textColor = equipment.CharacterMutators[i].GetTextColor();
+                panel.Add(ListDetailsWriterUtils.CreateDefaultLabel(equipment.CharacterMutators[i].GetString(), new Point(0, i), textColor, null));
                 row++;
             }
         }

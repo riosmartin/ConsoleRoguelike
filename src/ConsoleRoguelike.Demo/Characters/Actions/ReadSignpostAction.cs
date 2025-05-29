@@ -1,9 +1,12 @@
-﻿using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+﻿using ConsoleRoguelike.Demo.Events;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
 
-namespace ConsoleRoguelike.GameRules.Characters.Actions;
+namespace ConsoleRoguelike.Demo.Characters.Actions;
 
 public class ReadSignpostAction : CharacterAction
 {

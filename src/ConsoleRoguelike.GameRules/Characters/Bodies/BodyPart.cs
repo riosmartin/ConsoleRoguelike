@@ -10,6 +10,6 @@ public enum BodyPart
     Feet,
     Hands,
     LeftFinger,
-    RightRinger,
+    RightFinger,
     Neck
 }

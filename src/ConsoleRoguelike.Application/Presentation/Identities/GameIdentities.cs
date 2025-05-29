@@ -8,66 +8,344 @@ using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters.Attributes;
+using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Items;
+using Newtonsoft.Json;
+using System.Reflection;
+using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.Demo.Items.Fabrics;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities;
 
 public class GameIdentities
 {
     public static readonly GameIdentities Instance = new GameIdentities();
-    public TileIdentityProvider TileIdentityProvider { get; private set; }
-    public TileInhabitantIdentityProvider TileInhabitantIdentityProvider { get; private set; }
-    public SkillIdentityProvider SkillIdentityProvider { get; private set; }
-    public ItemCategoryIdentityProvider ItemCategoryIdentityProvider { get; private set; }
-    public MaterialIdentityProvider MaterialIdentityProvider { get; private set; }
-    public ItemIdentityProvider ItemIdentityProvider { get; private set; }
-    public AbilityIdentityProvider AbilityIdentityProvider { get; private set; }
-    public CharacterResourceIdentityProvider CharacterResourceIdentityProvider { get; private set; }
-    public CharacterAttributeIdentityProvider CharacterAttributeIdentityProvider { get; private set; }
-    public StatIdentityProvider StatIdentityProvider { get; private set; }
-    public DamageTypeIdentityProvider DamageTypeIdentityProvider { get; private set; }
-    public OnHitEffectIdentityProvider OnHitEffectIdentityProvider { get; private set; }
-    public ItemEnchantmentIdentityProvider ItemEnchantmentIdentityProvider { get; private set; }
-    public ConversationPageIdentityProvider ConversationPageIdentityProvider { get; private set; }
-    public ConversationChoiceIdentityProvider ConversationChoiceIdentityProvider { get; private set; }
-    public SignpostMessageIdentityProvider SignpostMessageIdentityProvider { get; private set; }
+    public TileIdentityProvider TileIdentityProvider { get; }
+    public TileInhabitantIdentityProvider TileInhabitantIdentityProvider { get; }
+    public SkillIdentityProvider SkillIdentityProvider { get; }
+    public ItemCategoryIdentityProvider ItemCategoryIdentityProvider { get; }
+    public MaterialIdentityProvider MaterialIdentityProvider { get; }
+    public FabricIdentityProvider FabricIdentityProvider { get; }
+    public ItemIdentityProvider ItemIdentityProvider { get; }
+    public AbilityIdentityProvider AbilityIdentityProvider { get; }
+    public CharacterResourceIdentityProvider CharacterResourceIdentityProvider { get; }
+    public CharacterAttributeIdentityProvider CharacterAttributeIdentityProvider { get; }
+    public StatIdentityProvider StatIdentityProvider { get; }
+    public DamageTypeIdentityProvider DamageTypeIdentityProvider { get; }
+    public OnHitEffectIdentityProvider OnHitEffectIdentityProvider { get; }
+    public ItemEnchantmentIdentityProvider ItemEnchantmentIdentityProvider { get; }
+    public ConversationPageIdentityProvider ConversationPageIdentityProvider { get; }
+    public ConversationChoiceIdentityProvider ConversationChoiceIdentityProvider { get; }
+    public SignpostMessageIdentityProvider SignpostMessageIdentityProvider { get; }
     
     private GameIdentities()
     {
-        
+        TileInhabitantIdentityProvider = CreateTileInhabitantIdentityProvider();
+        TileIdentityProvider = CreateTileIdentityProvider();
+        SkillIdentityProvider = CreateSkillIdentityProvider();
+        AbilityIdentityProvider = CreateAbilityIdentityProvider();
+        CharacterResourceIdentityProvider = CreateCharacterResourceIdentityProvider();
+        CharacterAttributeIdentityProvider = CreateCharacterAttributeIdentityProvider();
+        ItemCategoryIdentityProvider = CreateItemCategoryIdentityProvider();
+        MaterialIdentityProvider = CreateMaterialIdentityProvider();
+        FabricIdentityProvider = CreateFabricIdentityProvider();
+        ItemIdentityProvider = CreateItemIdentityProvider();
+        StatIdentityProvider = CreateCharacterStatIdentityProvider();
+        DamageTypeIdentityProvider = CreateDamageTypeIdentityProvider();
+        OnHitEffectIdentityProvider = CreateOnHitEffectIdentityProvider();
+        ItemEnchantmentIdentityProvider = CreateItemEnchantmentIdentityProvider();
+        ConversationPageIdentityProvider = CreateConversationPageIdentityProvider();
+        ConversationChoiceIdentityProvider = CreateConversationChoiceIdentityProvider();
+        SignpostMessageIdentityProvider = CreateSignpostMessageIdentityProvider();
     }
 
-    public void Initialize(TileInhabitantIdentityProvider tileInhabitantIdentityProvider,
-                           TileIdentityProvider tileIdentityProvider,
-                           SkillIdentityProvider skillIdentityProvider,
-                           AbilityIdentityProvider abilityIdentityProvider,
-                           CharacterResourceIdentityProvider characterResourceIdentityProvider,
-                           CharacterAttributeIdentityProvider characterAttributeIdentityProvider,
-                           StatIdentityProvider statIdentityProvider,
-                           ItemCategoryIdentityProvider itemCategoryIdentityProvider,
-                           ItemIdentityProvider itemIdentityProvider,
-                           MaterialIdentityProvider materialIdentityProvider,
-                           DamageTypeIdentityProvider damageTypeIdentityProvider,
-                           OnHitEffectIdentityProvider onHitEffectIdentityProvider,
-                           ItemEnchantmentIdentityProvider itemEnchantmentIdentityProvider,
-                           ConversationPageIdentityProvider conversationPageIdentityProvider,
-                           ConversationChoiceIdentityProvider conversationChoiceIdentityProvider,
-                           SignpostMessageIdentityProvider signpostMessageIdentityProvider)
+
+    SkillIdentityProvider CreateSkillIdentityProvider()
     {
-        TileInhabitantIdentityProvider = tileInhabitantIdentityProvider;
-        TileIdentityProvider = tileIdentityProvider;
-        SkillIdentityProvider = skillIdentityProvider;
-        AbilityIdentityProvider = abilityIdentityProvider;
-        CharacterResourceIdentityProvider = characterResourceIdentityProvider;
-        CharacterAttributeIdentityProvider = characterAttributeIdentityProvider;
-        ItemCategoryIdentityProvider = itemCategoryIdentityProvider;
-        MaterialIdentityProvider = materialIdentityProvider;
-        ItemIdentityProvider = itemIdentityProvider;
-        StatIdentityProvider = statIdentityProvider;
-        DamageTypeIdentityProvider = damageTypeIdentityProvider;
-        OnHitEffectIdentityProvider = onHitEffectIdentityProvider;
-        ItemEnchantmentIdentityProvider = itemEnchantmentIdentityProvider;
-        ConversationPageIdentityProvider = conversationPageIdentityProvider;
-        ConversationChoiceIdentityProvider = conversationChoiceIdentityProvider;
-        SignpostMessageIdentityProvider = signpostMessageIdentityProvider;
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Skills.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<CharacterSkill, SkillIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterSkill, SkillIdentity>>(identitiesString);
+        return new SkillIdentityProvider(identities);
+    }
+
+    private CharacterResourceIdentityProvider CreateCharacterResourceIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.CharacterResources.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<CharacterResource, CharacterResourceIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterResource, CharacterResourceIdentity>>(identitiesString);
+        return new CharacterResourceIdentityProvider(identities);
+    }
+
+    private AbilityIdentityProvider CreateAbilityIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Abilities.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, AbilityIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, AbilityIdentity>>(identitiesString);
+        Dictionary<Type, AbilityIdentity> identities = new Dictionary<Type, AbilityIdentity>();
+
+        foreach (KeyValuePair<string, AbilityIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Type abilityType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Ability Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(abilityType, pair.Value);
+        }
+
+        return new AbilityIdentityProvider(identities);
+    }
+
+    private CharacterAttributeIdentityProvider CreateCharacterAttributeIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Attributes.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<CharacterAttribute, CharacterAttributeIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterAttribute, CharacterAttributeIdentity>>(identitiesString);
+        return new CharacterAttributeIdentityProvider(identities);
+    }
+
+    private StatIdentityProvider CreateCharacterStatIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Stats.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<CharacterStat, StatIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterStat, StatIdentity>>(identitiesString);
+        return new StatIdentityProvider(identities);
+    }
+
+    private ItemCategoryIdentityProvider CreateItemCategoryIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.ItemCategories.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<ItemCategory, ItemCategoryIdentity> identities = JsonConvert.DeserializeObject<Dictionary<ItemCategory, ItemCategoryIdentity>>(identitiesString);
+        return new ItemCategoryIdentityProvider(identities);
+    }
+
+    private ItemIdentityProvider CreateItemIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Items.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, ItemIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, ItemIdentity>>(identitiesString);
+        Dictionary<Type, ItemIdentity> identities = new Dictionary<Type, ItemIdentity>();
+
+        foreach (KeyValuePair<string, ItemIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("ConsoleRoguelike.Demo"));
+            Type itemType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Item Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(itemType, pair.Value);
+        }
+
+        return new ItemIdentityProvider(identities);
+    }
+
+    private DamageTypeIdentityProvider CreateDamageTypeIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.DamageTypes.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<DamageType, DamageTypeIdentity> identities = JsonConvert.DeserializeObject<Dictionary<DamageType, DamageTypeIdentity>>(identitiesString);
+        return new DamageTypeIdentityProvider(identities);
+    }
+
+    private OnHitEffectIdentityProvider CreateOnHitEffectIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.OnHitEffects.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, OnHitEffectIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, OnHitEffectIdentity>>(identitiesString);
+        Dictionary<Type, OnHitEffectIdentity> identities = new Dictionary<Type, OnHitEffectIdentity>();
+
+        foreach (KeyValuePair<string, OnHitEffectIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Type onHitEffectType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"OnHitEffect Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(onHitEffectType, pair.Value);
+        }
+
+        return new OnHitEffectIdentityProvider(identities);
+    }
+
+    private ItemEnchantmentIdentityProvider CreateItemEnchantmentIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.ItemEnchantments.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, ItemEnchantmentIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, ItemEnchantmentIdentity>>(identitiesString);
+        Dictionary<Type, ItemEnchantmentIdentity> identities = new Dictionary<Type, ItemEnchantmentIdentity>();
+
+        foreach (KeyValuePair<string, ItemEnchantmentIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Type enchantmentType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"ItemEnchantment Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(enchantmentType, pair.Value);
+        }
+
+        return new ItemEnchantmentIdentityProvider(identities);
+    }
+
+    private TileInhabitantIdentityProvider CreateTileInhabitantIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.TileInhabitants.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, TileInhabitantIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, TileInhabitantIdentity>>(identitiesString);
+        Dictionary<Type, TileInhabitantIdentity> identities = new Dictionary<Type, TileInhabitantIdentity>();
+
+        foreach (KeyValuePair<string, TileInhabitantIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Type abilityType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"TileInhabitant Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(abilityType, pair.Value);
+        }
+
+        return new TileInhabitantIdentityProvider(identities);
+    }
+
+    private TileIdentityProvider CreateTileIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Tiles.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<Tile, TileIdentity> identities = JsonConvert.DeserializeObject<Dictionary<Tile, TileIdentity>>(identitiesString);
+        return new TileIdentityProvider(identities);
+    }
+
+    private ConversationPageIdentityProvider CreateConversationPageIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.ConversationPages.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, ConversationPageIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, ConversationPageIdentity>>(identitiesString);
+        Dictionary<Type, ConversationPageIdentity> identities = new Dictionary<Type, ConversationPageIdentity>();
+
+        foreach (KeyValuePair<string, ConversationPageIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Type conversationPageType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Conversationpage Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(conversationPageType, pair.Value);
+        }
+
+        return new ConversationPageIdentityProvider(identities);
+    }
+
+    private ConversationChoiceIdentityProvider CreateConversationChoiceIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.ConversationChoices.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, ConversationChoiceIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, ConversationChoiceIdentity>>(identitiesString);
+        Dictionary<Type, ConversationChoiceIdentity> identities = new Dictionary<Type, ConversationChoiceIdentity>();
+
+        foreach (KeyValuePair<string, ConversationChoiceIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Type conversationChoiceType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Conversationpage Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(conversationChoiceType, pair.Value);
+        }
+
+        return new ConversationChoiceIdentityProvider(identities);
+    }
+
+    private SignpostMessageIdentityProvider CreateSignpostMessageIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.SignpostMessages.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<SignpostMessage, SignpostMessageIdentity> identities = JsonConvert.DeserializeObject<Dictionary<SignpostMessage, SignpostMessageIdentity>>(identitiesString);
+        return new SignpostMessageIdentityProvider(identities);
+    }
+
+    private MaterialIdentityProvider CreateMaterialIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Materials.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<Material, MaterialIdentity> identities = JsonConvert.DeserializeObject<Dictionary<Material, MaterialIdentity>>(identitiesString);
+        return new MaterialIdentityProvider(identities);
+    }
+
+    private FabricIdentityProvider CreateFabricIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Fabrics.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<Fabric, FabricIdentity> identities = JsonConvert.DeserializeObject<Dictionary<Fabric, FabricIdentity>>(identitiesString);
+        return new FabricIdentityProvider(identities);
     }
 }

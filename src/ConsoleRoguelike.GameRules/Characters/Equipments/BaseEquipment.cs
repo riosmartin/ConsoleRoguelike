@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.GameRules.Characters.Equipments;
 
 public abstract class BaseEquipment : BaseItem, Equipment
 {
-    public IList<CharacterMutator> Mutators { get; private set; }
+    public IList<CharacterMutator> CharacterMutators { get; private set; }
     public BodyPart[] BodyParts { get; }
 
     protected BaseEquipment(Guid id, 
@@ -18,24 +18,24 @@ public abstract class BaseEquipment : BaseItem, Equipment
                             int baseValue,
                             BodyPart[] bodyParts) : base(id, itemCategory, condition, quality, weight, baseValue)
     {
-        Mutators = new List<CharacterMutator>();
+        CharacterMutators = new List<CharacterMutator>();
         BodyParts = bodyParts;
     }
 
     public void AddCharacterMutator(CharacterMutator mutator)
     {
         //TODO : Identify existing (matching) mutator and add value instead of duplicating.
-        Mutators.Add(mutator);
+        CharacterMutators.Add(mutator);
     }
 
     public void RemoveCharacterMutator(CharacterMutator mutator)
     {
-        Mutators.Remove(mutator);
+        CharacterMutators.Remove(mutator);
     }
 
     public void OnEquipped(Character character, EventBag eventBag)
     {
-        foreach(CharacterMutator mutator in Mutators)
+        foreach(CharacterMutator mutator in CharacterMutators)
         {
             mutator.Mutate(character, eventBag);
         }
@@ -43,7 +43,7 @@ public abstract class BaseEquipment : BaseItem, Equipment
 
     public void OnUnequipped(Character character, EventBag eventBag)
     {
-        foreach (CharacterMutator mutator in Mutators)
+        foreach (CharacterMutator mutator in CharacterMutators)
         {
             mutator.Unmutate(character, eventBag);
         }

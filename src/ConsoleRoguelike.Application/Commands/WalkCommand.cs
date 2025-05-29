@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Characters.Actions;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;

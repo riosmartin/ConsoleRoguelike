@@ -82,7 +82,7 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
 
     public int GetRangedDamage(Humanoid attacker)
     {
-        return this.GetAdjustedValue(_baseRangedDamage);
+        return (int)(GetAdjustedValue(_baseRangedDamage) * Material.GetMaterialMultiplier());
     }
 
     public int GetRange(Humanoid attacker)
@@ -98,10 +98,5 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
     public void AlterRange(int delta, EventBag eventBag)
     {
         _baseRange += delta;
-    }
-
-    public void SetMaterial(Material material)
-    {
-        Material = material;
     }
 }

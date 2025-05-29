@@ -1,7 +1,8 @@
 ﻿using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Events;
 
-namespace ConsoleRoguelike.GameRules.Events;
+namespace ConsoleRoguelike.Demo.Events;
 
 public record CharacterReadSignpostEvent : Event
 {
