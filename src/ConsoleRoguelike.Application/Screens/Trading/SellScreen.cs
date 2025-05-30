@@ -51,6 +51,7 @@ public class SellScreen : MarginContainer, TopLevelScreen
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
             new UsableItemDetailsWriter(),
+            new ArmorItemDetailsWriter(),
             _sellPriceSingleItemDetailsWriter,
             _sellActionsSingleItemWriter
         };

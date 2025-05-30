@@ -28,6 +28,30 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         _inventory = new ItemContainer();
     }
 
+    public override int GetResistance(Resistance resistance)
+    {
+        int resistanceValue = 0;
+        switch (resistance)
+        {
+            case Resistance.Physical:
+                resistanceValue = (int)GetStat(CharacterStat.PhysicalResistance);
+                break;
+            case Resistance.Magical:
+                resistanceValue = (int)GetStat(CharacterStat.MagicalResistance);
+                break;
+            case Resistance.Phantasmal:
+                resistanceValue = (int)GetStat(CharacterStat.PhantasmalResistance);
+                break;
+        }
+
+        foreach(Armor armor in _equipment.Values.Where(x => x is not null && x is Armor).Cast<Armor>())
+        {
+            resistanceValue += armor.GetResistance(resistance);
+        }
+
+        return resistanceValue;
+    }
+
     public void AlterGold(int delta, EventBag eventBag)
     {
         Gold += delta;

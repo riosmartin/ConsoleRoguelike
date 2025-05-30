@@ -295,6 +295,14 @@
     "Name": "Legguards",
     "Description": "Plated armor for the thighs and knees, offering strong defense without completely restricting leg movement."
   },
+  "Ring": {
+    "Name": "Ring",
+    "Description": "A circular band worn on the finger. It may serve as a token of status or for protection"
+  },
+  "Necklace": {
+    "Name": "Necklace",
+    "Description": "A cord, chain, or band worn around the neck, often adorned with a pendant or charm."
+  },
   "SparkWand": {
     "Name": "Wand of Sparks",
     "Description": "A magic wand which emits small energy arcs every once in a while",

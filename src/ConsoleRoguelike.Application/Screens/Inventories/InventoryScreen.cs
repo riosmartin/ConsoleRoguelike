@@ -40,6 +40,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
             new UsableItemDetailsWriter(),
+            new ArmorItemDetailsWriter(),
             new InventoryActionsSingleItemWriter(world.Hero)
         };
 

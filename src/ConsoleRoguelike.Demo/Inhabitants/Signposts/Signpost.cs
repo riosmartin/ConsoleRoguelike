@@ -11,11 +11,6 @@ public class Signpost : TileInhabitant
 
     public bool AllowsItemBeneath => false;
 
-    public int PhysicalResistance => 0;
-
-    public int MagicalResistance => 0;
-
-    public int PhantasmalResistance => 0;
 
     public Guid Id { get; }
 
@@ -35,6 +30,11 @@ public class Signpost : TileInhabitant
     public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag)
     {
         return AttackResult.Ignored;
+    }
+
+    public int GetResistance(Resistance resistance)
+    {
+        return 0;
     }
 }
 

@@ -1,0 +1,14 @@
+{
+  "Physical": {
+    "Name": "Physical",
+    "FullName": "Physical Resistance"
+  },
+  "Magical": {
+    "Name": "Magical",
+    "FullName": "Magical Resistance"
+  },
+  "Phantasmal": {
+    "Name": "Phantasmal",
+    "FullName": "Phantasmal Resistance"
+  },
+}

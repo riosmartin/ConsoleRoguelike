@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.Demo.Items.Enchantments;
 
 public class GildedEnchantment : BaseItemEnchantment
 {
-    public GildedEnchantment() : base(0.75f)
+    public GildedEnchantment() : base(2.5f)
     {
 
     }

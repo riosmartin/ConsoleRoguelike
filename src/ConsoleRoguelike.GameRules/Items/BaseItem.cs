@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Events;
+﻿using ConsoleRoguelike.GameRules.Characters.Conversations;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
 using ConsoleRoguelike.GameRules.Items.Mutators;
 
@@ -6,6 +7,12 @@ namespace ConsoleRoguelike.GameRules.Items;
 
 public class BaseItem : Item
 {
+    public delegate void QualityAlteredNotification();
+    public delegate void ConditionAlteredNotification();
+
+    public event QualityAlteredNotification OnQualityAltered;
+    public event ConditionAlteredNotification OnConditionAltered;
+
     private readonly float _throwDamageMultiplier;
     public int BaseValue { get; private set; }
     public Guid Id { get; private set; }
@@ -45,11 +52,13 @@ public class BaseItem : Item
     public void AlterCondition(int deltaCondition, EventBag eventBag)
     {
         Condition.AlterCurrentValue(deltaCondition);
+        OnConditionAltered.Invoke();
     }
 
     public void AlterQuality(int deltaQuality, EventBag eventBag)
     {
         Quality.AlterCurrentValue(deltaQuality);
+        OnQualityAltered.Invoke();
     }
 
     public int GetThrowDistance(int throwingPower)

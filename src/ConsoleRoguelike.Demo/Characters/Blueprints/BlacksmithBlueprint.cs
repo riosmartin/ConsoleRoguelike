@@ -1,8 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Armors;
-using ConsoleRoguelike.Demo.Items.Blueprints;
+﻿using ConsoleRoguelike.Demo.Items.Blueprints;
 using ConsoleRoguelike.Demo.Items.Instances.Armor.Heavy;
-using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Jewelries;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Blueprints;
@@ -31,6 +30,12 @@ public class BlacksmithBlueprint : HumanoidBlueprint
     private static readonly ItemBlueprint _weaponBlueprint = 
         new MaterialItemBlueprint(typeof(BaseMeleeWeapon), 25, 100, 20, 40, _enchantmentTable, _materialTable);
 
+    private static readonly ItemBlueprint _ringBlueprint =
+        new MaterialItemBlueprint(typeof(Ring), 25, 75, 20, 40, _enchantmentTable, _materialTable);
+
+    private static readonly ItemBlueprint _necklaceBlueprint =
+        new MaterialItemBlueprint(typeof(Necklace), 25, 75, 20, 40, _enchantmentTable, _materialTable);
+
     private static readonly ItemBlueprint _armorBlueprint =
         new MaterialItemBlueprint(typeof(Platemail), 25, 75, 20, 40, _enchantmentTable, _materialTable);
 
@@ -52,6 +57,8 @@ public class BlacksmithBlueprint : HumanoidBlueprint
     private static readonly List<BlueprintExecutor> _startingItems = new List<BlueprintExecutor>
     {
         new BlueprintExecutor(_weaponBlueprint, 100),
+        new BlueprintExecutor(_ringBlueprint, 100),
+        new BlueprintExecutor(_necklaceBlueprint, 100),
         new BlueprintExecutor(_armorBlueprint, 100),
         new BlueprintExecutor(_gauntletsBlueprint, 25),
         new BlueprintExecutor(_greavesBlueprint, 25),

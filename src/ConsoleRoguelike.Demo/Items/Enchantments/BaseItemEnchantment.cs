@@ -15,7 +15,7 @@ public abstract class BaseItemEnchantment : ItemEnchantment
 
     public void Apply(Item item)
     {
-        item.AlterBaseValue((int)(item.BaseValue * ValueModifier));
+        item.AlterBaseValue((int)(item.BaseValue * (1f - ValueModifier)));
         InternalApply(item);
     }
 

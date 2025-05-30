@@ -1,16 +1,14 @@
-﻿using ConsoleRoguelike.Demo.Items.Fabrics;
-using ConsoleRoguelike.Demo.Items.Materials;
-using ConsoleRoguelike.GameRules.Characters;
+﻿using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
-using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Armors;
 
-public abstract class BaseHeavyArmor : BaseEquipment, MadeOfMaterial
+public abstract class BaseHeavyArmor : BaseEquipment, MadeOfMaterial, Armor
 {
-    public int BasePhysicalResistance { get; private set; }
+    private readonly int _basePhysicalResistance;
     public Material Material { get; private set; }
 
     public BaseHeavyArmor(Guid id, 
@@ -28,9 +26,15 @@ public abstract class BaseHeavyArmor : BaseEquipment, MadeOfMaterial
                                                              baseValue, 
                                                              bodyParts)
     {
-        BasePhysicalResistance = basePhysicalResistance;
+        _basePhysicalResistance = basePhysicalResistance;
         Material = material;
-        AddCharacterMutator(new StatMutator(CharacterStat.PhysicalResistance, (int)(basePhysicalResistance * Material.GetMaterialMultiplier())));
-        AlterBaseValue((int)(BaseValue * Material.GetMaterialMultiplier()));
+        AlterBaseValue((int)(BaseValue * (1f - Material.GetMaterialMultiplier())));
+    }
+
+    public int GetResistance(Resistance resistance)
+    {
+        if (resistance is Resistance.Physical)
+            return GetAdjustedValue((int)(_basePhysicalResistance * Material.GetMaterialMultiplier()));
+        return 0;
     }
 }

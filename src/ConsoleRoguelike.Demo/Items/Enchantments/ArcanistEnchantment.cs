@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.Demo.Items.Enchantments;
 
 public class ArcanistEnchantment : BaseItemEnchantment
 {
-    public ArcanistEnchantment() : base(0.25f)
+    public ArcanistEnchantment() : base(1.25f)
     {
 
     }
@@ -18,7 +18,6 @@ public class ArcanistEnchantment : BaseItemEnchantment
     {
         MeleeWeapon meleeWeapon = (MeleeWeapon)item;
         meleeWeapon.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.Magical, 7));
-        item.AddMutator(new ValueMutator((int)(item.BaseValue * 0.25f)));
     }
 
     public override bool CanBeAppliedTo(Item item)

@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Demo.Items.Armors;
 using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
+using ConsoleRoguelike.Demo.Items.Jewelries;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
@@ -9,7 +10,7 @@ namespace ConsoleRoguelike.Demo.Items.Enchantments;
 
 public class ArchmageEnchantment : BaseItemEnchantment
 {
-    public ArchmageEnchantment() : base(1f)
+    public ArchmageEnchantment() : base(2f)
     {
     }
 

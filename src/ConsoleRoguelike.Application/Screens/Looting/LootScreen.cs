@@ -34,6 +34,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
             new UsableItemDetailsWriter(),
+            new ArmorItemDetailsWriter(),
             new LootActionsSingleItemWriter()
         };
 

@@ -8,6 +8,11 @@ public static class Rng
         return _rnd.Next(minValue, maxValue + 1);
     }
 
+    public static bool Bool()
+    {
+        return _rnd.NextDouble() >= 0.5;
+    }
+
     public static double Float(float minValue, float maxValue)
     {
         double range = (double)maxValue - (double)minValue;

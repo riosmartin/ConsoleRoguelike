@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Demo.Items.Armors;
+using ConsoleRoguelike.Demo.Items.Jewelries;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;

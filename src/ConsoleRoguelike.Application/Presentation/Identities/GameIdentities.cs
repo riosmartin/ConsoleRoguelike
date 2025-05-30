@@ -37,6 +37,7 @@ public class GameIdentities
     public CharacterAttributeIdentityProvider CharacterAttributeIdentityProvider { get; }
     public StatIdentityProvider StatIdentityProvider { get; }
     public DamageTypeIdentityProvider DamageTypeIdentityProvider { get; }
+    public ResistanceIdentityProvider ResistanceIdentityProvider { get; }
     public OnHitEffectIdentityProvider OnHitEffectIdentityProvider { get; }
     public ItemEnchantmentIdentityProvider ItemEnchantmentIdentityProvider { get; }
     public ConversationPageIdentityProvider ConversationPageIdentityProvider { get; }
@@ -57,6 +58,7 @@ public class GameIdentities
         ItemIdentityProvider = CreateItemIdentityProvider();
         StatIdentityProvider = CreateCharacterStatIdentityProvider();
         DamageTypeIdentityProvider = CreateDamageTypeIdentityProvider();
+        ResistanceIdentityProvider = CreateResistanceIdentityProvider();
         OnHitEffectIdentityProvider = CreateOnHitEffectIdentityProvider();
         ItemEnchantmentIdentityProvider = CreateItemEnchantmentIdentityProvider();
         ConversationPageIdentityProvider = CreateConversationPageIdentityProvider();
@@ -187,6 +189,20 @@ public class GameIdentities
         return new DamageTypeIdentityProvider(identities);
     }
 
+    private ResistanceIdentityProvider CreateResistanceIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Resistances.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<Resistance, ResistanceIdentity> identities = JsonConvert.DeserializeObject<Dictionary<Resistance, ResistanceIdentity>>(identitiesString);
+        return new ResistanceIdentityProvider(identities);
+    }
+
+    
     private OnHitEffectIdentityProvider CreateOnHitEffectIdentityProvider()
     {
         var resourceName = $"ConsoleRoguelike.Application.Files.Identities.OnHitEffects.json";

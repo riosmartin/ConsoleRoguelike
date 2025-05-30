@@ -42,6 +42,7 @@ public class StealingScreen : MarginContainer, TopLevelScreen
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
             new UsableItemDetailsWriter(),
+            new ArmorItemDetailsWriter(),
             _stealActionsSingleItemWriter
         };
 

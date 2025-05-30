@@ -17,9 +17,6 @@ public abstract class TradeStand : Trader, TileInhabitant
     public bool AllowsItemBeneath => false;
     public float Bartering => _owner.Bartering;
     public int Gold => _owner.Gold;
-    public int PhysicalResistance => 0;
-    public int MagicalResistance => 0;
-    public int PhantasmalResistance => int.MaxValue;
     public int StealthDetection => _owner.StealthDetection;
 
     protected TradeStand(Guid id, ItemContainer wares, ResourceI hp, Trader owner)
@@ -73,5 +70,12 @@ public abstract class TradeStand : Trader, TileInhabitant
     public bool CanBeAttacked()
     {
         return _hp.CurrentValue > 0;
+    }
+
+    public int GetResistance(Resistance resistance)
+    {
+        if (resistance == Resistance.Phantasmal)
+            return int.MaxValue;
+        return 0;
     }
 }

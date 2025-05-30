@@ -103,6 +103,8 @@ public abstract class BaseCharacter : Character
         }
     }
 
+    public abstract int GetResistance(Resistance resistance);
+
     public void AddBuff(Buff buff, EventBag eventBag)
     {
         if (_buffs.ContainsKey(buff.GetType()))
@@ -232,9 +234,9 @@ public abstract class BaseCharacter : Character
         return damageType switch
         {
             DamageType.True => damage,
-            DamageType.Physical => (int)(damage / (1f + (_stats[CharacterStat.PhysicalResistance] / 100f))),
-            DamageType.Magical => (int)(damage / (1f + (_stats[CharacterStat.MagicalResistance] / 100f))),
-            DamageType.Phantasmal => (int)(damage / (1f + (_stats[CharacterStat.PhantasmalResistance] / 100f))),
+            DamageType.Physical => (int)(damage / (1f + (GetResistance(Resistance.Physical) / 100f))),
+            DamageType.Magical => (int)(damage / (1f + (GetResistance(Resistance.Magical) / 100f))),
+            DamageType.Phantasmal => (int)(damage / (1f + (GetResistance(Resistance.Phantasmal) / 100f))),
             _ => throw new Exception("Invalid Damage type detected"),
         };
     }
@@ -323,10 +325,6 @@ public abstract class BaseCharacter : Character
         else if (world.CurrentRound % 10 == 0)
             _resources[CharacterResource.Food].AlterCurrentValue(-1);
     }
-
-    public int PhysicalResistance => (int)_stats[CharacterStat.PhysicalResistance];
-    public int MagicalResistance => (int)_stats[CharacterStat.MagicalResistance];
-    public int PhantasmalResistance => (int)_stats[CharacterStat.PhantasmalResistance];
 
     public abstract CharacterAction GetAction(World world);
     public abstract int GetMeleeAttacksCost();
