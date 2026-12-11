@@ -1,0 +1,104 @@
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
+using ConsoleRoguelike.Application.Presentation.Identities.Combat;
+using ConsoleRoguelike.Application.Presentation.Identities.Items;
+using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+using ConsoleRoguelike.Demo.Items.Fabrics;
+using ConsoleRoguelike.Demo.Items.Materials;
+
+namespace ConsoleRoguelike.Application.Tests.Presentation.Identities;
+
+/// <summary>
+/// Providers whose identities are keyed by an enum value.
+/// </summary>
+public class EnumIdentityProvidersTests
+{
+    private static Dictionary<TKey, TIdentity> CreateIdentities<TKey, TIdentity>(Func<TKey, TIdentity> factory) where TKey : struct, Enum
+    {
+        return Enum.GetValues<TKey>().ToDictionary(x => x, factory);
+    }
+
+    private static SkillIdentity CreateSkillIdentity(CharacterSkill skill)
+    {
+        return new SkillIdentity(skill.ToString(), "description", new List<string>(), new List<string>(), Color.White, Color.Gray, 's');
+    }
+
+    [Fact]
+    public void Constructors_NullIdentities_ThrowArgumentNullException()
+    {
+        Assert.Throws<ArgumentNullException>(() => new CharacterAttributeIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new CharacterResourceIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new SkillIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new StatIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new DamageTypeIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new ResistanceIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new FabricIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new MaterialIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new ItemCategoryIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new TileIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new SignpostMessageIdentityProvider(null));
+    }
+
+    [Fact]
+    public void ProvidersWithCompletenessCheck_MissingIdentities_ThrowArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() => new SkillIdentityProvider(new Dictionary<CharacterSkill, SkillIdentity> { { CharacterSkill.Swords, CreateSkillIdentity(CharacterSkill.Swords) } }));
+        Assert.Throws<ArgumentException>(() => new StatIdentityProvider(new Dictionary<CharacterStat, StatIdentity> { { CharacterStat.Dodge, new StatIdentity("Dodge", "") } }));
+        Assert.Throws<ArgumentException>(() => new DamageTypeIdentityProvider(new Dictionary<DamageType, DamageTypeIdentity> { { DamageType.True, new DamageTypeIdentity("True") } }));
+        Assert.Throws<ArgumentException>(() => new ResistanceIdentityProvider(new Dictionary<Resistance, ResistanceIdentity> { { Resistance.Physical, new ResistanceIdentity("Phys", "Physical") } }));
+    }
+
+    [Fact]
+    public void ProvidersWithoutCompletenessCheck_AcceptPartialIdentities_ButThrowForMissingKeys()
+    {
+        CharacterAttributeIdentityProvider provider = new CharacterAttributeIdentityProvider(new Dictionary<CharacterAttribute, CharacterAttributeIdentity>
+        {
+            { CharacterAttribute.Strength, new CharacterAttributeIdentity("Strength") },
+        });
+
+        Assert.Equal("Strength", provider.Get(CharacterAttribute.Strength).Name);
+        Assert.Throws<KeyNotFoundException>(() => provider.Get(CharacterAttribute.Agility));
+    }
+
+    [Fact]
+    public void Get_ReturnsTheIdentityOfEachKey()
+    {
+        CharacterAttributeIdentityProvider attributes = new CharacterAttributeIdentityProvider(CreateIdentities<CharacterAttribute, CharacterAttributeIdentity>(x => new CharacterAttributeIdentity(x.ToString())));
+        CharacterResourceIdentityProvider resources = new CharacterResourceIdentityProvider(CreateIdentities<CharacterResource, CharacterResourceIdentity>(x => new CharacterResourceIdentity(x.ToString(), 'r', Color.Red)));
+        SkillIdentityProvider skills = new SkillIdentityProvider(CreateIdentities<CharacterSkill, SkillIdentity>(CreateSkillIdentity));
+        StatIdentityProvider stats = new StatIdentityProvider(CreateIdentities<CharacterStat, StatIdentity>(x => new StatIdentity(x.ToString(), "description")));
+        DamageTypeIdentityProvider damageTypes = new DamageTypeIdentityProvider(CreateIdentities<DamageType, DamageTypeIdentity>(x => new DamageTypeIdentity(x.ToString())));
+        ResistanceIdentityProvider resistances = new ResistanceIdentityProvider(CreateIdentities<Resistance, ResistanceIdentity>(x => new ResistanceIdentity(x.ToString(), "full")));
+        FabricIdentityProvider fabrics = new FabricIdentityProvider(CreateIdentities<Fabric, FabricIdentity>(x => new FabricIdentity(x.ToString(), "{ItemName}")));
+        MaterialIdentityProvider materials = new MaterialIdentityProvider(CreateIdentities<Material, MaterialIdentity>(x => new MaterialIdentity(x.ToString(), "{ItemName}")));
+        ItemCategoryIdentityProvider categories = new ItemCategoryIdentityProvider(CreateIdentities<ItemCategory, ItemCategoryIdentity>(x => new ItemCategoryIdentity(x.ToString(), 'c')));
+        TileIdentityProvider tiles = new TileIdentityProvider(CreateIdentities<Tile, TileIdentity>(x => new TileIdentity(x.ToString(), Color.Green, 't')));
+
+        Assert.Equal("Vitality", attributes.Get(CharacterAttribute.Vitality).Name);
+        Assert.Equal("Food", resources.Get(CharacterResource.Food).Name);
+        Assert.Equal("Crafting", skills.Get(CharacterSkill.Crafting).Name);
+        Assert.Equal("Stealing", stats.Get(CharacterStat.Stealing).Name);
+        Assert.Equal("Phantasmal", damageTypes.Get(DamageType.Phantasmal).Name);
+        Assert.Equal("Magical", resistances.Get(Resistance.Magical).Name);
+        Assert.Equal("Leather", fabrics.Get(Fabric.Leather).Name);
+        Assert.Equal("Steel", materials.Get(Material.Steel).Name);
+        Assert.Equal("Shield", categories.Get(ItemCategory.Shield).Name);
+        Assert.Equal("Water", tiles.Get(Tile.Water).Name);
+    }
+
+    [Fact]
+    public void SignpostMessageProvider_Get_UsesTheSignpostMessage()
+    {
+        SignpostMessageIdentity identity = new SignpostMessageIdentity("Welcome!");
+        SignpostMessageIdentityProvider provider = new SignpostMessageIdentityProvider(new Dictionary<SignpostMessage, SignpostMessageIdentity>
+        {
+            { SignpostMessage.RickardsArmory, identity },
+        });
+
+        Assert.Same(identity, provider.Get(new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory)));
+    }
+}

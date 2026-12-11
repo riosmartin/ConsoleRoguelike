@@ -76,6 +76,7 @@ public abstract class BaseCharacter : Character
         _baseSkills = new Dictionary<CharacterSkill, ResourceF>();
         _bonusSkills = new Dictionary<CharacterSkill, int>();
         _stats = new Dictionary<CharacterStat, float>();
+        _buffs = new Dictionary<Type, Buff>();
 
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
         _resources[CharacterResource.Sp] = new ResourceI(maxSp, maxSp, true);
@@ -109,6 +110,8 @@ public abstract class BaseCharacter : Character
     {
         if (_buffs.ContainsKey(buff.GetType()))
             throw new Exception("Tried adding an existing buff into a character");
+
+        _buffs.Add(buff.GetType(), buff);
     }
 
     public void RemoveBuff(Buff buff, EventBag eventBag)
@@ -171,10 +174,11 @@ public abstract class BaseCharacter : Character
         if (delta == 0)
             throw new ArgumentException("delta cannot be 0");
 
-        float newValue = _baseSkills[skill].CurrentValue + delta;
         float currentValue = _baseSkills[skill].CurrentValue;
 
         _baseSkills[skill].AlterCurrentValue(delta);
+
+        float newValue = _baseSkills[skill].CurrentValue;
 
         if ((int)currentValue != (int)newValue)
         {

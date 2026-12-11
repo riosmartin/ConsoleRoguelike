@@ -17,7 +17,7 @@ public class DescriptorJsonConverter : JsonConverter
         if (string.IsNullOrEmpty(fields["Template"]))
             throw new JsonSerializationException("Template is empty or null.");
 
-        Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("ConsoleRoguelike.Application"));
+        Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Application");
 
         try
         {

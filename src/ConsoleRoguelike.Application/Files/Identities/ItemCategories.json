@@ -108,5 +108,10 @@
     "Name": "Valuable - Gold",
     "Symbol": 21,
     "SymbolColor": [ 123, 123, 123 ]
+  },
+  "Misc": {
+    "Name": "Misc.",
+    "Symbol": 5,
+    "SymbolColor": [ 255, 255, 255 ]
   }
 }

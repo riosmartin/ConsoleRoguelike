@@ -1,0 +1,84 @@
+namespace ConsoleRoguelike.GameRules.Tests.Fixtures;
+
+public class TestAbility : CharacterAbility
+{
+    public CharacterSkill ParentSkill { get; }
+    public int MinimumSkillRequired { get; }
+
+    public TestAbility(CharacterSkill parentSkill, int minimumSkillRequired = 0)
+    {
+        ParentSkill = parentSkill;
+        MinimumSkillRequired = minimumSkillRequired;
+    }
+}
+
+public class OtherTestAbility : TestAbility
+{
+    public OtherTestAbility(CharacterSkill parentSkill, int minimumSkillRequired = 0) : base(parentSkill, minimumSkillRequired)
+    {
+
+    }
+}
+
+/// <summary>
+/// Active abilities that record how they were cast and return a configurable validation result.
+/// </summary>
+public class TestSelfTargetAbility : SelfTargetAbility
+{
+    public int Cooldown => 0;
+    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 5 }, { CharacterResource.GreenMana, 1 } };
+    public ActionResult ValidationResult { get; set; } = new SuccessfulActionResult();
+    public List<Character> Casters { get; } = new List<Character>();
+
+    public void Cast(Character caster, World world, EventBag eventBag)
+    {
+        Casters.Add(caster);
+    }
+
+    public ActionResult ValidateCasting(Character caster, World world)
+    {
+        return ValidationResult;
+    }
+}
+
+public class TestTileTargetAbility : TileTargetAbility
+{
+    public int Range => 3;
+    public int Cooldown => 0;
+    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 2 }, { CharacterResource.RedMana, 1 } };
+    public ActionResult ValidationResult { get; set; } = new SuccessfulActionResult();
+    public List<(Character Caster, Point Tile)> Casts { get; } = new List<(Character, Point)>();
+
+    public void Cast(Character caster, Point tilePosition, World world, EventBag eventBag)
+    {
+        Casts.Add((caster, tilePosition));
+    }
+
+    public ActionResult ValidateCasting(Character caster, Point tilePosition, World world)
+    {
+        return ValidationResult;
+    }
+}
+
+public class TestItemTargetAbility : ItemTargetAbility
+{
+    public int Cooldown => 0;
+    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 1 }, { CharacterResource.BlueMana, 1 } };
+    public ActionResult ValidationResult { get; set; } = new SuccessfulActionResult();
+    public List<(Character Caster, Item Target)> Casts { get; } = new List<(Character, Item)>();
+
+    public void Cast(Character caster, Item targetItem, World world, EventBag eventBag)
+    {
+        Casts.Add((caster, targetItem));
+    }
+
+    public ActionResult ValidateCasting(Character caster, Item targetItem, World world)
+    {
+        return ValidationResult;
+    }
+
+    public bool ValidateTargetItem(Item targetItem)
+    {
+        return true;
+    }
+}

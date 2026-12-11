@@ -39,6 +39,7 @@ public class BaseItem : Item
         Quality = quality;
         Category = category;
         _throwDamageMultiplier = throwDamageMultiplier;
+        Rarity = rarity;
         Mutators = new List<ItemMutator>();
     }
 
@@ -52,13 +53,13 @@ public class BaseItem : Item
     public void AlterCondition(int deltaCondition, EventBag eventBag)
     {
         Condition.AlterCurrentValue(deltaCondition);
-        OnConditionAltered.Invoke();
+        OnConditionAltered?.Invoke();
     }
 
     public void AlterQuality(int deltaQuality, EventBag eventBag)
     {
         Quality.AlterCurrentValue(deltaQuality);
-        OnQualityAltered.Invoke();
+        OnQualityAltered?.Invoke();
     }
 
     public int GetThrowDistance(int throwingPower)

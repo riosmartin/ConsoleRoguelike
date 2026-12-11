@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Mutators;
 
@@ -16,8 +17,12 @@ public class ArcanistEnchantment : BaseItemEnchantment
 
     protected override void InternalApply(Item item)
     {
-        MeleeWeapon meleeWeapon = (MeleeWeapon)item;
-        meleeWeapon.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.Magical, 7));
+        DealDamageOnHitEffect onHitEffect = new DealDamageOnHitEffect(DamageType.Magical, 7);
+
+        if (item is MeleeWeapon meleeWeapon)
+            meleeWeapon.AddOnHitEffect(onHitEffect);
+        else if (item is RangedWeapon rangedWeapon)
+            rangedWeapon.AddOnHitEffect(onHitEffect, new EventBag());
     }
 
     public override bool CanBeAppliedTo(Item item)

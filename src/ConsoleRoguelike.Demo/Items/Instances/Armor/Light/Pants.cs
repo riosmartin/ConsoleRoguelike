@@ -10,7 +10,7 @@ public class Pants : BaseLightArmor
     public Pants(Guid id, 
                  ItemCondition condition, 
                  ItemQuality quality, 
-                 Fabric fabric) : base(id, condition, quality, 1.5f, 75, new BodyPart[] { BodyPart.Feet }, fabric, 9)
+                 Fabric fabric) : base(id, condition, quality, 1.5f, 75, new BodyPart[] { BodyPart.Legs }, fabric, 9)
     {
 
     }

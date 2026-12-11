@@ -10,7 +10,7 @@ public class Coif : BaseLightArmor
     public Coif(Guid id, 
                 ItemCondition condition, 
                 ItemQuality quality, 
-                Fabric fabric) : base(id, condition, quality, 0.5f, 50, new BodyPart[] { BodyPart.Feet }, fabric, 6)
+                Fabric fabric) : base(id, condition, quality, 0.5f, 50, new BodyPart[] { BodyPart.Head }, fabric, 6)
     {
 
     }

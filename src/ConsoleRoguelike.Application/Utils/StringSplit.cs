@@ -12,8 +12,9 @@ public static class StringSplit
 
         foreach (var word in words)
         {
-            // Check if adding the current word exceeds maxLength
-            if (currentChunk.Length + word.Length + 1 <= maxLength)
+            // Check if adding the current word exceeds maxLength (the separator is only needed if the chunk already has words)
+            int separatorLength = currentChunk.Length > 0 ? 1 : 0;
+            if (currentChunk.Length + separatorLength + word.Length <= maxLength)
             {
                 // If not, add the word to the current chunk
                 if (currentChunk.Length > 0)
@@ -22,8 +23,10 @@ public static class StringSplit
             }
             else
             {
-                // If yes, push the current chunk to the result list and start a new chunk
-                result.Add(currentChunk);
+                // If yes, push the current chunk to the result list and start a new chunk.
+                // A word longer than maxLength starting a chunk leaves nothing to push.
+                if (currentChunk.Length > 0)
+                    result.Add(currentChunk);
                 currentChunk = word;  // Start the new chunk with the current word
             }
         }
@@ -63,8 +66,9 @@ public static class StringSplit
 
         foreach (var word in words)
         {
-            // Check if adding the current word exceeds maxLength
-            if (currentChunk.Length + word.Length + 1 <= maxLength)
+            // Check if adding the current word exceeds maxLength (the separator is only needed if the chunk already has words)
+            int separatorLength = currentChunk.Length > 0 ? 1 : 0;
+            if (currentChunk.Length + separatorLength + word.Length <= maxLength)
             {
                 // If not, add the word to the current chunk
                 if (currentChunk.Length > 0)
@@ -73,8 +77,10 @@ public static class StringSplit
             }
             else
             {
-                // If yes, push the current chunk to the result list and start a new chunk
-                result.Add(currentChunk);
+                // If yes, push the current chunk to the result list and start a new chunk.
+                // A word longer than maxLength starting a chunk leaves nothing to push.
+                if (currentChunk.Length > 0)
+                    result.Add(currentChunk);
                 currentChunk = word;  // Start the new chunk with the current word
             }
         }

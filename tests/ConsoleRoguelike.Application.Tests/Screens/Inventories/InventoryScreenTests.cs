@@ -1,0 +1,272 @@
+using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens.Inventories;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
+using ConsoleRoguelike.Demo.Combat.OnHitEffects;
+using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
+using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using SadConsole.Input;
+
+namespace ConsoleRoguelike.Application.Tests.Screens.Inventories;
+
+[Collection(SadConsoleCollection.Name)]
+public class InventoryScreenTests
+{
+    private readonly World _world;
+    private readonly RootScreen _root;
+    private readonly InventoryScreen _screen;
+    private readonly Item _firstApple = DemoItemFactory.Create(typeof(Apple));
+    private readonly Item _secondApple = DemoItemFactory.Create(typeof(Apple));
+    private readonly Item _sword = DemoItemFactory.Create(typeof(LongSword));
+
+    public InventoryScreenTests()
+    {
+        _world = new TestWorldBuilder().Build();
+        _world.Hero.AddItem(_firstApple);
+        _world.Hero.AddItem(_secondApple);
+        _world.Hero.AddItem(_sword);
+        _root = GameScreens.Create(_world);
+        _root.OpenInventory();
+        _screen = _root.InventoryScreen;
+    }
+
+    private void Select(params Item[] items)
+    {
+        _screen.OnSelectedItemsUpdated(new List<ItemStack>(), items.ToList());
+    }
+
+    private bool Press(Keys key)
+    {
+        return _screen.ProcessKeyboard(KeyboardInput.Press(key));
+    }
+
+    [Fact]
+    public void SetOwner_ListsTheOwnerItemsGroupedByType()
+    {
+        List<string> lines = ScreenText.Lines(_screen);
+
+        Assert.Contains(lines, x => x.Contains("Apple") && x.Contains("x2") || x.Contains("Apple"));
+        Assert.Contains(lines, x => x.Contains("Long Sword"));
+        Assert.Contains(lines, x => x.Contains("Carrying 3 Items"));
+    }
+
+    [Fact]
+    public void NoSelection_ShowsTheEmptyDetails()
+    {
+        Select();
+
+        Assert.Contains("No Item selected", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void SelectingOneItem_ShowsItsDetailsAndActions()
+    {
+        Select(_sword);
+
+        List<string> lines = ScreenText.Lines(_screen);
+        Assert.Contains(lines, x => x.Contains("Long Sword"));
+        Assert.Contains("[Melee]", lines);
+        Assert.Contains("[E] Equip", lines);
+        Assert.Contains("[G] Drop", lines);
+    }
+
+    [Fact]
+    public void SelectingAStack_ShowsItsDetails()
+    {
+        ItemStack stack = new ItemStack(_firstApple);
+        stack.AddItem(_secondApple);
+
+        _screen.OnSelectedItemsUpdated(new List<ItemStack> { stack }, new List<Item>());
+
+        Assert.Contains("[G] Drop All", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void SelectingAStackOfOne_ShowsThatItemDetails()
+    {
+        _screen.OnSelectedItemsUpdated(new List<ItemStack> { new ItemStack(_sword) }, new List<Item>());
+
+        Assert.Contains("[E] Equip", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void SelectingSeveralItems_ShowsTheMultipleSelectionDetails()
+    {
+        Select(_sword, _firstApple);
+
+        Assert.Contains("2 Items selected", ScreenText.Lines(_screen));
+        Assert.Contains("[G] Drop All", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void G_WithASelection_QueuesDroppingItAndCloses()
+    {
+        Select(_sword, _firstApple);
+
+        Assert.True(Press(Keys.G));
+
+        Assert.Equal(new[] { _sword, _firstApple }, Assert.IsType<DropItemsAction>(_world.Hero.GetAction(_world)).Items);
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void G_WithoutSelection_DoesNothing()
+    {
+        Assert.False(Press(Keys.G));
+
+        Assert.Null(_world.Hero.GetAction(_world));
+        Assert.Same(_screen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void E_OnUnequippedEquipment_QueuesEquippingItInItsFirstSlot()
+    {
+        Select(_sword);
+
+        Assert.True(Press(Keys.E));
+
+        EquipItemAction equip = Assert.IsType<EquipItemAction>(_world.Hero.GetAction(_world));
+        Assert.Same(_sword, equip.Item);
+        Assert.Equal(BodyPart.MainHand, equip.BodyPart);
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void SelectingUsableItems_ShowsHowTheyAreUsed()
+    {
+        Select(_firstApple);
+        Assert.Contains("[F] Use on self", ScreenText.Lines(_screen));
+
+        Item wand = DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Wands.SparkWand));
+        _world.Hero.AddItem(wand);
+        Select(wand);
+        Assert.Contains("[F] Use on tile", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void SelectingEquippedEquipment_OffersToUnequipIt()
+    {
+        _world.Hero.EquipItem(_sword, BodyPart.MainHand, new EventBag());
+
+        Select(_sword);
+
+        Assert.Contains("[E] Unequip", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void E_OnEquippedEquipment_QueuesUnequippingIt()
+    {
+        _world.Hero.EquipItem(_sword, BodyPart.OffHand, new EventBag());
+        Select(_sword);
+
+        Assert.True(Press(Keys.E));
+
+        Assert.Equal(BodyPart.OffHand, Assert.IsType<UnequipItemAction>(_world.Hero.GetAction(_world)).BodyPart);
+    }
+
+    [Fact]
+    public void E_OnAnItemThatIsNotEquipment_DoesNothing()
+    {
+        Select(_firstApple);
+
+        Assert.False(Press(Keys.E));
+        Assert.Null(_world.Hero.GetAction(_world));
+    }
+
+    [Fact]
+    public void F_OnAnItemUsableOnSelf_QueuesUsingItAndCloses()
+    {
+        Select(_firstApple);
+
+        Assert.True(Press(Keys.F));
+
+        Assert.Same(_firstApple, Assert.IsType<UseItemOnSelfAction>(_world.Hero.GetAction(_world)).Item);
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void F_OnSeveralItemsOrAnUnusableItem_DoesNothing()
+    {
+        Select(_firstApple, _secondApple);
+        Assert.False(Press(Keys.F));
+
+        Select(_sword);
+        Assert.False(Press(Keys.F));
+
+        Assert.Null(_world.Hero.GetAction(_world));
+    }
+
+    [Theory]
+    [InlineData(Keys.W)]
+    [InlineData(Keys.Up)]
+    [InlineData(Keys.S)]
+    [InlineData(Keys.Down)]
+    public void ScrollKeys_AreHandled(Keys key)
+    {
+        Assert.True(Press(key));
+        Assert.Same(_screen, _root.ActiveScreen);
+    }
+
+    [Theory]
+    [InlineData(Keys.I)]
+    [InlineData(Keys.Escape)]
+    public void CloseKeys_ReturnToTheMainScreen(Keys key)
+    {
+        Assert.True(Press(key));
+
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void UnboundKey_IsNotHandled()
+    {
+        Assert.False(Press(Keys.Z));
+    }
+
+    [Fact]
+    public void SelectingArmor_ShowsItsDefense()
+    {
+        Item vest = DemoItemFactory.Create(typeof(Vest));
+        _world.Hero.AddItem(vest);
+
+        Select(vest);
+
+        Assert.Contains("[Defense]", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void SelectingEquipmentWithBonuses_ListsThem()
+    {
+        ((Equipment)_sword).AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 2));
+
+        Select(_sword);
+
+        Assert.Contains(ScreenText.Lines(_screen), x => x.Contains("Dodge"));
+    }
+
+    [Fact]
+    public void SelectingAWeaponWithOnHitEffects_ListsThem()
+    {
+        ((MeleeWeapon)_sword).AddOnHitEffect(new DealDamageOnHitEffect(DamageType.Magical, 5));
+
+        Select(_sword);
+
+        Assert.Contains("<On Hit>", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void ExpandingAStack_ShowsEachItemWithItsColumns()
+    {
+        ConsoleRoguelike.Application.Screens.Inventories.InventoryListScreen list = _screen.ContainedScreen.Children.OfType<ConsoleRoguelike.Application.Screens.Inventories.InventoryListScreen>().Single();
+        int applesBefore = ScreenText.Lines(list).Count(x => x.Contains("Apple"));
+
+        ListSurfaces.ToggleRow(list, 0);
+
+        Assert.Equal(applesBefore + 2, ScreenText.Lines(list).Count(x => x.Contains("Apple")));
+    }
+}

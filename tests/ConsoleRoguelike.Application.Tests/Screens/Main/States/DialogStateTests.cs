@@ -1,0 +1,118 @@
+using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens.Main.States;
+using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
+using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using SadConsole.Input;
+
+namespace ConsoleRoguelike.Application.Tests.Screens.Main.States;
+
+[Collection(SadConsoleCollection.Name)]
+public class DialogStateTests
+{
+    private readonly Blacksmith _blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+
+    private RootScreen TalkToTheBlacksmith()
+    {
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithInhabitant(_blacksmith, new Point(6, 5)).Build());
+        GameScreens.Press(root, Keys.D);
+        Assert.IsType<DialogState>(root.MainScreen.State);
+        return root;
+    }
+
+    private static int ChoiceIndex<T>(Blacksmith blacksmith)
+    {
+        return blacksmith.Conversation.HomePage.Choices.FindIndex(x => x is T);
+    }
+
+    [Fact]
+    public void WalkingIntoACharacterWithAConversation_ShowsTheDialogWithItsChoices()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+
+        List<string> lines = ScreenText.Lines(root.MainScreen);
+
+        Assert.Contains(lines, x => x.StartsWith("1)"));
+        Assert.Contains(lines, x => x.StartsWith($"{_blacksmith.Conversation.HomePage.Choices.Count})"));
+    }
+
+    [Fact]
+    public void NumberKey_QueuesExecutingThatChoice()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+
+        Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D1)));
+
+        ExecuteConversationChoiceAction action = Assert.IsType<ExecuteConversationChoiceAction>(root.World.Hero.GetAction(root.World));
+        Assert.Same(_blacksmith.Conversation.HomePage.Choices[0], action.Choice);
+        Assert.Same(_blacksmith, action.Dialog.Interlocutor);
+    }
+
+    [Fact]
+    public void NumberKey_WithoutThatChoice_IsNotHandled()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+
+        Assert.False(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D9)));
+        Assert.Null(root.World.Hero.GetAction(root.World));
+    }
+
+    [Fact]
+    public void ByeChoice_ClosesTheDialog()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+
+        GameScreens.Press(root, Keys.D1 + ChoiceIndex<ByeConversationChoice>(_blacksmith));
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.DoesNotContain(ScreenText.Lines(root.MainScreen), x => x.StartsWith("1)"));
+    }
+
+    [Fact]
+    public void TradeChoice_OpensTheBuyScreenForTheInterlocutor()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+
+        GameScreens.Press(root, Keys.D1 + ChoiceIndex<TradeConversationChoice>(_blacksmith));
+
+        Assert.Same(root.BuyScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void PageChoice_ShowsTheNewPage()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+        string homeText = ScreenText.All(root.MainScreen);
+        int pageChoice = _blacksmith.Conversation.HomePage.Choices.FindIndex(x => x is not ByeConversationChoice && x is not TradeConversationChoice);
+
+        GameScreens.Press(root, Keys.D1 + pageChoice);
+
+        Assert.IsType<DialogState>(root.MainScreen.State);
+        Assert.NotEqual(homeText, ScreenText.All(root.MainScreen));
+    }
+
+    [Fact]
+    public void Escape_ClosesTheDialog()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+
+        Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.Escape)));
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void OtherKeysAndMouse_AreIgnored()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+        MainScreenState state = root.MainScreen.State;
+
+        Assert.False(state.ProcessKeyboard(KeyboardInput.Press(Keys.Z)));
+        state.OnTileClicked(new Point(1, 1));
+        state.OnTileMouseOver(new Point(1, 1));
+        state.OnFinishedPresentingEvents();
+
+        Assert.Same(state, root.MainScreen.State);
+    }
+}

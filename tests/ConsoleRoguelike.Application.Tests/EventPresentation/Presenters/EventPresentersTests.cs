@@ -1,0 +1,249 @@
+using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
+using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Combat.OnHitEffects;
+using ConsoleRoguelike.Demo.Events;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Events;
+using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Potions;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
+using ConsoleRoguelike.Demo.Skills.Abilities.Events;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Conversations;
+
+namespace ConsoleRoguelike.Application.Tests.EventPresentation.Presenters;
+
+/// <summary>
+/// What every event presenter shows: its log message (only for events that concern the hero)
+/// or its change to the map screen.
+/// </summary>
+[Collection(SadConsoleCollection.Name)]
+public class EventPresentersTests
+{
+    private readonly Citizen _citizen = new Citizen(Guid.NewGuid(), "Bob");
+    private readonly Citizen _farCitizen = new Citizen(Guid.NewGuid(), "Far");
+    private readonly RootScreen _root;
+    private readonly Character _hero;
+    private readonly Item _apple = DemoItemFactory.Create(typeof(Apple));
+    private readonly Item _sword = DemoItemFactory.Create(typeof(LongSword));
+
+    public EventPresentersTests()
+    {
+        _root = GameScreens.Create(new TestWorldBuilder().WithInhabitant(_citizen, new Point(6, 5)).WithInhabitant(_farCitizen, new Point(190, 55)).Build());
+        _hero = _root.World.Hero;
+    }
+
+    private string Present(Event evt)
+    {
+        EventBag bag = new EventBag();
+        bag.AddEvent(evt);
+        _root.EventPresentationEngine.AddEvents(bag);
+        _root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(16), true);
+        Assert.False(_root.EventPresentationEngine.IsPresenting);
+        return GameScreens.LogText(_root);
+    }
+
+    private List<Item> Items(int count)
+    {
+        return Enumerable.Range(0, count).Select(_ => DemoItemFactory.Create(typeof(Apple))).ToList();
+    }
+
+    [Fact]
+    public void BoughtItems_LogsTheItemOrTheItemCountAndThePrice()
+    {
+        Assert.Contains("You bought a", Present(new CharacterBoughtItemsEvent(_hero, new List<Item> { _apple }, 20)));
+        Assert.Contains("Apple for $20", GameScreens.LogText(_root));
+        Assert.Contains("You bought 2 items for $40", Present(new CharacterBoughtItemsEvent(_hero, Items(2), 40)));
+    }
+
+    [Fact]
+    public void SoldItems_LogsTheItemOrTheItemCountAndThePrice()
+    {
+        Assert.Contains("Apple for $3", Present(new CharacterSoldItemsEvent(_hero, new List<Item> { _apple }, 3)));
+        Assert.Contains("You sold 3 items for $9", Present(new CharacterSoldItemsEvent(_hero, Items(3), 9)));
+    }
+
+    [Fact]
+    public void DroppedItems_LogsTheItemOrTheItemCount()
+    {
+        Assert.Contains("You dropped a", Present(new CharacterDroppedItemsEvent(_hero, new List<Item> { _apple }, new Point(5, 5))));
+        Assert.Contains("You dropped 2 items", Present(new CharacterDroppedItemsEvent(_hero, Items(2), new Point(5, 5))));
+    }
+
+    [Fact]
+    public void LootedItems_LogsTheItemOrTheItemCount()
+    {
+        Assert.Contains("You picked up a", Present(new CharacterLootedItemsFromTileEvent(_hero, new List<Item> { _apple })));
+        Assert.Contains("You picked up 4 items", Present(new CharacterLootedItemsFromTileEvent(_hero, Items(4))));
+    }
+
+    [Fact]
+    public void StoleItems_LogsTheItemsAndTheVictim()
+    {
+        Assert.Contains("You stole a", Present(new CharacterStoleItemsEvent(_hero, _citizen, new List<Item> { _apple })));
+        Assert.Contains("You stole 2 items from", Present(new CharacterStoleItemsEvent(_hero, _citizen, Items(2))));
+    }
+
+    [Fact]
+    public void FailedToStealItems_LogsTheItemsAndTheVictim()
+    {
+        Assert.Contains("to steal a", Present(new CharacterFailedToStealItemsEvent(_hero, _citizen, new List<Item> { _apple })));
+        Assert.Contains("to steal 2 items from", Present(new CharacterFailedToStealItemsEvent(_hero, _citizen, Items(2))));
+    }
+
+    [Fact]
+    public void FailedToStealItems_ShowsTheFailureWithoutRawColorMarkup()
+    {
+        string log = Present(new CharacterFailedToStealItemsEvent(_hero, _citizen, new List<Item> { _apple }));
+
+        Assert.Contains("You failed to steal a", log);
+        Assert.DoesNotContain("[c:", log);
+    }
+
+    [Fact]
+    public void EquippedAndUnequippedItem_LogTheItemAndTheBodyPart()
+    {
+        Assert.Contains("on MainHand", Present(new CharacterEquippedItemEvent(_hero, _sword, BodyPart.MainHand)));
+        Assert.Contains("You equipped", GameScreens.LogText(_root));
+        Assert.Contains("off MainHand", Present(new CharacterUnequippedItemEvent(_hero, _sword, BodyPart.MainHand)));
+        Assert.Contains("You unequipped", GameScreens.LogText(_root));
+    }
+
+    [Fact]
+    public void ReadSignpost_LogsItsText()
+    {
+        Assert.Contains("The signpost reads :", Present(new CharacterReadSignpostEvent(_hero, new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory))));
+    }
+
+    [Fact]
+    public void ConsumingBerriesAndPotions_LogsWhatWasRestored()
+    {
+        BaseBerry berry = (BaseBerry)DemoItemFactory.Create(typeof(RedBerry));
+        BaseManaPotion potion = (BaseManaPotion)DemoItemFactory.Create(typeof(RedPotion));
+
+        Assert.Contains("You ate a", Present(new BerryConsumedEvent(_hero, berry, 3, 2, CharacterResource.RedMana)));
+        Assert.Contains("and restored 3", GameScreens.LogText(_root));
+        Assert.Contains("You drank a", Present(new PotionConsumedEvent(_hero, potion, 15, new List<CharacterResource> { CharacterResource.RedMana })));
+        Assert.Contains("and restored 15", GameScreens.LogText(_root));
+    }
+
+    [Fact]
+    public void Abilities_LogTheirResult()
+    {
+        BaseBerry berry = (BaseBerry)DemoItemFactory.Create(typeof(GreenBerry));
+
+        Assert.Contains("You created a", Present(new BerrycraftAbilityEvent(_hero, berry)));
+        Assert.Contains("quality by 6!", Present(new MysticAugmentAbilityEvent(_hero, _apple, 6)));
+        Assert.Contains("You withered a", Present(new RottingFeastAbilityEvent(_hero, _apple, 12)));
+        Assert.Contains("and regained 12", GameScreens.LogText(_root));
+        Assert.Contains("You casted Spark on", Present(new SparkAbilityEvent(_hero, _citizen, new AttackResult(7))));
+        Assert.Contains("dealing 7 dmg", GameScreens.LogText(_root));
+    }
+
+    [Fact]
+    public void OnHitDamage_LogsFromTheHeroPointOfView()
+    {
+        DealDamageOnHitEffect effect = new DealDamageOnHitEffect(DamageType.Magical, 5);
+
+        Assert.Contains("On Hit :", Present(new DealDamageOnHitEffectEvent(_hero, _citizen, new AttackResult(5), effect)));
+        int linesAfterHeroAttack = ScreenText.Lines(_root.MainScreen.LogScreen).Count(x => x.Contains("On Hit :"));
+        Present(new DealDamageOnHitEffectEvent(_citizen, _hero, new AttackResult(5), effect));
+        Assert.Equal(linesAfterHeroAttack + 1, ScreenText.Lines(_root.MainScreen.LogScreen).Count(x => x.Contains("On Hit :")));
+    }
+
+    [Fact]
+    public void EventsOfOtherCharacters_AreNotLogged()
+    {
+        string before = GameScreens.LogText(_root);
+
+        Present(new CharacterBoughtItemsEvent(_citizen, new List<Item> { _apple }, 20));
+        Present(new CharacterSoldItemsEvent(_citizen, new List<Item> { _apple }, 3));
+        Present(new CharacterDroppedItemsEvent(_citizen, new List<Item> { _apple }, new Point(6, 5)));
+        Present(new CharacterLootedItemsFromTileEvent(_citizen, new List<Item> { _apple }));
+        Present(new CharacterStoleItemsEvent(_citizen, _farCitizen, new List<Item> { _apple }));
+        Present(new CharacterFailedToStealItemsEvent(_citizen, _farCitizen, new List<Item> { _apple }));
+        Present(new CharacterEquippedItemEvent(_citizen, _sword, BodyPart.MainHand));
+        Present(new CharacterUnequippedItemEvent(_citizen, _sword, BodyPart.MainHand));
+        Present(new CharacterReadSignpostEvent(_citizen, new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory)));
+        Present(new BerryConsumedEvent(_citizen, (BaseBerry)DemoItemFactory.Create(typeof(RedBerry)), 3, 2, CharacterResource.RedMana));
+        Present(new PotionConsumedEvent(_citizen, (BaseManaPotion)DemoItemFactory.Create(typeof(RedPotion)), 15, new List<CharacterResource> { CharacterResource.RedMana }));
+        Present(new BerrycraftAbilityEvent(_citizen, (BaseBerry)DemoItemFactory.Create(typeof(RedBerry))));
+        Present(new MysticAugmentAbilityEvent(_citizen, _apple, 6));
+        Present(new RottingFeastAbilityEvent(_citizen, _apple, 12));
+        Present(new SparkAbilityEvent(_citizen, _farCitizen, new AttackResult(7)));
+        Present(new DealDamageOnHitEffectEvent(_citizen, _farCitizen, new AttackResult(5), new DealDamageOnHitEffect(DamageType.Magical, 5)));
+
+        Assert.Equal(before, GameScreens.LogText(_root));
+    }
+
+    [Fact]
+    public void MeleeAttack_LogsAttacksByAndOnTheHero()
+    {
+        int childrenBefore = _root.MainScreen.MapScreen.Children.Count;
+
+        Assert.Contains("You attacked Citizen for 4 Damage", Present(new MeleeAttackEvent(_hero, _citizen, new AttackResult(4))));
+        Assert.Contains("Character Bob Attacked you for 3 Damage", Present(new MeleeAttackEvent(_citizen, _hero, new AttackResult(3))));
+        Assert.Equal(childrenBefore, _root.MainScreen.MapScreen.Children.Count);
+    }
+
+    [Fact]
+    public void MeleeAttack_OnATargetOutOfTheScreen_IsNotLogged()
+    {
+        string before = GameScreens.LogText(_root);
+
+        Present(new MeleeAttackEvent(_hero, _farCitizen, new AttackResult(4)));
+
+        Assert.Equal(before, GameScreens.LogText(_root));
+    }
+
+    [Fact]
+    public void CharacterDied_LogsItAndRemovesItFromTheMapScreen()
+    {
+        Assert.Contains("Bob died!", Present(new CharacterDiedEvent(_citizen)));
+
+        Assert.Throws<KeyNotFoundException>(() => _root.MainScreen.MapScreen.GetInhabitantPosition(_citizen));
+    }
+
+    [Fact]
+    public void CharacterWalked_MovesItOnTheMapScreen()
+    {
+        Present(new CharacterWalkedEvent(_citizen, new Point(6, 5), new Point(7, 5)));
+
+        Assert.Equal(new Point(7, 5), _root.MainScreen.MapScreen.GetInhabitantPosition(_citizen));
+        Assert.Equal(new Point(6, 5), _root.World.CurrentMap.GetInhabitantPosition(_citizen));
+    }
+
+    [Fact]
+    public void ItemContainerAddedAndRemoved_UpdateTheMapScreen()
+    {
+        ItemContainer container = new ItemContainer();
+
+        Present(new ItemContainerAddedToMapEvent(_root.World.CurrentMap, new Point(3, 3), container));
+        Assert.Throws<Exception>(() => _root.MainScreen.MapScreen.AddItemContainer(new Point(3, 3), new ItemContainer()));
+
+        Present(new ItemContainerRemovedFromMapEvent(_root.World.CurrentMap, new Point(3, 3)));
+        _root.MainScreen.MapScreen.AddItemContainer(new Point(3, 3), new ItemContainer());
+    }
+
+    [Fact]
+    public void ConversationChoiceExecuted_OutsideADialog_ChangesNothing()
+    {
+        Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+        Dialog dialog = new Dialog(blacksmith);
+
+        Present(new ConversationChoiceExecutedEvent(dialog, dialog.CurrentPage.Choices[0]));
+
+        Assert.IsType<ConsoleRoguelike.Application.Screens.Main.States.DefaultState>(_root.MainScreen.State);
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void Spark_OnANonCharacter_NamesItsKind()
+    {
+        Signpost signpost = new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
+
+        Assert.Contains("You casted Spark on Signpost dealing 2 dmg", Present(new SparkAbilityEvent(_hero, signpost, new AttackResult(2))));
+    }
+}

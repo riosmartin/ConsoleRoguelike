@@ -1,0 +1,193 @@
+using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens.Main.States;
+using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
+using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Items.Instances.Wands;
+using ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using SadConsole.Input;
+
+namespace ConsoleRoguelike.Application.Tests.Screens.Main.States;
+
+/// <summary>
+/// The cursor-based states: <see cref="LookAtState"/>, <see cref="StealingState"/>, <see cref="TileTargetAbilityState"/> and <see cref="TileTargetItemState"/>.
+/// </summary>
+[Collection(SadConsoleCollection.Name)]
+public class TargetingStatesTests
+{
+    private readonly Citizen _citizen = new Citizen(Guid.NewGuid(), "Bob");
+    private readonly TestWorldBuilder _builder = new TestWorldBuilder();
+
+    private RootScreen CreateRoot(Point citizenPosition)
+    {
+        return GameScreens.Create(_builder.WithInhabitant(_citizen, citizenPosition).Build());
+    }
+
+    private static T Enter<T>(RootScreen root, T state) where T : MainScreenState
+    {
+        root.MainScreen.SetState(state);
+        return state;
+    }
+
+    [Fact]
+    public void LookAt_L_ReturnsToTheDefaultState()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        LookAtState state = Enter(root, new LookAtState(root.MainScreen, root.World, root));
+
+        Assert.True(state.ProcessKeyboard(KeyboardInput.Press(Keys.L)));
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void LookAt_OtherKeys_AreNotHandled()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        LookAtState state = Enter(root, new LookAtState(root.MainScreen, root.World, root));
+
+        Assert.False(state.ProcessKeyboard(KeyboardInput.Press(Keys.D)));
+        state.OnFinishedPresentingEvents();
+        Assert.IsType<LookAtState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void LookAt_HoveringATile_ShowsWhatIsThere()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        LookAtState state = Enter(root, new LookAtState(root.MainScreen, root.World, root));
+
+        state.OnTileMouseOver(new Point(8, 8));
+        Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.EndsWith("Bob"));
+
+        state.OnTileMouseOver(new Point(9, 9));
+        Assert.Contains("No target selected", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+    }
+
+    [Fact]
+    public void LookAt_ClickingATile_ReturnsToTheDefaultState()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        LookAtState state = Enter(root, new LookAtState(root.MainScreen, root.World, root));
+
+        state.OnTileClicked(new Point(8, 8));
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void Stealing_T_ReturnsToTheDefaultState()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        StealingState state = Enter(root, new StealingState(root.MainScreen, root.World, root));
+
+        Assert.False(state.ProcessKeyboard(KeyboardInput.Press(Keys.L)));
+        Assert.True(state.ProcessKeyboard(KeyboardInput.Press(Keys.T)));
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void Stealing_HoveringATile_ShowsWhatIsThere()
+    {
+        RootScreen root = CreateRoot(new Point(5, 6));
+        StealingState state = Enter(root, new StealingState(root.MainScreen, root.World, root));
+
+        state.OnTileMouseOver(new Point(5, 6));
+        state.OnFinishedPresentingEvents();
+
+        Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.EndsWith("Bob"));
+    }
+
+    [Fact]
+    public void Stealing_ClickingAnEmptyTile_LogsThatThereIsNothingToSteal()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        StealingState state = Enter(root, new StealingState(root.MainScreen, root.World, root));
+
+        state.OnTileClicked(new Point(5, 6));
+
+        Assert.Contains("Nothing to steal in that position", GameScreens.LogText(root));
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void Stealing_ClickingAFarTarget_LogsThatItIsTooFar()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        StealingState state = Enter(root, new StealingState(root.MainScreen, root.World, root));
+
+        state.OnTileClicked(new Point(8, 8));
+
+        Assert.Contains("You are too far away to steal from that", GameScreens.LogText(root));
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void Stealing_ClickingAnAdjacentTarget_OpensTheStealingScreen()
+    {
+        RootScreen root = CreateRoot(new Point(5, 6));
+        StealingState state = Enter(root, new StealingState(root.MainScreen, root.World, root));
+
+        state.OnTileClicked(new Point(5, 6));
+
+        Assert.Same(root.StealingScreen, root.ActiveScreen);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void TileTargetAbility_ClickingATile_QueuesTheCastOnIt()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        SparkAbility spark = new SparkAbility();
+        TileTargetAbilityState state = Enter(root, new TileTargetAbilityState(root.MainScreen, root.World, root, spark));
+
+        state.OnTileClicked(new Point(8, 8));
+
+        CastTileTargetAbilityAction cast = Assert.IsType<CastTileTargetAbilityAction>(root.World.Hero.GetAction(root.World));
+        Assert.Same(spark, cast.Ability);
+        Assert.Equal(new Point(8, 8), cast.TargetTile);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void TileTargetAbility_Hovering_ShowsTheInhabitantOrTheHero()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        TileTargetAbilityState state = Enter(root, new TileTargetAbilityState(root.MainScreen, root.World, root, new SparkAbility()));
+
+        state.OnTileMouseOver(new Point(8, 8));
+        Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.EndsWith("Bob"));
+
+        state.OnTileMouseOver(new Point(9, 9));
+        Assert.Contains("Hero Hero", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        Assert.False(state.ProcessKeyboard(KeyboardInput.Press(Keys.D)));
+        state.OnFinishedPresentingEvents();
+    }
+
+    [Fact]
+    public void TileTargetItem_ClickingATile_QueuesUsingTheItemOnIt()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+        TileTargetItemState state = Enter(root, new TileTargetItemState(root.MainScreen, root.World, root, wand));
+        state.OnTileMouseOver(new Point(7, 7));
+
+        state.OnTileClicked(new Point(8, 8));
+
+        UseItemOnTileAction use = Assert.IsType<UseItemOnTileAction>(root.World.Hero.GetAction(root.World));
+        Assert.Same(wand, use.Item);
+        Assert.Equal(new Point(8, 8), use.TargetTile);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void TileTargetItem_Keys_AreNotHandled()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        TileTargetItemState state = Enter(root, new TileTargetItemState(root.MainScreen, root.World, root, (SparkWand)DemoItemFactory.Create(typeof(SparkWand))));
+
+        Assert.False(state.ProcessKeyboard(KeyboardInput.Press(Keys.D)));
+        state.OnFinishedPresentingEvents();
+        Assert.IsType<TileTargetItemState>(root.MainScreen.State);
+    }
+}

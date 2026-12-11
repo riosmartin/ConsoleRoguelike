@@ -4,19 +4,19 @@ using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Staves;
 
-public class GreatStaff : BaseStaff
+public class GnarledStaff : BaseStaff
 {
-    public GreatStaff(Guid id, 
-                      ItemCondition condition, 
-                      ItemQuality quality,
-                      Material material) : base(id, 
-                                                  condition, 
-                                                  quality, 
-                                                  material,
-                                                  1.5f, 
-                                                  40, 
-                                                  120, 
-                                                  20)
+    public GnarledStaff(Guid id, 
+                        ItemCondition condition, 
+                        ItemQuality quality,
+                        Material material) : base(id, 
+                                                    condition, 
+                                                    quality, 
+                                                    material,
+                                                    1.2f, 
+                                                    20, 
+                                                    100, 
+                                                    16)
     {
 
     }

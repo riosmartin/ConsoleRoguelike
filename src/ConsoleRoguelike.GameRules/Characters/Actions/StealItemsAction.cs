@@ -71,14 +71,13 @@ public class StealItemsAction : CharacterAction
 
     public static float GetStealChance(Character performer, Stealable target, List<Item> items)
     {
-        float stealChance = 0f;
+        if (items.Count == 0)
+            return 0f;
+
+        float stealChance = 1f;
         foreach (Item item in items)
         {
-            float itemStealChance = GetItemStealChance(performer, target, item);
-            if (stealChance == 0f)
-                stealChance = itemStealChance;
-            else
-                stealChance *= itemStealChance;
+            stealChance *= GetItemStealChance(performer, target, item);
         }
         return stealChance;
     }

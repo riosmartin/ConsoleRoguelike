@@ -4,12 +4,18 @@ public class MarginContainer : ScreenSurface
 {
     public string Title { get; private set; }
     public ScreenSurface ContainedScreen { get; private set; }
-    public MarginContainer(string title, ScreenSurface containedScreen) : base(containedScreen.Width + 4, containedScreen.Height + 2)
+    public MarginContainer(string title, ScreenSurface containedScreen) : base(GetContainedScreen(containedScreen).Width + 4, containedScreen.Height + 2)
     {
         SetTitle(title);
-        ContainedScreen = containedScreen ?? throw new ArgumentNullException(nameof(containedScreen));
+        ContainedScreen = containedScreen;
         containedScreen.Position = new Point(2, 1);
         Children.Add(containedScreen);
+    }
+
+    //Validates the contained screen before the base constructor reads its size.
+    private static ScreenSurface GetContainedScreen(ScreenSurface containedScreen)
+    {
+        return containedScreen ?? throw new ArgumentNullException(nameof(containedScreen));
     }
 
     public void SetTitle(string title)

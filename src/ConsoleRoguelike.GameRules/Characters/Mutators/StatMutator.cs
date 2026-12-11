@@ -22,6 +22,6 @@ public class StatMutator : CharacterMutator
 
     public void Unmutate(Character character, EventBag eventBag)
     {
-        character.AlterStat(Stat, Value, eventBag);
+        character.AlterStat(Stat, -Value, eventBag);
     }
 }

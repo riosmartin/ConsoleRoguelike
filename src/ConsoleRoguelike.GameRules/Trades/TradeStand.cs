@@ -58,8 +58,10 @@ public abstract class TradeStand : Trader, TileInhabitant
         {
             Point position = world.CurrentMap.GetInhabitantPosition(this);
             world.CurrentMap.RemoveInhabitant(this);
-            foreach (Item item in _wares.Items)
+            List<Item> wares = new List<Item>(_wares.Items);
+            foreach (Item item in wares)
             {
+                _wares.RemoveItem(item);
                 world.CurrentMap.AddItem(item, position, eventBag);
             }
 

@@ -99,8 +99,8 @@ public class TileMap
 
     private Tile[,] GetArea(Point upperLeftPoint, Point lowerRightPoint)
     {
-        int areaWidth = lowerRightPoint.X - upperLeftPoint.X;
-        int areaHeight = lowerRightPoint.Y - upperLeftPoint.Y;
+        int areaWidth = lowerRightPoint.X - upperLeftPoint.X + 1;
+        int areaHeight = lowerRightPoint.Y - upperLeftPoint.Y + 1;
         Tile[,] area = new Tile[areaWidth, areaHeight];
 
         for (int x = 0; x < areaWidth; x++)

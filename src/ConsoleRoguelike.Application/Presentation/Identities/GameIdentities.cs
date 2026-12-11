@@ -107,7 +107,7 @@ public class GameIdentities
 
         foreach (KeyValuePair<string, AbilityIdentity> pair in identitiesData)
         {
-            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
             Type abilityType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Ability Type {pair.Key} couldn't be found in Demo assembly");
             identities.Add(abilityType, pair.Value);
         }
@@ -168,7 +168,7 @@ public class GameIdentities
 
         foreach (KeyValuePair<string, ItemIdentity> pair in identitiesData)
         {
-            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("ConsoleRoguelike.Demo"));
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
             Type itemType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Item Type {pair.Key} couldn't be found in Demo assembly");
             identities.Add(itemType, pair.Value);
         }
@@ -217,7 +217,7 @@ public class GameIdentities
 
         foreach (KeyValuePair<string, OnHitEffectIdentity> pair in identitiesData)
         {
-            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
             Type onHitEffectType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"OnHitEffect Type {pair.Key} couldn't be found in Demo assembly");
             identities.Add(onHitEffectType, pair.Value);
         }
@@ -239,7 +239,7 @@ public class GameIdentities
 
         foreach (KeyValuePair<string, ItemEnchantmentIdentity> pair in identitiesData)
         {
-            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
             Type enchantmentType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"ItemEnchantment Type {pair.Key} couldn't be found in Demo assembly");
             identities.Add(enchantmentType, pair.Value);
         }
@@ -261,7 +261,7 @@ public class GameIdentities
 
         foreach (KeyValuePair<string, TileInhabitantIdentity> pair in identitiesData)
         {
-            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
             Type abilityType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"TileInhabitant Type {pair.Key} couldn't be found in Demo assembly");
             identities.Add(abilityType, pair.Value);
         }
@@ -296,7 +296,7 @@ public class GameIdentities
 
         foreach (KeyValuePair<string, ConversationPageIdentity> pair in identitiesData)
         {
-            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
             Type conversationPageType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Conversationpage Type {pair.Key} couldn't be found in Demo assembly");
             identities.Add(conversationPageType, pair.Value);
         }
@@ -318,7 +318,7 @@ public class GameIdentities
 
         foreach (KeyValuePair<string, ConversationChoiceIdentity> pair in identitiesData)
         {
-            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
             Type conversationChoiceType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Conversationpage Type {pair.Key} couldn't be found in Demo assembly");
             identities.Add(conversationChoiceType, pair.Value);
         }

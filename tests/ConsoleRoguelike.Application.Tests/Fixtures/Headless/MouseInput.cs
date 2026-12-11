@@ -1,0 +1,67 @@
+using SadConsole.Input;
+
+namespace ConsoleRoguelike.Application.Tests.Fixtures.Headless;
+
+/// <summary>
+/// Simulates mouse clicks on a screen surface through SadConsole's own mouse processing,
+/// so the surface's MouseButtonClicked handlers run exactly as in the game.
+/// </summary>
+public static class MouseInput
+{
+    private static readonly TimeSpan Frame = TimeSpan.FromMilliseconds(16);
+
+    /// <summary>
+    /// Left-clicks the given cell of <paramref name="surface"/>.
+    /// </summary>
+    public static void Click(IScreenSurface surface, Point cell)
+    {
+        //Like a real pointer, the mouse first rests over the cell (controls such as buttons need it) and then clicks.
+        MoveTo(surface, cell);
+
+        HeadlessGameHost host = HeadlessGameHost.Start();
+        Point fontSize = surface.FontSize;
+        Point absolutePixel = surface.AbsoluteArea.Position + new Point(cell.X * fontSize.X + fontSize.X / 2, cell.Y * fontSize.Y + fontSize.Y / 2);
+        Mouse mouse = new Mouse();
+
+        host.MouseState.ScreenPosition = absolutePixel;
+        host.MouseState.IsLeftButtonDown = true;
+        mouse.Update(Frame);
+        surface.ProcessMouse(new MouseScreenObjectState(surface, mouse));
+
+        host.MouseState.IsLeftButtonDown = false;
+        mouse.Update(Frame);
+        surface.ProcessMouse(new MouseScreenObjectState(surface, mouse));
+
+        host.MouseState.ScreenPosition = Point.Zero;
+    }
+
+    /// <summary>
+    /// Moves the mouse, without clicking, over the given cell of <paramref name="surface"/>.
+    /// </summary>
+    public static void MoveTo(IScreenSurface surface, Point cell)
+    {
+        HeadlessGameHost host = HeadlessGameHost.Start();
+        Point fontSize = surface.FontSize;
+        Mouse mouse = new Mouse();
+
+        host.MouseState.IsLeftButtonDown = false;
+        host.MouseState.ScreenPosition = surface.AbsoluteArea.Position + new Point(cell.X * fontSize.X + fontSize.X / 2, cell.Y * fontSize.Y + fontSize.Y / 2);
+        mouse.Update(Frame);
+        surface.ProcessMouse(new MouseScreenObjectState(surface, mouse));
+    }
+
+    /// <summary>
+    /// Moves the mouse out of <paramref name="surface"/> (after <see cref="MoveTo"/>), which raises its mouse exit.
+    /// </summary>
+    public static void MoveAway(IScreenSurface surface)
+    {
+        HeadlessGameHost host = HeadlessGameHost.Start();
+        Mouse mouse = new Mouse();
+
+        host.MouseState.IsLeftButtonDown = false;
+        host.MouseState.ScreenPosition = surface.AbsoluteArea.Position - new Point(surface.FontSize.X * 2, surface.FontSize.Y * 2);
+        mouse.Update(Frame);
+        surface.ProcessMouse(new MouseScreenObjectState(surface, mouse));
+        host.MouseState.ScreenPosition = Point.Zero;
+    }
+}

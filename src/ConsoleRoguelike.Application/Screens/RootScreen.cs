@@ -14,6 +14,7 @@ using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
+using ConsoleRoguelike.Shared.Logging;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens;
@@ -37,12 +38,12 @@ public class RootScreen : ScreenObject
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
-    public RootScreen(World world)
+    public RootScreen(World world, Logger logger)
     {
         UseMouse = true;
         World = world;
         EventPresentationEngine = new EventPresentationEngine(this);
-        Engine = new GameEngine(World);
+        Engine = new GameEngine(World, logger);
 
         MainScreen = new MainScreen(World, this);
         MainScreen.Position = new Point(0, 0);

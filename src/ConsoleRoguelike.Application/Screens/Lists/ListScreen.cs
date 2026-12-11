@@ -77,13 +77,14 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         ParentRow<ParentType, ChildType> parentRow = (ParentRow<ParentType, ChildType>)_rows[index];
         parentRow.Expand();
         int currentRow = index + 1;
-        if (parentRow.GetChildren().Count > 1 || (parentRow.GetChildren().Count > 0 && _options.ExpandSingleItem))
+        if (DisplaysChildRows(parentRow))
         {
             foreach (ChildType element in parentRow.GetChildren())
             {
                 _rows.Insert(currentRow, new ChildRow<ChildType>(element));
                 if (_options.AllowMultiselect && parentRow.IsSelected)
                     SelectRow(currentRow);
+                currentRow++;
             }
         }
     }
@@ -92,13 +93,21 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     {
         ParentRow<ParentType, ChildType> parentRow = (ParentRow<ParentType, ChildType>)_rows[index];
         parentRow.Collapse();
+        if (!DisplaysChildRows(parentRow))
+            return;
+        int childCount = parentRow.GetChildren().Count;
         _topVisibleRow = Math.Max(0, _topVisibleRow - parentRow.Count);
-        for(int i = index + 1; i < index + parentRow.GetChildren().Count; i++)
+        for(int i = index + 1; i <= index + childCount; i++)
         {
             if (_rows[i].IsSelected)
                 UnselectRow(i);
         }
-        _rows.RemoveRange(index + 1, parentRow.GetChildren().Count);
+        _rows.RemoveRange(index + 1, childCount);
+    }
+
+    private bool DisplaysChildRows(ParentRow<ParentType, ChildType> parentRow)
+    {
+        return parentRow.GetChildren().Count > 1 || (parentRow.GetChildren().Count > 0 && _options.ExpandSingleItem);
     }
 
     public void SetData(List<ParentType> data)
@@ -147,18 +156,19 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
 
     private void OnContentsMouseClicked(object sender, MouseScreenObjectState state)
     {
-        if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count)
+        int rowIndex = state.CellPosition.Y + _topVisibleRow;
+        if (state.IsOnScreenObject && rowIndex < _rows.Count)
         {
             bool multiSelect = _options.AllowMultiselect && Game.Instance.Keyboard.IsKeyDown(Keys.LeftShift);
-            OnRowManuallySelected(state.CellPosition.Y + _topVisibleRow, multiSelect);
+            OnRowManuallySelected(rowIndex, multiSelect);
         }
     }
 
     private void OnSelectorMouseClicked(object sender, MouseScreenObjectState state)
     {
-        if (state.IsOnScreenObject && state.CellPosition.Y < _rows.Count)
+        int rowIndex = state.CellPosition.Y + _topVisibleRow;
+        if (state.IsOnScreenObject && rowIndex < _rows.Count)
         {
-            int rowIndex = state.CellPosition.Y + _topVisibleRow;
             if (_rows[rowIndex] is ParentRow<ParentType, ChildType> parentRow && parentRow.Count > 0)
             {
                 ToggleCollapseRow(rowIndex);
@@ -372,7 +382,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
 
             x += column.Width + 1;
         }
-        if (row.Count > 1 || (row.Count > 0 && _options.ExpandSingleItem))
+        if (DisplaysChildRows(row))
         {
             if (row.IsExpanded)
                 _selectorSurface.Print(0, y, "-");

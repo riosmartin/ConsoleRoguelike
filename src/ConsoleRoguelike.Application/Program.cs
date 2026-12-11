@@ -18,9 +18,13 @@ using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.Shared.Logging;
 using Newtonsoft.Json;
 using SadConsole.Configuration;
 using System.Reflection;
+
+// Start the logging session: every log of this run goes to <project>/logs/<session ID>.log
+LogSystem logSystem = LogSystem.StartSession(LogSystem.FindLogsDirectory(AppContext.BaseDirectory));
 
 Settings.WindowTitle = "SadConsole Game";
 
@@ -43,7 +47,7 @@ IScreenObject CreateStartingScreen(GameHost host)
     WorldGenerator worldGenerator = new WorldGenerator();
     GameIdentities gameIdentities = GameIdentities.Instance;
 
-    return new RootScreen(worldGenerator.Generate());
+    return new RootScreen(worldGenerator.Generate(), logSystem.Logger);
 }
 
 

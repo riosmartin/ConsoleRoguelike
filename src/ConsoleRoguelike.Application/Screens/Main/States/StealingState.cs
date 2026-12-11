@@ -46,7 +46,7 @@ public class StealingState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(Keys.L))
+        if (keyboard.IsKeyPressed(Keys.T))
         {
             _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
             return true;

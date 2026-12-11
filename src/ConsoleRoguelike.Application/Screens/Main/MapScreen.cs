@@ -14,6 +14,7 @@ public class MapScreen : MarginContainer
     public event OnTileMouseNotification OnTileClicked;
     
     private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
+    private static readonly ColoredGlyph _outsideMapGlyph = new ColoredGlyph(Color.Transparent, Color.Transparent, 0);
     private TileMap _map;
     private readonly ScreenSurface _tileMapScreen;
     private readonly ScreenSurface _charactersScreen;
@@ -139,12 +140,20 @@ public class MapScreen : MarginContainer
 
     public void DrawMap()
     {
-        
         for (int col = 0; col < _cameraSize.X; col++)
         {
             for (int row = 0; row < _cameraSize.Y; row++)
             {
-                TileIdentity tileIdentity = GameIdentities.Instance.TileIdentityProvider.Get(_map.Tiles[col + _cameraOrigin.X, row + _cameraOrigin.Y]);
+                Point mapPosition = new Point(col, row) + _cameraOrigin;
+
+                //A map smaller than the camera is centered, so the cells around it are left empty.
+                if (_map.IsOutOfBounds(mapPosition))
+                {
+                    _outsideMapGlyph.CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
+                    continue;
+                }
+
+                TileIdentity tileIdentity = GameIdentities.Instance.TileIdentityProvider.Get(_map.GetTile(mapPosition));
                 tileIdentity.GetGlyph().CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
             }
         }
@@ -183,14 +192,21 @@ public class MapScreen : MarginContainer
     {
         if (state.IsOnScreenObject)
         {
-            OnTileMouseOver.Invoke(state.CellPosition + _cameraOrigin);
+            Point mapPosition = state.CellPosition + _cameraOrigin;
+
+            //Hovering the empty area around a small map is like leaving the map.
+            OnTileMouseOver.Invoke(_map.IsOutOfBounds(mapPosition) ? Point.None : mapPosition);
         }
     }
     private void OnMouseButtonClicked(object sender, MouseScreenObjectState state)
     {
         if (state.IsOnScreenObject)
         {
-            OnTileClicked.Invoke(state.CellPosition + _cameraOrigin);
+            Point mapPosition = state.CellPosition + _cameraOrigin;
+            if (_map.IsOutOfBounds(mapPosition))
+                return;
+
+            OnTileClicked.Invoke(mapPosition);
         }
     }
     
@@ -203,11 +219,8 @@ public class MapScreen : MarginContainer
     public void UpdateView()
     {
         MapObject<TileInhabitant> hero = _inhabitants.Values.SingleOrDefault(x => x.Object is PlayerCharacter);
-        if (hero is not null)
-        {
-            _cameraOrigin = new Point(Math.Min(Math.Max(hero.Position.X - _cameraSize.X / 2, 0), _map.Width - _cameraSize.X),
-                                      Math.Min(Math.Max(hero.Position.Y - _cameraSize.Y / 2, 0), _map.Height - _cameraSize.Y));
-        }
+        _cameraOrigin = new Point(GetCameraOrigin(hero?.Position.X, _cameraOrigin.X, _cameraSize.X, _map.Width),
+                                  GetCameraOrigin(hero?.Position.Y, _cameraOrigin.Y, _cameraSize.Y, _map.Height));
 
         DrawMap();
         DrawInhabitants();
@@ -215,5 +228,19 @@ public class MapScreen : MarginContainer
         _charactersScreen.IsDirty = true;
         _tileMapScreen.IsDirty = true;
         _itemContainersScreen.IsDirty = true;
+    }
+
+    /// <summary>
+    /// Camera origin along one axis. When the map is at least as large as the camera, the camera follows the hero
+    /// and stays inside the map borders. When the map is smaller than the camera, the map is centered,
+    /// so the origin is negative and the cells around the map stay empty.
+    /// </summary>
+    private static int GetCameraOrigin(int? heroCoordinate, int currentOrigin, int cameraSize, int mapSize)
+    {
+        if (mapSize < cameraSize)
+            return -((cameraSize - mapSize) / 2);
+
+        int coordinate = heroCoordinate.HasValue ? heroCoordinate.Value - cameraSize / 2 : currentOrigin;
+        return Math.Min(Math.Max(coordinate, 0), mapSize - cameraSize);
     }
 }
