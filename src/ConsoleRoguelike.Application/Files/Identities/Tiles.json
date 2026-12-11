@@ -78,5 +78,45 @@
     "Name": "Water",
     "Color": [ 235, 186, 17 ],
     "Symbol": 184
+  },
+  "CavernFloor": {
+    "Name": "Cavern Floor",
+    "Color": [ 110, 85, 60 ],
+    "Symbol": 249
+  },
+  "ForestFloor": {
+    "Name": "Forest Floor",
+    "Color": [ 45, 110, 35 ],
+    "Symbol": 249
+  },
+  "CavernWall": {
+    "Name": "Cavern Wall",
+    "Color": [ 92, 72, 56 ],
+    "Symbol": 219
+  },
+  "Boulder": {
+    "Name": "Boulder",
+    "Color": [ 140, 140, 140 ],
+    "Symbol": 30
+  },
+  "Passage": {
+    "Name": "Passage",
+    "Color": [ 120, 220, 255 ],
+    "Symbol": 240
+  },
+  "CavernEntrance": {
+    "Name": "Cavern Entrance",
+    "Color": [ 120, 220, 255 ],
+    "Symbol": 239
+  },
+  "ForestEntrance": {
+    "Name": "Forest Entrance",
+    "Color": [ 120, 220, 255 ],
+    "Symbol": 6
+  },
+  "CastleEntrance": {
+    "Name": "Castle Entrance",
+    "Color": [ 120, 220, 255 ],
+    "Symbol": 227
   }
 } 

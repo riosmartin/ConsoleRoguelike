@@ -359,4 +359,37 @@ public class GameEngineTests
 
         Assert.Same(_hero, world.CurrentCharacter());
     }
+
+    [Fact]
+    public void Next_HeroWalks_UpdatesWhatItSees()
+    {
+        World world = new TestWorldBuilder().WithSize(20, 1).WithHero(_hero, new Point(6, 0)).Build();
+        _hero.SetNextAction(new WalkAction(new Point(1, 0)));
+
+        CreateEngine(world).Next(_eventBag);
+
+        Assert.Equal(TileVisibility.Explored, world.CurrentMap.GetVisibility(new Point(0, 0)));
+        Assert.Equal(TileVisibility.Visible, world.CurrentMap.GetVisibility(new Point(1, 0)));
+        Assert.Equal(TileVisibility.Visible, world.CurrentMap.GetVisibility(new Point(13, 0)));
+    }
+
+    [Fact]
+    public void Next_HeroEquipsAndUnequipsAVisionItem_UpdatesWhatItSees()
+    {
+        Point farTile = new Point(BaseCharacter.BaseVisionRange + 2, 0);
+        TestEquipment lantern = new TestEquipment(BodyPart.OffHand);
+        lantern.AddCharacterMutator(new StatMutator(CharacterStat.VisionRange, 2));
+        _hero.AddItem(lantern);
+        World world = new TestWorldBuilder().WithSize(20, 1).WithHero(_hero, new Point(0, 0)).Build();
+        GameEngine engine = CreateEngine(world);
+        Assert.Equal(TileVisibility.Hidden, world.CurrentMap.GetVisibility(farTile));
+
+        _hero.SetNextAction(new EquipItemAction(lantern, BodyPart.OffHand));
+        engine.Next(_eventBag);
+        Assert.Equal(TileVisibility.Visible, world.CurrentMap.GetVisibility(farTile));
+
+        _hero.SetNextAction(new UnequipItemAction(BodyPart.OffHand));
+        engine.Next(_eventBag);
+        Assert.Equal(TileVisibility.Explored, world.CurrentMap.GetVisibility(farTile));
+    }
 }

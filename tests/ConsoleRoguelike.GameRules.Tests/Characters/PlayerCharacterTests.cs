@@ -37,4 +37,20 @@ public class PlayerCharacterTests
     {
         Assert.Null(_player.Conversation);
     }
+
+    [Fact]
+    public void Die_EmitsItsOwnEventAfterTheCharacterOne()
+    {
+        TestPlayer player = new TestPlayer();
+        World world = new TestWorldBuilder().WithHero(player, new Point(1, 1)).Build();
+        EventBag eventBag = new EventBag();
+
+        player.Die(world, eventBag);
+
+        Assert.True(world.IsHeroDead);
+        Assert.False(world.CurrentMap.InhabitantExists(player));
+        Assert.Collection(eventBag.Events.TakeLast(2),
+                          x => Assert.Same(player, Assert.IsType<CharacterDiedEvent>(x).Character),
+                          x => Assert.Same(player, Assert.IsType<PlayerCharacterDiedEvent>(x).Character));
+    }
 }

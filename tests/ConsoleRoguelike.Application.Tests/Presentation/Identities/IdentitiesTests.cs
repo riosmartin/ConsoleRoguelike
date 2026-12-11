@@ -70,4 +70,18 @@ public class IdentitiesTests
         Assert.Throws<ArgumentNullException>(() => new CharacterResourceIdentity(null, 'r', Color.White));
         Assert.Throws<ArgumentNullException>(() => new ItemCategoryIdentity(null, 'c'));
     }
+
+    [Fact]
+    public void GetExploredGlyph_ReturnsTheGlyphAtHalfAlphaOverAnOpaqueBackground()
+    {
+        ColoredGlyph tileGlyph = new TileIdentity("Water", Color.Blue, '~').GetExploredGlyph();
+        ColoredGlyph inhabitantGlyph = new TileInhabitantIdentity("Signpost", Color.Red, 's').GetExploredGlyph();
+
+        Assert.Equal(Color.Blue.SetAlpha(128), tileGlyph.Foreground);
+        Assert.Equal(Color.Black, tileGlyph.Background);
+        Assert.Equal('~', tileGlyph.GlyphCharacter);
+        Assert.Equal(Color.Red.SetAlpha(128), inhabitantGlyph.Foreground);
+        Assert.Equal(Color.Black, inhabitantGlyph.Background);
+        Assert.Equal('s', inhabitantGlyph.GlyphCharacter);
+    }
 }

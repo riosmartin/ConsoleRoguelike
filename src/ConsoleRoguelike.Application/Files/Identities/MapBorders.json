@@ -1,0 +1,22 @@
+{
+  "North": {
+    "Name": "Way North",
+    "Color": [ 120, 220, 255 ],
+    "Symbol": 24
+  },
+  "East": {
+    "Name": "Way East",
+    "Color": [ 120, 220, 255 ],
+    "Symbol": 26
+  },
+  "South": {
+    "Name": "Way South",
+    "Color": [ 120, 220, 255 ],
+    "Symbol": 25
+  },
+  "West": {
+    "Name": "Way West",
+    "Color": [ 120, 220, 255 ],
+    "Symbol": 27
+  }
+}

@@ -27,6 +27,9 @@ public class UseItemOnTileAction : CharacterAction
         if (performer is not Humanoid humanoid)
             return new InvalidPerformerResult(performer);
 
+        if (!world.CanSee(performer, TargetTile))
+            return new OutOfLineOfSightResult();
+
         return Item.ValidateUse(humanoid, TargetTile, world);
     }
 

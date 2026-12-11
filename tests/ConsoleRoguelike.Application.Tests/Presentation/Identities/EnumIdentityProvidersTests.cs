@@ -40,6 +40,7 @@ public class EnumIdentityProvidersTests
         Assert.Throws<ArgumentNullException>(() => new MaterialIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new ItemCategoryIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new TileIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new MapBorderIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new SignpostMessageIdentityProvider(null));
     }
 
@@ -50,6 +51,7 @@ public class EnumIdentityProvidersTests
         Assert.Throws<ArgumentException>(() => new StatIdentityProvider(new Dictionary<CharacterStat, StatIdentity> { { CharacterStat.Dodge, new StatIdentity("Dodge", "") } }));
         Assert.Throws<ArgumentException>(() => new DamageTypeIdentityProvider(new Dictionary<DamageType, DamageTypeIdentity> { { DamageType.True, new DamageTypeIdentity("True") } }));
         Assert.Throws<ArgumentException>(() => new ResistanceIdentityProvider(new Dictionary<Resistance, ResistanceIdentity> { { Resistance.Physical, new ResistanceIdentity("Phys", "Physical") } }));
+        Assert.Throws<ArgumentException>(() => new MapBorderIdentityProvider(new Dictionary<MapBorder, TileIdentity> { { MapBorder.North, new TileIdentity("North", Color.Red, 'n') } }));
     }
 
     [Fact]

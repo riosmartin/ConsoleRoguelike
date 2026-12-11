@@ -68,7 +68,7 @@ public class TestWorldBuilder
 
     public TestWorldBuilder WithAllDemoEnchantments()
     {
-        return WithEnchantments(new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment());
+        return WithEnchantments(new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment(), new ScoutingEnchantment());
     }
 
     public World Build()

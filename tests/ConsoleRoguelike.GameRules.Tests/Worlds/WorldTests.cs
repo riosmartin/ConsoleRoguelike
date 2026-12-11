@@ -84,4 +84,45 @@ public class WorldTests
         Assert.Same(_first, world.CurrentCharacter());
         Assert.Equal(1, world.CurrentRound);
     }
+
+    [Fact]
+    public void Initialize_ShowsWhatTheHeroSees()
+    {
+        World world = new TestWorldBuilder().WithSize(20, 1).WithHero(_hero, new Point(0, 0)).Build();
+
+        Assert.Equal(TileVisibility.Visible, world.CurrentMap.GetVisibility(new Point(BaseCharacter.BaseVisionRange, 0)));
+        Assert.Equal(TileVisibility.Hidden, world.CurrentMap.GetVisibility(new Point(BaseCharacter.BaseVisionRange + 1, 0)));
+    }
+
+    [Fact]
+    public void UpdateVisibility_HeroNotOnTheMap_KeepsTheLastView()
+    {
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).WithInhabitant(_first, new Point(5, 5)).Build();
+        world.RemoveCharacter(_hero);
+
+        world.UpdateVisibility();
+
+        Assert.Equal(TileVisibility.Visible, world.CurrentMap.GetVisibility(new Point(1, 1)));
+    }
+
+    [Fact]
+    public void CanSee_DependsOnTheVisionRangeOfTheCharacterAndOnWhatBlocksIt()
+    {
+        World world = new TestWorldBuilder().WithSize(20, 3)
+                                            .WithHero(_hero, new Point(19, 2))
+                                            .WithInhabitant(_first, new Point(0, 0))
+                                            .WithTile(new Point(0, 1), Tile.StoneWall)
+                                            .Build();
+
+        Assert.True(world.CanSee(_first, new Point(0, 0)));
+        Assert.True(world.CanSee(_first, new Point(6, 0)));
+        Assert.False(world.CanSee(_first, new Point(7, 0)));
+        Assert.True(world.CanSee(_first, new Point(0, 1)));
+        Assert.False(world.CanSee(_first, new Point(0, 2)));
+        Assert.False(world.CanSee(_first, new Point(-1, 0)));
+
+        _first.AlterStat(CharacterStat.VisionRange, 1, new EventBag());
+
+        Assert.True(world.CanSee(_first, new Point(7, 0)));
+    }
 }

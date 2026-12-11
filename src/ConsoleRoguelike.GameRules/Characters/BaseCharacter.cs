@@ -15,6 +15,9 @@ namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class BaseCharacter : Character
 {
+    public const int BaseVisionRange = 6;
+    private const int MinimumVisionRange = 1;
+
     private static readonly Dictionary<CharacterAttribute, AttributeLevelingHandler> _attributeLevelingHandlers = new Dictionary<CharacterAttribute, AttributeLevelingHandler>
     {
         {CharacterAttribute.Strength, new StrengthLevelingHandler()},
@@ -63,6 +66,10 @@ public abstract class BaseCharacter : Character
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
     public Conversation Conversation { get; }
+
+    //Rounded before truncating, so a value that should be whole isn't lowered by float precision errors.
+    public int VisionRange => Math.Max(MinimumVisionRange, (int)Math.Round(GetStat(CharacterStat.VisionRange), 2));
+
     public BaseCharacter(Guid id, string name, int maxHp, int maxSp, Conversation conversation)
     {
         Id = id;
@@ -102,6 +109,8 @@ public abstract class BaseCharacter : Character
         {
             _stats[stat] = 0;
         }
+
+        _stats[CharacterStat.VisionRange] = BaseVisionRange;
     }
 
     public abstract int GetResistance(Resistance resistance);
@@ -261,7 +270,7 @@ public abstract class BaseCharacter : Character
         return attackResult;
     }
 
-    public void Die(World world, EventBag eventBag)
+    public virtual void Die(World world, EventBag eventBag)
     {
         OnBeforeDying(world, eventBag);
         world.RemoveCharacter(this);

@@ -4,6 +4,24 @@ namespace ConsoleRoguelike.Shared.Tests;
 
 public class PointExtensionsTests
 {
+    [Fact]
+    public void OrthogonalDirections_AreTheFourAdjacentTiles()
+    {
+        Assert.Equal(new[] { new Point(0, -1), new Point(1, 0), new Point(0, 1), new Point(-1, 0) }, PointExtensions.OrthogonalDirections);
+    }
+
+    [Fact]
+    public void NeighborDirections_AreTheEightSurroundingTilesInClockwiseOrder()
+    {
+        Point[] directions = PointExtensions.NeighborDirections;
+
+        Assert.Equal(8, directions.Distinct().Count());
+        Assert.All(directions, x => Assert.True(x != new Point(0, 0) && Math.Abs(x.X) <= 1 && Math.Abs(x.Y) <= 1));
+        Assert.Equal(new Point(0, -1), directions[0]);
+        Assert.Equal(new Point(1, -1), directions[1]);
+        Assert.All(Enumerable.Range(0, 8), i => Assert.True(directions[i].IsAdjacent(directions[(i + 1) % 8])));
+    }
+
     [Theory]
     [InlineData(1, 0)]
     [InlineData(-1, 0)]

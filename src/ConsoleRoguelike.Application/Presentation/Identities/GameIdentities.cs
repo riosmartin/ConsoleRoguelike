@@ -26,6 +26,7 @@ public class GameIdentities
 {
     public static readonly GameIdentities Instance = new GameIdentities();
     public TileIdentityProvider TileIdentityProvider { get; }
+    public MapBorderIdentityProvider MapBorderIdentityProvider { get; }
     public TileInhabitantIdentityProvider TileInhabitantIdentityProvider { get; }
     public SkillIdentityProvider SkillIdentityProvider { get; }
     public ItemCategoryIdentityProvider ItemCategoryIdentityProvider { get; }
@@ -48,6 +49,7 @@ public class GameIdentities
     {
         TileInhabitantIdentityProvider = CreateTileInhabitantIdentityProvider();
         TileIdentityProvider = CreateTileIdentityProvider();
+        MapBorderIdentityProvider = CreateMapBorderIdentityProvider();
         SkillIdentityProvider = CreateSkillIdentityProvider();
         AbilityIdentityProvider = CreateAbilityIdentityProvider();
         CharacterResourceIdentityProvider = CreateCharacterResourceIdentityProvider();
@@ -267,6 +269,19 @@ public class GameIdentities
         }
 
         return new TileInhabitantIdentityProvider(identities);
+    }
+
+    private MapBorderIdentityProvider CreateMapBorderIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.MapBorders.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<MapBorder, TileIdentity> identities = JsonConvert.DeserializeObject<Dictionary<MapBorder, TileIdentity>>(identitiesString);
+        return new MapBorderIdentityProvider(identities);
     }
 
     private TileIdentityProvider CreateTileIdentityProvider()

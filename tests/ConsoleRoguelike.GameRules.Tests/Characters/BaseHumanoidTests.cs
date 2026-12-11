@@ -247,6 +247,18 @@ public class BaseHumanoidTests
     }
 
     [Fact]
+    public void Die_EmptyInventory_DoesNotReportDroppedItems()
+    {
+        World world = new TestWorldBuilder().WithInhabitant(_humanoid, new Point(3, 4)).Build();
+
+        _humanoid.Die(world, _eventBag);
+
+        Assert.Empty(_eventBag.Events.OfType<CharacterDroppedItemsEvent>());
+        Assert.IsType<CharacterDiedEvent>(_eventBag.Events.Last());
+        Assert.Null(world.CurrentMap.GetItemContainerAt(new Point(3, 4)));
+    }
+
+    [Fact]
     public void Die_DropsTheInventoryOnItsTile()
     {
         Item first = TestItems.Create();

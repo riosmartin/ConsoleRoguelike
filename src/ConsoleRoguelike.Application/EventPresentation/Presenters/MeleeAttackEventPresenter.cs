@@ -35,9 +35,17 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
     protected override void Start()
     {
         
-        Point screenPosition = _rootScreen.MainScreen.MapScreen.WorldToScreenPosition(_rootScreen.MainScreen.MapScreen.GetInhabitantPosition(_evt.Target));
+        //A previous attack of the same action (e.g. with the other weapon) already killed the target.
+        if (!_rootScreen.MainScreen.MapScreen.InhabitantExists(_evt.Target))
+        {
+            _ended = true;
+            return;
+        }
 
-        if (_rootScreen.MainScreen.MapScreen.IsOutOfScreen(screenPosition))
+        Point targetPosition = _rootScreen.MainScreen.MapScreen.GetInhabitantPosition(_evt.Target);
+        Point screenPosition = _rootScreen.MainScreen.MapScreen.WorldToScreenPosition(targetPosition);
+
+        if (_rootScreen.MainScreen.MapScreen.IsOutOfScreen(screenPosition) || !_rootScreen.MainScreen.MapScreen.IsTileVisible(targetPosition))
         {
             _ended = true;
             return;

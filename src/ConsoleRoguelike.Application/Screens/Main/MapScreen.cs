@@ -14,7 +14,7 @@ public class MapScreen : MarginContainer
     public event OnTileMouseNotification OnTileClicked;
     
     private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
-    private static readonly ColoredGlyph _outsideMapGlyph = new ColoredGlyph(Color.Transparent, Color.Transparent, 0);
+    private static readonly ColoredGlyph _emptyGlyph = new ColoredGlyph(Color.Transparent, Color.Transparent, 0);
     private TileMap _map;
     private readonly ScreenSurface _tileMapScreen;
     private readonly ScreenSurface _charactersScreen;
@@ -93,11 +93,17 @@ public class MapScreen : MarginContainer
     {
         _map = map;
         LoadInhabitants(_map.Inhabitants);
+        LoadItemContainers(_map.ItemContainers);
     }
 
     public void RemoveInhabitant(TileInhabitant inhabitant)
     {
         _inhabitants.Remove(inhabitant.Id);
+    }
+
+    public bool InhabitantExists(TileInhabitant inhabitant)
+    {
+        return _inhabitants.ContainsKey(inhabitant.Id);
     }
 
     public Point GetInhabitantPosition(TileInhabitant inhabitant)
@@ -138,6 +144,11 @@ public class MapScreen : MarginContainer
         return screenPosition.X < 0 || screenPosition.Y < 0 || screenPosition.X >= _cameraSize.X || screenPosition.Y >= _cameraSize.Y;
     }
 
+    public bool IsTileVisible(Point position)
+    {
+        return _map.GetVisibility(position) is TileVisibility.Visible;
+    }
+
     public void DrawMap()
     {
         for (int col = 0; col < _cameraSize.X; col++)
@@ -146,17 +157,40 @@ public class MapScreen : MarginContainer
             {
                 Point mapPosition = new Point(col, row) + _cameraOrigin;
 
-                //A map smaller than the camera is centered, so the cells around it are left empty.
                 if (_map.IsOutOfBounds(mapPosition))
                 {
-                    _outsideMapGlyph.CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
+                    GetOutsideGlyph(mapPosition).CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
+                    continue;
+                }
+
+                if (_map.GetVisibility(mapPosition) is TileVisibility.Hidden)
+                {
+                    _emptyGlyph.CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
                     continue;
                 }
 
                 TileIdentity tileIdentity = GameIdentities.Instance.TileIdentityProvider.Get(_map.GetTile(mapPosition));
-                tileIdentity.GetGlyph().CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
+                ColoredGlyph tileGlyph = IsTileVisible(mapPosition) ? tileIdentity.GetGlyph() : tileIdentity.GetExploredGlyph();
+                tileGlyph.CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
             }
         }
+    }
+
+    //The cells outside the map are empty, except the ones where the player can walk out to a bordering map, which show an arrow.
+    private ColoredGlyph GetOutsideGlyph(Point outsidePosition)
+    {
+        foreach (MapBorder border in _map.BorderingMaps.Keys)
+        {
+            Point borderPosition = outsidePosition - border.GetDirection();
+            TileVisibility visibility = _map.GetVisibility(borderPosition);
+            if (visibility is TileVisibility.Hidden || _map.GetBorderTransition(borderPosition, border) is null)
+                continue;
+
+            TileIdentity borderIdentity = GameIdentities.Instance.MapBorderIdentityProvider.Get(border);
+            return visibility is TileVisibility.Visible ? borderIdentity.GetGlyph() : borderIdentity.GetExploredGlyph();
+        }
+
+        return _emptyGlyph;
     }
 
     public void DrawInhabitants()
@@ -169,8 +203,12 @@ public class MapScreen : MarginContainer
             if (IsOutOfScreen(screenPosition))
                 continue;
 
+            if (!_map.IsInhabitantKnown(inhabitantMapObject.Object, inhabitantMapObject.Position))
+                continue;
+
             TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitantMapObject.Object);
-            inhabitantIdentity.GetGlyph().CopyAppearanceTo(_charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
+            ColoredGlyph inhabitantGlyph = IsTileVisible(inhabitantMapObject.Position) ? inhabitantIdentity.GetGlyph() : inhabitantIdentity.GetExploredGlyph();
+            inhabitantGlyph.CopyAppearanceTo(_charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
         }
     }
 
@@ -181,7 +219,7 @@ public class MapScreen : MarginContainer
         foreach (KeyValuePair<Point, ItemContainer> itemContainer in _itemContainers)
         {
             Point screenPosition = WorldToScreenPosition(itemContainer.Key);
-            if (IsOutOfScreen(screenPosition))
+            if (IsOutOfScreen(screenPosition) || !IsTileVisible(itemContainer.Key))
                 continue;
 
             _itemContainerGlyph.CopyAppearanceTo(_itemContainersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
@@ -219,8 +257,8 @@ public class MapScreen : MarginContainer
     public void UpdateView()
     {
         MapObject<TileInhabitant> hero = _inhabitants.Values.SingleOrDefault(x => x.Object is PlayerCharacter);
-        _cameraOrigin = new Point(GetCameraOrigin(hero?.Position.X, _cameraOrigin.X, _cameraSize.X, _map.Width),
-                                  GetCameraOrigin(hero?.Position.Y, _cameraOrigin.Y, _cameraSize.Y, _map.Height));
+        _cameraOrigin = new Point(GetCameraOrigin(hero?.Position.X, _cameraOrigin.X, _cameraSize.X, _map.Width, MapBorder.West, MapBorder.East),
+                                  GetCameraOrigin(hero?.Position.Y, _cameraOrigin.Y, _cameraSize.Y, _map.Height, MapBorder.North, MapBorder.South));
 
         DrawMap();
         DrawInhabitants();
@@ -232,15 +270,18 @@ public class MapScreen : MarginContainer
 
     /// <summary>
     /// Camera origin along one axis. When the map is at least as large as the camera, the camera follows the hero
-    /// and stays inside the map borders. When the map is smaller than the camera, the map is centered,
+    /// and stays inside the map borders, plus one cell for the arrows of the ones connected with other maps. When the map is smaller than the camera, the map is centered,
     /// so the origin is negative and the cells around the map stay empty.
     /// </summary>
-    private static int GetCameraOrigin(int? heroCoordinate, int currentOrigin, int cameraSize, int mapSize)
+    private int GetCameraOrigin(int? heroCoordinate, int currentOrigin, int cameraSize, int mapSize, MapBorder startBorder, MapBorder endBorder)
     {
-        if (mapSize < cameraSize)
+        int startMargin = _map.BorderingMaps.ContainsKey(startBorder) ? 1 : 0;
+        int endMargin = _map.BorderingMaps.ContainsKey(endBorder) ? 1 : 0;
+
+        if (startMargin + mapSize + endMargin < cameraSize)
             return -((cameraSize - mapSize) / 2);
 
         int coordinate = heroCoordinate.HasValue ? heroCoordinate.Value - cameraSize / 2 : currentOrigin;
-        return Math.Min(Math.Max(coordinate, 0), mapSize - cameraSize);
+        return Math.Min(Math.Max(coordinate, -startMargin), mapSize + endMargin - cameraSize);
     }
 }

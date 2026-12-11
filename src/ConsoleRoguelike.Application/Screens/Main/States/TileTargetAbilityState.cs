@@ -41,7 +41,7 @@ public class TileTargetAbilityState : MainScreenState
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        TileInhabitant inhabitant = _world.CurrentMap.GetInhabitantAt(tilePosition);
+        TileInhabitant inhabitant = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
         if (inhabitant is not null)
             _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
         else

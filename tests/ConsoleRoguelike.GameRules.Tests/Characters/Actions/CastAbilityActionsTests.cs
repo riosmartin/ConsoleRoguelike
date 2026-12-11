@@ -79,4 +79,15 @@ public class CastAbilityActionsTests
         Assert.Same(itemAbility, itemAction.Ability);
         Assert.Same(target, itemAction.TargetItem);
     }
+
+    [Fact]
+    public void TileTarget_Validate_TileOutOfSight_ReturnsOutOfLineOfSightWhateverTheAbilitySays()
+    {
+        World world = new TestWorldBuilder().WithInhabitant(_caster, new Point(1, 1)).WithTile(new Point(2, 1), Tile.StoneWall).Build();
+
+        Assert.IsType<OutOfLineOfSightResult>(new CastTileTargetAbilityAction(new TestTileTargetAbility(), new Point(3, 1)).Validate(_caster, world));
+        Assert.IsType<OutOfLineOfSightResult>(new CastTileTargetAbilityAction(new TestTileTargetAbility { ValidationResult = new InvalidTargetResult() }, new Point(3, 1)).Validate(_caster, world));
+        Assert.IsType<OutOfLineOfSightResult>(new CastTileTargetAbilityAction(new TestTileTargetAbility(), new Point(1, 8)).Validate(_caster, world));
+        Assert.IsType<SuccessfulActionResult>(new CastTileTargetAbilityAction(new TestTileTargetAbility(), new Point(1, 7)).Validate(_caster, world));
+    }
 }

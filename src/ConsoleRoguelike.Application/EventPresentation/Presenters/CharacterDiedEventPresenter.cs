@@ -23,7 +23,10 @@ public class CharacterDiedEventPresenter : EventPresenter<CharacterDiedEvent>
 
     protected override void Start()
     {
+        bool isVisible = _rootScreen.MainScreen.MapScreen.IsTileVisible(_rootScreen.MainScreen.MapScreen.GetInhabitantPosition(_evt.Character));
         _rootScreen.MainScreen.MapScreen.RemoveInhabitant(_evt.Character);
-        _rootScreen.MainScreen.LogScreen.PrintMessage($"{_evt.Character.Name} died!");
+
+        if (isVisible)
+            _rootScreen.MainScreen.LogScreen.PrintMessage($"{_evt.Character.Name} died!");
     }
 }

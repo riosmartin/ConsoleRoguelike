@@ -44,10 +44,24 @@ Game.Instance.Dispose();
 IScreenObject CreateStartingScreen(GameHost host)
 {
     //Game.Instance.ToggleFullScreen();
+    return CreateRootScreen();
+}
+
+RootScreen CreateRootScreen()
+{
     WorldGenerator worldGenerator = new WorldGenerator();
     GameIdentities gameIdentities = GameIdentities.Instance;
 
-    return new RootScreen(worldGenerator.Generate(), logSystem.Logger);
+    RootScreen rootScreen = new RootScreen(worldGenerator.Generate(), logSystem.Logger);
+    rootScreen.OnRestartSignal += RestartGame;
+    return rootScreen;
+}
+
+//A new world and new screens replace the current ones, so nothing from the previous game is kept.
+void RestartGame()
+{
+    Game.Instance.Screen = CreateRootScreen();
+    Game.Instance.Screen.IsFocused = true;
 }
 
 

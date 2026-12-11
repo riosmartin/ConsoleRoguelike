@@ -18,6 +18,7 @@ public interface Character : Entity,
 {
     public string Name { get; }
     public TurnState TurnState { get; }
+    public int VisionRange { get; }
     //Derived Stats
     public Conversation Conversation { get; }
     public void AddBuff(Buff buff, EventBag eventBag);

@@ -84,4 +84,15 @@ public class UseItemActionsTests
 
         Assert.Equal(new[] { ("Use", target), ("AfterUsed", target) }, item.Calls);
     }
+
+    [Fact]
+    public void UseOnTile_Validate_TileOutOfSight_ReturnsOutOfLineOfSightWhateverTheItemSays()
+    {
+        World world = new TestWorldBuilder().WithInhabitant(_user, new Point(1, 1)).WithTile(new Point(2, 1), Tile.StoneWall).Build();
+
+        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(new TestUsableOnTileItem(), new Point(3, 1)).Validate(_user, world));
+        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(new TestUsableOnTileItem { ValidationResult = new InvalidTargetResult() }, new Point(3, 1)).Validate(_user, world));
+        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(new TestUsableOnTileItem(), new Point(1, 8)).Validate(_user, world));
+        Assert.IsType<SuccessfulActionResult>(new UseItemOnTileAction(new TestUsableOnTileItem(), new Point(1, 7)).Validate(_user, world));
+    }
 }

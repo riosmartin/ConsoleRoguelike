@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Events;
+﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.Shared;
@@ -9,9 +10,14 @@ public class TileMap
 {
     private readonly Random _random = new Random();
     private readonly TileMapPathfinder _tileMapPathfinder;
+    private readonly TileMapFieldOfView _tileMapFieldOfView;
+    private readonly TileVisibility[,] _visibility;
+    private HashSet<Point> _visibleTiles = new HashSet<Point>();
     public Tile[,] Tiles { get; private set; }
     public Dictionary<Guid, MapObject<TileInhabitant>> Inhabitants { get; private set; }
     public Dictionary<Point, ItemContainer> ItemContainers { get; private set; }
+    public Dictionary<Point, MapTransition> Transitions { get; private set; }
+    public Dictionary<MapBorder, TileMap> BorderingMaps { get; private set; }
 
     public TileMap(Tile[,] tiles) : this(tiles, new Dictionary <Guid, MapObject<TileInhabitant>>() , new Dictionary<Point, ItemContainer>())
     {
@@ -23,7 +29,11 @@ public class TileMap
         Tiles = tiles ?? throw new ArgumentNullException(nameof(tiles));
         Inhabitants = inhabitants ?? throw new ArgumentNullException(nameof(inhabitants));
         ItemContainers = itemContainers ?? throw new ArgumentNullException(nameof(itemContainers));
+        Transitions = new Dictionary<Point, MapTransition>();
+        BorderingMaps = new Dictionary<MapBorder, TileMap>();
         _tileMapPathfinder = new TileMapPathfinder(this);
+        _tileMapFieldOfView = new TileMapFieldOfView(this);
+        _visibility = new TileVisibility[Width, Height];
     }
 
     public int Width => Tiles.GetLength(0);
@@ -41,16 +51,7 @@ public class TileMap
 
     public Point GetRandomAdjacentTile(Point tile)
     {
-        List<Point> adjacentPoints = new List<Point>();
-
-        adjacentPoints.Add(tile + new Point(1, 0));
-        adjacentPoints.Add(tile + new Point(1, 1));
-        adjacentPoints.Add(tile + new Point(1, -1));
-        adjacentPoints.Add(tile + new Point(0, 1));
-        adjacentPoints.Add(tile + new Point(0, -1));
-        adjacentPoints.Add(tile + new Point(-1, 0));
-        adjacentPoints.Add(tile + new Point(-1, 1));
-        adjacentPoints.Add(tile + new Point(-1, -1));
+        List<Point> adjacentPoints = PointExtensions.NeighborDirections.Select(x => tile + x).ToList();
 
         adjacentPoints.RemoveAll(x => IsOutOfBounds(x));
 
@@ -95,6 +96,54 @@ public class TileMap
         List<Point> path = _tileMapPathfinder.FindPath(origin - scanAreaTopLeftPoint, destination - scanAreaTopLeftPoint, area, scanAreaTopLeftPoint);
 
         return path.Select(x => new Point(x.X, x.Y) + scanAreaTopLeftPoint).ToList();
+    }
+
+    public HashSet<Point> GetFieldOfView(Point origin, int range)
+    {
+        return _tileMapFieldOfView.GetVisibleTiles(origin, range);
+    }
+
+    /// <summary>
+    /// Sets the tiles the player sees now. The ones that were visible before and aren't anymore become explored.
+    /// </summary>
+    public void SetVisibleTiles(HashSet<Point> visibleTiles)
+    {
+        foreach (Point position in _visibleTiles)
+        {
+            _visibility[position.X, position.Y] = TileVisibility.Explored;
+        }
+
+        foreach (Point position in visibleTiles)
+        {
+            _visibility[position.X, position.Y] = TileVisibility.Visible;
+        }
+
+        _visibleTiles = visibleTiles;
+    }
+
+    public TileVisibility GetVisibility(Point position)
+    {
+        return IsOutOfBounds(position) ? TileVisibility.Hidden : _visibility[position.X, position.Y];
+    }
+
+    /// <summary>
+    /// Whether the player knows that the inhabitant is at the position: anything in a visible tile,
+    /// and in explored tiles only what can't move away (signposts, trade stands...).
+    /// </summary>
+    public bool IsInhabitantKnown(TileInhabitant inhabitant, Point position)
+    {
+        return GetVisibility(position) switch
+        {
+            TileVisibility.Visible => true,
+            TileVisibility.Explored => inhabitant is not Character,
+            _ => false,
+        };
+    }
+
+    public TileInhabitant GetKnownInhabitantAt(Point position)
+    {
+        TileInhabitant inhabitant = GetInhabitantAt(position);
+        return inhabitant is not null && IsInhabitantKnown(inhabitant, position) ? inhabitant : null;
     }
 
     private Tile[,] GetArea(Point upperLeftPoint, Point lowerRightPoint)
@@ -145,6 +194,103 @@ public class TileMap
     public bool IsOutOfBounds(Point point)
     {
         return point.X < 0 || point.Y < 0 || point.X >= Width || point.Y >= Height;
+    }
+
+    public bool IsWalkable(Point position)
+    {
+        return !IsOutOfBounds(position) && GetTile(position).IsWalkable();
+    }
+
+    public void AddTransition(Point position, MapTransition transition)
+    {
+        if (!IsWalkable(position))
+            throw new Exception("Tried to add a transition in a tile that can't be walked on");
+
+        if (Transitions.ContainsKey(position))
+            throw new Exception("Tried to add a transition in a tile that already has one");
+
+        Transitions.Add(position, transition);
+    }
+
+    public MapTransition GetTransitionAt(Point position)
+    {
+        if (!Transitions.ContainsKey(position))
+            return null;
+
+        return Transitions[position];
+    }
+
+    /// <summary>
+    /// Connects a border with the opposite border of another map, in both ways. The player goes from one to the other by walking out of the map.
+    /// </summary>
+    public void ConnectBorder(MapBorder border, TileMap map)
+    {
+        bool isHorizontalBorder = border is MapBorder.North or MapBorder.South;
+        if (isHorizontalBorder ? Width != map.Width : Height != map.Height)
+            throw new Exception("Tried to connect map borders of different sizes");
+
+        if (BorderingMaps.ContainsKey(border) || map.BorderingMaps.ContainsKey(border.GetOpposite()))
+            throw new Exception("Tried to connect a map border that is already connected");
+
+        BorderingMaps.Add(border, map);
+        map.BorderingMaps.Add(border.GetOpposite(), this);
+    }
+
+    /// <summary>
+    /// Where the player arrives when walking out of the map from the position, or null if it can't be left there:
+    /// there isn't a map in that direction, the position is a corner, or the other side is blocked.
+    /// </summary>
+    public MapTransition GetBorderTransition(Point position, MapBorder border)
+    {
+        if (!BorderingMaps.ContainsKey(border) || IsOutOfBounds(position) || !IsOutOfBounds(position + border.GetDirection()) || IsCorner(position))
+            return null;
+
+        TileMap destinationMap = BorderingMaps[border];
+        Point destinationPosition = border switch
+        {
+            MapBorder.North => new Point(position.X, destinationMap.Height - 1),
+            MapBorder.East => new Point(0, position.Y),
+            MapBorder.South => new Point(position.X, 0),
+            MapBorder.West => new Point(destinationMap.Width - 1, position.Y),
+            _ => throw new Exception("Invalid map border detected"),
+        };
+
+        return destinationMap.IsWalkable(destinationPosition) ? new MapTransition(destinationMap, destinationPosition) : null;
+    }
+
+    private bool IsCorner(Point position)
+    {
+        return (position.X == 0 || position.X == Width - 1) && (position.Y == 0 || position.Y == Height - 1);
+    }
+
+    /// <summary>
+    /// The position itself if a character can be placed there. Otherwise, the closest tile (in walking distance)
+    /// that is free and isn't a transition, or Point.None if there isn't any.
+    /// </summary>
+    public Point GetNearestFreePosition(Point position)
+    {
+        if (!IsOccupied(position))
+            return position;
+
+        Queue<Point> pendingPositions = new Queue<Point>();
+        HashSet<Point> visitedPositions = new HashSet<Point> { position };
+        pendingPositions.Enqueue(position);
+
+        while (pendingPositions.Any())
+        {
+            Point currentPosition = pendingPositions.Dequeue();
+            if (!IsOccupied(currentPosition) && GetTransitionAt(currentPosition) is null)
+                return currentPosition;
+
+            foreach (Point direction in PointExtensions.OrthogonalDirections)
+            {
+                Point neighbor = currentPosition + direction;
+                if (IsWalkable(neighbor) && visitedPositions.Add(neighbor))
+                    pendingPositions.Enqueue(neighbor);
+            }
+        }
+
+        return Point.None;
     }
 
     public void AddInhabitant(TileInhabitant inhabitant, Point position)

@@ -67,7 +67,7 @@ public class TestWorldBuilder
         }
 
         WorldProperties properties = new WorldProperties(new CharacterAbilities(DemoTypes.ConcreteTypesOf<CharacterAbility>().Cast<object[]>().Select(x => (CharacterAbility)Activator.CreateInstance((Type)x[0])).ToDictionary(x => x.GetType(), x => x)),
-                                                         new ItemEnchantments(new List<ItemEnchantment> { new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment() }),
+                                                         new ItemEnchantments(new List<ItemEnchantment> { new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment(), new ScoutingEnchantment() }),
                                                          new List<Type>(),
                                                          new Dictionary<Type, HumanoidBlueprint>());
         World world = new World(Hero, properties);
