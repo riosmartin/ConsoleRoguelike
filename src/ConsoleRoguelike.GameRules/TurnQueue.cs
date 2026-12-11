@@ -6,6 +6,11 @@ public class TurnQueue
 {
     public readonly List<Character> Characters;
     public int CurrentIndex { get; private set; }
+
+    //Set when the current character is removed: its follower then takes its index,
+    //so the next Advance must not move forward again or that follower would lose its turn.
+    private bool _currentCharacterRemoved;
+
     public TurnQueue()
     {
         Characters = new List<Character>();
@@ -24,12 +29,29 @@ public class TurnQueue
         Characters.Clear();
         Characters.AddRange(characters);
         CurrentIndex = 0;
+        _currentCharacterRemoved = false;
     }
 
     public Character Current => Characters[CurrentIndex];
-    public void Advance()
+
+    /// <summary>
+    /// Moves the turn to the next character.
+    /// </summary>
+    /// <returns>True when the queue wrapped around and a new round starts.</returns>
+    public bool Advance()
     {
+        if (_currentCharacterRemoved)
+        {
+            _currentCharacterRemoved = false;
+            if (CurrentIndex < Characters.Count)
+                return false;
+
+            CurrentIndex = 0;
+            return true;
+        }
+
         CurrentIndex = (CurrentIndex + 1) % Characters.Count;
+        return CurrentIndex == 0;
     }
 
     public void AddCharacter(Character character)
@@ -39,10 +61,15 @@ public class TurnQueue
 
     public void RemoveCharacter(Character character)
     {
-        if (Characters.FindIndex(x => x.Id == character.Id) < CurrentIndex)
-        {
+        int index = Characters.FindIndex(x => x.Id == character.Id);
+        if (index < 0)
+            return;
+
+        if (index < CurrentIndex)
             CurrentIndex--;
-        }
-        Characters.Remove(character);
+        else if (index == CurrentIndex)
+            _currentCharacterRemoved = true;
+
+        Characters.RemoveAt(index);
     }
 }

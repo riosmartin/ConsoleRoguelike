@@ -30,7 +30,7 @@ public class MapLoader
 
     private List<BaseMapObject<TileInhabitant>> LoadInhabitants(OgmoLayer tileInhabitantsLayer, World world)
     {
-        Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name.Contains("Demo"));
+        Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
         List<BaseMapObject<TileInhabitant>> inhabitants = new List<BaseMapObject<TileInhabitant>>();
         List<Character> characters = new List<Character>();
         IEnumerable<OgmoEntity> tradeStandEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "TradeStand");

@@ -11,7 +11,7 @@ public class Legguards : BaseHeavyArmor
     public Legguards(Guid id, 
                      ItemCondition condition, 
                      ItemQuality quality, 
-                     Material material) : base(id, condition, quality, 4.5f, 185, new BodyPart[] { BodyPart.Head }, material, 30)
+                     Material material) : base(id, condition, quality, 4.5f, 185, new BodyPart[] { BodyPart.Legs }, material, 30)
     {
 
     }

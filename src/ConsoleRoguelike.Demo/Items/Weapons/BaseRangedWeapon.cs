@@ -7,6 +7,7 @@ using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ConsoleRoguelike.Demo.Items.Weapons;
 
@@ -66,15 +67,17 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
 
     public int GetRangedSpCost(Humanoid attacker)
     {
-        int totalAS = (int)(attacker.GetStat(CharacterStat.RangedAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor);
-        return _baseSpCost / (totalAS / 100);
+        float totalAS = attacker.GetStat(CharacterStat.RangedAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor;
+        float asRatio = totalAS / 100f;
+        return (int)(_baseSpCost / (asRatio == 0 ? 1 : asRatio));
     }
 
     public Attack GetRangedAttack(Humanoid attacker, Attackable defender)
     {
-        return new Attack(attacker, AttackType.Melee, DamageType.Physical, GetRangedDamage(attacker), GetHitChance(attacker), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects));
+        return new Attack(attacker, AttackType.Ranged, DamageType.Physical, GetRangedDamage(attacker), GetHitChance(attacker), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects));
     }
 
+    [ExcludeFromCodeCoverage(Justification = "Not implemented yet. Excluded from testing (docs/Architecture.md §10).")]
     public int GetHitChance(Humanoid attacker, int distance)
     {
         throw new NotImplementedException();

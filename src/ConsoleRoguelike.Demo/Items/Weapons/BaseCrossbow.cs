@@ -24,8 +24,8 @@ public abstract class BaseCrossbow : BaseRangedWeapon
                                               baseValue, 
                                               new BodyPart[] { BodyPart.MainHand}, 
                                               baseSpCost,
-                                              baseRange,
                                               baseRangedDamage,
+                                              baseRange,
                                               null,
                                               CharacterSkill.Crossbows)
     {

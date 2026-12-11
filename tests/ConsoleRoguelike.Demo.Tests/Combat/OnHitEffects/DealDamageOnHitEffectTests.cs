@@ -1,0 +1,70 @@
+namespace ConsoleRoguelike.Demo.Tests.Combat.OnHitEffects;
+
+public class DealDamageOnHitEffectTests
+{
+    private readonly EventBag _eventBag = new EventBag();
+    private readonly Hero _owner = TestCharacters.CreateHero();
+    private readonly Citizen _target = TestCharacters.CreateCitizen();
+    private readonly World _world;
+
+    public DealDamageOnHitEffectTests()
+    {
+        _world = new TestWorldBuilder().WithInhabitant(_owner, new Point(1, 1))
+                                       .WithInhabitant(_target, new Point(2, 1))
+                                       .Build();
+    }
+
+    [Fact]
+    public void Constructor_AssignsDamageTypeAndDamage()
+    {
+        DealDamageOnHitEffect onHitEffect = new DealDamageOnHitEffect(DamageType.Phantasmal, 12);
+
+        Assert.Equal(DamageType.Phantasmal, onHitEffect.DamageType);
+        Assert.Equal(12, onHitEffect.Damage);
+    }
+
+    [Fact]
+    public void Apply_AttackableTarget_DealsTheDamageAndEmitsAnEvent()
+    {
+        DealDamageOnHitEffect onHitEffect = new DealDamageOnHitEffect(DamageType.Magical, 5);
+
+        onHitEffect.Apply(_owner, _target, _world, _eventBag);
+
+        Assert.Equal(95, _target.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(new DealDamageOnHitEffectEvent(_owner, _target, new AttackResult(5), onHitEffect), _eventBag.Events.Last());
+    }
+
+    [Fact]
+    public void Apply_DamageIsReducedByTheTargetResistance()
+    {
+        _target.AlterStat(CharacterStat.PhysicalResistance, 100, _eventBag);
+
+        new DealDamageOnHitEffect(DamageType.Physical, 10).Apply(_owner, _target, _world, _eventBag);
+
+        Assert.Equal(95, _target.GetResourceCurrentValue(CharacterResource.Hp));
+    }
+
+    [Fact]
+    public void Apply_TargetThatCannotBeAttacked_DoesNothing()
+    {
+        Signpost signpost = new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
+
+        new DealDamageOnHitEffect(DamageType.True, 10).Apply(_owner, signpost, _world, _eventBag);
+
+        Assert.Empty(_eventBag.Events);
+    }
+
+    [Fact]
+    public void MeleeAttackAction_WeaponWithOnHitEffect_AppliesItAfterAHit()
+    {
+        LongSword sword = new LongSword(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron);
+        sword.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.True, 5));
+        _owner.EquipItem(sword, BodyPart.MainHand, _eventBag);
+        MeleeAttackAction action = new MeleeAttackAction(new Point(2, 1));
+
+        _owner.PerformAction(action, _world, _eventBag);
+
+        Assert.Equal(100 - 41 - 5, _target.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Contains(_eventBag.Events, x => x is DealDamageOnHitEffectEvent);
+    }
+}

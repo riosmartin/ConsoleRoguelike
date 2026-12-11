@@ -2,9 +2,9 @@
 
 namespace ConsoleRoguelike.Application.EventPresentation.Presenters
 {
-    public class CharacterWalkedEventPresenterEventPresenter : EventPresenter<CharacterWalkedEvent>
+    public class CharacterWalkedEventPresenter : EventPresenter<CharacterWalkedEvent>
     {
-        public CharacterWalkedEventPresenterEventPresenter(Event evt) : base(evt)
+        public CharacterWalkedEventPresenter(Event evt) : base(evt)
         {
 
         }

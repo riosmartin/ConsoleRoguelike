@@ -7,7 +7,7 @@ using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Items;
 
-public class BaseBerry : BaseUsableOnSelfItem
+public abstract class BaseBerry : BaseUsableOnSelfItem
 {
     public CharacterResource ManaType { get; }
     public const int BaseManaRestoration = 3;

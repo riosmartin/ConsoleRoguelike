@@ -29,7 +29,7 @@ public abstract class BaseLightArmor : BaseEquipment, MadeOfFabric, Armor
 
         _basePhysicalResistance = basePhysicalResistance;
         Fabric = fabric;
-        AlterBaseValue((int)(BaseValue * (1f - Fabric.GetFabricMultiplier())));
+        AlterBaseValue((int)(BaseValue * (Fabric.GetFabricMultiplier() - 1f)));
     }
 
     public int GetResistance(Resistance resistance)

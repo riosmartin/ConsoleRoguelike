@@ -1,5 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Descriptors.Conversations;
-using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
@@ -110,8 +109,7 @@ public class DialogScreen : MarginContainer
         _choiceList.Clear();
 
         string pageDisplayText = GameIdentities.Instance.ConversationPageIdentityProvider.GetText(_world.Hero, _dialog.Interlocutor, _dialog.CurrentPage);
-        ConversationDescriptor pageConversationDescriptor = new ConversationDescriptor(pageDisplayText);
-        ColoredString parsedText = StringParsing.Parse(pageConversationDescriptor.GetDescription(_world.Hero, _dialog.Interlocutor));
+        ColoredString parsedText = StringParsing.Parse(pageDisplayText);
         List<ColoredString> pageDisplayTextRows = parsedText.SplitElegantly(_pageDisplayText.Width - 4);
         for (int i = 0; i < pageDisplayTextRows.Count; i++) 
         {
@@ -122,8 +120,7 @@ public class DialogScreen : MarginContainer
         for (int i = 0; i < _dialog.CurrentPage.Choices.Count; i++)
         {
             string choiceText = GameIdentities.Instance.ConversationChoiceIdentityProvider.GetText(_world.Hero, _dialog.Interlocutor, _dialog.CurrentPage.Choices[i]);
-            ConversationDescriptor choiceConversationDescriptor = new ConversationDescriptor(choiceText);
-            ColoredString choiceString = StringParsing.Parse(choiceConversationDescriptor.GetDescription(_world.Hero, _dialog.Interlocutor));
+            ColoredString choiceString = StringParsing.Parse(choiceText);
             _choiceList.Print(2, i, $"{i + 1}) {choiceString}");
         }
 

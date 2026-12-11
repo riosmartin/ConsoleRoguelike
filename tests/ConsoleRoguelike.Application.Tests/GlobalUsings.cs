@@ -1,0 +1,14 @@
+global using ConsoleRoguelike.Application.Tests.Fixtures;
+global using ConsoleRoguelike.GameRules.Characters;
+global using ConsoleRoguelike.GameRules.Characters.Abilities;
+global using ConsoleRoguelike.GameRules.Characters.Attributes;
+global using ConsoleRoguelike.GameRules.Characters.Conversations;
+global using ConsoleRoguelike.GameRules.Characters.Skills;
+global using ConsoleRoguelike.GameRules.Combat;
+global using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
+global using ConsoleRoguelike.GameRules.Events;
+global using ConsoleRoguelike.GameRules.Items;
+global using ConsoleRoguelike.GameRules.Items.Enchantments;
+global using ConsoleRoguelike.GameRules.Maps;
+global using ConsoleRoguelike.GameRules.Worlds;
+global using SadConsole;

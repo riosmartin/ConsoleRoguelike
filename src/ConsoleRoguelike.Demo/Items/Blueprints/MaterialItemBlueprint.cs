@@ -54,7 +54,7 @@ public class MaterialItemBlueprint : ItemBlueprint
 
             if (enchantmentRarity != ItemRarity.Common)
             {
-                item.SetEnchantment(world.Properties.ItemEnchantments.Get(x => x.Rarity == enchantmentRarity && x.CanBeAppliedTo(item)).Random());
+                item.SetEnchantment(world.Properties.ItemEnchantments.GetRandomApplicableEnchantment(item, enchantmentRarity));
             }
         }
 

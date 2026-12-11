@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  Code coverage settings for the test projects.
+  Usage: run "dotnet test" on src/ConsoleRoguelike.sln from the repository root, passing
+  the "collect" option with "XPlat Code Coverage" and the "settings" option with this file.
+  See docs/Testing.md for the exact command.
+  The excluded files are the ones listed in docs/Architecture.md §10 (Excluded from testing).
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Include>[ConsoleRoguelike.Shared]*,[ConsoleRoguelike.GameRules]*,[ConsoleRoguelike.Demo]*,[ConsoleRoguelike.Application]*</Include>
+          <ExcludeByAttribute>ExcludeFromCodeCoverage,GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
+          <ExcludeByFile>**/ConsoleRoguelike.GameRules/Characters/Actions/ThrowItemAction.cs,**/ConsoleRoguelike.GameRules/Events/ItemThrowEvent.cs,**/ConsoleRoguelike.Demo/Characters/Wolf.cs,**/ConsoleRoguelike.Demo/Worlds/OldMapGenerator.cs,**/ConsoleRoguelike.Application/Screens/Inventories/ItemTarget/Items/**/*.cs,**/ConsoleRoguelike.Application/Presentation/StringProvider.cs,**/ConsoleRoguelike.Application/Presentation/Descriptors/Generic/ResourcesDescriptor.cs,**/ConsoleRoguelike.Application/Utils/MathExtensions.cs,**/ConsoleRoguelike.Application/Utils/IEnumerableExtensions.cs,**/ConsoleRoguelike.Application/Screens/Lists/ListData.cs,**/ConsoleRoguelike.Application/EventPresentation/Coreographies/*.cs,**/ConsoleRoguelike.Application/EventPresentation/Audiovisuals/*.cs,**/ConsoleRoguelike.Shared/ListExtensions.cs</ExcludeByFile>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

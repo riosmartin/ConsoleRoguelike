@@ -28,7 +28,7 @@ public abstract class BaseHeavyArmor : BaseEquipment, MadeOfMaterial, Armor
     {
         _basePhysicalResistance = basePhysicalResistance;
         Material = material;
-        AlterBaseValue((int)(BaseValue * (1f - Material.GetMaterialMultiplier())));
+        AlterBaseValue((int)(BaseValue * (Material.GetMaterialMultiplier() - 1f)));
     }
 
     public int GetResistance(Resistance resistance)

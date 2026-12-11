@@ -34,8 +34,7 @@ public class World
 
     public void AdvanceTurn()
     {
-        _turnQueue.Advance();
-        if (_turnQueue.CurrentIndex == 0)
+        if (_turnQueue.Advance())
             CurrentRound++;
     }
 

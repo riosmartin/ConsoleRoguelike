@@ -52,6 +52,7 @@ public class ResourceF
     public void AlterMaxValue(float deltaMaxValue)
     {
         MaxValue = Math.Max(MaxValue + deltaMaxValue, 0);
+        CurrentValue = Math.Min(CurrentValue, MaxValue);
     }
 
     public void FillUp()
