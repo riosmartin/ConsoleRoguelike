@@ -4,6 +4,7 @@ using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Enchantments;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.Demo.Worlds.MapBuilding;
+using ConsoleRoguelike.Demo.Worlds.MapGenerators;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
@@ -22,6 +23,7 @@ namespace ConsoleRoguelike.Demo.Worlds;
 public class WorldGenerator
 {
     private readonly ItemGenerator _itemGenerator;
+    private readonly Random _random = new Random();
 
     public WorldGenerator()
     {
@@ -39,10 +41,24 @@ public class WorldGenerator
                                                               CreateHumanoidBlueprints());
         World world = new World(hero, worldProperties);
         TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json", world);
+        AddCastle(tileMap);
+        new OverworldGenerator(_random).Surround(tileMap);
         tileMap.AddInhabitant(hero, new Point(5, 32));
         world.SetMap(tileMap);
         world.Initialize();
         return world;
+    }
+
+    /// <summary>
+    /// The entrance to the castle is in the road at the north of the central fountain.
+    /// </summary>
+    private void AddCastle(TileMap lindernix)
+    {
+        TileMap castle = new CastleMapGenerator(OverworldGenerator.MapWidth, OverworldGenerator.MapHeight, _random).Generate();
+        MapExit lindernixExit = new MapExit(lindernix, new Point(121, 29), new Point(121, 28));
+        MapExit castleExit = new TransitionPlacer(castle, _random).PlaceExit();
+
+        lindernixExit.ConnectWith(castleExit, Tile.CastleEntrance, Tile.Passage);
     }
 
     private static CharacterAbilities CreateAbilities()
@@ -131,6 +147,7 @@ public class WorldGenerator
         sword1.AddCharacterMutator(new BonusSkillMutator(CharacterSkill.BluntWeapons, 2));
         sword1.AddCharacterMutator(new BonusSkillMutator(CharacterSkill.HeavyArmor, 12));
         sword1.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.Magical, 5));
+        sword1.SetEnchantment(new ScoutingEnchantment());
         
         hero.AddItem(sword1);
 

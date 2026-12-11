@@ -246,4 +246,24 @@ public class EventPresentersTests
 
         Assert.Contains("You casted Spark on Signpost dealing 2 dmg", Present(new SparkAbilityEvent(_hero, signpost, new AttackResult(2))));
     }
+
+    [Fact]
+    public void CharacterDied_OutOfSight_IsRemovedFromTheMapScreenWithoutLoggingIt()
+    {
+        string before = GameScreens.LogText(_root);
+
+        Assert.Equal(before, Present(new CharacterDiedEvent(_farCitizen)));
+
+        Assert.Throws<KeyNotFoundException>(() => _root.MainScreen.MapScreen.GetInhabitantPosition(_farCitizen));
+    }
+
+    [Fact]
+    public void MeleeAttack_OnTheScreenButOutOfSight_IsNotShown()
+    {
+        string before = GameScreens.LogText(_root);
+        _root.MainScreen.MapScreen.MoveInhabitant(_citizen, new Point(20, 5));
+
+        Assert.False(_root.MainScreen.MapScreen.IsOutOfScreen(_root.MainScreen.MapScreen.WorldToScreenPosition(new Point(20, 5))));
+        Assert.Equal(before, Present(new MeleeAttackEvent(_hero, _citizen, new AttackResult(4))));
+    }
 }

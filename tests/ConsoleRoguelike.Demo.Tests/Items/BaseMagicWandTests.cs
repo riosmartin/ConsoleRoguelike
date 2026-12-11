@@ -108,4 +108,15 @@ public class BaseMagicWandTests
         Assert.Equal(40, wand.Condition.CurrentValue);
         Assert.Equal(98, _user.GetResourceCurrentValue(CharacterResource.Sp));
     }
+
+    [Fact]
+    public void UseItemOnTileAction_TargetBehindAWall_IsOutOfLineOfSight()
+    {
+        World world = new TestWorldBuilder().WithInhabitant(_user, new Point(1, 1))
+                                            .WithInhabitant(_target, new Point(3, 1))
+                                            .WithTile(new Point(2, 1), Tile.StoneWall)
+                                            .Build();
+
+        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(CreateWand(), new Point(3, 1)).Validate(_user, world));
+    }
 }

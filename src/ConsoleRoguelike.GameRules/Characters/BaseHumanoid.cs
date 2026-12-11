@@ -149,7 +149,8 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
             world.CurrentMap.AddItem(item, performerPosition, eventBag);
         }
 
-        eventBag.AddEvent(new CharacterDroppedItemsEvent(this, items, performerPosition));
+        if (items.Any())
+            eventBag.AddEvent(new CharacterDroppedItemsEvent(this, items, performerPosition));
     }
 
     public override List<Attack> GetMeleeAttacks(Attackable target)

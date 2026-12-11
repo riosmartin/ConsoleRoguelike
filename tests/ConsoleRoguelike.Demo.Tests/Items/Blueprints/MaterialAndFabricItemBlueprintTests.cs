@@ -170,7 +170,7 @@ public class MaterialAndFabricItemBlueprintTests
             Item item = blueprint.Build(world);
 
             Assert.Equal(ItemRarity.Uncommon, item.Rarity);
-            Assert.True(item.Enchantment is ArcanistEnchantment || item.Enchantment is GildedEnchantment);
+            Assert.True(item.Enchantment is ArcanistEnchantment || item.Enchantment is GildedEnchantment || item.Enchantment is ScoutingEnchantment);
         }
     }
 

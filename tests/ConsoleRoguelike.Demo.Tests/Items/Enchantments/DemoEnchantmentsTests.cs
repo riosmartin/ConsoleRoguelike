@@ -18,6 +18,7 @@ public class DemoEnchantmentsTests
         { new GildedEnchantment(), ItemRarity.Uncommon, 2.5f },
         { new WardingEnchantment(), ItemRarity.Rare, 1.33f },
         { new ArchmageEnchantment(), ItemRarity.Epic, 2f },
+        { new ScoutingEnchantment(), ItemRarity.Uncommon, 1.25f },
     };
 
     [Theory]
@@ -51,6 +52,12 @@ public class DemoEnchantmentsTests
         { new ArchmageEnchantment(), CreateJewelry(), false },
         { new ArchmageEnchantment(), CreateSword(), false },
         { new ArchmageEnchantment(), CreateFood(), false },
+        { new ScoutingEnchantment(), CreateSword(), true },
+        { new ScoutingEnchantment(), CreateBow(), true },
+        { new ScoutingEnchantment(), CreateHeavyArmor(), true },
+        { new ScoutingEnchantment(), CreateLightArmor(), true },
+        { new ScoutingEnchantment(), CreateJewelry(), true },
+        { new ScoutingEnchantment(), CreateFood(), false },
     };
 
     [Theory]
@@ -112,6 +119,25 @@ public class DemoEnchantmentsTests
                           x => AssertStatMutator(x, CharacterStat.GreenSpellpower, 15),
                           x => AssertStatMutator(x, CharacterStat.BlackSpellpower, 15),
                           x => AssertStatMutator(x, CharacterStat.BlueSpellpower, 15));
+    }
+
+    [Fact]
+    public void Scouting_RaisesValueAndGrantsVisionRangeWhileEquipped()
+    {
+        Hero wearer = TestCharacters.CreateHero();
+        int visionRange = wearer.VisionRange;
+        LongSword sword = CreateSword();
+
+        sword.SetEnchantment(new ScoutingEnchantment());
+
+        Assert.Equal(94 + 23, sword.BaseValue);
+        AssertStatMutator(Assert.Single(sword.CharacterMutators), CharacterStat.VisionRange, 1);
+
+        wearer.EquipItem(sword, BodyPart.MainHand, new EventBag());
+        Assert.Equal(visionRange + 1, wearer.VisionRange);
+
+        wearer.UnequipItem(BodyPart.MainHand, new EventBag());
+        Assert.Equal(visionRange, wearer.VisionRange);
     }
 
     [Fact]

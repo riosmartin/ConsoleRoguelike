@@ -82,3 +82,22 @@ public class TestItemTargetAbility : ItemTargetAbility
         return true;
     }
 }
+
+/// <summary>
+/// Kills its own caster.
+/// </summary>
+public class LethalAbility : SelfTargetAbility
+{
+    public int Cooldown => 0;
+    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int>();
+
+    public void Cast(Character caster, World world, EventBag eventBag)
+    {
+        caster.ReceiveAttack(new Attack(caster, AttackType.True, DamageType.True, 9999, 100, 0, null), world, eventBag);
+    }
+
+    public ActionResult ValidateCasting(Character caster, World world)
+    {
+        return new SuccessfulActionResult();
+    }
+}

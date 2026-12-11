@@ -62,7 +62,7 @@ dotnet test tests/ConsoleRoguelike.Application.Tests --no-build --collect:"XPlat
 - **Behaviour confirmed as intended** (Architecture.md §9.2) is pinned by tests as it is.
 - **Defects found while testing** get a test describing the *correct* behaviour. While the defect is still open, mark the test `[Fact(Skip = "Known defect (docs/Architecture.md §9.4): ...")]`, and remove the `Skip` when the defect is fixed. Open defects and their skipped tests are listed in Architecture.md §9.4; fixed ones are in §9.3.
 - **Every fix is checked against the old code**: the new tests must fail when the fix is reverted, while the existing tests of the surrounding behaviour must pass both before and after (no regressions).
-- **Randomness** cannot be seeded yet (Architecture.md §7.1), so random code is tested with range assertions, "eventually returns every value" loops, or statistical tolerances wide enough to never fail in practice.
+- **Randomness** cannot be seeded yet (Architecture.md §7.1), except in the map generators, which receive their `Random`. Other random code is tested with range assertions, "eventually returns every value" loops, or statistical tolerances wide enough to never fail in practice.
 - **Content/data integrity tests** that check every type of a kind at once (not one production class) live in a `Content/` folder, e.g. `ConsoleRoguelike.Demo.Tests/Content/DemoContentTests.cs`.
 - **Excluded code** (Architecture.md §10) has no tests. Whole files are excluded from coverage in `tests/coverlet.runsettings` (`ExcludeByFile`). When only one member of an otherwise tested file is excluded, mark that member with `[ExcludeFromCodeCoverage(Justification = "...")]` (from `System.Diagnostics.CodeAnalysis`) and point the justification to Architecture.md §10.
 
@@ -82,6 +82,7 @@ dotnet test tests/ConsoleRoguelike.Application.Tests --no-build --collect:"XPlat
 | GameRules.Tests | `RecordingLogger` (`TestLoggers.cs`) | Keeps every logged message in memory, to assert what the engine logged. |
 | Application.Tests | `DemoAssemblyLoader` | A `[ModuleInitializer]` that loads the Demo assembly before any test runs, so `GameIdentities.Instance` can resolve Demo types (Architecture.md §7.2). |
 | Application.Tests | `DemoTypes`, `DemoItemFactory` | Every concrete Demo type of a given kind (items, abilities, inhabitants, conversation pages/choices...), and real Demo items built through their blueprint constructor. |
+| Demo.Tests | `MapAnalysis` | Measures generated maps: connected regions, walking distances, passage widths, tile counts. |
 | Application.Tests | `TestCharacterMutators` | A mutator kind the presentation doesn't know, to test the unknown-mutator error. |
 | Shared.Tests | `TemporaryDirectory` | A unique temp folder for tests that write files, deleted when disposed. |
 | GameRules.Tests | `TestWorldBuilder` | Builds a small `World` on walkable stone floor: size, inhabitants and their positions (queued for turns in the order added), special tiles, item types and enchantments. |
@@ -90,6 +91,7 @@ dotnet test tests/ConsoleRoguelike.Application.Tests --no-build --collect:"XPlat
 | GameRules.Tests | `BlueprintHumanoid`, `BlueprintCreature`, `ConcreteBlueprintItem` (+ abstract base and sibling) (`TestBlueprintTypes.cs`) | Types with the constructor shapes that blueprints create by reflection. |
 | GameRules.Tests | `TestHumanoidBlueprint`, `FixedItemBlueprint` (`TestBlueprints.cs`) | A concrete humanoid blueprint, and an item blueprint that always builds a given item. |
 | GameRules.Tests | `TestBuff`, `OtherTestBuff` (`TestBuffs.cs`) | Concrete buffs. |
+| GameRules.Tests | `StaticInhabitant`, `VisionBlockingInhabitant` (`TestInhabitants.cs`) | Inhabitants that aren't characters, see-through and opaque. |
 | GameRules.Tests | `TestTradeStand` (`TestTradeStands.cs`) | Concrete trade stand owned by a given trader. |
 | Demo.Tests | `TestWorldBuilder` | Demo's own world builder (same idea as the GameRules one), plus helpers that register every Demo item type and enchantment in `WorldProperties`. |
 | Demo.Tests | `TestCharacters`, `TestCreature`, `TestManaPotion`, `TestUsableOnSelfItem`, `TestUsableOnTileItem` | Factories for Demo characters (hero, citizens, bandits, blacksmith) and small doubles for the Demo usable-item bases. |
@@ -160,14 +162,14 @@ Not covered on purpose:
 
 | Project | Test classes |
 |---|---|
-| GameRules.Tests | `TileMapTests` (tiles and bounds, adding/moving/removing inhabitants, item containers and their events, random adjacent/random matching tiles, and pathfinding: shortest orthogonal paths, walls and occupied tiles, occupied destination, unreachable targets, map borders, non-square maps, the limited search area), `GameEngineTests` (waiting for the player, performing and paying for queued actions, invalid actions and missing resources reported through `OnInvalidActionResult`, NPCs with an invalid action skipping their turn with a logged warning instead of freezing the game, automatic pass when SP runs out, SP debt carried to the next turn, the 50-turn limit, food over many rounds, killed characters leaving the turn order), plus `GameEngineTurnOrderTests`, `WorldTests` and the `TurnQueueTests` from the earlier fixes |
+| GameRules.Tests | `TileMapTests` (tiles and bounds, adding/moving/removing inhabitants, item containers and their events, random adjacent/random matching tiles, and pathfinding: shortest orthogonal paths, walls and occupied tiles, occupied destination, unreachable targets, map borders, non-square maps, the limited search area; tile visibility and known inhabitants), `TileMapFieldOfViewTests` (rooms, pillars, doors, range, map borders, blocking inhabitants, and symmetry on random maps), `GameEngineTests` (waiting for the player, performing and paying for queued actions, invalid actions and missing resources reported through `OnInvalidActionResult`, NPCs with an invalid action skipping their turn with a logged warning instead of freezing the game, automatic pass when SP runs out, SP debt carried to the next turn, the 50-turn limit, food over many rounds, killed characters leaving the turn order), plus `MapTransitionsTests` (walking into a transition, turn order on the new map, coming back, occupied arrival tile, teleports within the same map, walking out through a connected border), `GameEngineTurnOrderTests`, `WorldTests` and the `TurnQueueTests` from the earlier fixes |
 | Demo.Tests | `BanditTurnsTests`: a Bandit playing whole turns through the real engine (chasing the hero over several turns and attacking when adjacent, walking around walls, passing when the hero is out of reach) |
 
 ### Tier 4 – what is covered
 
 | Project | Test classes |
 |---|---|
-| Demo.Tests | `WorldGeneratorTests` (the real world: the hero, its 500 gold and starting kit, the Lindernix map, the turn order, and every Demo ability, enchantment, item type and humanoid blueprint registered), `MapLoaderTests` (the embedded Lindernix level with the real blueprints: size, known tiles only, Rickard and his 7 weapon racks, 4 signposts, every inhabitant on a walkable tile and reachable from the hero's start, fixed vs. generated ids), `DemoContentTests` (every item has the constructor its blueprint uses and keeps its id/condition/quality, every equipment has a body part and an applicable enchantment at every rarity and accepts every enchantment that claims to apply, abilities/enchantments/blueprints/trade stands have the constructors `WorldGenerator` and `MapLoader` use, and every humanoid blueprint creates a valid humanoid 200 times in a row) |
+| Demo.Tests | `WorldGeneratorTests` (the real world: the hero, its 500 gold and starting kit, the Lindernix map, the generated maps and every transition taken back and forth, the turn order, and every Demo ability, enchantment, item type and humanoid blueprint registered), `MapLoaderTests` (the embedded Lindernix level with the real blueprints: size, known tiles only, Rickard and his 7 weapon racks, 4 signposts, every inhabitant on a walkable tile and reachable from the hero's start, fixed vs. generated ids), `MapGeneratorsTests` and one class per procedural generator (many seeds and several sizes: closed and fully connected maps, same seed same map, passage widths, rooms and doors, tree density), `OverworldGeneratorTests` (the 3×3 grid, its connected and closed borders, one cavern per forest), `TransitionPlacerTests` (exits that don't split the map, far from each other), `DemoContentTests` (every item has the constructor its blueprint uses and keeps its id/condition/quality, every equipment has a body part and an applicable enchantment at every rarity and accepts every enchantment that claims to apply, abilities/enchantments/blueprints/trade stands have the constructors `WorldGenerator` and `MapLoader` use, and every humanoid blueprint creates a valid humanoid 200 times in a row) |
 | Application.Tests | `GameIdentitiesTests` (the real identity JSON loads, every enum value and every concrete Demo item, ability, on-hit effect, enchantment, inhabitant and conversation page/choice has an identity, glyphs within the font), `IdentityTemplatesTests` (every real template renders with a real element and leaves no `{token}`, including the whole Blacksmith conversation), `ItemIdentityTests` (full item names with enchantment, material, rarity colour and category symbol), `ConversationTextsTests`, `DescriptorTests` and the concrete descriptor tests (`AbilityCastDescriptorsTests`, `ItemDescriptorsTests`, `DealDamageOnHitEffectDescriptorTests`), `CharacterMutatorExtensionsTests`, `EventPresentersTests` (every presenter targets a concrete event and can be created the way the engine does it, one presenter per event, unique event names across modules) |
 
 Not covered on purpose:
@@ -182,14 +184,15 @@ All in Application.Tests, using the headless SadConsole host (§3). Every UI tes
 | Area | Test classes |
 |---|---|
 | Composition and game loop | `RootScreenTests` (screen navigation, screen events turned into hero actions, invalid actions in the log), `MainScreenTests` (the engine runs only when nothing is being presented, input ignored while presenting, state switching), `MarginContainerTests` |
-| Main screen parts | `MapScreenTests` (the camera follows the hero and clamps to the borders, zoom levels, screen/world positions, mirror of inhabitants and item piles), `LogScreenTests`, `InhabitantInfoScreenTests` |
+| Main screen parts | `MapScreenTests` (the camera follows the hero and clamps to the borders, zoom levels, fog of war, arrows of the connected borders, screen/world positions, mirror of inhabitants and item piles), `LogScreenTests`, `InhabitantInfoScreenTests` |
 | States | `DefaultStateTests` (every key binding, only on the hero's turn), `TargetingStatesTests` (look-at, stealing, tile-target ability and item states), `DialogStateTests` |
 | Commands | `CommandsTests` (the `WalkCommand` decision table, pass, pick up one item vs. open the loot screen) |
 | Event presentation | `EventPresentationEngineTests` (queue, skipping events without presenter, chaining, presenter lifecycle), `Presenters/EventPresentersTests` (each presenter's log message or map update) |
 | Lists | `ListScreenTests` (rows, selection, expand/collapse including the fixed child order, scrolling, footers), `ListDetailsWriterUtilsTests`, `ColoredLabelTests` |
-| Screens | `InventoryScreenTests`, `InventoryAbilityItemTargetScreenTests`, `LootScreenTests`, `BuyScreenTests`, `SellScreenTests`, `StealingScreenTests`, `SkillsScreenTests`, `DialogScreenTests`, `CharacterPortraitScreenTests`. They cover key presses that queue the right hero action, the columns, details panels and footers. |
+| Screens | `InventoryScreenTests`, `InventoryAbilityItemTargetScreenTests`, `LootScreenTests`, `BuyScreenTests`, `SellScreenTests`, `StealingScreenTests`, `SkillsScreenTests`, `DialogScreenTests`, `CharacterPortraitScreenTests`, `GameOverScreenTests`. They cover key presses that queue the right hero action, the columns, details panels and footers. |
 
 Not covered:
+- `Program` (startup and replacing the `RootScreen` on restart).
 - The `Game.Instance` paths (Esc-to-exit, Shift+click multi-selection; §3).
 - Unused code: `SkillsListScreen.CreateItemStacks`, `DialogScreen.OnCurrentPageChanged`.
 - `RootScreen.OnInventoryItemTargetScreenUsingItem`, part of the excluded item-on-item usage feature (Architecture.md §10).
@@ -199,10 +202,10 @@ Not covered:
 
 | Project | Passed | Skipped (open defects) |
 |---|---|---|
-| Shared.Tests | 66 | 0 |
-| GameRules.Tests | 576 | 0 |
-| Demo.Tests | 691 | 0 |
-| Application.Tests | 847 | 1 |
+| Shared.Tests | 68 | 0 |
+| GameRules.Tests | 689 | 0 |
+| Demo.Tests | 805 | 0 |
+| Application.Tests | 892 | 1 |
 
 ### Coverage after Tier 5
 

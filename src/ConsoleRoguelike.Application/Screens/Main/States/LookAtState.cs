@@ -37,7 +37,7 @@ public class LookAtState : MainScreenState
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        TileInhabitant inhabitant = _world.CurrentMap.GetInhabitantAt(tilePosition);
+        TileInhabitant inhabitant = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
         _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
     }

@@ -124,4 +124,27 @@ public class SparkAbilityTests
         Assert.Equal(98, _caster.GetResourceCurrentValue(CharacterResource.Sp));
         Assert.Equal(4, _caster.GetResourceCurrentValue(CharacterResource.RedMana));
     }
+
+    [Theory]
+    [InlineData(Tile.StoneWall)]
+    [InlineData(Tile.Tree)]
+    [InlineData(Tile.Door)]
+    public void CastTileTargetAbilityAction_TargetBehindSomethingOpaque_IsOutOfLineOfSightForHeroAndNpcs(Tile obstacle)
+    {
+        World world = new TestWorldBuilder().WithInhabitant(_caster, new Point(1, 1))
+                                            .WithInhabitant(_target, new Point(3, 1))
+                                            .WithTile(new Point(2, 1), obstacle)
+                                            .Build();
+
+        Assert.IsType<OutOfLineOfSightResult>(new CastTileTargetAbilityAction(_ability, new Point(3, 1)).Validate(_caster, world));
+        Assert.IsType<OutOfLineOfSightResult>(new CastTileTargetAbilityAction(_ability, new Point(1, 1)).Validate(_target, world));
+    }
+
+    [Fact]
+    public void CastTileTargetAbilityAction_VisibleButTooFar_IsOutOfRange()
+    {
+        World world = CreateWorld(new Point(5, 1));
+
+        Assert.IsType<OutOfRangeResult>(new CastTileTargetAbilityAction(_ability, new Point(5, 1)).Validate(_caster, world));
+    }
 }

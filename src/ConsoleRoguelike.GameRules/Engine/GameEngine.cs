@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared.Logging;
 using System.Reflection;
@@ -27,10 +28,13 @@ public class GameEngine
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
+    /// <summary>
+    /// Plays turns until the hero has to choose an action. Once the hero is dead the game is over and nothing else is played.
+    /// </summary>
     public void Next(EventBag eventBag)
     {
         int iterations = 0;
-        while(iterations++ < 50)
+        while(!World.IsHeroDead && iterations++ < 50)
         {
             Character currentCharacter = World.CurrentCharacter();
 
@@ -39,7 +43,7 @@ public class GameEngine
                 currentCharacter.StartTurn(World, eventBag);
             }
 
-            while (currentCharacter.TurnState is TurnState.PlayingTurn)
+            while (currentCharacter.TurnState is TurnState.PlayingTurn && !World.IsHeroDead && World.CurrentMap.InhabitantExists(currentCharacter))
             {
                 if (currentCharacter.GetResourceCurrentValue(CharacterResource.Sp) <= 0)
                 {
@@ -52,12 +56,22 @@ public class GameEngine
                 if (action is null)
                     return;
 
+                TileMap map = World.CurrentMap;
                 ExecuteAction(currentCharacter, action, eventBag);
+
+                //The new map has to be presented as it is now, before anyone else acts on it. The turn continues on the next call.
+                if (World.CurrentMap != map)
+                    return;
             }
 
             if (currentCharacter.TurnState is TurnState.EndingTurn)
             {
                 currentCharacter.EndTurn(World, eventBag);
+                World.AdvanceTurn();
+            }
+            else if (!World.CurrentMap.InhabitantExists(currentCharacter))
+            {
+                //The character died because of its own action, so there is no turn to end.
                 World.AdvanceTurn();
             }
         }
@@ -83,6 +97,7 @@ public class GameEngine
 
 
         currentCharacter.PerformAction(action, World, eventBag);
+        World.UpdateVisibility();
     }
 
     private void HandleInvalidAction(Character performer, CharacterAction action, ActionResult result, EventBag eventBag)

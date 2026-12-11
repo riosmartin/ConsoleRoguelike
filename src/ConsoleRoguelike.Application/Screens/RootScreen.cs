@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.EventPresentation;
+using ConsoleRoguelike.Application.Screens.GameOver;
 using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Abilities;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Items;
@@ -22,6 +23,9 @@ namespace ConsoleRoguelike.Application.Screens;
 public class RootScreen : ScreenObject
 {
     public static readonly Point ScreenSize = new Point(160, 45);
+
+    public delegate void OnRestartSignalEvent();
+    public event OnRestartSignalEvent OnRestartSignal;
     
     public World World { get; set; }
     public GameEngine Engine { get; set; }
@@ -35,6 +39,7 @@ public class RootScreen : ScreenObject
     public SkillsScreen SkillsScreen { get; set; }
     public InventoryItemTargetScreen InventoryItemTargetScreen { get; set; }
     public InventoryAbilityItemTargetScreen InventoryAbilityItemTargetScreen { get; set; }
+    public GameOverScreen GameOverScreen { get; set; }
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
@@ -95,6 +100,10 @@ public class RootScreen : ScreenObject
         InventoryAbilityItemTargetScreen.OnCloseSignal += OnInventoryAbilityTargetScreenClosing;
         InventoryAbilityItemTargetScreen.OnCastOnItemSignal += OnInventoryAbilityTargetScreenCasting;
 
+        GameOverScreen = new GameOverScreen();
+        GameOverScreen.Position = new Point(0, 0);
+        GameOverScreen.IsVisible = false;
+        GameOverScreen.OnRestartSignal += OnGameOverScreenRestarting;
 
 
         Screens.Add(MainScreen);
@@ -106,6 +115,7 @@ public class RootScreen : ScreenObject
         Screens.Add(SkillsScreen);
         Screens.Add(InventoryItemTargetScreen);
         Screens.Add(InventoryAbilityItemTargetScreen);
+        Screens.Add(GameOverScreen);
 
         foreach (ScreenSurface screen in Screens)
         {
@@ -157,6 +167,11 @@ public class RootScreen : ScreenObject
     private void OnInventoryAbilityTargetScreenClosing()
     {
         OpenMainScreen();
+    }
+
+    private void OnGameOverScreenRestarting()
+    {
+        OnRestartSignal.Invoke();
     }
 
     private void OnTileTargetAbilityCastSelected(TileTargetAbility ability)
@@ -237,6 +252,11 @@ public class RootScreen : ScreenObject
     {
         SkillsScreen.SetAbilities(World.Properties.CharacterAbilities);
         SetActiveScreen(SkillsScreen);
+    }
+
+    public void OpenGameOverScreen()
+    {
+        SetActiveScreen(GameOverScreen);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

@@ -10,6 +10,8 @@ public static class TestValues
     {
         if (type == typeof(Character) || type == typeof(TileInhabitant) || type == typeof(Stealable))
             return new TestHumanoid();
+        if (type == typeof(PlayerCharacter))
+            return new TestPlayer();
         if (type == typeof(Item))
             return TestItems.Create();
         if (type == typeof(List<Item>))

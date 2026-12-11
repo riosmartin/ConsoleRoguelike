@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters;
@@ -22,5 +23,11 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     public void SetNextAction(CharacterAction action)
     {
         _nextAction = action;
+    }
+
+    public override void Die(World world, EventBag eventBag)
+    {
+        base.Die(world, eventBag);
+        eventBag.AddEvent(new PlayerCharacterDiedEvent(this));
     }
 }

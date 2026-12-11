@@ -82,6 +82,19 @@ public class GameIdentitiesTests
         Assert.NotNull(Identities.TileIdentityProvider.Get(tile));
     }
 
+    [Theory]
+    [InlineData(MapBorder.North, 24)]
+    [InlineData(MapBorder.South, 25)]
+    [InlineData(MapBorder.East, 26)]
+    [InlineData(MapBorder.West, 27)]
+    public void EveryMapBorder_HasTheArrowThatPointsToIt(MapBorder border, int expectedGlyph)
+    {
+        TileIdentity identity = Identities.MapBorderIdentityProvider.Get(border);
+
+        Assert.False(string.IsNullOrWhiteSpace(identity.Name));
+        Assert.Equal(expectedGlyph, identity.Symbol);
+    }
+
     public static TheoryData<CharacterSkill> Skills => ValuesOf<CharacterSkill>();
 
     [Theory]

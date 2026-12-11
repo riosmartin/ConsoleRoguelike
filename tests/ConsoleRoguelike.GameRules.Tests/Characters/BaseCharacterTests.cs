@@ -36,13 +36,48 @@ public class BaseCharacterTests
     }
 
     [Fact]
-    public void Constructor_StartsAttributesSkillsAndStatsAtZero()
+    public void Constructor_StartsAttributesSkillsAndStatsAtZeroExceptTheVisionRange()
     {
         TestCreature character = new TestCreature();
 
         Assert.All(Enum.GetValues<CharacterAttribute>(), x => Assert.Equal(0, character.GetAttribute(x)));
         Assert.All(Enum.GetValues<CharacterSkill>(), x => Assert.Equal(0, character.GetSkill(x)));
-        Assert.All(Enum.GetValues<CharacterStat>(), x => Assert.Equal(0, character.GetStat(x)));
+        Assert.All(Enum.GetValues<CharacterStat>().Where(x => x != CharacterStat.VisionRange), x => Assert.Equal(0, character.GetStat(x)));
+        Assert.Equal(6, character.GetStat(CharacterStat.VisionRange));
+    }
+
+    [Theory]
+    [InlineData(0, 6)]
+    [InlineData(2, 8)]
+    [InlineData(0.9f, 6)]
+    [InlineData(-4, 2)]
+    [InlineData(-6, 1)]
+    [InlineData(-50, 1)]
+    public void VisionRange_IsTheStatRoundedDownAndNeverBelowOne(float delta, int expected)
+    {
+        TestCreature character = new TestCreature();
+
+        character.AlterStat(CharacterStat.VisionRange, delta, _eventBag);
+
+        Assert.Equal(expected, character.VisionRange);
+    }
+
+    [Fact]
+    public void VisionRange_EachPerceptionLevelAddsOnePercentOfTheBaseRange()
+    {
+        TestCreature character = new TestCreature();
+
+        for (int i = 0; i < 50; i++)
+        {
+            character.AlterBaseSkill(CharacterSkill.Perception, 1, _eventBag);
+        }
+        Assert.Equal(9, character.VisionRange);
+
+        for (int i = 0; i < 50; i++)
+        {
+            character.AlterBaseSkill(CharacterSkill.Perception, 1, _eventBag);
+        }
+        Assert.Equal(12, character.VisionRange);
     }
 
     [Fact]

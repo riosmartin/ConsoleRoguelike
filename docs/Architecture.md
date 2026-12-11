@@ -81,6 +81,8 @@ sequenceDiagram
 Key points:
 
 - `GameEngine.Next` (`GameRules/Engine/GameEngine.cs`) loops at most 50 times. It **returns as soon as a character's `GetAction` returns `null`**. This is how the engine waits for player input: `PlayerCharacter.GetAction` returns the action stored by `SetNextAction` and clears it.
+- **Game over**: when the hero dies, `World.RemoveCharacter` sets `World.IsHeroDead`. From then on `Next` plays nothing else, whoever's turn it is. An NPC that dies because of its own action simply gives way to the next character.
+- **Changing map**: `Next` returns right after an action that changes `World.CurrentMap`, so the new map is presented before anyone else acts on it. The hero's turn continues on the next call.
 - A character whose SP is ≤ 0 automatically `Pass`es (`TurnState.EndingTurn`).
 - Invalid actions (insufficient resources or failed `Validate`) are not executed. They raise `GameEngine.OnInvalidActionResult`, which `RootScreen` forwards to the in-game log. What happens next depends on who acted:
   - **The player** keeps its turn. Its queued action has been consumed, so the engine waits for new input.
@@ -106,7 +108,7 @@ Generic helpers with no game knowledge: four static helpers (randomness, points,
 | `Rng` (static) | `Int(min,max)` (inclusive), `Int(min,max,rollCount)` (sum of `rollCount` inclusive rolls, total always within `[min,max]`), `Bool()`, `Float(min,max)`, `WeightedRandom<T>(Dictionary<T,int>)` | Static, unseedable `Random`. `WeightedRandom` rolls once and picks each element with probability `weight / totalWeight`; it throws `ArgumentException` for negative weights or a total ≤ 0. |
 | `IEnumerableExtensions.Random<T>()` | Picks a random element via `OrderBy(random).First()` | Throws `InvalidOperationException` on empty sequences. |
 | `ListExtensions.Random<T>(List<T>)` | Static (not an extension method) | Throws `ArgumentException` on null/empty. Unused, so excluded from testing (§10). |
-| `PointExtensions` | `IsAdjacent(a,b)`, `Distance(a,b)` (Euclidean) | `IsAdjacent` is true only for the 4 orthogonal neighbours (`|dx| + |dy| == 1`). |
+| `PointExtensions` | `IsAdjacent(a,b)`, `Distance(a,b)` (Euclidean), `OrthogonalDirections` (4), `NeighborDirections` (8, clockwise from up) | Use the direction arrays instead of defining them in each class. SadConsole and SadRogue.Primitives also have a `PointExtensions` class, so GameRules and Demo declare an alias to this one in their `.csproj`. `IsAdjacent` is true only for the 4 orthogonal neighbours (`|dx| + |dy| == 1`). |
 
 **Testability:** trivial to unit-test. Randomness can only be tested statistically or via range assertions, because nothing can be seeded.
 
@@ -131,7 +133,7 @@ Flow: the Application starts the session once at game start (§2.1) and passes `
 | Type | File | Responsibility |
 |---|---|---|
 | `GameEngine` | `Engine/GameEngine.cs` | Turn loop (§2.2). Event `OnInvalidActionResult(action, result)`. |
-| `World` | `Worlds/World.cs` | Holds `Hero`, `CurrentMap`, `Properties`, `CurrentRound` and a private `TurnQueue`. `Initialize()` fills the queue with every `Character` inhabitant of the map. `RemoveCharacter` removes from both queue and map. |
+| `World` | `Worlds/World.cs` | Holds `Hero`, `CurrentMap`, `Properties`, `CurrentRound` and a private `TurnQueue`. `Initialize()` fills the queue with every `Character` inhabitant of the map. `UpdateVisibility()` computes what the hero sees and stores it in the current map; it runs in `Initialize()` and after every action performed by the `GameEngine`, so walking or equipping a vision item takes effect at once. It does nothing once the hero is dead. `CanSee(character, position)` tells whether any character sees a tile, with its own vision range; the tile-targeted actions use it (§4.4). `RemoveCharacter` removes from both queue and map. `ChangeMap(map, position)` takes the hero to another map, to the position or the nearest free one, and rebuilds the queue with the hero first, because it happens during the hero's turn. The previous map is kept as it is (items, characters, explored tiles), and its characters don't play until the hero comes back. |
 | `WorldProperties` | `Worlds/WorldProperties.cs` | Registries used by content generation: `CharacterAbilities`, `ItemEnchantments`, `ItemTypes` (list of concrete `Item` types), `HumanoidBlueprints` (by humanoid type). All ctor args are null-checked. |
 | `TurnQueue` | `TurnQueue.cs` | Round-robin list with `Current`, `Advance()` (wraps; returns `true` when a new round starts), `AddCharacter`, `RemoveCharacter` (decrements `CurrentIndex` when removing someone before the current one; when removing the current one, the next `Advance` hands the turn to its follower instead of skipping it). |
 
@@ -139,9 +141,13 @@ Flow: the Application starts the session once at game start (§2.1) and passes `
 
 | Type | Responsibility |
 |---|---|
-| `Tile` (enum) + `TileExtensions.IsWalkable()` | Tile kinds. Explicit values (`StoneWall = 16`, `WoodenDoor = 32`, `Tree = 48`) match glyph rows in the tileset/Ogmo data. Non-walkable: `StoneWall`, `Tree`, `GrassFloor`. |
+| `Tile` (enum) + `TileExtensions` (`IsWalkable()`, `BlocksVision()`) | Tile kinds. Each value is the tile's cell in the Ogmo tileset (`MapTiles.png`, 16 cells per row), so every group starts at an explicit value (`StoneWall = 16`, `WoodenDoor = 32`, `Tree = 48`, `Passage = 64`). A new tile also needs its cell in the tileset, both in the PNG and in the copy embedded in `ConsoleRoguelike.ogmo`. Non-walkable: `StoneWall`, `CavernWall`, `Tree`, `Boulder`, `GrassFloor`. Vision-blocking: `StoneWall`, `WoodenWall`, `CavernWall`, `Door`, `WoodenDoor`, `Tree`, `Boulder` (doors can be walked through but not seen through). |
 | `TileMap` | `Tiles[x,y]`, `Inhabitants: Dictionary<Guid, MapObject<TileInhabitant>>`, `ItemContainers: Dictionary<Point, ItemContainer>`. Add/move/remove/query inhabitants; add/remove items (emits `ItemContainerAddedToMapEvent` / `ItemContainerRemovedFromMapEvent` when a container is created/emptied); bounds checks; random tile helpers; `FindPath`. |
 | `TileMapPathfinder` | Wraps the **AStarLite** library. Builds a `WorldGrid` where walkable & unoccupied = 1, forces the destination to 1, no diagonals. `TileMap.FindPath` limits the search to a sub-area (`extraAreaSize` margin) and translates coordinates back. |
+| `TileMapFieldOfView` | Symmetric shadowcasting, used through `TileMap.GetFieldOfView(origin, range)`. Returns the tiles in view, walls included, within `range + 0.5` tiles. Vision is blocked by `Tile.BlocksVision()` and by inhabitants with `BlocksVision`. Between two see-through tiles it is symmetric: if A sees B, B sees A. |
+| `MapTransition` | Where a transition tile leads: a destination map and a walkable position in it. `TileMap.Transitions` holds them by position (`AddTransition`, `GetTransitionAt`), so a map can have any number, each to a different map, or to another tile of the same map (a teleport). The tile kind (`Passage`, `CavernEntrance`...) is only its look. `AddTransition` throws if the tile isn't walkable or already has a transition. |
+| `MapBorder` (enum) + `MapBorderExtensions` (`GetDirection()`, `GetOpposite()`) | The four borders of a map. `TileMap.ConnectBorder(border, map)` connects a border with the opposite one of another map, in both ways; the shared side must have the same size. Then the player can walk out of the map there and arrives at the same place of the other side. `GetBorderTransition(position, border)` returns where, or null if the map can't be left there: no connected map, a corner, or a blocked tile at the other side. |
+| `TileVisibility` (enum) | What the player knows of a tile: `Hidden`, `Explored` (seen before, not in sight now), `Visible`. Each `TileMap` keeps its own grid (`SetVisibleTiles`, `GetVisibility`; out of bounds is `Hidden`). `IsInhabitantKnown` / `GetKnownInhabitantAt` are the single rule for what the player may be shown: any inhabitant in a visible tile, and only non-characters (signposts, trade stands) in explored ones. |
 | `TileInhabitant` (interface) | Anything occupying a tile: `Attackable + Entity` + `BlocksVision`, `AllowsItemBeneath`. Implemented by characters, `TradeStand`, Demo's `Signpost`. |
 | `MapObject<T>` / `BaseMapObject<T>` | Position + object wrapper used inside `TileMap.Inhabitants`. |
 
@@ -169,7 +175,7 @@ classDiagram
   - **Resources** (`CharacterResource`: Hp, Sp, Food, Red/Blue/Green/BlackMana) as `ResourceI`. SP allows negatives; mana pools start at 0/0, food at 100/100.
   - **Attributes** (`CharacterAttribute`: Strength, Dexterity, Agility, Vitality, Intelligence), ints starting at 0. `AlterAttribute` calls the matching **`AttributeLevelingHandler`** (`Characters/Attributes/LevelingHandlers/`), which converts the delta into stat/resource changes (e.g. Agility → max SP, Dodge, TrapAvoiding; Vitality → max HP, ¼ to Poison/Disease/Bleeding resistance).
   - **Skills** (`CharacterSkill`, 22 values): a *base* part (`ResourceF` 0–100, fractional to allow gradual training) plus an integer *bonus* part (from equipment). `GetSkill` = base + bonus rounded toward zero. When the integer level of a skill changes, the matching **`SkillLevelingHandler`** (`Characters/Skills/LevelingHandlers/`, one per skill) applies stat changes. Magic skills raise their spellpower stat and mana pool; many weapon/armor handlers are intentionally empty.
-  - **Stats** (`CharacterStat`, 35 floats): derived values altered by handlers and mutators.
+  - **Stats** (`CharacterStat`, 35 floats): derived values altered by handlers and mutators. They start at 0, except `VisionRange`, which starts at 6 tiles (`BaseVisionRange`). `Character.VisionRange` is that stat rounded down, with a minimum of 1. Items change it with a `StatMutator`, and each Perception level adds 1% of the base range.
   - **Combat**: `ReceiveAttack` reduces damage by resistance (`damage / (1 + resistance/100)`, True damage ignores it), reduces HP, and calls `Die` at 0 HP. Ignored if HP already 0. **Hit/crit/dodge chances are not rolled yet**: every attack hits.
   - `Die` → `OnBeforeDying` (abstract) → `world.RemoveCharacter` → `CharacterDiedEvent`.
   - `HasEnoughResources` / `PerformAction` **ignore SP** when checking costs (SP may go negative; the character then passes).
@@ -178,9 +184,9 @@ classDiagram
   - Equip/unequip calls the item's `OnEquipped`/`OnUnequipped` (which applies/reverts its `CharacterMutator`s). Equipping into an occupied slot unequips first. Equipped items **stay in the inventory**.
   - Melee attacks come from `MeleeWeapon`s in Main/OffHand, or a 1-damage unarmed attack (SP cost 25). Ranged attacks come from `RangedWeapon`s.
   - `AddItem(GoldPouch)` converts the pouch into gold.
-  - On death all inventory items are dropped on the tile (`CharacterDroppedItemsEvent`).
+  - On death all inventory items are dropped on the tile (`CharacterDroppedItemsEvent`, only if there were any).
   - `Bartering` = Persuasion skill; `StealthDetection` = StealthDetection stat.
-- **`PlayerCharacter`**: `SetNextAction` / `GetAction` single-slot queue (§2.2).
+- **`PlayerCharacter`**: `SetNextAction` / `GetAction` single-slot queue (§2.2). Its `Die` adds a `PlayerCharacterDiedEvent` after the usual `CharacterDiedEvent`.
 - **`Creature`**: non-humanoid, no conversation, 0 resistances.
 - **Mutators** (`Characters/Mutators/`): `CharacterMutator.Mutate/Unmutate` reversible modifiers: `AttributeMutator`, `BonusSkillMutator`, `StatMutator`, `CurrentResourceValueMutator`, `MaxResourceValueMutator`. Constructors reject a value of 0.
 - **Blueprints** (`Characters/Blueprints/`): `HumanoidBlueprint` creates a humanoid via `Activator.CreateInstance(type, id, name)`, runs its starting-item `BlueprintExecutor`s, and auto-equips equipment into the first free compatible slot. `CreatureBlueprint` uses `(id)`.
@@ -199,11 +205,11 @@ ActionResult Validate(Character performer, World world);
 void Perform(Character performer, World world, EventBag eventBag);
 ```
 
-Validation returns an `ActionResult` record (`Characters/Actions/Results/`). `SuccessfulActionResult` means OK. The others describe the failure: `InvalidPerformerResult`, `InvalidTargetResult`, `OutOfRangeResult`, `InvalidMovementResult`, `ItemNotFoundResult`, `ItemContainerNotFoundResult`, `InsufficientGoldResult`, `NoItemEquippedResult`, `UnableToEquipItemResult`, `NotEnoughResourcesResult`, `ResourceAlreadyFullResult`, `NotEnoughConditionResult`, `InvalidItemResult`, `HealthAlreadyFullResult`, `InvalidActionResult(message)`.
+Validation returns an `ActionResult` record (`Characters/Actions/Results/`). `SuccessfulActionResult` means OK. The others describe the failure: `InvalidPerformerResult`, `InvalidTargetResult`, `OutOfRangeResult`, `OutOfLineOfSightResult`, `InvalidMovementResult`, `ItemNotFoundResult`, `ItemContainerNotFoundResult`, `InsufficientGoldResult`, `NoItemEquippedResult`, `UnableToEquipItemResult`, `NotEnoughResourcesResult`, `ResourceAlreadyFullResult`, `NotEnoughConditionResult`, `InvalidItemResult`, `HealthAlreadyFullResult`, `InvalidActionResult(message)`.
 
 | Action | SP cost | Validation | Effect / events |
 |---|---|---|---|
-| `WalkAction(direction)` | 50 | \|dx\|,\|dy\| ≤ 1; in bounds; walkable; unoccupied | Moves inhabitant; `CharacterWalkedEvent` |
+| `WalkAction(direction)` | 50 | \|dx\|,\|dy\| ≤ 1; in bounds (or the player leaving through a connected border); walkable; unoccupied | Moves inhabitant; `CharacterWalkedEvent`. If the player steps on a transition, `World.ChangeMap` and `CharacterChangedMapEvent`; if it leads to the same map, the player is only moved there (`CharacterTeleportedEvent`), so neither the turn order nor the map screen is reloaded. Walking out of the map through a connected border only emits `CharacterChangedMapEvent`. NPCs walk over transitions as normal floor |
 | `PassAction` | – | always OK | `performer.Pass` |
 | `MeleeAttackAction(target)` | `GetMeleeAttacksCost()` | `IsAdjacent`; target is `Attackable` | One `ReceiveAttack` per weapon; inserts `MeleeAttackEvent` *before* the damage events; applies `OnHitEffect`s on hit |
 | `ThrowItemAction(item, tile)` *(not implemented yet, excluded from testing, §10)* | `item.GetThrowSpCost()` | Humanoid; within `GetThrowDistance` | Precision roll (`new Random()`), may land on random adjacent tile; attacks inhabitant; item placed on map; `ItemThrowEvent` |
@@ -214,8 +220,8 @@ Validation returns an `ActionResult` record (`Characters/Actions/Results/`). `Su
 | `BuyItemsAction(items, seller)` | 20 | Trader; seller has items; enough gold | Price = `value × (2 − bartering/200)`; `CharacterBoughtItemsEvent` |
 | `SellItemsAction(items, buyer)` | 25 | Trader; seller has items; buyer has gold | Price = `value × (0.5 + bartering/400)`; `CharacterSoldItemsEvent` |
 | `StealItemsAction(items, target)` | 20 | Humanoid; target is TileInhabitant; distance ≤ 1; target has items | Chance per item = `clamp(50 + (Stealing − (detection + (weight−0.1)·10))·2.5, 0, 100)/100`, multiplied across items; roll with `new Random()`; `CharacterStoleItemsEvent` / `CharacterFailedToStealItemsEvent` |
-| `UseItemOnSelf/OnTile/OnItemAction` | `item.UseCost` | Humanoid + item's `ValidateUse` | `item.Use` then `item.AfterUsed` |
-| `CastSelf/Tile/ItemTargetAbilityAction` | `ability.AbilityCosts` | ability's `ValidateCasting` | `ability.Cast` |
+| `UseItemOnSelf/OnTile/OnItemAction` | `item.UseCost` | Humanoid + item's `ValidateUse`. On tile: the performer must also see the tile (`World.CanSee`), checked before the item | `item.Use` then `item.AfterUsed` |
+| `CastSelf/Tile/ItemTargetAbilityAction` | `ability.AbilityCosts` | ability's `ValidateCasting`. Tile: the performer must also see the tile (`World.CanSee`), checked before the ability | `ability.Cast` |
 | `ExecuteConversationChoiceAction(dialog, choice)` | 0 | performer is `PlayerCharacter` | `choice.Execute`; `ConversationChoiceExecutedEvent` |
 
 `BuyItemsAction.CalculateBuyPrice`, `SellItemsAction.CalculateSellPrice`, `StealItemsAction.GetItemStealChance/GetStealChance` are `public static` and are reused by the UI. They are ideal pure-function test targets.
@@ -269,10 +275,10 @@ Demo provides concrete subclasses of the GameRules abstractions. Most Demo types
 | `Items/` | Category bases: `BaseFood`, `BaseBerry`, `BasePotion`, `BaseManaPotion`, `BaseMagicWand`, `BaseUsableOnSelfItem`, `BaseUsableOnTileItem`. Weapons: `BaseMeleeWeapon` → `BaseSword/Axe/BluntWeapon/Dagger/Staff`, `BaseRangedWeapon` → `BaseBow/Crossbow`. Armor: `BaseHeavyArmor` (Material), `BaseLightArmor` (Fabric), `BaseJewelry`. ~70 concrete instances under `Items/Instances/`. `ItemGenerator` for hard-coded starting gear. | `BaseItem`, `BaseEquipment`, usable/weapon/armor interfaces |
 | `Items/Materials`, `Items/Fabrics` | `Material` {Wood, Iron, Steel}, `Fabric` {Cloth, Leather, Hardleather}, multipliers 0.5/1/1.5, `MadeOfMaterial`/`MadeOfFabric` | Demo-only |
 | `Items/Blueprints/` | `MaterialItemBlueprint`, `FabricItemBlueprint`: like `GenericItemBlueprint` plus a weighted material/fabric roll; ctor `(Guid, cond, qual, material)`. They use the same enchantment fallback. `BanditBlueprint` and `CitizenBlueprint` each define their own material/fabric weight tables | `ItemBlueprint` |
-| `Items/Enchantments/` | `BaseItemEnchantment` → Arcanist (on-hit magic damage), Gilded (value only), Warding (+magic/phantasmal res, armor only), Archmage (+spellpower, armor only) | `ItemEnchantment` |
+| `Items/Enchantments/` | `BaseItemEnchantment` → Arcanist (on-hit magic damage), Gilded (value only), Warding (+magic/phantasmal res, armor only), Archmage (+spellpower, armor only), Scouting (+1 vision range, any equipment) | `ItemEnchantment` |
 | `Skills/Abilities/` | `SparkAbility` (Red, tile target, range 3, magical attack), `RottingFeastAbility` (Black, item target: food → heal + `RottenMatter`), `MysticAugmentAbility` (Blue, item target: +quality to potions/wands), `BerrycraftAbility` (Green, self: random berry) + one event each | `CharacterAbility` + target interface |
 | `Trading/` | `WeaponRack` | `TradeStand` |
-| `Worlds/` | `WorldGenerator`, `MapLoader` + Ogmo DTOs; `MapGenerator` interface and `OldMapGenerator` are unused | – |
+| `Worlds/` | `WorldGenerator`, `MapLoader` + Ogmo DTOs; `MapGenerator` and its procedural implementations, `OverworldGenerator`, `TransitionPlacer` and `MapExit` (§5.4); `OldMapGenerator` is unused | – |
 
 **Typical item definition.** A concrete class passes fixed stats to its category base:
 
@@ -293,11 +299,25 @@ public class LongSword : BaseSword {
    - Reads the **embedded resource** and deserialises it with Newtonsoft into `OgmoLevel`.
    - Layer `"Tiles"`: `data2D[row][col]` → `(Tile)index` (−1 → 0).
    - Layer `"TileInhabitants"`: entities `"Humanoid"` (built via `WorldProperties.HumanoidBlueprints`), `"TradeStand"` (owner looked up by id), `"Signpost"`. Type names are resolved by simple name within the assembly whose name contains `"Demo"`. Positions are pixel coordinates / (8,16).
-4. Places the hero at (5,32), `SetMap`, `Initialize`.
+4. Adds the castle, whose entrance is in the road at the north of the central fountain (121,29).
+5. `OverworldGenerator.Surround(lindernix)` places Lindernix at the centre of a 3×3 grid of maps, all 128×64 and connected by their borders. The other 8 are random forests, each with the entrance to its own cavern. The outside of the grid is closed.
+6. Places the hero at (5,32), `SetMap`, `Initialize`.
 
 ### 5.3 AI
 
 Only `Bandit` has real AI (`Characters/Bandit.cs`): it targets the hero if closer than 7 tiles, otherwise the nearest `Citizen` closer than 7. When the target is at distance exactly 1 it attacks; otherwise it walks along `TileMap.FindPath(..., 3)`, or passes if there is no target or no path. It is deterministic given a map.
+
+### 5.4 Procedural maps (`Worlds/MapGenerators/`)
+
+`BaseMapGenerator` implements `MapGenerator` (`TileMap Generate()`). Generators receive the size and a `Random`, so the same seed always produces the same map, and throw if the size is too small. Every generated map is closed by its border (except the open borders of a forest), has all its walkable tiles connected, and has no inhabitants, items or transitions.
+
+| Generator | How it works | Result |
+|---|---|---|
+| `CavernMapGenerator` | Scattered nodes connected by a minimum spanning tree plus some loops, carved by wandering tunnels. Then, where tunnels merged into blocks of 4×4 or more, a tile is filled if nothing gets disconnected or left 1 tile wide. | Passages almost always 2–3 tiles wide |
+| `CastleMapGenerator` | Recursive splits with alternating direction, where every split line is a hallway. The areas left are rooms with 1 or 2 doors to a hallway, and pillars in the large ones. Retries layouts with few rooms. | About 26 rooms in 100×50 (at least 15 in practice) |
+| `ForestMapGenerator` | The given borders are left open (walkable except their corners) to connect them with other maps. Two layers of `ValueNoise` set the chance of a tree in each tile, plus boulder clusters. Unreachable pockets are filled with trees. | Clearings and thickets, about 21% of the map blocked |
+
+`TransitionPlacer.PlaceExit()` chooses where to put each exit of a generated map and returns a `MapExit` (the exit and the tile next to it where the player arrives). The player can't walk past a transition without taking it, so exits are only placed next to a wall where they don't cut the way between other tiles, never on a door nor on the borders of the map, and as far as possible (in walking distance) from the previous ones. `PlaceRandomExit(minimumBorderDistance)` chooses any valid place instead. `MapExit.ConnectWith` creates the transitions between two exits.
 
 ---
 
@@ -310,7 +330,8 @@ Only `Bandit` has real AI (`Characters/Bandit.cs`): it targets the hero if close
   - `DefaultState`: key bindings on the hero's turn. WASD → `WalkCommand`, Space → `PassCommand`, G → `PickUpItemsCommand`, I → inventory, Q → skills, L → `LookAtState`, T → `StealingState`, +/- zoom, Esc exits.
   - `LookAtState`, `StealingState`, `TileTargetAbilityState`, `TileTargetItemState`: cursor-based tile selection.
   - `DialogState`: wraps a GameRules `Dialog` + `DialogScreen`; choices → `ExecuteConversationChoiceAction`; Bye/Trade choices are handled after execution.
-- **`MapScreen`** keeps its **own mirror** of inhabitant positions and item containers. It is updated only by presenters, so the view lags the model until events are presented. Camera/zoom logic lives here. The camera follows the hero and stays inside the map borders. On an axis where the map is smaller than the viewport, the map is centred and the cells around it stay empty.
+- **`MapScreen`** keeps its **own mirror** of inhabitant positions and item containers. It is updated only by presenters, so the view lags the model until events are presented. Camera/zoom logic lives here. The camera follows the hero and stays inside the map borders, plus one cell at the borders connected with other maps, where an arrow (`MapBorderIdentityProvider`) marks each seen tile from which the player can walk out. On an axis where the map is smaller than the viewport, the map is centred and the cells around it stay empty.
+- **Fog of war** (`MapScreen`): hidden tiles are empty. Explored tiles use the identity's `GetExploredGlyph()`: the same glyph and colour at 50% alpha over an opaque black cell (over a transparent one SadConsole applies the alpha several times and the glyph is almost black). Characters and item piles are drawn only in visible tiles, and signposts and trade stands also in explored ones. The visibility is read from the `TileMap`, not mirrored. `SetMap`, called by `CharacterChangedMapEventPresenter`, reloads the whole mirror from the new map. The targeting states only show known inhabitants when hovering, and deaths and melee attacks out of sight are not presented.
 
 ### 6.2 Commands (`Commands/`)
 
@@ -326,8 +347,8 @@ Other screens queue actions directly (drop/equip/use/buy/sell/steal/loot/cast).
 
 An **identity** is the presentation data for a rules concept: name, description, glyph symbol (index in `Fonts/DefaultFont.png`), colours, text templates.
 
-- **`GameIdentities.Instance`**: static singleton that loads 18 embedded JSON files from `Files/Identities/` into `*IdentityProvider`s.
-  - **Enum-keyed** files: Tiles, Skills, Stats, CharacterResources, Attributes, ItemCategories, DamageTypes, Resistances, Materials, Fabrics, SignpostMessages. Several providers verify that every enum value has an entry.
+- **`GameIdentities.Instance`**: static singleton that loads 19 embedded JSON files from `Files/Identities/` into `*IdentityProvider`s.
+  - **Enum-keyed** files: Tiles, MapBorders, Skills, Stats, CharacterResources, Attributes, ItemCategories, DamageTypes, Resistances, Materials, Fabrics, SignpostMessages. Several providers verify that every enum value has an entry.
   - **Type-keyed** files: Items, Abilities, OnHitEffects, ItemEnchantments, TileInhabitants, ConversationPages, ConversationChoices. JSON keys are *simple class names* resolved by reflection in the Demo assembly.
 - Custom converters: `ColorJsonConverter` (`[r,g,b]` → `Color`) and `DescriptorJsonConverter` (`{Type, Template}` → descriptor instance by class name).
 - Providers index dictionaries directly, so a missing identity throws `KeyNotFoundException` at runtime.
@@ -355,6 +376,7 @@ All derive from `MarginContainer` (bordered `ScreenSurface`).
 - **Looting**: `LootScreen` over a tile's `ItemContainer`.
 - **Skills**: `SkillsScreen` groups abilities by skill; casting raises events routed by `RootScreen`.
 - **Conversations**: `DialogScreen`, `CharacterPortraitScreen`.
+- **Game over**: `GameOverScreen`, opened by `PlayerCharacterDiedEventPresenter`. It tells the player that they have died. The button or Enter restarts, Esc exits. Restarting goes through `RootScreen.OnRestartSignal` to `Program`, which generates a new world and a new `RootScreen`, so nothing from the previous game is kept.
 - **`Screens/Utils/`**: `ItemSelectionUtils` (flatten selection), `ItemPresentationUtils` (condition/quality colours, steal-chance string), `CharacterMutatorExtensions` (mutator text/colour), `ListDetailsWriterUtils` (control factories).
 
 ### 6.7 Utilities
@@ -399,7 +421,7 @@ Everything in GameRules/Demo uses SadConsole only for the `Point` value type, so
 
 | Tier | What | Dependencies | Examples |
 |---|---|---|---|
-| **1 – Pure unit** | Static/pure functions and simple value types | none | `ResourceI`/`ResourceF`, `PointExtensions`, `TurnQueue`, `Tile.IsWalkable`, `AbilityScaling`, `Calculate*Price`, `Get*StealChance`, `BaseItem` value/throw formulas, mutators, leveling handlers, `ItemContainer`, `EventBag`, event/result record ctors, material/fabric multipliers, `StringAlignment`, `StringSplit`, `ColorExtensions`, `ItemPresentationUtils`, `ItemSelectionUtils`, identity providers built from in-memory dictionaries |
+| **1 – Pure unit** | Static/pure functions and simple value types | none | `ResourceI`/`ResourceF`, `PointExtensions`, `TurnQueue`, `Tile.IsWalkable`/`BlocksVision`, `AbilityScaling`, `Calculate*Price`, `Get*StealChance`, `BaseItem` value/throw formulas, mutators, leveling handlers, `ItemContainer`, `EventBag`, event/result record ctors, material/fabric multipliers, `StringAlignment`, `StringSplit`, `ColorExtensions`, `ItemPresentationUtils`, `ItemSelectionUtils`, identity providers built from in-memory dictionaries |
 | **2 – Domain component** | Characters, items, actions, abilities, conversations against a small hand-built `World` | GameRules (+ Demo content) | `BaseCharacter` resources/attributes/skills/damage/death; `BaseHumanoid` equipment & inventory; every action's `Validate` and `Perform` (state + emitted events); Demo weapons/armor/consumables/enchantments/abilities; `Dialog` navigation; `Bandit.GetAction` |
 | **3 – Engine integration** | `GameEngine.Next` turn loop, `TileMap` + pathfinding, `World` turn order | GameRules | Multi-character rounds, SP exhaustion, food starvation, invalid-action notification, death removing from queue |
 | **4 – Content/data integrity** | Reflection-based loading, embedded resources | Demo, Application assemblies | `MapLoader` loads Lindernix; `WorldGenerator.Generate()` succeeds; every concrete `Item`/`CharacterAbility`/`ItemEnchantment`/`OnHitEffect`/`TileInhabitant`/conversation type and every enum value has an identity in `GameIdentities`; every `Event` type has a presenter; every concrete item has the constructor blueprints require |

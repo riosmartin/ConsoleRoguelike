@@ -9,6 +9,8 @@
   <ItemGroup>
     <Using Include="SadConsole" />
     <Using Include="SadRogue.Primitives" />
+    <!-- SadConsole and SadRogue.Primitives also have a PointExtensions class -->
+    <Using Include="ConsoleRoguelike.Shared.PointExtensions" Alias="PointExtensions" />
   </ItemGroup>
 
   <ItemGroup>

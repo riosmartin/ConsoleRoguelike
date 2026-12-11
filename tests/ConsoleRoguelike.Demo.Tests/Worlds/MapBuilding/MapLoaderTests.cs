@@ -24,7 +24,7 @@ public class MapLoaderTests
     {
         List<Type> itemTypes = typeof(Hero).Assembly.GetTypes().Where(x => typeof(Item).IsAssignableFrom(x) && !x.IsAbstract && !x.IsInterface).ToList();
         WorldProperties properties = new WorldProperties(new CharacterAbilities(new Dictionary<Type, CharacterAbility>()),
-                                                         new ItemEnchantments(new List<ItemEnchantment> { new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment() }),
+                                                         new ItemEnchantments(new List<ItemEnchantment> { new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment(), new ScoutingEnchantment() }),
                                                          itemTypes,
                                                          new Dictionary<Type, HumanoidBlueprint>
                                                          {
@@ -43,8 +43,8 @@ public class MapLoaderTests
     [Fact]
     public void LoadMap_HasTheLevelSize()
     {
-        Assert.Equal(244, _map.Width);
-        Assert.Equal(66, _map.Height);
+        Assert.Equal(128, _map.Width);
+        Assert.Equal(64, _map.Height);
     }
 
     [Fact]

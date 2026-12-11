@@ -190,4 +190,56 @@ public class TargetingStatesTests
         state.OnFinishedPresentingEvents();
         Assert.IsType<TileTargetItemState>(root.MainScreen.State);
     }
+
+    [Fact]
+    public void Hovering_ACharacterOutOfSight_DoesNotRevealIt()
+    {
+        Point hiddenPosition = new Point(30, 30);
+        RootScreen root = CreateRoot(hiddenPosition);
+
+        Enter(root, new LookAtState(root.MainScreen, root.World, root)).OnTileMouseOver(hiddenPosition);
+        Assert.Contains("No target selected", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+
+        Enter(root, new StealingState(root.MainScreen, root.World, root)).OnTileMouseOver(hiddenPosition);
+        Assert.Contains("No target selected", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+
+        Enter(root, new TileTargetAbilityState(root.MainScreen, root.World, root, new SparkAbility())).OnTileMouseOver(hiddenPosition);
+        Assert.Contains("Hero Hero", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+    }
+
+    [Fact]
+    public void Stealing_ClickingATargetOutOfSight_LogsThatThereIsNothingToSteal()
+    {
+        RootScreen root = CreateRoot(new Point(30, 30));
+        StealingState state = Enter(root, new StealingState(root.MainScreen, root.World, root));
+
+        state.OnTileClicked(new Point(30, 30));
+
+        Assert.Contains("Nothing to steal in that position", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void TileTarget_SparkAndWandThroughAWall_AreRejectedAndLoggedWithoutSpendingAnything()
+    {
+        Point behindTheWall = new Point(7, 5);
+        _builder.WithTile(new Point(6, 5), Tile.StoneWall);
+        RootScreen root = CreateRoot(behindTheWall);
+        root.World.Hero.AlterResourceMaxValue(CharacterResource.RedMana, 5, new EventBag());
+        root.World.Hero.AlterResourceCurrentValue(CharacterResource.RedMana, 5, new EventBag());
+        SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+        int condition = wand.Condition.CurrentValue;
+
+        Enter(root, new TileTargetAbilityState(root.MainScreen, root.World, root, new SparkAbility())).OnTileClicked(behindTheWall);
+        GameLoop.Settle(root);
+        Assert.Contains("CastTileTargetAbilityAction failed with result OutOfLineOfSightResult", GameScreens.LogText(root));
+
+        Enter(root, new TileTargetItemState(root.MainScreen, root.World, root, wand)).OnTileClicked(behindTheWall);
+        GameLoop.Settle(root);
+        Assert.Contains("UseItemOnTileAction failed with result OutOfLineOfSightResult", GameScreens.LogText(root));
+
+        Assert.Equal(100, _citizen.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(100, root.World.Hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Equal(5, root.World.Hero.GetResourceCurrentValue(CharacterResource.RedMana));
+        Assert.Equal(condition, wand.Condition.CurrentValue);
+    }
 }

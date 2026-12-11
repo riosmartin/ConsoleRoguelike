@@ -425,4 +425,189 @@ public class TileMapTests
         Assert.Empty(map.FindPath(origin, destination, extraAreaSize: 1));
         AssertValidPath(map, origin, destination, map.FindPath(origin, destination, extraAreaSize: 5));
     }
+
+    [Fact]
+    public void GetVisibility_StartsHiddenAndOutOfBoundsIsAlwaysHidden()
+    {
+        TileMap map = CreateMap(3, 3);
+
+        Assert.Equal(TileVisibility.Hidden, map.GetVisibility(new Point(1, 1)));
+        Assert.Equal(TileVisibility.Hidden, map.GetVisibility(new Point(-1, 0)));
+        Assert.Equal(TileVisibility.Hidden, map.GetVisibility(new Point(3, 0)));
+        Assert.Equal(TileVisibility.Hidden, map.GetVisibility(Point.None));
+    }
+
+    [Fact]
+    public void SetVisibleTiles_TilesNoLongerVisible_BecomeExploredAndCanBeSeenAgain()
+    {
+        TileMap map = CreateMap(3, 1);
+
+        map.SetVisibleTiles(new HashSet<Point> { new Point(0, 0), new Point(1, 0) });
+        map.SetVisibleTiles(new HashSet<Point> { new Point(1, 0) });
+
+        Assert.Equal(TileVisibility.Explored, map.GetVisibility(new Point(0, 0)));
+        Assert.Equal(TileVisibility.Visible, map.GetVisibility(new Point(1, 0)));
+        Assert.Equal(TileVisibility.Hidden, map.GetVisibility(new Point(2, 0)));
+
+        map.SetVisibleTiles(new HashSet<Point> { new Point(0, 0) });
+
+        Assert.Equal(TileVisibility.Visible, map.GetVisibility(new Point(0, 0)));
+        Assert.Equal(TileVisibility.Explored, map.GetVisibility(new Point(1, 0)));
+    }
+
+    [Fact]
+    public void GetKnownInhabitantAt_DependsOnTheVisibilityAndOnWhetherItCanMove()
+    {
+        TileMap map = CreateMap(3, 1);
+        Point creaturePosition = new Point(0, 0);
+        Point staticPosition = new Point(1, 0);
+        TestCreature creature = new TestCreature();
+        StaticInhabitant staticInhabitant = new StaticInhabitant();
+        map.AddInhabitant(creature, creaturePosition);
+        map.AddInhabitant(staticInhabitant, staticPosition);
+
+        Assert.Null(map.GetKnownInhabitantAt(creaturePosition));
+        Assert.Null(map.GetKnownInhabitantAt(staticPosition));
+
+        map.SetVisibleTiles(new HashSet<Point> { creaturePosition, staticPosition, new Point(2, 0) });
+
+        Assert.Same(creature, map.GetKnownInhabitantAt(creaturePosition));
+        Assert.Same(staticInhabitant, map.GetKnownInhabitantAt(staticPosition));
+        Assert.Null(map.GetKnownInhabitantAt(new Point(2, 0)));
+
+        map.SetVisibleTiles(new HashSet<Point>());
+
+        Assert.Null(map.GetKnownInhabitantAt(creaturePosition));
+        Assert.Same(staticInhabitant, map.GetKnownInhabitantAt(staticPosition));
+    }
+
+    [Fact]
+    public void MapTransition_InvalidDestination_Throws()
+    {
+        TileMap map = CreateMap(3, 1, new Point(1, 0));
+
+        Assert.Throws<ArgumentNullException>(() => new MapTransition(null, new Point(0, 0)));
+        Assert.Throws<ArgumentException>(() => new MapTransition(map, new Point(1, 0)));
+        Assert.Throws<ArgumentException>(() => new MapTransition(map, new Point(3, 0)));
+    }
+
+    [Fact]
+    public void AddTransition_SeveralTiles_CanLeadToDifferentMaps()
+    {
+        TileMap map = CreateMap(3, 1);
+        MapTransition first = new MapTransition(CreateMap(2, 2), new Point(1, 1));
+        MapTransition second = new MapTransition(CreateMap(4, 4), new Point(3, 0));
+
+        map.AddTransition(new Point(0, 0), first);
+        map.AddTransition(new Point(2, 0), second);
+
+        Assert.Same(first, map.GetTransitionAt(new Point(0, 0)));
+        Assert.Null(map.GetTransitionAt(new Point(1, 0)));
+        Assert.Same(second, map.GetTransitionAt(new Point(2, 0)));
+    }
+
+    [Fact]
+    public void AddTransition_Invalid_Throws()
+    {
+        TileMap map = CreateMap(3, 1, new Point(1, 0));
+        MapTransition transition = new MapTransition(CreateMap(2, 2), new Point(0, 0));
+        map.AddTransition(new Point(0, 0), transition);
+
+        Assert.Throws<Exception>(() => map.AddTransition(new Point(0, 0), transition));
+        Assert.Throws<Exception>(() => map.AddTransition(new Point(1, 0), transition));
+        Assert.Throws<Exception>(() => map.AddTransition(new Point(3, 0), transition));
+    }
+
+    [Fact]
+    public void AddTransition_ToItsOwnMap_IsAllowed()
+    {
+        TileMap map = CreateMap(3, 1);
+        MapTransition teleport = new MapTransition(map, new Point(2, 0));
+
+        map.AddTransition(new Point(0, 0), teleport);
+
+        Assert.Same(teleport, map.GetTransitionAt(new Point(0, 0)));
+    }
+
+    [Fact]
+    public void GetNearestFreePosition_SkipsOccupiedTilesTransitionsAndWalls()
+    {
+        TileMap map = CreateMap(5, 2, new Point(1, 1), new Point(2, 1), new Point(3, 1));
+        map.AddTransition(new Point(1, 0), new MapTransition(CreateMap(1, 1), new Point(0, 0)));
+        map.AddInhabitant(new TestCreature(), new Point(2, 0));
+
+        Assert.Equal(new Point(1, 0), map.GetNearestFreePosition(new Point(1, 0)));
+        Assert.Equal(new Point(3, 0), map.GetNearestFreePosition(new Point(2, 0)));
+
+        map.AddInhabitant(new TestCreature(), new Point(3, 0));
+
+        Assert.Contains(map.GetNearestFreePosition(new Point(2, 0)), new[] { new Point(0, 0), new Point(4, 0) });
+    }
+
+    [Fact]
+    public void GetNearestFreePosition_NothingFree_ReturnsNone()
+    {
+        TileMap map = CreateMap(1, 1);
+        map.AddInhabitant(new TestCreature(), new Point(0, 0));
+
+        Assert.Equal(Point.None, map.GetNearestFreePosition(new Point(0, 0)));
+    }
+
+    [Theory]
+    [InlineData(MapBorder.North, 0, -1, MapBorder.South)]
+    [InlineData(MapBorder.East, 1, 0, MapBorder.West)]
+    [InlineData(MapBorder.South, 0, 1, MapBorder.North)]
+    [InlineData(MapBorder.West, -1, 0, MapBorder.East)]
+    public void MapBorder_HasADirectionAndAnOpposite(MapBorder border, int x, int y, MapBorder opposite)
+    {
+        Assert.Equal(new Point(x, y), border.GetDirection());
+        Assert.Equal(opposite, border.GetOpposite());
+    }
+
+    [Theory]
+    [InlineData(MapBorder.North, 2, 0, 2, 3)]
+    [InlineData(MapBorder.East, 5, 1, 0, 1)]
+    [InlineData(MapBorder.South, 4, 3, 4, 0)]
+    [InlineData(MapBorder.West, 0, 2, 5, 2)]
+    public void ConnectBorder_LeadsToTheSamePlaceOfTheOppositeBorderInBothWays(MapBorder border, int x, int y, int arrivalX, int arrivalY)
+    {
+        TileMap map = CreateMap(6, 4);
+        TileMap other = CreateMap(6, 4);
+
+        map.ConnectBorder(border, other);
+
+        MapTransition way = map.GetBorderTransition(new Point(x, y), border);
+        MapTransition wayBack = other.GetBorderTransition(new Point(arrivalX, arrivalY), border.GetOpposite());
+        Assert.Same(other, way.DestinationMap);
+        Assert.Equal(new Point(arrivalX, arrivalY), way.DestinationPosition);
+        Assert.Same(map, wayBack.DestinationMap);
+        Assert.Equal(new Point(x, y), wayBack.DestinationPosition);
+    }
+
+    [Fact]
+    public void GetBorderTransition_WhereTheMapCantBeLeft_ReturnsNull()
+    {
+        TileMap map = CreateMap(6, 4);
+        map.ConnectBorder(MapBorder.East, CreateMap(6, 4, new Point(0, 2)));
+
+        Assert.NotNull(map.GetBorderTransition(new Point(5, 1), MapBorder.East));
+        Assert.Null(map.GetBorderTransition(new Point(5, 2), MapBorder.East));
+        Assert.Null(map.GetBorderTransition(new Point(5, 0), MapBorder.East));
+        Assert.Null(map.GetBorderTransition(new Point(5, 3), MapBorder.East));
+        Assert.Null(map.GetBorderTransition(new Point(4, 1), MapBorder.East));
+        Assert.Null(map.GetBorderTransition(new Point(6, 1), MapBorder.East));
+        Assert.Null(map.GetBorderTransition(new Point(0, 1), MapBorder.West));
+    }
+
+    [Fact]
+    public void ConnectBorder_DifferentSizesOrAlreadyConnected_Throws()
+    {
+        TileMap map = CreateMap(6, 4);
+        map.ConnectBorder(MapBorder.East, CreateMap(9, 4));
+
+        Assert.Throws<Exception>(() => map.ConnectBorder(MapBorder.East, CreateMap(6, 4)));
+        Assert.Throws<Exception>(() => CreateMap(6, 4).ConnectBorder(MapBorder.West, map));
+        Assert.Throws<Exception>(() => map.ConnectBorder(MapBorder.West, CreateMap(6, 5)));
+        Assert.Throws<Exception>(() => map.ConnectBorder(MapBorder.North, CreateMap(7, 4)));
+    }
 }

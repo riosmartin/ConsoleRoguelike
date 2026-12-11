@@ -95,7 +95,7 @@ public class DemoContentTests
 
     private static List<ItemEnchantment> CreateDemoEnchantments()
     {
-        return new List<ItemEnchantment> { new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment() };
+        return new List<ItemEnchantment> { new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment(), new ScoutingEnchantment() };
     }
 
     public static TheoryData<Type, Type> ApplicableEnchantments()

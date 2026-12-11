@@ -17,7 +17,6 @@ public class SkillLevelingHandlersTests
         { new CraftingSkillLevelingHandler(), new[] { CharacterStat.CraftingPower, CharacterStat.RepairPower }, Array.Empty<CharacterResource>() },
         { new EvasionSkillLevelingHandler(), new[] { CharacterStat.Dodge, CharacterStat.TrapAvoiding }, Array.Empty<CharacterResource>() },
         { new LegerdemainSkillLevelingHandler(), new[] { CharacterStat.Lockpicking, CharacterStat.Stealing, CharacterStat.Stealth, CharacterStat.TrapDisarming }, Array.Empty<CharacterResource>() },
-        { new PerceptionSkillLevelingHandler(), new[] { CharacterStat.StealthDetection, CharacterStat.TrapDetection, CharacterStat.VisionRange }, Array.Empty<CharacterResource>() },
         { new PersuasionSkillLevelingHandler(), new[] { CharacterStat.Bartering }, Array.Empty<CharacterResource>() },
         { new SneakingSkillLevelingHandler(), new[] { CharacterStat.Stealth, CharacterStat.StealthDetection, CharacterStat.BackstabPower, CharacterStat.TrapDetection, CharacterStat.Stealing }, Array.Empty<CharacterResource>() },
         { new ThrowingSkillLevelingHandler(), new[] { CharacterStat.ThrowingPower, CharacterStat.ThrowingPrecision }, Array.Empty<CharacterResource>() },
@@ -68,6 +67,23 @@ public class SkillLevelingHandlersTests
         Assert.Empty(before.GetStatDifferences(after));
         Assert.Empty(before.GetResourceMaxValueDifferences(after));
         Assert.Empty(eventBag.Events);
+    }
+
+    [Fact]
+    public void OnSkillLevelChanged_Perception_AltersTheVisionRangeByOnePercentOfItsBasePerLevel()
+    {
+        TestCreature character = new TestCreature();
+        EventBag eventBag = new EventBag();
+        CharacterSnapshot before = new CharacterSnapshot(character);
+
+        new PerceptionSkillLevelingHandler().OnSkillLevelChanged(OldValue, NewValue, character, eventBag);
+
+        Dictionary<CharacterStat, float> differences = before.GetStatDifferences(new CharacterSnapshot(character));
+        Assert.Equal(3, differences.Count);
+        Assert.Equal(Delta, differences[CharacterStat.StealthDetection]);
+        Assert.Equal(Delta, differences[CharacterStat.TrapDetection]);
+        Assert.Equal(Delta * 0.06f, differences[CharacterStat.VisionRange], 0.001f);
+        Assert.Equal(3, eventBag.Events.Count);
     }
 
     [Fact]

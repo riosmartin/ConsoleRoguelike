@@ -23,6 +23,9 @@ public class CastTileTargetAbilityAction : CharacterAction
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (!world.CanSee(performer, TargetTile))
+            return new OutOfLineOfSightResult();
+
         return Ability.ValidateCasting(performer, TargetTile, world);
     }
 

@@ -17,7 +17,7 @@ public class RootScreenTests
 
     private IEnumerable<TopLevelScreen> AllScreens(RootScreen root)
     {
-        return new TopLevelScreen[] { root.MainScreen, root.InventoryScreen, root.LootScreen, root.StealingScreen, root.BuyScreen, root.SellScreen, root.SkillsScreen, root.InventoryItemTargetScreen, root.InventoryAbilityItemTargetScreen };
+        return new TopLevelScreen[] { root.MainScreen, root.InventoryScreen, root.LootScreen, root.StealingScreen, root.BuyScreen, root.SellScreen, root.SkillsScreen, root.InventoryItemTargetScreen, root.InventoryAbilityItemTargetScreen, root.GameOverScreen };
     }
 
     private void AssertOnlyActive(RootScreen root, TopLevelScreen expected)

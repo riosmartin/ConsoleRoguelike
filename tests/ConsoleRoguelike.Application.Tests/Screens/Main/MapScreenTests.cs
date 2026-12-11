@@ -4,6 +4,7 @@ using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.Shared.Logging;
 
@@ -123,7 +124,7 @@ public class MapScreenTests
         MapScreen map = root.MainScreen.MapScreen;
         GameIdentities identities = GameIdentities.Instance;
 
-        Assert.Equal(identities.TileIdentityProvider.Get(Tile.StoneFloor).Symbol, (char)TileSurface(map).Surface[0, 0].Glyph);
+        Assert.Equal(identities.TileIdentityProvider.Get(Tile.StoneFloor).Symbol, (char)TileSurface(map).Surface[3, 3].Glyph);
         Assert.Equal(identities.TileInhabitantIdentityProvider.Get(root.World.Hero).Symbol, (char)CharacterSurface(map).Surface[5, 5].Glyph);
         Assert.Equal(identities.TileInhabitantIdentityProvider.Get(_citizen).Symbol, (char)CharacterSurface(map).Surface[6, 6].Glyph);
     }
@@ -263,6 +264,9 @@ public class MapScreenTests
     {
         RootScreen root = CreateSmallMap();
         MapScreen map = root.MainScreen.MapScreen;
+        root.World.Hero.AlterStat(CharacterStat.VisionRange, SmallMapWidth, new EventBag());
+        root.World.UpdateVisibility();
+        map.UpdateView();
         GameIdentities identities = GameIdentities.Instance;
         Point topLeftOnScreen = map.WorldToScreenPosition(new Point(0, 0));
         Point bottomRightOnScreen = map.WorldToScreenPosition(new Point(SmallMapWidth - 1, SmallMapHeight - 1));
@@ -365,5 +369,249 @@ public class MapScreenTests
         map.UpdateView();
 
         Assert.True(map.IsOutOfScreen(map.WorldToScreenPosition(new Point(190, 55))));
+    }
+
+    private static void Walk(RootScreen root, SadConsole.Input.Keys key, int steps)
+    {
+        for (int i = 0; i < steps; i++)
+        {
+            GameScreens.Press(root, key);
+        }
+    }
+
+    [Fact]
+    public void Fog_TilesNotSeenYet_AreEmpty()
+    {
+        MapScreen map = Create(new Point(5, 5)).MainScreen.MapScreen;
+
+        Assert.NotEqual(0, TileSurface(map).Surface[11, 5].Glyph);
+        Assert.Equal(0, TileSurface(map).Surface[12, 5].Glyph);
+    }
+
+    [Fact]
+    public void Fog_TilesBehindAWall_AreEmpty()
+    {
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(5, 5)).WithTile(new Point(7, 5), Tile.StoneWall).Build());
+        MapScreen map = root.MainScreen.MapScreen;
+
+        Assert.Equal(GameIdentities.Instance.TileIdentityProvider.Get(Tile.StoneWall).Symbol, (char)TileSurface(map).Surface[7, 5].Glyph);
+        Assert.Equal(0, TileSurface(map).Surface[8, 5].Glyph);
+    }
+
+    [Fact]
+    public void Fog_TilesOutOfSight_KeepTheirGlyphAndColorAtHalfAlphaOverBlack()
+    {
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(8, 5)).Build());
+        MapScreen map = root.MainScreen.MapScreen;
+        ColoredGlyphBase cell = TileSurface(map).Surface[2, 5];
+        Color color = GameIdentities.Instance.TileIdentityProvider.Get(Tile.StoneFloor).Color;
+        int glyph = cell.Glyph;
+        Assert.Equal(color, cell.Foreground);
+
+        Walk(root, SadConsole.Input.Keys.D, 1);
+
+        Assert.Equal(glyph, cell.Glyph);
+        Assert.Equal(new Color(color.R, color.G, color.B, (byte)128), cell.Foreground);
+        Assert.Equal(Color.Black, cell.Background);
+
+        Walk(root, SadConsole.Input.Keys.A, 1);
+
+        Assert.Equal(color, cell.Foreground);
+        Assert.Equal(Color.Transparent, cell.Background);
+    }
+
+    [Fact]
+    public void Fog_CharactersAndItemsOutOfSight_AreNotDrawn()
+    {
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(8, 5)).WithInhabitant(_citizen, new Point(2, 5)).Build());
+        MapScreen map = root.MainScreen.MapScreen;
+        map.AddItemContainer(new Point(3, 5), new ItemContainer());
+        map.UpdateView();
+        int emptyCharacterGlyph = CharacterSurface(map).Surface[0, 0].Glyph;
+        int emptyItemGlyph = ItemContainerSurface(map).Surface[0, 0].Glyph;
+        Assert.NotEqual(emptyCharacterGlyph, CharacterSurface(map).Surface[2, 5].Glyph);
+        Assert.NotEqual(emptyItemGlyph, ItemContainerSurface(map).Surface[3, 5].Glyph);
+
+        Walk(root, SadConsole.Input.Keys.D, 2);
+
+        Assert.Equal(emptyCharacterGlyph, CharacterSurface(map).Surface[2, 5].Glyph);
+        Assert.Equal(emptyItemGlyph, ItemContainerSurface(map).Surface[3, 5].Glyph);
+    }
+
+    [Fact]
+    public void Fog_SignpostsOutOfSight_AreDrawnAtHalfAlphaOnlyOnceSeen()
+    {
+        Signpost seen = new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
+        Signpost notSeen = new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(8, 5)).WithInhabitant(seen, new Point(2, 5)).WithInhabitant(notSeen, new Point(1, 5)).Build());
+        MapScreen map = root.MainScreen.MapScreen;
+        int emptyGlyph = CharacterSurface(map).Surface[0, 0].Glyph;
+
+        Walk(root, SadConsole.Input.Keys.D, 1);
+
+        Assert.Equal(GameIdentities.Instance.TileInhabitantIdentityProvider.Get(seen).Symbol, (char)CharacterSurface(map).Surface[2, 5].Glyph);
+        Assert.Equal(128, CharacterSurface(map).Surface[2, 5].Foreground.A);
+        Assert.Equal(emptyGlyph, CharacterSurface(map).Surface[1, 5].Glyph);
+    }
+
+    [Fact]
+    public void Transition_ShowsTheNewMapWithItsInhabitantsAndItemsOnly()
+    {
+        RootScreen root = Create(new Point(5, 5));
+        MapScreen map = root.MainScreen.MapScreen;
+        map.AddItemContainer(new Point(3, 3), new ItemContainer());
+        Tile[,] tiles = new Tile[200, 60];
+        tiles[12, 10] = Tile.CavernWall;
+        TileMap otherMap = new TileMap(tiles);
+        Citizen foreigner = new Citizen(Guid.NewGuid(), "Foreigner");
+        otherMap.AddInhabitant(foreigner, new Point(10, 12));
+        otherMap.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)), new Point(9, 10), new EventBag());
+        root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(otherMap, new Point(10, 10)));
+        otherMap.AddTransition(new Point(11, 10), new MapTransition(root.World.CurrentMap, new Point(5, 5)));
+        int emptyGlyph = ItemContainerSurface(map).Surface[0, 0].Glyph;
+
+        Walk(root, SadConsole.Input.Keys.A, 1);
+
+        Assert.Same(otherMap, root.World.CurrentMap);
+        Assert.Equal(new Point(10, 10), map.GetInhabitantPosition(root.World.Hero));
+        Assert.True(map.InhabitantExists(foreigner));
+        Assert.False(map.InhabitantExists(_citizen));
+        Assert.Equal(emptyGlyph, ItemContainerSurface(map).Surface[map.WorldToScreenPosition(new Point(3, 3))].Glyph);
+        Assert.NotEqual(emptyGlyph, ItemContainerSurface(map).Surface[map.WorldToScreenPosition(new Point(9, 10))].Glyph);
+        Assert.Equal(GameIdentities.Instance.TileIdentityProvider.Get(Tile.CavernWall).Symbol, (char)TileSurface(map).Surface[map.WorldToScreenPosition(new Point(12, 10))].Glyph);
+
+        Walk(root, SadConsole.Input.Keys.D, 1);
+
+        Assert.Equal(new Point(5, 5), map.GetInhabitantPosition(root.World.Hero));
+        Assert.True(map.InhabitantExists(_citizen));
+        Assert.False(map.InhabitantExists(foreigner));
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void Transition_CharactersActingOnTheNewMapRightAfterArriving_ArePresentedOnIt()
+    {
+        RootScreen root = Create(new Point(5, 5));
+        TileMap otherMap = new TileMap(new Tile[200, 60]);
+        Citizen starving = new Citizen(Guid.NewGuid(), "Starving");
+        starving.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)));
+        starving.AlterResourceCurrentValue(CharacterResource.Food, -100, new EventBag());
+        starving.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
+        otherMap.AddInhabitant(starving, new Point(10, 12));
+        root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(otherMap, new Point(10, 10)));
+        root.World.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
+
+        //It dies on the same frames in which the hero arrives, dropping its items on a map that was just loaded.
+        Walk(root, SadConsole.Input.Keys.A, 1);
+        GameLoop.Settle(root);
+
+        Assert.Contains("Starving died!", GameScreens.LogText(root));
+        Assert.False(root.MainScreen.MapScreen.InhabitantExists(starving));
+        Assert.NotEqual(0, ItemContainerSurface(root.MainScreen.MapScreen).Surface[root.MainScreen.MapScreen.WorldToScreenPosition(new Point(10, 12))].Glyph);
+    }
+
+    [Fact]
+    public void Teleport_MovesTheHeroAndTheCameraWhileTheRestOfTheMapKeepsActing()
+    {
+        Citizen starving = new Citizen(Guid.NewGuid(), "Starving");
+        starving.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)));
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(5, 5)).WithInhabitant(starving, new Point(102, 30)).Build());
+        MapScreen map = root.MainScreen.MapScreen;
+        root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(root.World.CurrentMap, new Point(100, 30)));
+        starving.AlterResourceCurrentValue(CharacterResource.Food, -100, new EventBag());
+        starving.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
+        root.World.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
+
+        //The citizen dies in the same engine step as the teleport, dropping its items.
+        Walk(root, SadConsole.Input.Keys.A, 1);
+
+        Point cameraSize = CameraSize(map);
+        Assert.Equal(new Point(100, 30), map.GetInhabitantPosition(root.World.Hero));
+        Assert.Equal(new Point(cameraSize.X / 2, cameraSize.Y / 2), map.WorldToScreenPosition(new Point(100, 30)));
+        Assert.False(map.InhabitantExists(starving));
+        Assert.Contains("Starving died!", GameScreens.LogText(root));
+    }
+
+    private static int GlyphAt(MapScreen map, Point mapPosition)
+    {
+        return TileSurface(map).Surface[map.WorldToScreenPosition(mapPosition)].Glyph;
+    }
+
+    private static int Arrow(MapBorder border)
+    {
+        return GameIdentities.Instance.MapBorderIdentityProvider.Get(border).Symbol;
+    }
+
+    private RootScreen CreateWithBorders(Point heroPosition, params MapBorder[] borders)
+    {
+        World world = new TestWorldBuilder().WithHeroAt(heroPosition).Build();
+        foreach (MapBorder border in borders)
+        {
+            world.CurrentMap.ConnectBorder(border, new TileMap(new Tile[200, 60]));
+        }
+        return GameScreens.Create(world);
+    }
+
+    [Fact]
+    public void ConnectedBorders_ShowArrowsOutsideTheMapNextToTheTilesInSight()
+    {
+        MapScreen map = CreateWithBorders(new Point(2, 2), MapBorder.North, MapBorder.West).MainScreen.MapScreen;
+
+        Assert.Equal(new Point(1, 1), map.WorldToScreenPosition(new Point(0, 0)));
+        Assert.Equal(Arrow(MapBorder.West), GlyphAt(map, new Point(-1, 2)));
+        Assert.Equal(Arrow(MapBorder.North), GlyphAt(map, new Point(2, -1)));
+        Assert.Equal(0, GlyphAt(map, new Point(-1, 0)));
+        Assert.Equal(0, GlyphAt(map, new Point(0, -1)));
+        Assert.Equal(0, GlyphAt(map, new Point(-1, -1)));
+        Assert.Equal(0, GlyphAt(map, new Point(-1, 12)));
+    }
+
+    [Fact]
+    public void ConnectedBorders_AtTheEndOfTheMap_ShowTheirArrowsToo()
+    {
+        MapScreen map = CreateWithBorders(new Point(197, 57), MapBorder.South, MapBorder.East).MainScreen.MapScreen;
+
+        Assert.Equal(Arrow(MapBorder.East), GlyphAt(map, new Point(200, 57)));
+        Assert.Equal(Arrow(MapBorder.South), GlyphAt(map, new Point(197, 60)));
+    }
+
+    [Fact]
+    public void BordersWithoutAMap_DontShowArrowsNorMoveTheCamera()
+    {
+        MapScreen map = CreateWithBorders(new Point(2, 2), MapBorder.South).MainScreen.MapScreen;
+
+        Assert.Equal(new Point(0, 0), map.WorldToScreenPosition(new Point(0, 0)));
+    }
+
+    [Fact]
+    public void Arrows_OfExploredTiles_AreDimmed()
+    {
+        RootScreen root = CreateWithBorders(new Point(6, 5), MapBorder.West);
+        MapScreen map = root.MainScreen.MapScreen;
+
+        Walk(root, SadConsole.Input.Keys.D, 1);
+
+        ColoredGlyphBase cell = TileSurface(map).Surface[map.WorldToScreenPosition(new Point(-1, 5))];
+        Assert.Equal(Arrow(MapBorder.West), cell.Glyph);
+        Assert.Equal(128, cell.Foreground.A);
+    }
+
+    [Fact]
+    public void WalkingTowardsAnArrow_ShowsTheBorderingMap()
+    {
+        RootScreen root = CreateWithBorders(new Point(0, 5), MapBorder.West);
+        MapScreen map = root.MainScreen.MapScreen;
+        TileMap firstMap = root.World.CurrentMap;
+
+        Walk(root, SadConsole.Input.Keys.A, 1);
+
+        Assert.Same(firstMap.BorderingMaps[MapBorder.West], root.World.CurrentMap);
+        Assert.Equal(new Point(199, 5), map.GetInhabitantPosition(root.World.Hero));
+        Assert.Equal(Arrow(MapBorder.East), GlyphAt(map, new Point(200, 5)));
+
+        Walk(root, SadConsole.Input.Keys.D, 1);
+
+        Assert.Same(firstMap, root.World.CurrentMap);
+        Assert.Equal(new Point(0, 5), map.GetInhabitantPosition(root.World.Hero));
     }
 }
