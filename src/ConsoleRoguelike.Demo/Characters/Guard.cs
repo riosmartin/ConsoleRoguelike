@@ -14,6 +14,7 @@ public class Guard : BaseNpc
     public Guard(Guid id, string name) : base(id, name, 120, 80, new GuardConversation(), CreateAI())
     {
         AddFaction(CharacterFaction.Citizen);
+        AddEnemyFaction(CharacterFaction.Criminal);
     }
 
     public override bool IsHostileTo(Character character, World world)
@@ -23,7 +24,7 @@ public class Guard : BaseNpc
 
     private static CharacterAI CreateAI()
     {
-        CharacterDetector targetDetector = new CharacterDetector(new DetectionRule(x => x.HasFaction(CharacterFaction.Criminal)));
+        CharacterDetector targetDetector = new CharacterDetector();
         return new CharacterAI(new AttackBehavior(targetDetector), new RoamBehavior(new Random()));
     }
 }

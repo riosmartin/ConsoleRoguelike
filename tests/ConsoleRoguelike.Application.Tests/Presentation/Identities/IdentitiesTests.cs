@@ -76,6 +76,14 @@ public class IdentitiesTests
     }
 
     [Fact]
+    public void TileInhabitantIdentity_GetFullName_OfAHeadstone_SaysWhoseItIs()
+    {
+        TileInhabitantIdentity identity = new TileInhabitantIdentity("Headstone", Color.Purple, 'H');
+
+        Assert.Equal("Headstone of Ana", identity.GetFullName(new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Ana", 100, 100))));
+    }
+
+    [Fact]
     public void NameBasedIdentities_NullName_ThrowArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>(() => new TileIdentity(null, Color.White, 't'));

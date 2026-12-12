@@ -26,7 +26,7 @@ public class BerrycraftAbilityEventPresenter : EventPresenter<BerrycraftAbilityE
 
     protected override void Start()
     {
-        if (_evt.Caster is PlayerCharacter)
+        if (_evt.Caster == _rootScreen.Session.Hero)
         {
             ItemIdentity berryIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.CreatedBerry);
             _rootScreen.MainScreen.LogScreen.PrintMessage($"You created a {berryIdentity.Name}!");

@@ -17,7 +17,7 @@ public class GeneratedMapsTests
         TileMap map = generator.Generate();
         //Nobody attacks the hero, so the game doesn't end before all the rounds are played.
         Hero hero = TestCharacters.CreateHero();
-        hero.RemoveFaction(CharacterFaction.Citizen);
+        hero.RemoveFaction(CharacterFaction.Player);
         List<Bandit> bandits = Enumerable.Range(0, 10).Select(_ => new Bandit(Guid.NewGuid(), "Bandit")).ToList();
         List<Character> characters = new List<Character>(bandits) { hero };
         characters.AddRange(Enumerable.Range(0, 10).Select(_ => TestCharacters.CreateCitizen()));
@@ -30,7 +30,7 @@ public class GeneratedMapsTests
         world.Initialize();
         GameEngine engine = new GameEngine(world);
         List<CharacterAction> invalidActions = new List<CharacterAction>();
-        engine.OnInvalidActionResult += (action, _) => invalidActions.Add(action);
+        engine.OnInvalidActionResult += (_, action, _) => invalidActions.Add(action);
         EventBag eventBag = new EventBag();
 
         for (int i = 0; i < 200; i++)

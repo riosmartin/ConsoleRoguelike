@@ -12,7 +12,7 @@
       <DataCollector friendlyName="XPlat code coverage">
         <Configuration>
           <Format>cobertura</Format>
-          <Include>[ConsoleRoguelike.Shared]*,[ConsoleRoguelike.GameRules]*,[ConsoleRoguelike.Demo]*,[ConsoleRoguelike.Application]*</Include>
+          <Include>[ConsoleRoguelike.Shared]*,[ConsoleRoguelike.GameRules]*,[ConsoleRoguelike.Demo]*,[ConsoleRoguelike.Application]*,[ConsoleRoguelike.Multiplayer]*,[ConsoleRoguelike.Networking]*</Include>
           <ExcludeByAttribute>ExcludeFromCodeCoverage,GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
           <ExcludeByFile>**/ConsoleRoguelike.GameRules/Characters/Actions/ThrowItemAction.cs,**/ConsoleRoguelike.GameRules/Events/ItemThrowEvent.cs,**/ConsoleRoguelike.Demo/Worlds/OldMapGenerator.cs,**/ConsoleRoguelike.Application/Screens/Inventories/ItemTarget/Items/**/*.cs,**/ConsoleRoguelike.Application/Presentation/StringProvider.cs,**/ConsoleRoguelike.Application/Presentation/Descriptors/Generic/ResourcesDescriptor.cs,**/ConsoleRoguelike.Application/Utils/MathExtensions.cs,**/ConsoleRoguelike.Application/Utils/IEnumerableExtensions.cs,**/ConsoleRoguelike.Application/Screens/Lists/ListData.cs,**/ConsoleRoguelike.Application/EventPresentation/Coreographies/*.cs,**/ConsoleRoguelike.Application/EventPresentation/Audiovisuals/*.cs,**/ConsoleRoguelike.Shared/ListExtensions.cs</ExcludeByFile>
         </Configuration>

@@ -63,7 +63,7 @@ public class WalkAction : CharacterAction
     private void ChangeMap(Character performer, MapTransition transition, World world, EventBag eventBag)
     {
         TileMap previousMap = world.CurrentMap;
-        Point arrivalPosition = world.ChangeMap(transition.DestinationMap, transition.DestinationPosition);
+        Point arrivalPosition = world.ChangeMap(transition.DestinationMap, transition.DestinationPosition, (PlayerCharacter)performer);
         eventBag.AddEvent(new CharacterChangedMapEvent(performer, previousMap, transition.DestinationMap, arrivalPosition));
     }
 

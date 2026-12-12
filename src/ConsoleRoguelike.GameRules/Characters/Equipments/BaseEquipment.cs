@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.GameRules.Characters.Equipments;
 
@@ -20,6 +21,18 @@ public abstract class BaseEquipment : BaseItem, Equipment
     {
         CharacterMutators = new List<CharacterMutator>();
         BodyParts = bodyParts;
+    }
+
+    public override void CaptureState(StateWriter writer)
+    {
+        base.CaptureState(writer);
+        writer.Write("characterMutators", CharacterMutators);
+    }
+
+    public override void RestoreState(StateReader reader)
+    {
+        base.RestoreState(reader);
+        CharacterMutators = reader.Read<List<CharacterMutator>>("characterMutators");
     }
 
     public void AddCharacterMutator(CharacterMutator mutator)

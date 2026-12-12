@@ -24,7 +24,7 @@ public class CharacterReadSignpostEventPresenter : EventPresenter<CharacterReadS
     }
     protected override void Start()
     {        
-        if (_evt.Character is PlayerCharacter)
+        if (_evt.Character == _rootScreen.Session.Hero)
         {
             SignpostMessageIdentity signpostMessageIdentity = GameIdentities.Instance.SignpostMessageIdentityProvider.Get(_evt.Signpost);
             _rootScreen.MainScreen.LogScreen.PrintMessage($"The signpost reads : '{signpostMessageIdentity.Text}'");       

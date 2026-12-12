@@ -99,11 +99,11 @@ public class CityDefenseTests
         castle.AddInhabitant(castleGuard, Center);
 
         Attack(_hero, _guard, world);
-        world.ChangeMap(castle, NextToCenter);
+        world.ChangeMap(castle, NextToCenter, world.Players[0]);
 
         AssertAttacks(castleGuard, _hero, world);
 
-        world.ChangeMap(city, NextToCenter);
+        world.ChangeMap(city, NextToCenter, world.Players[0]);
 
         AssertAttacks(_guard, _hero, world);
         Assert.True(otherGuard.IsHostileTo(_hero, world));
@@ -162,8 +162,8 @@ public class CityDefenseTests
         TileMap city = world.CurrentMap;
         Attack(_hero, blacksmith, world);
 
-        world.ChangeMap(new TileMap(new Tile[5, 5]), new Point(1, 1));
-        world.ChangeMap(city, NextToCenter);
+        world.ChangeMap(new TileMap(new Tile[5, 5]), new Point(1, 1), world.Players[0]);
+        world.ChangeMap(city, NextToCenter, world.Players[0]);
 
         Assert.False(blacksmith.IsHostileTo(_hero, world));
         Assert.IsType<PassAction>(blacksmith.GetAction(world));

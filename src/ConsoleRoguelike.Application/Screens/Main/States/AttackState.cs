@@ -21,7 +21,7 @@ public class AttackState : MainScreenState
 
     public override void OnStateActivated()
     {
-        Point targetPosition = _mainScreen.MapScreen.WorldToScreenPosition(_mainScreen.MapScreen.GetInhabitantPosition(_world.Hero));
+        Point targetPosition = _mainScreen.MapScreen.WorldToScreenPosition(_mainScreen.MapScreen.GetInhabitantPosition(_rootScreen.Session.Hero));
         ICellSurface[] surfaces = new ICellSurface[1];
         ColoredGlyph targetGlyph = new ColoredGlyph(Color.Red, Color.Black, 'X');
         surfaces[0] = new CellSurface(1, 1, new ColoredGlyphBase[] { targetGlyph });
@@ -66,18 +66,18 @@ public class AttackState : MainScreenState
     {
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
         TileInhabitant target = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
-        if (target is null || target == _world.Hero || !target.CanBeAttacked())
+        if (target is null || target == _rootScreen.Session.Hero || !target.CanBeAttacked())
         {
             _mainScreen.LogScreen.PrintMessage("Nothing to attack in that position");
             return;
         }
 
-        if (!_world.CurrentMap.GetInhabitantPosition(_world.Hero).IsAdjacent(tilePosition))
+        if (!_world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero).IsAdjacent(tilePosition))
         {
             _mainScreen.LogScreen.PrintMessage("You are too far away to attack that");
             return;
         }
 
-        _world.Hero.SetNextAction(new MeleeAttackAction(tilePosition));
+        _rootScreen.Session.SubmitAction(new MeleeAttackAction(tilePosition));
     }
 }

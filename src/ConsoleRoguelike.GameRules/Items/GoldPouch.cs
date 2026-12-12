@@ -1,10 +1,11 @@
 ﻿using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
 using ConsoleRoguelike.GameRules.Items.Mutators;
+using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.GameRules.Items;
 
-public class GoldPouch : Item
+public class GoldPouch : Item, Restorable
 {
     public Guid Id { get; private set; }
     public int BaseValue { get; private set; }
@@ -24,6 +25,16 @@ public class GoldPouch : Item
     {
         Id = id;
         BaseValue = amount;
+    }
+
+    public void CaptureState(StateWriter writer)
+    {
+        writer.Write("amount", BaseValue);
+    }
+
+    public void RestoreState(StateReader reader)
+    {
+        BaseValue = reader.Read<int>("amount");
     }
 
     public void AlterCondition(int deltaCondition, EventBag eventBag)

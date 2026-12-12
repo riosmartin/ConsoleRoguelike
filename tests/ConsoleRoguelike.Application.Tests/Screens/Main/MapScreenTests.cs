@@ -1,7 +1,9 @@
 using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.Application.Screens.Main.States;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
@@ -92,6 +94,30 @@ public class MapScreenTests
     }
 
     [Fact]
+    public void Camera_WithAnotherPlayerOnTheMap_FollowsTheHero()
+    {
+        World world = new TestWorldBuilder().WithHeroAt(new Point(100, 30)).WithInhabitant(new Hero(Guid.NewGuid(), "Friend", 100, 100), new Point(20, 10)).Build();
+        MapScreen map = GameScreens.Create(world).MainScreen.MapScreen;
+        Point cameraSize = CameraSize(map);
+
+        Assert.Equal(new Point(cameraSize.X / 2, cameraSize.Y / 2), map.WorldToScreenPosition(new Point(100, 30)));
+    }
+
+    [Fact]
+    public void Camera_WhileTheHeroIsDead_FollowsAnotherPlayer()
+    {
+        World world = new TestWorldBuilder().WithHeroAt(new Point(100, 30)).WithInhabitant(new Hero(Guid.NewGuid(), "Friend", 100, 100), new Point(60, 20)).Build();
+        RootScreen root = GameScreens.Create(world);
+        MapScreen map = root.MainScreen.MapScreen;
+        Point cameraSize = CameraSize(map);
+
+        map.RemoveInhabitant(root.Session.Hero);
+        map.UpdateView();
+
+        Assert.Equal(new Point(cameraSize.X / 2, cameraSize.Y / 2), map.WorldToScreenPosition(new Point(60, 20)));
+    }
+
+    [Fact]
     public void Camera_FollowsTheHeroWhenItWalks()
     {
         RootScreen root = Create(new Point(100, 30));
@@ -125,7 +151,7 @@ public class MapScreenTests
         GameIdentities identities = GameIdentities.Instance;
 
         Assert.Equal(identities.TileIdentityProvider.Get(Tile.StoneFloor).Symbol, (char)TileSurface(map).Surface[3, 3].Glyph);
-        Assert.Equal(identities.TileInhabitantIdentityProvider.Get(root.World.Hero).Symbol, (char)CharacterSurface(map).Surface[5, 5].Glyph);
+        Assert.Equal(identities.TileInhabitantIdentityProvider.Get(root.Session.Hero).Symbol, (char)CharacterSurface(map).Surface[5, 5].Glyph);
         Assert.Equal(identities.TileInhabitantIdentityProvider.Get(_citizen).Symbol, (char)CharacterSurface(map).Surface[6, 6].Glyph);
     }
 
@@ -187,7 +213,7 @@ public class MapScreenTests
 
         MouseInput.Click(TileSurface(map), screenPosition);
 
-        Assert.Equal(new Point(101, 31), Assert.IsType<CastTileTargetAbilityAction>(root.World.Hero.GetAction(root.World)).TargetTile);
+        Assert.Equal(new Point(101, 31), Assert.IsType<CastTileTargetAbilityAction>(root.Session.Hero.GetAction(root.World)).TargetTile);
     }
 
     [Fact]
@@ -223,7 +249,7 @@ public class MapScreenTests
     {
         World world = new TestWorldBuilder().WithSize(SmallMapWidth, SmallMapHeight).Build();
 
-        RootScreen root = new RootScreen(world, new NullLogger());
+        RootScreen root = new RootScreen(new LocalGameSession(world, new NullLogger()));
 
         Assert.Equal(2, root.MainScreen.MapScreen.CameraZoom);
     }
@@ -255,7 +281,7 @@ public class MapScreenTests
 
             Assert.Equal(camera.X > SmallMapWidth ? CenteredOffset(camera.X, SmallMapWidth) : topLeftOnScreen.X, topLeftOnScreen.X);
             Assert.Equal(camera.Y > SmallMapHeight ? CenteredOffset(camera.Y, SmallMapHeight) : topLeftOnScreen.Y, topLeftOnScreen.Y);
-            Assert.False(map.IsOutOfScreen(map.WorldToScreenPosition(root.World.CurrentMap.GetInhabitantPosition(root.World.Hero))));
+            Assert.False(map.IsOutOfScreen(map.WorldToScreenPosition(root.World.CurrentMap.GetInhabitantPosition(root.Session.Hero))));
         }
     }
 
@@ -264,7 +290,7 @@ public class MapScreenTests
     {
         RootScreen root = CreateSmallMap();
         MapScreen map = root.MainScreen.MapScreen;
-        root.World.Hero.AlterStat(CharacterStat.VisionRange, SmallMapWidth, new EventBag());
+        root.Session.Hero.AlterStat(CharacterStat.VisionRange, SmallMapWidth, new EventBag());
         root.World.UpdateVisibility();
         map.UpdateView();
         GameIdentities identities = GameIdentities.Instance;
@@ -290,7 +316,7 @@ public class MapScreenTests
         Point heroOnScreen = map.WorldToScreenPosition(new Point(5, 5));
         Point citizenOnScreen = map.WorldToScreenPosition(new Point(6, 6));
 
-        Assert.Equal(identities.TileInhabitantIdentityProvider.Get(root.World.Hero).Symbol, (char)CharacterSurface(map).Surface[heroOnScreen].Glyph);
+        Assert.Equal(identities.TileInhabitantIdentityProvider.Get(root.Session.Hero).Symbol, (char)CharacterSurface(map).Surface[heroOnScreen].Glyph);
         Assert.Equal(identities.TileInhabitantIdentityProvider.Get(_citizen).Symbol, (char)CharacterSurface(map).Surface[citizenOnScreen].Glyph);
     }
 
@@ -303,7 +329,7 @@ public class MapScreenTests
 
         GameScreens.Press(root, SadConsole.Input.Keys.D);
 
-        Assert.Equal(new Point(6, 5), root.World.CurrentMap.GetInhabitantPosition(root.World.Hero));
+        Assert.Equal(new Point(6, 5), root.World.CurrentMap.GetInhabitantPosition(root.Session.Hero));
         Assert.Equal(topLeftBefore, map.WorldToScreenPosition(new Point(0, 0)));
     }
 
@@ -329,7 +355,7 @@ public class MapScreenTests
 
         MouseInput.Click(TileSurface(map), map.WorldToScreenPosition(new Point(7, 6)));
 
-        Assert.Equal(new Point(7, 6), Assert.IsType<CastTileTargetAbilityAction>(root.World.Hero.GetAction(root.World)).TargetTile);
+        Assert.Equal(new Point(7, 6), Assert.IsType<CastTileTargetAbilityAction>(root.Session.Hero.GetAction(root.World)).TargetTile);
     }
 
     [Fact]
@@ -341,7 +367,7 @@ public class MapScreenTests
 
         MouseInput.Click(TileSurface(map), new Point(0, 0));
 
-        Assert.Null(root.World.Hero.GetAction(root.World));
+        Assert.Null(root.Session.Hero.GetAction(root.World));
         Assert.IsType<TileTargetAbilityState>(root.MainScreen.State);
     }
 
@@ -473,7 +499,7 @@ public class MapScreenTests
         Walk(root, SadConsole.Input.Keys.A, 1);
 
         Assert.Same(otherMap, root.World.CurrentMap);
-        Assert.Equal(new Point(10, 10), map.GetInhabitantPosition(root.World.Hero));
+        Assert.Equal(new Point(10, 10), map.GetInhabitantPosition(root.Session.Hero));
         Assert.True(map.InhabitantExists(foreigner));
         Assert.False(map.InhabitantExists(_citizen));
         Assert.Equal(emptyGlyph, ItemContainerSurface(map).Surface[map.WorldToScreenPosition(new Point(3, 3))].Glyph);
@@ -482,7 +508,7 @@ public class MapScreenTests
 
         Walk(root, SadConsole.Input.Keys.D, 1);
 
-        Assert.Equal(new Point(5, 5), map.GetInhabitantPosition(root.World.Hero));
+        Assert.Equal(new Point(5, 5), map.GetInhabitantPosition(root.Session.Hero));
         Assert.True(map.InhabitantExists(_citizen));
         Assert.False(map.InhabitantExists(foreigner));
         Assert.IsType<DefaultState>(root.MainScreen.State);
@@ -504,7 +530,7 @@ public class MapScreenTests
         otherMap.AddInhabitant(victim, new Point(10, 16));
         otherMap.AddInhabitant(new Bandit(Guid.NewGuid(), "Killer"), new Point(10, 17));
         root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(otherMap, new Point(10, 10)));
-        root.World.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
+        root.Session.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
 
         //The bandit kills it on the same frames in which the hero arrives, dropping its items on a map that was just loaded.
         Walk(root, SadConsole.Input.Keys.A, 1);
@@ -526,13 +552,13 @@ public class MapScreenTests
         MapScreen map = root.MainScreen.MapScreen;
         root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(root.World.CurrentMap, new Point(100, 30)));
         LeaveWithOneHp(victim);
-        root.World.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
+        root.Session.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
 
         //The bandit kills the citizen in the same engine step as the teleport, dropping its items.
         Walk(root, SadConsole.Input.Keys.A, 1);
 
         Point cameraSize = CameraSize(map);
-        Assert.Equal(new Point(100, 30), map.GetInhabitantPosition(root.World.Hero));
+        Assert.Equal(new Point(100, 30), map.GetInhabitantPosition(root.Session.Hero));
         Assert.Equal(new Point(cameraSize.X / 2, cameraSize.Y / 2), map.WorldToScreenPosition(new Point(100, 30)));
         Assert.False(map.InhabitantExists(victim));
         Assert.Contains("Victim died!", GameScreens.LogText(root));
@@ -612,12 +638,50 @@ public class MapScreenTests
         Walk(root, SadConsole.Input.Keys.A, 1);
 
         Assert.Same(firstMap.BorderingMaps[MapBorder.West], root.World.CurrentMap);
-        Assert.Equal(new Point(199, 5), map.GetInhabitantPosition(root.World.Hero));
+        Assert.Equal(new Point(199, 5), map.GetInhabitantPosition(root.Session.Hero));
         Assert.Equal(Arrow(MapBorder.East), GlyphAt(map, new Point(200, 5)));
 
         Walk(root, SadConsole.Input.Keys.D, 1);
 
         Assert.Same(firstMap, root.World.CurrentMap);
-        Assert.Equal(new Point(0, 5), map.GetInhabitantPosition(root.World.Hero));
+        Assert.Equal(new Point(0, 5), map.GetInhabitantPosition(root.Session.Hero));
+    }
+
+    [Fact]
+    public void Players_AreDrawnInTheColourOfTheirSlot()
+    {
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        RootScreen root = GameScreens.Create(new TestGameSession(new TestWorldBuilder().WithPlayer(bo, new Point(6, 5)).Build()));
+        MapScreen map = root.MainScreen.MapScreen;
+        PlayerIdentityProvider players = GameIdentities.Instance.PlayerIdentityProvider;
+        ColoredGlyphBase heroCell = CharacterSurface(map).Surface[map.WorldToScreenPosition(new Point(5, 5))];
+        ColoredGlyphBase boCell = CharacterSurface(map).Surface[map.WorldToScreenPosition(new Point(6, 5))];
+
+        Assert.Equal(players.GetColor(0), heroCell.Foreground);
+        Assert.Equal(players.GetColor(1), boCell.Foreground);
+        Assert.Equal(GameIdentities.Instance.TileInhabitantIdentityProvider.Get(bo).Symbol, (char)boCell.Glyph);
+        Assert.NotEqual(heroCell.Foreground, boCell.Foreground);
+    }
+
+    [Fact]
+    public void AwayPlayers_HaveTheAwayMarker_UntilTheyComeBack()
+    {
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        TestGameSession session = new TestGameSession(new TestWorldBuilder().WithPlayer(bo, new Point(6, 5)).Build());
+        RootScreen root = GameScreens.Create(session);
+        MapScreen map = root.MainScreen.MapScreen;
+        CellDecorator expected = GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker();
+
+        session.AwayPlayers.Add(bo);
+        map.UpdateView();
+        ColoredGlyphBase boCell = CharacterSurface(map).Surface[map.WorldToScreenPosition(new Point(6, 5))];
+        CellDecorator marker = Assert.Single(boCell.Decorators);
+        Assert.Equal(297, marker.Glyph);
+        Assert.Equal(expected.Color, marker.Color);
+        Assert.True(CharacterSurface(map).Surface[map.WorldToScreenPosition(new Point(5, 5))].Decorators is not { Count: > 0 });
+
+        session.AwayPlayers.Remove(bo);
+        map.UpdateView();
+        Assert.True(CharacterSurface(map).Surface[map.WorldToScreenPosition(new Point(6, 5))].Decorators is not { Count: > 0 });
     }
 }

@@ -27,9 +27,9 @@ public class InventoryScreenTests
     public InventoryScreenTests()
     {
         _world = new TestWorldBuilder().Build();
-        _world.Hero.AddItem(_firstApple);
-        _world.Hero.AddItem(_secondApple);
-        _world.Hero.AddItem(_sword);
+        _world.Players[0].AddItem(_firstApple);
+        _world.Players[0].AddItem(_secondApple);
+        _world.Players[0].AddItem(_sword);
         _root = GameScreens.Create(_world);
         _root.OpenInventory();
         _screen = _root.InventoryScreen;
@@ -110,7 +110,7 @@ public class InventoryScreenTests
 
         Assert.True(Press(Keys.G));
 
-        Assert.Equal(new[] { _sword, _firstApple }, Assert.IsType<DropItemsAction>(_world.Hero.GetAction(_world)).Items);
+        Assert.Equal(new[] { _sword, _firstApple }, Assert.IsType<DropItemsAction>(_world.Players[0].GetAction(_world)).Items);
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
     }
 
@@ -119,7 +119,7 @@ public class InventoryScreenTests
     {
         Assert.False(Press(Keys.G));
 
-        Assert.Null(_world.Hero.GetAction(_world));
+        Assert.Null(_world.Players[0].GetAction(_world));
         Assert.Same(_screen, _root.ActiveScreen);
     }
 
@@ -130,7 +130,7 @@ public class InventoryScreenTests
 
         Assert.True(Press(Keys.E));
 
-        EquipItemAction equip = Assert.IsType<EquipItemAction>(_world.Hero.GetAction(_world));
+        EquipItemAction equip = Assert.IsType<EquipItemAction>(_world.Players[0].GetAction(_world));
         Assert.Same(_sword, equip.Item);
         Assert.Equal(BodyPart.MainHand, equip.BodyPart);
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
@@ -143,7 +143,7 @@ public class InventoryScreenTests
         Assert.Contains("[F] Use on self", ScreenText.Lines(_screen));
 
         Item wand = DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Wands.SparkWand));
-        _world.Hero.AddItem(wand);
+        _world.Players[0].AddItem(wand);
         Select(wand);
         Assert.Contains("[F] Use on tile", ScreenText.Lines(_screen));
     }
@@ -151,7 +151,7 @@ public class InventoryScreenTests
     [Fact]
     public void SelectingEquippedEquipment_OffersToUnequipIt()
     {
-        _world.Hero.EquipItem(_sword, BodyPart.MainHand, new EventBag());
+        _world.Players[0].EquipItem(_sword, BodyPart.MainHand, new EventBag());
 
         Select(_sword);
 
@@ -161,12 +161,12 @@ public class InventoryScreenTests
     [Fact]
     public void E_OnEquippedEquipment_QueuesUnequippingIt()
     {
-        _world.Hero.EquipItem(_sword, BodyPart.OffHand, new EventBag());
+        _world.Players[0].EquipItem(_sword, BodyPart.OffHand, new EventBag());
         Select(_sword);
 
         Assert.True(Press(Keys.E));
 
-        Assert.Equal(BodyPart.OffHand, Assert.IsType<UnequipItemAction>(_world.Hero.GetAction(_world)).BodyPart);
+        Assert.Equal(BodyPart.OffHand, Assert.IsType<UnequipItemAction>(_world.Players[0].GetAction(_world)).BodyPart);
     }
 
     [Fact]
@@ -175,7 +175,7 @@ public class InventoryScreenTests
         Select(_firstApple);
 
         Assert.False(Press(Keys.E));
-        Assert.Null(_world.Hero.GetAction(_world));
+        Assert.Null(_world.Players[0].GetAction(_world));
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public class InventoryScreenTests
 
         Assert.True(Press(Keys.F));
 
-        Assert.Same(_firstApple, Assert.IsType<UseItemOnSelfAction>(_world.Hero.GetAction(_world)).Item);
+        Assert.Same(_firstApple, Assert.IsType<UseItemOnSelfAction>(_world.Players[0].GetAction(_world)).Item);
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
     }
 
@@ -198,7 +198,7 @@ public class InventoryScreenTests
         Select(_sword);
         Assert.False(Press(Keys.F));
 
-        Assert.Null(_world.Hero.GetAction(_world));
+        Assert.Null(_world.Players[0].GetAction(_world));
     }
 
     [Theory]
@@ -232,7 +232,7 @@ public class InventoryScreenTests
     public void SelectingArmor_ShowsItsDefense()
     {
         Item vest = DemoItemFactory.Create(typeof(Vest));
-        _world.Hero.AddItem(vest);
+        _world.Players[0].AddItem(vest);
 
         Select(vest);
 

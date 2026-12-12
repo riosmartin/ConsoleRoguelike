@@ -87,7 +87,7 @@ public class PlayerCharacterTests
 
         _player.EndTurn(world, eventBag);
 
-        Assert.True(world.IsHeroDead);
+        Assert.True(world.AllPlayersDead);
         Assert.Single(eventBag.Events.OfType<PlayerCharacterDiedEvent>());
     }
 
@@ -100,10 +100,55 @@ public class PlayerCharacterTests
 
         player.Die(world, eventBag);
 
-        Assert.True(world.IsHeroDead);
+        Assert.True(world.AllPlayersDead);
         Assert.False(world.CurrentMap.InhabitantExists(player));
-        Assert.Collection(eventBag.Events.TakeLast(2),
+        Assert.Collection(eventBag.Events,
                           x => Assert.Same(player, Assert.IsType<CharacterDiedEvent>(x).Character),
-                          x => Assert.Same(player, Assert.IsType<PlayerCharacterDiedEvent>(x).Character));
+                          x => Assert.Same(player, Assert.IsType<PlayerCharacterDiedEvent>(x).Character),
+                          x => Assert.Same(player, Assert.IsType<HeadstoneRaisedEvent>(x).Headstone.Player),
+                          x => Assert.IsType<AllPlayersDiedEvent>(x));
+    }
+    [Fact]
+    public void Die_LeavesAHeadstoneOnItsTile()
+    {
+        World world = new TestWorldBuilder().WithHero(_player, new Point(1, 1)).Build();
+
+        _player.Die(world, new EventBag());
+
+        Assert.True(_player.IsDead);
+        Headstone headstone = Assert.IsType<Headstone>(world.CurrentMap.GetInhabitantAt(new Point(1, 1)));
+        Assert.Same(_player, headstone.Player);
+    }
+
+    [Fact]
+    public void Die_KeepsItsItemsInsteadOfDroppingThem()
+    {
+        World world = new TestWorldBuilder().WithHero(_player, new Point(1, 1)).Build();
+        Item item = TestItems.Create();
+        _player.AddItem(item);
+        EventBag eventBag = new EventBag();
+
+        _player.Die(world, eventBag);
+
+        Assert.True(_player.HasItem(item));
+        Assert.Null(world.CurrentMap.GetItemContainerAt(new Point(1, 1)));
+        Assert.Empty(eventBag.Events.OfType<CharacterDroppedItemsEvent>());
+    }
+
+    [Fact]
+    public void Resurrect_ComesBackWith1HpWaitingForItsTurn()
+    {
+        World world = new TestWorldBuilder().WithHero(_player, new Point(1, 1)).Build();
+        new GameEngine(world).Next(new EventBag());
+        _player.AlterResourceCurrentValue(CharacterResource.Hp, -100, new EventBag());
+        _player.Die(world, new EventBag());
+        EventBag eventBag = new EventBag();
+
+        _player.Resurrect(eventBag);
+
+        Assert.False(_player.IsDead);
+        Assert.Equal(1, _player.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(TurnState.WaitingForTurn, _player.TurnState);
+        Assert.Contains(eventBag.Events.OfType<CharacterResourceCurrentValueChangedEvent>(), x => x.Attribute == CharacterResource.Hp && x.Delta == 1);
     }
 }

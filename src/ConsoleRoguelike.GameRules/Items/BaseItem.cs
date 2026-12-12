@@ -2,10 +2,11 @@
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
 using ConsoleRoguelike.GameRules.Items.Mutators;
+using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.GameRules.Items;
 
-public class BaseItem : Item
+public class BaseItem : Item, Restorable
 {
     public delegate void QualityAlteredNotification();
     public delegate void ConditionAlteredNotification();
@@ -41,6 +42,34 @@ public class BaseItem : Item
         _throwDamageMultiplier = throwDamageMultiplier;
         Rarity = rarity;
         Mutators = new List<ItemMutator>();
+    }
+
+    /// <summary>
+    /// Condition and quality are also constructor arguments. The enchantment is captured with what it already changed
+    /// (value, mutators...), so it isn't applied again.
+    /// </summary>
+    public virtual void CaptureState(StateWriter writer)
+    {
+        writer.Write("condition", Condition);
+        writer.Write("quality", Quality);
+        writer.Write("baseValue", BaseValue);
+        writer.Write("rarity", Rarity);
+        writer.Write("enchantment", Enchantment);
+        writer.Write("mutators", Mutators);
+    }
+
+    public virtual void RestoreState(StateReader reader)
+    {
+        Condition = reader.Read<ItemCondition>("condition");
+        Quality = reader.Read<ItemQuality>("quality");
+        BaseValue = reader.Read<int>("baseValue");
+        Rarity = reader.Read<ItemRarity>("rarity");
+        Enchantment = reader.Read<ItemEnchantment>("enchantment");
+        Mutators.Clear();
+        foreach (ItemMutator mutator in reader.Read<List<ItemMutator>>("mutators"))
+        {
+            Mutators.Add(mutator);
+        }
     }
 
     public int Value => GetAdjustedValue(BaseValue);

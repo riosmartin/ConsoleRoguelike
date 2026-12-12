@@ -63,8 +63,8 @@ public class SkillsScreenTests
     [Fact]
     public void SelectingAnAbilityTheHeroCanCast_OffersToCastIt()
     {
-        _world.Hero.AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());
-        _world.Hero.AlterResourceCurrentValue(CharacterResource.GreenMana, 10, new EventBag());
+        _world.Players[0].AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());
+        _world.Players[0].AlterResourceCurrentValue(CharacterResource.GreenMana, 10, new EventBag());
         ListSurfaces.ToggleRow(_list, 2);
 
         ListSurfaces.ClickRow(_list, 3);
@@ -122,8 +122,8 @@ public class SkillsScreenTests
     [InlineData(CharacterSkill.BlackMagic, CharacterResource.BlackMana, 3, "[F] Cast on item")]
     public void SelectingACastableAbility_OffersItsTargetKind(CharacterSkill skill, CharacterResource mana, int skillRow, string expected)
     {
-        _world.Hero.AlterBonusSkill(skill, 50, new EventBag());
-        _world.Hero.AlterResourceCurrentValue(mana, 50, new EventBag());
+        _world.Players[0].AlterBonusSkill(skill, 50, new EventBag());
+        _world.Players[0].AlterResourceCurrentValue(mana, 50, new EventBag());
         ListSurfaces.ToggleRow(_list, skillRow);
 
         ListSurfaces.ClickRow(_list, skillRow + 1);
@@ -134,7 +134,7 @@ public class SkillsScreenTests
     [Fact]
     public void SelectingAnAbilityWithoutTheResources_SaysItCannotBeCast()
     {
-        _world.Hero.AlterBonusSkill(CharacterSkill.GreenMagic, 50, new EventBag());
+        _world.Players[0].AlterBonusSkill(CharacterSkill.GreenMagic, 50, new EventBag());
         ListSurfaces.ToggleRow(_list, 2);
 
         ListSurfaces.ClickRow(_list, 3);

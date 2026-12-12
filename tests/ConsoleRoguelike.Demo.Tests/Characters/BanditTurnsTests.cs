@@ -81,8 +81,8 @@ public class BanditTurnsTests
         Assert.Equal(new Point(2, 0), map.GetInhabitantPosition(_bandit));
         map.SetTile(4, 0, Tile.StoneWall);
 
-        world.ChangeMap(new TileMap(new Tile[5, 5]), new Point(1, 1));
-        world.ChangeMap(map, new Point(18, 0));
+        world.ChangeMap(new TileMap(new Tile[5, 5]), new Point(1, 1), world.Players[0]);
+        world.ChangeMap(map, new Point(18, 0), world.Players[0]);
         _hero.SetNextAction(new PassAction());
         engine.Next(_eventBag);
 

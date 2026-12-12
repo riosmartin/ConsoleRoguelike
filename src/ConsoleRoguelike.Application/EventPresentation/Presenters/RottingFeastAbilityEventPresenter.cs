@@ -27,7 +27,7 @@ public class RottingFeastAbilityEventPresenter : EventPresenter<RottingFeastAbil
 
     protected override void Start()
     {
-        if (_evt.Caster is PlayerCharacter)
+        if (_evt.Caster == _rootScreen.Session.Hero)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.TargetItem);
             CharacterResourceIdentity hpIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Hp);

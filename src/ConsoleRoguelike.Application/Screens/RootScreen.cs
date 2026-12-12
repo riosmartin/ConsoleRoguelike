@@ -6,16 +6,18 @@ using ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Items;
 using ConsoleRoguelike.Application.Screens.Looting;
 using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.Application.Screens.Main.States;
+using ConsoleRoguelike.Application.Screens.Menus;
 using ConsoleRoguelike.Application.Screens.Skills;
 using ConsoleRoguelike.Application.Screens.Stealing;
 using ConsoleRoguelike.Application.Screens.Trading;
+using ConsoleRoguelike.Application.Sessions;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
-using ConsoleRoguelike.Shared.Logging;
+using ConsoleRoguelike.Multiplayer.Server;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens;
@@ -25,10 +27,40 @@ public class RootScreen : ScreenObject
     public static readonly Point ScreenSize = new Point(160, 45);
 
     public delegate void OnRestartSignalEvent();
+    public delegate void OnLeaveSignalEvent();
+    public delegate void OnDisconnectedSignalEvent(string reason);
+    public delegate void OnWorldReplacedSignalEvent();
+    public delegate void OnSaveSignalEvent(string name);
+
+    /// <summary>
+    /// Raised when the player wants a new game after the game over: a restart in single player, the lobby otherwise.
+    /// </summary>
     public event OnRestartSignalEvent OnRestartSignal;
-    
+
+    /// <summary>
+    /// Raised when the player leaves the game from the pause menu.
+    /// </summary>
+    public event OnLeaveSignalEvent OnLeaveSignal;
+
+    /// <summary>
+    /// Raised when the connection with the game is lost.
+    /// </summary>
+    public event OnDisconnectedSignalEvent OnDisconnectedSignal;
+
+    /// <summary>
+    /// Raised when the session's world was replaced: these screens show the old one, so new ones have to be created.
+    /// </summary>
+    public event OnWorldReplacedSignalEvent OnWorldReplacedSignal;
+
+    /// <summary>
+    /// Raised when the player names a save. Whoever owns the server writes it, and tells <see cref="SaveGameScreen"/> how it went.
+    /// </summary>
+    public event OnSaveSignalEvent OnSaveSignal;
+
+    public PlayerRole Role { get; }
+
     public World World { get; set; }
-    public GameEngine Engine { get; set; }
+    public GameSession Session { get; set; }
     public EventPresentationEngine EventPresentationEngine { get; set; }
     public MainScreen MainScreen { get; set; }
     public InventoryScreen InventoryScreen { get; set; }
@@ -40,33 +72,45 @@ public class RootScreen : ScreenObject
     public InventoryItemTargetScreen InventoryItemTargetScreen { get; set; }
     public InventoryAbilityItemTargetScreen InventoryAbilityItemTargetScreen { get; set; }
     public GameOverScreen GameOverScreen { get; set; }
+    public PauseMenuScreen PauseMenuScreen { get; set; }
+    public SaveGameScreen SaveGameScreen { get; set; }
+
+    /// <summary>
+    /// The host's panel with the players asking to join. Null for everyone else.
+    /// </summary>
+    public JoinRequestsScreen JoinRequestsScreen { get; }
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
-    public RootScreen(World world, Logger logger)
+    public RootScreen(GameSession session, PlayerRole role = PlayerRole.SinglePlayer, HostJoinRequests joinRequests = null)
     {
         UseMouse = true;
-        World = world;
+        Session = session;
+        Role = role;
+        World = session.World;
         EventPresentationEngine = new EventPresentationEngine(this);
-        Engine = new GameEngine(World, logger);
 
         MainScreen = new MainScreen(World, this);
         MainScreen.Position = new Point(0, 0);
 
-        Engine.OnInvalidActionResult += MainScreen.PresentInvalidActionResult;
+        Session.OnInvalidActionResult += MainScreen.PresentInvalidActionResult;
+        Session.OnActionRefused += OnSessionActionRefused;
+        Session.OnPlayerConnectionChanged += OnSessionPlayerConnectionChanged;
+        Session.OnDisconnected += OnSessionDisconnected;
+        Session.OnWorldReplaced += OnSessionWorldReplaced;
 
-        InventoryScreen = new InventoryScreen(World);
+        InventoryScreen = new InventoryScreen(World, Session);
         InventoryScreen.Position = new Point(0, 0);
         InventoryScreen.IsVisible = false;
         InventoryScreen.OnCloseSignal += OnInventoryClosing;
         InventoryScreen.OnUseItemOnTileSignal += OnUseItemOnTile;
 
-        LootScreen = new LootScreen(World);
+        LootScreen = new LootScreen(World, Session);
         LootScreen.Position = new Point(0, 0);
         LootScreen.IsVisible = false;
         LootScreen.OnCloseSignal += OnLootScreenClosing;
 
-        StealingScreen = new StealingScreen(World);
+        StealingScreen = new StealingScreen(World, Session);
         StealingScreen.Position = new Point(0, 0);
         StealingScreen.IsVisible = false;
         StealingScreen.OnCloseSignal += OnStealingScreenClosing;
@@ -81,29 +125,40 @@ public class RootScreen : ScreenObject
         SellScreen.IsVisible = false;
         SellScreen.OnCloseSignal += OnShopScreenClosing;
 
-        SkillsScreen = new SkillsScreen(World);
+        SkillsScreen = new SkillsScreen(World, Session.Hero);
         SkillsScreen.Position = new Point(0, 0);
         SkillsScreen.IsVisible = false;
         SkillsScreen.OnCloseSignal += OnSkillsScreenClosing;
         SkillsScreen.OnTileTargetAbilityCast += OnTileTargetAbilityCastSelected;
         SkillsScreen.OnSelfTargetAbilityCast += OnSelfTargetAbilityCastSelected;
         SkillsScreen.OnItemTargetAbilityCast += OnItemTargetAbilityCastSelected;
-        InventoryItemTargetScreen = new InventoryItemTargetScreen(World);
+        InventoryItemTargetScreen = new InventoryItemTargetScreen(World, Session.Hero);
         InventoryItemTargetScreen.Position = new Point(0, 0);
         InventoryItemTargetScreen.IsVisible = false;
         InventoryItemTargetScreen.OnCloseSignal += OnInventoryItemTargetScreenClosing;
         InventoryItemTargetScreen.OnUseOnItemSignal += OnInventoryItemTargetScreenUsingItem;
 
-        InventoryAbilityItemTargetScreen = new InventoryAbilityItemTargetScreen(World);
+        InventoryAbilityItemTargetScreen = new InventoryAbilityItemTargetScreen(World, Session.Hero);
         InventoryAbilityItemTargetScreen.Position = new Point(0, 0);
         InventoryAbilityItemTargetScreen.IsVisible = false;
         InventoryAbilityItemTargetScreen.OnCloseSignal += OnInventoryAbilityTargetScreenClosing;
         InventoryAbilityItemTargetScreen.OnCastOnItemSignal += OnInventoryAbilityTargetScreenCasting;
 
-        GameOverScreen = new GameOverScreen();
+        GameOverScreen = new GameOverScreen(role != PlayerRole.SinglePlayer);
         GameOverScreen.Position = new Point(0, 0);
         GameOverScreen.IsVisible = false;
         GameOverScreen.OnRestartSignal += OnGameOverScreenRestarting;
+
+        PauseMenuScreen = new PauseMenuScreen(role);
+        PauseMenuScreen.IsVisible = false;
+        PauseMenuScreen.OnResumeSignal += OpenMainScreen;
+        PauseMenuScreen.OnLeaveSignal += OnPauseMenuLeaving;
+        PauseMenuScreen.OnSaveSignal += OpenSaveGameScreen;
+
+        SaveGameScreen = new SaveGameScreen();
+        SaveGameScreen.IsVisible = false;
+        SaveGameScreen.OnSaveSignal += OnSaveGameScreenSaving;
+        SaveGameScreen.OnBackSignal += OpenPauseMenu;
 
 
         Screens.Add(MainScreen);
@@ -116,10 +171,21 @@ public class RootScreen : ScreenObject
         Screens.Add(InventoryItemTargetScreen);
         Screens.Add(InventoryAbilityItemTargetScreen);
         Screens.Add(GameOverScreen);
+        Screens.Add(PauseMenuScreen);
+        Screens.Add(SaveGameScreen);
 
         foreach (ScreenSurface screen in Screens)
         {
             Children.Add(screen);
+        }
+
+        if (joinRequests is not null)
+        {
+            //In the top right corner of the map, over it, only while someone is asking.
+            JoinRequestsScreen = new JoinRequestsScreen(joinRequests);
+            JoinRequestsScreen.Position = new Point(MainScreen.MapScreen.Width - JoinRequestsScreen.Width + 1, 2);
+            JoinRequestsScreen.IsVisible = false;
+            Children.Add(JoinRequestsScreen);
         }
 
         OpenMainScreen();
@@ -171,7 +237,79 @@ public class RootScreen : ScreenObject
 
     private void OnGameOverScreenRestarting()
     {
-        OnRestartSignal.Invoke();
+        OnRestartSignal?.Invoke();
+    }
+
+    private void OnPauseMenuLeaving()
+    {
+        OnLeaveSignal?.Invoke();
+    }
+
+    private void OnSaveGameScreenSaving(string name)
+    {
+        SaveGameScreen.SetStatus("Saving...", Color.White);
+        OnSaveSignal?.Invoke(name);
+    }
+
+    private void OnSessionActionRefused()
+    {
+        MainScreen.LogScreen.PrintMessage("It's not your turn");
+    }
+
+    private void OnSessionPlayerConnectionChanged(PlayerCharacter player, bool connected)
+    {
+        MainScreen.LogScreen.PrintMessage(connected ? $"{player.Name} is back" : $"{player.Name} left the game. Their character passes its turns until they come back");
+        MainScreen.UpdateUI();
+    }
+
+    private void OnSessionDisconnected(string reason)
+    {
+        OnDisconnectedSignal?.Invoke(reason);
+    }
+
+    private void OnSessionWorldReplaced()
+    {
+        OnWorldReplacedSignal?.Invoke();
+    }
+
+    /// <summary>
+    /// Stops listening to the session, when other screens take over or the game ends.
+    /// </summary>
+    public void DetachFromSession()
+    {
+        Session.OnInvalidActionResult -= MainScreen.PresentInvalidActionResult;
+        Session.OnActionRefused -= OnSessionActionRefused;
+        Session.OnPlayerConnectionChanged -= OnSessionPlayerConnectionChanged;
+        Session.OnDisconnected -= OnSessionDisconnected;
+        Session.OnWorldReplaced -= OnSessionWorldReplaced;
+    }
+
+    /// <summary>
+    /// After the world changed, closes the open screen if what it shows is gone: a pile someone else took, a trader or a target
+    /// that left the map, or anything at all when the hero died. Others play outside this player's turn, so this can happen any time.
+    /// </summary>
+    public void OnWorldUpdated()
+    {
+        if (ActiveScreen == MainScreen || ActiveScreen == GameOverScreen || ActiveScreen == PauseMenuScreen || ActiveScreen == SaveGameScreen)
+            return;
+
+        bool subjectGone = !World.CurrentMap.InhabitantExists(Session.Hero)
+                           || (ActiveScreen == LootScreen && World.CurrentMap.GetItemContainerAt(LootScreen.TilePosition) is null)
+                           || (ActiveScreen == BuyScreen && !World.CurrentMap.InhabitantExists(BuyScreen.Seller))
+                           || (ActiveScreen == SellScreen && !World.CurrentMap.InhabitantExists(SellScreen.Buyer))
+                           || (ActiveScreen == StealingScreen && !World.CurrentMap.InhabitantExists(StealingScreen.Target));
+        if (subjectGone)
+            OpenMainScreen();
+    }
+
+    public override void Update(TimeSpan delta)
+    {
+        base.Update(delta);
+        if (JoinRequestsScreen is not null)
+        {
+            JoinRequestsScreen.UpdateView();
+            JoinRequestsScreen.IsVisible = JoinRequestsScreen.HasRequests && ActiveScreen == MainScreen;
+        }
     }
 
     private void OnTileTargetAbilityCastSelected(TileTargetAbility ability)
@@ -182,13 +320,13 @@ public class RootScreen : ScreenObject
 
     private void OnSelfTargetAbilityCastSelected(SelfTargetAbility ability)
     {
-        World.Hero.SetNextAction(new CastSelfTargetAbilityAction(ability));
+        Session.SubmitAction(new CastSelfTargetAbilityAction(ability));
         SetActiveScreen(MainScreen);
     }
 
     private void OnItemTargetAbilityCastSelected(ItemTargetAbility ability)
     {
-        InventoryAbilityItemTargetScreen.SetOwner(World.Hero, ability);
+        InventoryAbilityItemTargetScreen.SetOwner(Session.Hero, ability);
         SetActiveScreen(InventoryAbilityItemTargetScreen);
     }
     
@@ -200,13 +338,13 @@ public class RootScreen : ScreenObject
 
     private void OnInventoryItemTargetScreenUsingItem(Item targetItem, UsableOnItemItem item)
     {
-        World.Hero.SetNextAction(new UseItemOnItemAction(item, targetItem));
+        Session.SubmitAction(new UseItemOnItemAction(item, targetItem));
         SetActiveScreen(MainScreen);
     }
 
     private void OnInventoryAbilityTargetScreenCasting(Item targetItem, ItemTargetAbility ability)
     {
-        World.Hero.SetNextAction(new CastItemTargetAbilityAction(ability, targetItem));
+        Session.SubmitAction(new CastItemTargetAbilityAction(ability, targetItem));
         SetActiveScreen(MainScreen);
     }
 
@@ -226,7 +364,7 @@ public class RootScreen : ScreenObject
 
     public void OpenInventory()
     {
-        InventoryScreen.SetOwner(World.Hero);
+        InventoryScreen.SetOwner(Session.Hero);
         SetActiveScreen(InventoryScreen);
     }
 
@@ -257,6 +395,26 @@ public class RootScreen : ScreenObject
     public void OpenGameOverScreen()
     {
         SetActiveScreen(GameOverScreen);
+    }
+
+    /// <summary>
+    /// Opens the pause menu over the map, which stays visible behind it.
+    /// </summary>
+    public void OpenPauseMenu()
+    {
+        PauseMenuScreen.Reset();
+        SetActiveScreen(PauseMenuScreen);
+        MainScreen.IsVisible = true;
+    }
+
+    /// <summary>
+    /// Opens the screen to name a new save over the map, from the pause menu.
+    /// </summary>
+    public void OpenSaveGameScreen()
+    {
+        SaveGameScreen.Reset();
+        SetActiveScreen(SaveGameScreen);
+        MainScreen.IsVisible = true;
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

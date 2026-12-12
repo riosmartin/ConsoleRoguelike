@@ -12,6 +12,8 @@ public static class TestValues
             return new TestHumanoid();
         if (type == typeof(PlayerCharacter))
             return new TestPlayer();
+        if (type == typeof(Headstone))
+            return new Headstone(Guid.NewGuid(), new TestPlayer());
         if (type == typeof(Item))
             return TestItems.Create();
         if (type == typeof(List<Item>))

@@ -13,7 +13,10 @@ This document describes how the game is structured and how each system works. It
 | **ConsoleRoguelike.Shared** | Class library | Tiny generic helpers (RNG, point math, enumerable helpers). No game knowledge. | SadConsole (for `Point`) |
 | **ConsoleRoguelike.GameRules** | Class library | The **rules engine**: world, map, turn loop, characters, actions, combat, items, events. Mostly abstractions + generic implementations. No presentation. | Shared, SadConsole (`Point`), AStarLite |
 | **ConsoleRoguelike.Demo** | Class library | The **content layer**: concrete characters, AI, items, abilities, enchantments, conversations, map loading, world generation. | GameRules, Shared |
-| **ConsoleRoguelike.Application** | Executable | The **front-end**: SadConsole/MonoGame screens, input, presentation of events, identity (glyph/colour/text) data. | GameRules, Demo, Shared, SadConsole, MonoGame |
+| **ConsoleRoguelike.Application** | Executable | The **front-end**: SadConsole/MonoGame screens, input, presentation of events, identity (glyph/colour/text) data, and the menus to play alone, host, join and load. | GameRules, Demo, Multiplayer, Networking, Shared, SadConsole, MonoGame |
+| **ConsoleRoguelike.Networking** | Class library | **Connections with no game knowledge**: transports (TCP, in memory), message framing, JSON messages, the handshake and the heartbeat (§12). | Shared, Newtonsoft.Json |
+| **ConsoleRoguelike.Multiplayer** | Class library | The **multiplayer layer** (see [Plans/Multiplayer.md](Plans/Multiplayer.md)): the game server and client, keeping every client's copy of the world in sync, JSON for captured worlds and messages, save files (§11). No game content and no presentation. | GameRules, Networking, Shared, Newtonsoft.Json |
+| **ConsoleRoguelike.Server** | Executable | The **dedicated server**: a console app running a game with no window and no player of its own, for playing online or on a local network (§13). | Multiplayer, Networking, Demo, GameRules, Shared |
 
 ```mermaid
 graph TD
@@ -23,6 +26,13 @@ graph TD
     Demo --> Rules
     Demo --> Shared
     Rules --> Shared
+    MP[Multiplayer] --> Rules
+    MP --> Net
+    MP --> Shared
+    Net[Networking] --> Shared
+    App --> MP
+    Server[Server<br/>dedicated server] --> MP
+    Server --> Demo
 ```
 
 Design principles visible across the codebase:
@@ -43,23 +53,26 @@ Design principles visible across the codebase:
 1. `Application/Program.cs` first starts the **log session**: `LogSystem.StartSession(LogSystem.FindLogsDirectory(AppContext.BaseDirectory))` (§3.1). Every log of the run is written to `<project root>/logs/<session ID>.log`.
 2. It then configures SadConsole (screen size from `RootScreen.ScreenSize` = 160×45, font `Fonts\DefaultFont.font`).
 3. `CreateStartingScreen`:
-   - `new Demo.Worlds.WorldGenerator().Generate()` builds the `World` (§4.1).
+   - Loads the Demo assembly (`typeof(WorldGenerator).Assembly`), which the identities look for among the loaded assemblies (§7.2).
    - Touches `GameIdentities.Instance` so every identity JSON is loaded eagerly.
-   - Returns `new RootScreen(world, logSystem.Logger)`.
-4. `RootScreen` creates the `GameEngine` (passing it the session logger), the `EventPresentationEngine`, `MainScreen` and all secondary screens, and wires their C# events.
+   - Returns an `ApplicationScreen` (§6.1) with the session logger and the `saves` folder, which sits next to `logs` (git ignores it) and holds the save files and the ban list, `bans.json`. Its `OnExitSignal` exits the game.
+4. The `ApplicationScreen` shows the start menu. Every game, single player included, goes through a server: choosing one creates an `OnlineGame` (§6.1), and once the world arrives a `RootScreen` with its `NetworkGameSession`. `RootScreen` takes the `GameSession`, creates the `EventPresentationEngine`, `MainScreen` and all secondary screens, and wires their C# events.
+5. When the window closes, `Program` disposes the `ApplicationScreen` (up to 5 seconds), which leaves the game being played so the others are told: when hosting, the game ends for them.
 
 ### 2.2 Game loop (turn processing)
 
 ```mermaid
 sequenceDiagram
     participant MS as MainScreen.Update
+    participant S as GameSession
     participant GE as GameEngine
     participant C as Current Character
     participant EB as EventBag
     participant EPE as EventPresentationEngine
     MS->>EPE: IsPresenting?
     alt not presenting
-        MS->>GE: Next(eventBag)
+        MS->>S: Update(eventBag)
+        S->>GE: Next(eventBag)
         loop up to 50 iterations
             GE->>C: StartTurn (if WaitingForTurn) – refills SP
             loop while PlayingTurn
@@ -81,13 +94,14 @@ sequenceDiagram
 Key points:
 
 - `GameEngine.Next` (`GameRules/Engine/GameEngine.cs`) loops at most 50 times. It **returns as soon as a character's `GetAction` returns `null`**. This is how the engine waits for player input: `PlayerCharacter.GetAction` returns the action stored by `SetNextAction` and clears it.
-- **Game over**: when the hero dies, `World.RemoveCharacter` sets `World.IsHeroDead`. From then on `Next` plays nothing else, whoever's turn it is. An NPC that dies because of its own action simply gives way to the next character.
+- **Game over**: when every player is dead (`World.AllPlayersDead`, §4.3). From then on `Next` plays nothing else, whoever's turn it is. While some player lives, the game goes on: a dead player only leaves the turn queue. An NPC that dies because of its own action simply gives way to the next character.
 - **Changing map**: `Next` returns right after an action that changes `World.CurrentMap`, so the new map is presented before anyone else acts on it. The hero's turn continues on the next call.
 - A character whose SP is ≤ 0 automatically `Pass`es (`TurnState.EndingTurn`).
-- Invalid actions (insufficient resources or failed `Validate`) are not executed. They raise `GameEngine.OnInvalidActionResult`, which `RootScreen` forwards to the in-game log. What happens next depends on who acted:
+- Invalid actions (insufficient resources or failed `Validate`) are not executed. They raise `GameEngine.OnInvalidActionResult`, which the `GameSession` raises again as its own `OnInvalidActionResult` and `RootScreen` forwards to the in-game log. What happens next depends on who acted:
   - **The player** keeps its turn. Its queued action has been consumed, so the engine waits for new input.
   - **An NPC** (any character that is not a `PlayerCharacter`) has its turn skipped (`Pass`), and a warning with the character, the action (type and properties) and the validation result is written to the session log file. Without this, an NPC that kept choosing the same invalid action would be asked forever and freeze the game.
-- Player input never calls the engine directly. Screens/commands call `World.Hero.SetNextAction(action)` and the next `MainScreen.Update` processes it.
+- Player input never calls the engine directly. Screens/commands call `GameSession.SubmitAction(action)` and the next `MainScreen.Update` processes it. `LocalGameSession` queues it with `SetNextAction(action)` on its hero.
+- In the game the engine runs on the server (§11.1), single player included. There `NetworkGameSession.Update` is `GameClient.Update`: it applies at most one `StateUpdate` from the server, whose events are presented like the engine's, and `SubmitAction` sends the action to the server. The diagram's engine part happens on the server's loop.
 
 ### 2.3 Turn state machine
 
@@ -122,7 +136,7 @@ Generic helpers with no game knowledge: four static helpers (randomness, points,
 | `NullLogger` | Discards everything. It is the default logger of `GameEngine` when none is given (tests, tools). |
 | `LogSystem` | One logging session. `StartSession(logsDirectory)` creates the session ID, a `FileLogger` writing to `<logsDirectory>/<session ID>.log`, and logs `Session <ID> started`. `CreateSessionId(startTime)` returns `yyyyMMdd-HHmmss-xxxxxxxx` (start time plus 8 random hex characters), so log files are unique and sort chronologically. `FindLogsDirectory(startDirectory)` walks up from the given folder to the first one containing both `src` and `docs` (the project root) and returns its `logs` folder. Outside the repository it falls back to `<startDirectory>/logs`. |
 
-Flow: the Application starts the session once at game start (§2.1) and passes `LogSystem.Logger` to `RootScreen`, which passes it to `GameEngine`. GameRules depends only on the `Logger` interface, never on files. The `logs/` folder is ignored by git.
+Flow: the Application starts the session once at game start (§2.1) and passes `LogSystem.Logger` to the `LocalGameSession`, which passes it to `GameEngine`. GameRules depends only on the `Logger` interface, never on files. The `logs/` folder is ignored by git.
 
 ---
 
@@ -132,10 +146,10 @@ Flow: the Application starts the session once at game start (§2.1) and passes `
 
 | Type | File | Responsibility |
 |---|---|---|
-| `GameEngine` | `Engine/GameEngine.cs` | Turn loop (§2.2). Event `OnInvalidActionResult(action, result)`. |
-| `World` | `Worlds/World.cs` | Holds `Hero`, `CurrentMap`, `Properties`, `CurrentRound` and a private `TurnQueue`. `Initialize()` fills the queue with every `Character` inhabitant of the map. `UpdateVisibility()` computes what the hero sees and stores it in the current map; it runs in `Initialize()` and after every action performed by the `GameEngine`, so walking or equipping a vision item takes effect at once. It does nothing once the hero is dead. `CanSee(character, position)` tells whether any character sees a tile, with its own vision range; the tile-targeted actions use it (§4.4). `GetVisibleCharacters(character)` returns the other characters it sees, computing its field of view only once. `RemoveCharacter` removes from both queue and map. `ChangeMap(map, position)` takes the hero to another map, to the position or the nearest free one, and rebuilds the queue with the hero first, because it happens during the hero's turn. The previous map is kept as it is (items, characters, explored tiles), and its characters don't play until the hero comes back. It also ends the hostility between its characters (§4.3). `SetFactionHostility` / `IsFactionHostileTo` keep which factions are hostile to which, in every map and for the rest of the game. |
+| `GameEngine` | `Engine/GameEngine.cs` | Turn loop (§2.2). Event `OnInvalidActionResult(performer, action, result)`, so the caller knows which player (or NPC) chose it. |
+| `World` | `Worlds/World.cs` | Holds `Players` (every player, dead or alive, in order; the constructor takes the list and requires at least one), `CurrentMap`, `Properties`, `CurrentRound` and a private `TurnQueue`. `GetLivingPlayers()` returns the living ones, all on the current map. `AllPlayersDead` ends the game. `Initialize()` fills the queue with every `Character` inhabitant of the map. `UpdateVisibility()` computes what the players see, sharing their vision (a tile is visible if any living player sees it), and stores it in the current map; it runs in `Initialize()` and after every action performed by the `GameEngine`, so walking or equipping a vision item takes effect at once. It does nothing once every player is dead. `CanSee(character, position)` tells whether any character sees a tile, with its own vision range; the tile-targeted actions use it (§4.4). `GetVisibleCharacters(character)` returns the other characters it sees, computing its field of view only once. `RemoveCharacter` removes from both queue and map. `AddCharacterAfter(character, previous)` puts a character back in the queue right after another one (resurrection). `ChangeMap(map, position, traveler)` takes the party to another map: the traveler to the position or the nearest free one, and every other living player to the free tiles nearest to it. It rebuilds the queue with the traveler first and then the other players, because it happens during the traveler's turn. Dead players stay behind in their headstones. The previous map is kept as it is (items, characters, headstones, explored tiles), and its characters don't play until the party comes back. It also ends the hostility between its characters (§4.3). `SetFactionHostility` / `IsFactionHostileTo` keep which factions are hostile to which, in every map and for the rest of the game. |
 | `WorldProperties` | `Worlds/WorldProperties.cs` | Registries used by content generation: `CharacterAbilities`, `ItemEnchantments`, `ItemTypes` (list of concrete `Item` types), `HumanoidBlueprints` (by humanoid type). All ctor args are null-checked. |
-| `TurnQueue` | `TurnQueue.cs` | Round-robin list with `Current`, `Advance()` (wraps; returns `true` when a new round starts), `AddCharacter`, `RemoveCharacter` (decrements `CurrentIndex` when removing someone before the current one; when removing the current one, the next `Advance` hands the turn to its follower instead of skipping it). |
+| `TurnQueue` | `TurnQueue.cs` | Round-robin list with `Current`, `Advance()` (wraps; returns `true` when a new round starts), `AddCharacter`, `RemoveCharacter` (decrements `CurrentIndex` when removing someone before the current one; when removing the current one, the next `Advance` hands the turn to its follower instead of skipping it), `InsertCharacterAfter` (the inserted character plays right after the given one; the current character doesn't change). |
 
 ### 4.2 Maps
 
@@ -148,7 +162,7 @@ Flow: the Application starts the session once at game start (§2.1) and passes `
 | `MapTransition` | Where a transition tile leads: a destination map and a walkable position in it. `TileMap.Transitions` holds them by position (`AddTransition`, `GetTransitionAt`), so a map can have any number, each to a different map, or to another tile of the same map (a teleport). The tile kind (`Passage`, `CavernEntrance`...) is only its look. `AddTransition` throws if the tile isn't walkable or already has a transition. |
 | `MapBorder` (enum) + `MapBorderExtensions` (`GetDirection()`, `GetOpposite()`) | The four borders of a map. `TileMap.ConnectBorder(border, map)` connects a border with the opposite one of another map, in both ways; the shared side must have the same size. Then the player can walk out of the map there and arrives at the same place of the other side. `GetBorderTransition(position, border)` returns where, or null if the map can't be left there: no connected map, a corner, or a blocked tile at the other side. |
 | `TileVisibility` (enum) | What the player knows of a tile: `Hidden`, `Explored` (seen before, not in sight now), `Visible`. Each `TileMap` keeps its own grid (`SetVisibleTiles`, `GetVisibility`; out of bounds is `Hidden`). `IsInhabitantKnown` / `GetKnownInhabitantAt` are the single rule for what the player may be shown: any inhabitant in a visible tile, and only non-characters (signposts, trade stands) in explored ones. |
-| `TileInhabitant` (interface) | Anything occupying a tile: `Attackable + Entity` + `BlocksVision`, `AllowsItemBeneath`. Implemented by characters, `TradeStand`, Demo's `Signpost`. |
+| `TileInhabitant` (interface) | Anything occupying a tile: `Attackable + Entity` + `BlocksVision`, `AllowsItemBeneath`. Implemented by characters, `TradeStand`, `Headstone` (§4.3), Demo's `Signpost`. |
 | `MapObject<T>` / `BaseMapObject<T>` | Position + object wrapper used inside `TileMap.Inhabitants`. |
 
 Rules enforced by `TileMap`: adding an inhabitant to an occupied tile or adding the same inhabitant twice throws; adding items under an inhabitant with `AllowsItemBeneath == false` throws; `MoveInhabitant` silently ignores out-of-bounds positions.
@@ -178,10 +192,12 @@ classDiagram
   - **Stats** (`CharacterStat`, 35 floats): derived values altered by handlers and mutators. They start at 0, except `VisionRange`, which starts at 6 tiles (`BaseVisionRange`). `Character.VisionRange` is that stat rounded down, with a minimum of 1. Items change it with a `StatMutator`, and each Perception level adds 1% of the base range.
   - **Combat**: `ReceiveAttack` reduces damage by resistance (`damage / (1 + resistance/100)`, True damage ignores it), reduces HP, and calls `Die` at 0 HP. Ignored if HP already 0. **Hit/crit/dodge chances are not rolled yet**: every attack hits.
   - **Factions** (`Characters/Factions/CharacterFaction`: Player, Wilderness, Criminal, Citizen, Hunter, Prey): a character can belong to several (`AddFaction`, `RemoveFaction`, `HasFaction`). The concrete characters add theirs in their constructor.
-  - **Hostility**: who a character considers an enemy because of what it did, whatever their factions (`IsHostileTo`). It starts in `ReceiveAttack`, so every kind of attack causes it, even without damage:
+  - **Enemy factions**: the factions a character is always hostile to (`EnemyFactions`, `AddEnemyFaction`, `RemoveEnemyFaction`, `HasEnemyFaction`), also added in the constructor. `IsEnemy(character)` is true when the other character belongs to any of them, whatever other factions either has. It isn't mutual: a bandit is hostile to citizens, but citizens aren't hostile to bandits unless they have `Criminal` as an enemy faction too. NPCs chase their enemies in sight because `CharacterDetector` reacts to anyone the NPC is hostile to (§5.3).
+  - **Hostility** (`IsHostileTo`): a character is hostile to another one that belongs to one of its enemy factions, which never ends, or because of what it did (personal hostility). The personal one starts in `ReceiveAttack`, so every kind of attack causes it, even without damage:
     - *Between characters*: the victim, if it survives, becomes hostile to its attacker (`CharacterBecameHostileEvent`). It ends when the player leaves the map (`OnPlayerLeftMap`). The victim also remembers its `LastAttacker` until it is forgotten, which the AI uses to switch targets (§5.3).
     - *Between factions*: if a `Player` attacks a `Citizen`, the `Citizen` faction becomes hostile to the `Player` faction (`FactionBecameHostileEvent`). `World` keeps it and it never ends. `Guard` overrides `IsHostileTo` to follow it, so every guard of every map turns against the player.
     - Self-inflicted attacks (Spark on its own tile) change no hostility for anyone.
+    - Attacks between players change no hostility either: players are always allies. They can harm each other, but nobody becomes hostile and `LastAttacker` isn't set.
   - `Die` → `OnBeforeDying` (abstract) → `world.RemoveCharacter` → `CharacterDiedEvent`.
   - `HasEnoughResources` / `PerformAction` **ignore SP** when checking costs (SP may go negative; the character then passes).
 - **`BaseHumanoid`**: inventory (`ItemContainer`), gold, equipment slots (`BodyPart`: Head, Chest, MainHand, OffHand, Legs, Feet, Hands, Left/RightFinger, Neck).
@@ -189,9 +205,12 @@ classDiagram
   - Equip/unequip calls the item's `OnEquipped`/`OnUnequipped` (which applies/reverts its `CharacterMutator`s). Equipping into an occupied slot unequips first. Equipped items **stay in the inventory**.
   - Melee attacks come from `MeleeWeapon`s in Main/OffHand, or a 1-damage unarmed attack (SP cost 25). Ranged attacks come from `RangedWeapon`s.
   - `AddItem(GoldPouch)` converts the pouch into gold.
-  - On death all inventory items are dropped on the tile (`CharacterDroppedItemsEvent`, only if there were any).
+  - On death all inventory items are dropped on the tile (`CharacterDroppedItemsEvent`, only if there were any). Players keep theirs.
   - `Bartering` = Persuasion skill; `StealthDetection` = StealthDetection stat.
-- **`PlayerCharacter`**: the only character that needs to eat (§2.3). `SetNextAction` / `GetAction` single-slot queue (§2.2). Its `Die` adds a `PlayerCharacterDiedEvent` after the usual `CharacterDiedEvent`.
+- **`PlayerCharacter`**: the only character that needs to eat (§2.3). `SetNextAction` / `GetAction` single-slot queue (§2.2). A world can have several (§4.1); they share the turn queue with the NPCs, their vision, and travel together.
+  - **Death**: `Die` removes it like any character (`CharacterDiedEvent`), keeps its items, sets `IsDead`, adds a `PlayerCharacterDiedEvent`, and places a **`Headstone`** (`Characters/Headstone.cs`) on the tile where it died (`HeadstoneRaisedEvent`). If no player is left alive it also adds `AllPlayersDiedEvent`, which ends the game. A dead player stays in `World.Players` but has no turns and doesn't eat.
+  - **`Headstone`**: a `TileInhabitant` that refers to the dead player. It blocks the way but not the vision, allows items beneath it, and can't be attacked or destroyed. It belongs to the rules, not to Demo, so its identity is looked up in GameRules too (§6.3).
+  - **Resurrection**: `ResurrectAction` (§4.4) calls `Resurrect`, which clears `IsDead`, sets HP to 1 and the turn state to `WaitingForTurn`; everything else is as it was when the player died.
 - **`Creature`**: non-humanoid, no conversation, 0 resistances.
 - **Mutators** (`Characters/Mutators/`): `CharacterMutator.Mutate/Unmutate` reversible modifiers: `AttributeMutator`, `BonusSkillMutator`, `StatMutator`, `CurrentResourceValueMutator`, `MaxResourceValueMutator`. Constructors reject a value of 0.
 - **Blueprints** (`Characters/Blueprints/`): `HumanoidBlueprint` creates a humanoid via `Activator.CreateInstance(type, id, name)`, runs its starting-item `BlueprintExecutor`s, and auto-equips equipment into the first free compatible slot. `CreatureBlueprint` uses `(id)`.
@@ -228,6 +247,7 @@ Validation returns an `ActionResult` record (`Characters/Actions/Results/`). `Su
 | `UseItemOnSelf/OnTile/OnItemAction` | `item.UseCost` | Humanoid + item's `ValidateUse`. On tile: the performer must also see the tile (`World.CanSee`), checked before the item | `item.Use` then `item.AfterUsed` |
 | `CastSelf/Tile/ItemTargetAbilityAction` | `ability.AbilityCosts` | ability's `ValidateCasting`. Tile: the performer must also see the tile (`World.CanSee`), checked before the ability | `ability.Cast` |
 | `ExecuteConversationChoiceAction(dialog, choice)` | 0 | performer is `PlayerCharacter` | `choice.Execute`; `ConversationChoiceExecutedEvent` |
+| `ResurrectAction(headstone)` | 500 | performer is `PlayerCharacter`; the headstone is on the current map; orthogonally adjacent (`IsAdjacent`) | Removes the headstone, puts its player on that tile with 1 HP (`PlayerCharacter.Resurrect`) and in the turn queue right after the performer; `PlayerCharacterResurrectedEvent`. SP may go negative, so a performer with 100 max SP passes its next 4 turns: the ritual takes 5 turns |
 
 `BuyItemsAction.CalculateBuyPrice`, `SellItemsAction.CalculateSellPrice`, `StealItemsAction.GetItemStealChance/GetStealChance` are `public static` and are reused by the UI. They are ideal pure-function test targets.
 
@@ -257,9 +277,20 @@ Validation returns an `ActionResult` record (`Characters/Actions/Results/`). `Su
 
 ### 4.8 Events
 
-`Events/`: `Event` is an empty base `record`. `EventBag` is an ordered list (`AddEvent`, `InsertEvent(evt, index)`, `HasEvents`). About 30 concrete event records, one per kind of change (walked, died, resource/attribute/skill/stat changed, gold changed, equipped/unequipped, bought/sold/stole/failed to steal/looted/dropped, item container added/removed, item thrown, melee attack, character/faction became hostile, conversation page changed/choice executed). Constructors null-check reference arguments.
+`Events/`: `Event` is an empty base `record`. `EventBag` is an ordered list (`AddEvent`, `InsertEvent(evt, index)`, `HasEvents`). About 30 concrete event records, one per kind of change (walked, died, resource/attribute/skill/stat changed, gold changed, equipped/unequipped, bought/sold/stole/failed to steal/looted/dropped, item container added/removed, item thrown, melee attack, character/faction became hostile, conversation page changed/choice executed, headstone raised, player resurrected, all players died). Constructors null-check reference arguments.
 
 **Events are the main observable output of GameRules.** Most tests should assert on the `EventBag` contents in addition to state.
+
+### 4.9 Captured states (`States/`)
+
+The whole game can be **captured** as plain data and **restored** later, for snapshots sent to other players and for save games.
+
+- **`Restorable`** (interface): an entity with `CaptureState(StateWriter)` and `RestoreState(StateReader)`. Implemented by `BaseCharacter` (resources, attributes, base and bonus skills, stats, buffs, factions and enemy factions, personal hostility, `LastAttacker`, turn state), `BaseHumanoid` (gold, inventory, equipment), `PlayerCharacter` (`IsDead`), `BaseItem` (condition, quality, base value, rarity, enchantment, mutators), `BaseEquipment` (character mutators), `GoldPouch`, `TradeStand` (owner, wares, HP), `Headstone`, and in Demo `Signpost` and the item bases with their own state (material or fabric, on-hit effects, jewelry's random resistance, cooldowns). Subclasses add their values to their base's. Restoring sets the values directly: equipment isn't applied again (its mutators are already in the captured stats), leveling handlers don't run, an enchantment isn't applied again, and no events are raised. The queued action of a player, the AI and the conversation aren't captured: they belong to the turn being played or come from the type.
+- **Values** (`StateValues`): references to entities become `EntityReference(id)` and maps `MapReference(id)`. Numbers, strings, enums, Guids and points stay as they are, and lists and dictionaries are kept with string keys. **Any other object is a value object**, captured as a `ValueState`: its type and the arguments of the longest public constructor whose parameters all match public properties of the same name (mutators, on-hit effects, buffs, item conditions, resources, attack results, conversation pages and choices...). A `Dialog` also keeps its page. Restoring converts back to the requested type and also accepts the looser values a text format gives back (other number types, enum names, Guid strings, points as two numbers). A constructor parameter that doesn't match its property breaks the convention and is reported when capturing (`DealDamageOnHitEffectEvent`, `EmptyFlask` and `RawMeat` had one, and were renamed).
+- **Creating entities again** (`StateRestore`): through the public constructor that has a `Guid id` parameter (the longest one). Its other arguments are the captured values with the same name (case insensitive), so each `CaptureState` also writes what its constructor needs (`name`, `condition`, `quality`, `material`, `owner`...). Missing ones get the type's default, a new instance of a type with a parameterless constructor, or null. An entity a constructor needs is created first, and two entities that need each other can't be created. Then the maps get their inhabitants, piles, transitions and borders, and every entity restores its state.
+- **World** (`World.CaptureState()`, `World.RestoreState(state, properties)`): a `WorldState` has every map reachable from the current one through transitions and borders (`MapState`: tiles and visibility as one byte per tile, the tiles seen now, inhabitants in order, item piles, transitions, borders), every entity on them or referenced by another (dead players, trade stand owners off the map), the players, the turn queue (`TurnQueueState`, with a pending removal), the round and faction hostility. `StateCapture` visits maps and entities once each in a fixed order, so capturing a restored world gives the same state. It also resolves references to the live objects it captured. The registries (`WorldProperties`) aren't captured: they come from the content.
+- Maps have an `Id` (`TileMap(Guid id, Tile[,] tiles)`; the other constructors create one) and `RestoreVisibility`. `TurnQueue.Restore`, and `ItemContainer(List<Item>)`.
+- **Partial captures and restores**, for keeping copies in sync (§11): `World.CaptureProgress()` / `RestoreProgress(progress, resolver)` for the current map, round, turn queue and faction hostility (`WorldProgressState`); `StateCapture.AddMap(map)` captures one map without following its connections, and exposes the live objects it captured (`EntityObjects`, `MapObjects`); `StateRestore.AddEntities(states)` creates more entities later and `RestoreEntity(id, values)` restores one again. `World.CaptureState(capture)` and `World.RestoreState(restore, state, properties)` keep the capture or restore, which then resolves references to the live objects.
 
 ---
 
@@ -271,7 +302,7 @@ Demo provides concrete subclasses of the GameRules abstractions. Most Demo types
 
 | Folder | Types | Extends (GameRules) |
 |---|---|---|
-| `Characters/` | `Hero` (player; factions `Player` and `Citizen`), `BaseNpc` (abstract humanoid with an AI, §5.3) → `Bandit` (`Criminal`), `Guard`, `Citizen` and `Blacksmith` (`Citizen`), `BaseAnimal` (abstract nameless creature with an AI, a melee attack and raw meat to drop) → `Wolf` (`Wilderness`, `Hunter`), `GiantRat` (`Wilderness`), `Bunny` (`Wilderness`, `Prey`; walks for half the cost and can't attack) | `PlayerCharacter`, `BaseHumanoid`, `Creature` |
+| `Characters/` | `Hero` (player; faction `Player` only, so attacks between players don't involve the guards; enemies `Criminal` and `Wilderness`), `BaseNpc` (abstract humanoid with an AI, §5.3) → `Bandit` (`Criminal`; enemies `Player` and `Citizen`), `Guard` (`Citizen`; enemy `Criminal`), `Citizen` and `Blacksmith` (`Citizen`), `BaseAnimal` (abstract nameless creature with an AI, a melee attack and raw meat to drop) → `Wolf` (`Wilderness`, `Hunter`; enemy `Prey`), `GiantRat` (`Wilderness`), `Bunny` (`Wilderness`, `Prey`; walks for half the cost and can't attack) | `PlayerCharacter`, `BaseHumanoid`, `Creature` |
 | `Characters/Actions/` | `ReadSignpostAction` (0 SP → `CharacterReadSignpostEvent`) | `CharacterAction` |
 | `Characters/Blueprints/` | `BanditBlueprint`, `BlacksmithBlueprint`, `CitizenBlueprint`, `GuardBlueprint` (static weighted item tables) | `HumanoidBlueprint` |
 | `Characters/Conversations/` | Blacksmith conversation (Home page: Trade / Story / Bye; Story page: Go home) and guard conversation (Home page: Leave), shared by every guard. Choices: `ByeConversationChoice` and its variant `LeaveConversationChoice` (both close the dialog), `TradeConversationChoice` (empty `Execute`, handled by UI), `ChangePageConversationChoice`, `GoToHomeConversationChoice` | `Conversation`, `ConversationPage`, `ConversationChoice` |
@@ -298,7 +329,7 @@ public class LongSword : BaseSword {
 
 ### 5.2 World generation (`Worlds/WorldGenerator.cs`)
 
-1. Creates the hero (`Hero "Potamia"`, 100 HP / 100 SP) with hard-coded skills, gear (`ItemGenerator`) and 500 gold. It starts with the short sword equipped.
+1. Creates one hero per player name (`Generate()` makes a single `Hero "Potamia"`; `Generate(playerNames)` any number, at least one), 100 HP / 100 SP, with hard-coded skills, gear (`ItemGenerator`) and 500 gold. Each starts with its short sword equipped.
 2. Builds `WorldProperties` by **scanning all loaded assemblies** for concrete `CharacterAbility`, `ItemEnchantment`, `Item` and `HumanoidBlueprint` types. Each is instantiated with a parameterless constructor (items are only collected as types).
 3. `MapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json", world)`:
    - Reads the **embedded resource** and deserialises it with Newtonsoft into `OgmoLevel`.
@@ -306,7 +337,7 @@ public class LongSword : BaseSword {
    - Layer `"TileInhabitants"`: entities `"Humanoid"` (built via `WorldProperties.HumanoidBlueprints`), `"TradeStand"` (owner looked up by id), `"Signpost"`. Type names are resolved by simple name within the assembly whose name contains `"Demo"`. Positions are pixel coordinates / (8,16).
 4. Adds the castle, whose entrance is in the road at the north of the central fountain (121,29).
 5. `OverworldGenerator.Surround(lindernix)` places Lindernix at the centre of a 3×3 grid of maps, all 128×64 and connected by their borders. The other 8 are random forests, each with the entrance to its own cavern. The outside of the grid is closed.
-6. Places the hero at (5,32).
+6. Places the first hero at (5,32) and the others at the free tiles nearest to it, in the order of the names.
 7. `MapPopulator` places the NPCs: 10 guards in Lindernix and 10 in the castle; 4–6 wolves, 4–6 bunnies and 1–2 bandits in each forest; 7–12 giant rats and 2–3 wolves in each cavern. Each one goes to a random tile of the largest connected area, at 10 tiles or more from where the player can arrive (transitions, connected borders, its starting position). Bunnies are also placed at 12 tiles or more from any wolf. Guards and bandits get a random first name.
 8. `SetMap`, `Initialize`.
 
@@ -317,7 +348,7 @@ public class LongSword : BaseSword {
 | Type | What it does |
 |---|---|
 | `DetectionRule` | A kind of character to react to (a condition), and how close it has to be in a straight line. Without a distance, it is enough to see it. |
-| `CharacterDetector` | Combines several rules. `Detect` returns the matching characters in sight, plus any the NPC is hostile to, starting from the nearest one. |
+| `CharacterDetector` | Combines several rules. `Detect` returns the matching characters in sight, plus any the NPC is hostile to (its enemy factions included), starting from the nearest one. A detector without rules reacts only to the NPC's enemies and to whoever it is personally hostile to. |
 | `AttackBehavior` | Chooses the nearest detected target that it can reach, follows it and attacks it when adjacent. It **keeps its target** even if another one comes closer, and only switches to whoever attacks it. If it loses sight of the target, it goes to where it last saw it and gives up if it isn't in sight from there. If the way is blocked it waits, and chooses again after 3 actions. With `canMove: false` it only attacks whoever is adjacent. |
 | `FleeBehavior` | Runs from the detected characters: of the tiles within 8 steps, it heads for the one that takes them the longest to reach. It stays if there is nowhere better. |
 | `RoamBehavior` | Walks to a random tile 8–15 steps away, then to another one. It never stops at a door or a transition. |
@@ -326,11 +357,11 @@ public class LongSword : BaseSword {
 
 | NPC | Behaviors | Reacts to |
 |---|---|---|
-| `Bandit` | attack, roam | Any `Citizen` in sight that isn't also a `Criminal`, the hero included |
-| `Guard` | attack, roam | Any `Criminal` in sight, and the factions that the `Citizen` faction is hostile to |
+| `Bandit` | attack, roam | Its enemy factions in sight: `Citizen` and `Player` |
+| `Guard` | attack, roam | Its enemy faction in sight (`Criminal`), and the factions that the `Citizen` faction is hostile to |
 | `Blacksmith` | attack without moving | Only who attacked it |
 | `Citizen` | flee | Only who attacked it |
-| `Wolf` | attack, roam | Any `Prey` in sight, and anyone that isn't from the `Wilderness` within 5 tiles |
+| `Wolf` | attack, roam | Its enemy faction in sight (`Prey`), and anyone that isn't from the `Wilderness` within 5 tiles |
 | `GiantRat` | attack, wander | Anyone that isn't from the `Wilderness` within 2 tiles |
 | `Bunny` | flee, wander | Anyone that isn't a `Prey` within 5 tiles |
 
@@ -354,32 +385,40 @@ public class LongSword : BaseSword {
 
 ### 6.1 Composition & navigation
 
-- **`Screens/RootScreen.cs`**: composition root and screen router. Owns `GameEngine`, `EventPresentationEngine`, `MainScreen` and every top-level screen (Inventory, Loot, Stealing, Buy, Sell, Skills, item-target screens). Subscribes to their C# events and translates them into `Hero.SetNextAction(...)` or screen switches (`SetActiveScreen`, `OpenInventory`, `OpenBuyScreen(trader)`…).
-- **`Screens/Main/MainScreen.cs`**: contains `MapScreen`, `InhabitantInfoScreen` (name, resources and factions of a character, with the food only for the player, and whether it is hostile to the hero) and `LogScreen`. Runs the game loop (§2.2) and holds the current **`MainScreenState`** (State pattern):
-  - `DefaultState`: key bindings on the hero's turn. WASD → `WalkCommand`, Space → `PassCommand`, G → `PickUpItemsCommand`, I → inventory, Q → skills, L → `LookAtState`, T → `StealingState`, F → `AttackState`, +/- zoom, Esc exits.
+- **`Sessions/`**: the game being played, as the screens see it. `GameSession` (interface) exposes the `World` to show, the `Hero` (the player character controlled on this machine; screens use it wherever they need "the hero", since a world can have several players), `IsMyTurn`, `IsAway(player)`, `Update(eventBag)` to play or receive the turns until the hero has to act (it returns whether the world may have changed, even without events, such as another player passing), and `SubmitAction(action)` to send the hero's next action. Outside the hero's turn the action isn't sent and `OnActionRefused` is raised. Its other events: `OnInvalidActionResult`, `OnWorldReplaced` (a resync replaced the whole world), `OnPlayerConnectionChanged(player, connected)` and `OnDisconnected(reason)`. Screens, states and commands never call `GameEngine` or `Hero.SetNextAction` themselves (see [Plans/Multiplayer.md](Plans/Multiplayer.md)). The screens that need the hero but not the session (`SkillsScreen`, `DialogScreen`, the item-target screens, `ListDetailsScreen`) receive it in their constructor.
+  - `NetworkGameSession(client)`: the session of every real game, around a `GameClient` (§11.1). Its world is the client's replica, and it follows the client when a resync replaces it. It keeps showing that world after the game ends and the client lets it go. `IsMyTurn` is the client's, and false once the connection is lost. A rejection of an invalid action is reported with the action that was sent; any other rejection as refused. `OnDisconnected` is raised once.
+  - `LocalGameSession(world, logger)`: a game with its own `GameEngine` and no server, for a world with exactly one player. The game doesn't use it any more; the UI tests do, because it plays synchronously.
+  - `OnlineGame`: a game through a server and the client playing it, in its three forms (`PlayerRole`): `CreateSinglePlayer` (a server on an `InMemoryTransport` that accepts everyone; joining starts the game at once), `CreateHost(port, bans, logger)` (a server on a `CombinedTransport` of an in-memory transport for the host's own client and TCP on `0.0.0.0:port`, with the host's `HostJoinRequests`; a port in use throws `SocketException`), and `CreateGuest(address, port, logger)` (a TCP client). `JoinAsync(name)` joins with the build fingerprint of the game's assemblies (`BuildFingerprints`). `GetSession()` creates the session the first time and `EndSession()` lets it go when the game ends. `LeaveAsync()` disconnects a guest, and for the host stops the server ("The host left"). The default port is 47700. A hosted game is announced on the local network by a `DiscoveryResponder` (`Discovery`): "Ana's game", with an id of its own, the protocol version and build, the lobby's player count, the maximum, its TCP port and whether it is in the lobby, read from the server's last lobby when asked. If the UDP port can't be listened on, the game is still hosted and can be joined by address. `IsCompatible(announcement)`: the same protocol version and build. Saves: `CreateSaveFolder(directory)` is the `SaveGameFolder` of this build (§11.5); `SaveAsync(name, folder)` saves the server's world between two turns (only the host or single player, who run the server; the player names are read from the client's world on the game thread); `CreateFromSave(save, port, bans, logger)` restores the saved world and plays it alone if it was a single-player save, or hosts it otherwise (`LoadedSave`), to be joined with the save's `HostName`.
+- **`Screens/ApplicationScreen.cs`**: the whole application, one screen at a time: `StartMenuScreen` (N new game, L load game, H host, J join, Esc exit), `LoadGameScreen` (the saves, newest first; a single-player save is loaded behind the `WaitingScreen` and played alone, any other is hosted on the port and goes to the lobby; a save from another version, or a port in use, is reported on the list), `HostScreen` (name and port), `JoinScreen` (the games found on the local network, with their host's address and port, players, whether they are in the lobby or playing, and "Another version" when they can't be joined; Up/Down chooses one and fills its address and port. Then name, address, port; "Waiting for the host to let you in..." while the host decides), `WaitingScreen` (while a single-player world is created, Esc cancels), `LobbyScreen` and the game's `RootScreen`. Connecting and the server's messages happen on other threads, so nothing touches a screen from them: `Update` looks at the pending join task, and in the lobby (or while waiting) calls `GameClient.Update` until the world arrives. What a `RootScreen` asks for while it is being updated (restart, leave, disconnected, world replaced) is deferred to the end of `Update`. A save asked from the `RootScreen` is written by `OnlineGame.SaveAsync`, and its result ("Saved as 'name'" or why not) is shown on the `SaveGameScreen` once the task completes; on exit a save being written is finished first. A failed join shows why on the screen it came from (`MenuInput.GetRejectionText`). While the join screen is shown a `LanGameFinder` searches the local network, and its games are given to the screen every frame; leaving the screen stops it. The `DiscoverySettings` (UDP port 47701 by default) are passed to hosted games too. A lost connection goes back to the start menu with the reason. After a game over, single player starts a new game on the same server, and the others go back to the lobby with the same players. Resyncs create a new `RootScreen` for the same session. A `RootScreen` or `LobbyScreen` that is removed is disposed with every surface in it, on the game's thread, so their textures aren't left to the garbage collector's finalizers (that made the process hang when closing after a second game). Joining a single-player game already starts it, so the waiting screen doesn't ask again. The visible screen is focused, as `RootScreen` does with its own screens.
+- **`Screens/Menus/`**: `BaseMenuScreen` (a full-screen `MarginContainer` with centred buttons, text fields with a title, and a status line; Tab and the arrows move between fields; every button has a key), the menus above, `MenuInput` (name and port checks, rejection texts), `LobbyScreen` (the players in their slot colours, Host / Ready / Not ready, Away, "(you)"; a guest toggles ready with R; the host starts with Enter once everyone else is ready (on a dedicated server, the player leading the lobby, `IsLobbyHost`, which can change while the screen is shown: both buttons exist and only the one that applies is visible), sees this computer's addresses and the port with a firewall note, the join requests, and the bans, removed with Up/Down and Delete), `JoinRequestsScreen` (the host's panel: name and address of each player asking to join, F1 accept, F2 reject, F3 ban the first one), `PauseMenuScreen` (Esc resume, S save for the host and single player, L leave; the host, "End the game for everyone", and single player confirm with Y/N first) and `SaveGameScreen` (over the map: the save's name, checked with `SaveGameFolder.IsValidName`, and how saving went). With a loaded save, the host's lobby also says which players can join.
+- **`Screens/RootScreen.cs`**: composition root and screen router. Takes the `GameSession` (`Session`, and its `World`), the `PlayerRole` and, for the host, the `HostJoinRequests`. Owns `EventPresentationEngine`, `MainScreen` and every top-level screen (Inventory, Loot, Stealing, Buy, Sell, Skills, item-target screens, game over, pause menu). Subscribes to their C# events and translates them into `Session.SubmitAction(...)` or screen switches (`SetActiveScreen`, `OpenInventory`, `OpenBuyScreen(trader)`, `OpenPauseMenu()`, which keeps the map visible behind…). The inventory, loot and stealing screens receive the session in their constructor; the others reach it through `RootScreen.Session`. From the session it logs "It's not your turn" and players leaving and coming back, and raises `OnDisconnectedSignal` and `OnWorldReplacedSignal`; `DetachFromSession()` stops listening. After each world change `OnWorldUpdated()` closes the open screen whose subject is gone, since others play outside this player's turn: a loot pile taken, a trader or stealing target that left the map, or anything when the hero died. The host's `JoinRequestsScreen` is drawn over the top right of the map while someone is asking and the main screen is active; its keys work even while events are presented. Signals: `OnRestartSignal` (after the game over), `OnLeaveSignal` (pause menu), `OnSaveSignal(name)` (the `SaveGameScreen`, opened from the pause menu with `OpenSaveGameScreen()`).
+- **`Screens/RootScreen.cs`**: composition root and screen router. Takes the `GameSession` (`Session`, and its `World`), and owns `EventPresentationEngine`, `MainScreen` and every top-level screen (Inventory, Loot, Stealing, Buy, Sell, Skills, item-target screens). Subscribes to their C# events and translates them into `Session.SubmitAction(...)` or screen switches (`SetActiveScreen`, `OpenInventory`, `OpenBuyScreen(trader)`…). The inventory, loot and stealing screens receive the session in their constructor; the others reach it through `RootScreen.Session`.
+- **`Screens/Main/MainScreen.cs`**: contains `MapScreen`, `InhabitantInfoScreen` (name, resources and factions of a character, with the food only for the player, whether it is hostile to the hero, and for players whether they are dead or away; with other players, its bottom line says whose turn it is in that player's colour, "Your turn" or "Bo's turn") and `LogScreen`. When an update has no events but changed the world, it refreshes the map and the panel (`UpdateUI`). Runs the game loop (§2.2) and holds the current **`MainScreenState`** (State pattern):
+  - `DefaultState`: key bindings. WASD → `WalkCommand`, Space → `PassCommand`, G → `PickUpItemsCommand`, I → inventory, Q → skills, L → `LookAtState`, T → `StealingState`, F → `AttackState`, +/- zoom, Esc → pause menu. They all work outside the hero's turn too: the actions are then refused by the session. While the hero is dead (not on the map) the commands do nothing.
   - `LookAtState`, `StealingState`, `AttackState` (attack whoever is next to the hero, the only way to start a melee fight with a peaceful character), `TileTargetAbilityState`, `TileTargetItemState`: cursor-based tile selection.
-  - `DialogState`: wraps a GameRules `Dialog` + `DialogScreen`; choices → `ExecuteConversationChoiceAction`; Bye/Trade choices are handled after execution.
-- **`MapScreen`** keeps its **own mirror** of inhabitant positions and item containers. It is updated only by presenters, so the view lags the model until events are presented. Camera/zoom logic lives here. The camera follows the hero and stays inside the map borders, plus one cell at the borders connected with other maps, where an arrow (`MapBorderIdentityProvider`) marks each seen tile from which the player can walk out. On an axis where the map is smaller than the viewport, the map is centred and the cells around it stay empty.
+  - `DialogState`: wraps a GameRules `Dialog` + `DialogScreen`; choices → `ExecuteConversationChoiceAction`; Bye/Trade choices are handled after execution. Outside the hero's turn Bye and Trade are handled here without an action, since they change nothing in the world. Through a server, the choice is executed on the server's copy of the dialog, so `AfterChoiceExecuted(dialog, choice)` takes the page from the dialog in the event.
+- **`MapScreen`** keeps its **own mirror** of inhabitant positions and item containers. It is updated only by presenters, so the view lags the model until events are presented. Camera/zoom logic lives here. It takes the session: players are drawn in the colour of their slot (their place in `World.Players`, the lobby order) and an away player's glyph gets the away marker, a `CellDecorator` drawn over the cell (§6.3). The camera follows the session's hero (or, while it is dead, another player on the map) and stays inside the map borders, plus one cell at the borders connected with other maps, where an arrow (`MapBorderIdentityProvider`) marks each seen tile from which the player can walk out. On an axis where the map is smaller than the viewport, the map is centred and the cells around it stay empty.
 - **Fog of war** (`MapScreen`): hidden tiles are empty. Explored tiles use the identity's `GetExploredGlyph()`: the same glyph and colour at 50% alpha over an opaque black cell (over a transparent one SadConsole applies the alpha several times and the glyph is almost black). Characters and item piles are drawn only in visible tiles, and signposts and trade stands also in explored ones. The visibility is read from the `TileMap`, not mirrored. `SetMap`, called by `CharacterChangedMapEventPresenter`, reloads the whole mirror from the new map. The targeting states only show known inhabitants when hovering, and deaths and melee attacks out of sight are not presented.
 
 ### 6.2 Commands (`Commands/`)
 
 `Command.Execute(World, RootScreen)`:
 
-- `WalkCommand(delta)` decides by what occupies the target tile. Signpost → `ReadSignpostAction`; TradeStand → open buy screen, or only a message in the log if its owner is hostile to the hero; character hostile to the hero → `MeleeAttackAction`; character with conversation → `DialogState`; character that shares a faction with the hero → nothing, only a message in the log; other `Attackable` → attack; empty → `WalkAction`.
+- `WalkCommand(delta)` decides by what occupies the target tile. Signpost → `ReadSignpostAction`; TradeStand → open buy screen, or only a message in the log if its owner is hostile to the hero; Headstone → `ResurrectAction`; character of one of the hero's enemy factions (`hero.IsEnemy`), or hostile to the hero (`IsHostileTo`: the hero's faction is one of its enemies, it is personally hostile to the hero, or it is a guard following the city's hostility) → `MeleeAttackAction`; character with conversation → `DialogState`; any other character → nothing, only "is in your way" in the log (attacking it takes `AttackState`), even if the hero is personally hostile to it; other `Attackable` → attack; empty → `WalkAction`.
 - `PassCommand` → `PassAction`.
 - `PickUpItemsCommand` → one item: `LootItemsFromTileAction`; several: open `LootScreen`.
 
-Other screens queue actions directly (drop/equip/use/buy/sell/steal/loot/cast).
+Commands send their actions with `rootScreen.Session.SubmitAction`. Other screens send actions themselves, through the session too (drop/equip/use/buy/sell/steal/loot/cast).
 
 ### 6.3 Identities (`Presentation/Identities/`)
 
 An **identity** is the presentation data for a rules concept: name, description, glyph symbol (index in `Fonts/DefaultFont.png`), colours, text templates.
 
-- **`GameIdentities.Instance`**: static singleton that loads 20 embedded JSON files from `Files/Identities/` into `*IdentityProvider`s.
+- **`GameIdentities.Instance`**: static singleton that loads 21 embedded JSON files from `Files/Identities/` into `*IdentityProvider`s.
+  - `Players.json` → `PlayerIdentityProvider`: the colours of the 8 player slots (the first, white, is the hero's own colour, so single player looks as before), and the away marker, glyph 297 (a small "z" in the top-right corner of the cell, drawn into `DefaultFont.png`) in yellow. `GetSlot(world, player)` is the player's index in `World.Players`.
   - **Enum-keyed** files: Tiles, MapBorders, Skills, Stats, CharacterResources, Attributes, Factions, ItemCategories, DamageTypes, Resistances, Materials, Fabrics, SignpostMessages. Several providers verify that every enum value has an entry.
-  - **Type-keyed** files: Items, Abilities, OnHitEffects, ItemEnchantments, TileInhabitants, ConversationPages, ConversationChoices. JSON keys are *simple class names* resolved by reflection in the Demo assembly.
-- Custom converters: `ColorJsonConverter` (`[r,g,b]` → `Color`) and `DescriptorJsonConverter` (`{Type, Template}` → descriptor instance by class name).
+  - **Type-keyed** files: Items, Abilities, OnHitEffects, ItemEnchantments, TileInhabitants, ConversationPages, ConversationChoices. JSON keys are *simple class names* resolved by reflection in the Demo assembly. TileInhabitants also looks in GameRules, for `Headstone` (glyph 158, bright purple).
+- Custom converters: `ColorJsonConverter` (`[r,g,b]` → `Color`), `ColorListJsonConverter` (a list of them) and `DescriptorJsonConverter` (`{Type, Template}` → descriptor instance by class name).
 - Providers index dictionaries directly, so a missing identity throws `KeyNotFoundException` at runtime.
 
 > When adding a tile, item, ability, etc. its identity JSON entry must be added too (see `CLAUDE.md`). An identity-completeness test is a high-value, cheap test (§8).
@@ -396,7 +435,7 @@ Template renderers that turn JSON text into SadConsole colour markup. `Descripto
 
 ### 6.6 Secondary screens
 
-All derive from `MarginContainer` (bordered `ScreenSurface`).
+All derive from `MarginContainer` (bordered `ScreenSurface`). Clicking a control (a text field, a button) makes SadConsole focus the surface holding it, the container's `ContainedScreen`, which would leave the screen's own keys (Enter, Esc…) unhandled. So when the contained surface gets the focus, `MarginContainer` gives it back to the outermost `MarginContainer` around it, the screen that handles the keys.
 
 - **`Screens/Lists/`**: generic two-level list framework `ListScreen<Parent, Child>` (expand/collapse, single and multi-selection, scrolling), columns (`ListColumn`), footers, details panel (`ListDetailsScreen` + `*DetailsWriter`s).
 - **Inventories**: `InventoryScreen` (drop, equip/unequip, use), `InventoryListScreen` (items grouped into `ItemStack`s by type), columns, item detail writers, item-target screens.
@@ -405,7 +444,7 @@ All derive from `MarginContainer` (bordered `ScreenSurface`).
 - **Looting**: `LootScreen` over a tile's `ItemContainer`.
 - **Skills**: `SkillsScreen` groups abilities by skill; casting raises events routed by `RootScreen`.
 - **Conversations**: `DialogScreen`, `CharacterPortraitScreen`.
-- **Game over**: `GameOverScreen`, opened by `PlayerCharacterDiedEventPresenter`. It tells the player that they have died. The button or Enter restarts, Esc exits. Restarting goes through `RootScreen.OnRestartSignal` to `Program`, which generates a new world and a new `RootScreen`, so nothing from the previous game is kept.
+- **Game over**: `GameOverScreen`, opened by `AllPlayersDiedEventPresenter` when every player is dead. A player's own death only writes in the log, for the local hero, that another player can resurrect it (`PlayerCharacterDiedEventPresenter`). `HeadstoneRaisedEventPresenter` adds the headstone to the map mirror, and `PlayerCharacterResurrectedEventPresenter` swaps it for the player and logs it. It tells the player that they have died ("Your party has died" with other players). The button or Enter restarts ("[Enter] Back to the lobby" with other players), Esc exits. Restarting goes through `RootScreen.OnRestartSignal` to the `ApplicationScreen`, which starts a new game on the server (single player) or goes back to the lobby, with a new `RootScreen`, so nothing from the previous game is kept.
 - **`Screens/Utils/`**: `ItemSelectionUtils` (flatten selection), `ItemPresentationUtils` (condition/quality colours, steal-chance string), `CharacterMutatorExtensions` (mutator text/colour), `ListDetailsWriterUtils` (control factories).
 
 ### 6.7 Utilities
@@ -430,9 +469,10 @@ Until an injectable RNG is introduced, random behaviour can only be tested with 
 ### 7.2 Reflection & assembly scanning
 
 - `WorldGenerator` scans **all loaded assemblies** for content types. Test fakes implementing `Item`, `CharacterAbility`, `ItemEnchantment` or `HumanoidBlueprint` will be picked up and must have the expected constructors. Duplicate `HumanoidType` keys throw.
-- `MapLoader` and `GameIdentities` find the Demo assembly with `GetAssemblies().Single(a => a.GetName().Name == "ConsoleRoguelike.Demo")`, and `DescriptorJsonConverter` finds the Application assembly with `== "ConsoleRoguelike.Application"`. The match is exact, so test assemblies such as `ConsoleRoguelike.Demo.Tests` do not interfere. These lookups only see assemblies **already loaded** in the AppDomain. In the game Demo is always loaded first by `WorldGenerator`. In tests, the Demo assembly must be loaded before touching `GameIdentities` or `MapLoader`: `ConsoleRoguelike.Application.Tests` does it once with a `[ModuleInitializer]` (`Fixtures/DemoAssemblyLoader.cs`).
+- `MapLoader` and `GameIdentities` find the Demo assembly with `GetAssemblies().Single(a => a.GetName().Name == "ConsoleRoguelike.Demo")`, and `DescriptorJsonConverter` finds the Application assembly with `== "ConsoleRoguelike.Application"`. The match is exact, so test assemblies such as `ConsoleRoguelike.Demo.Tests` do not interfere. These lookups only see assemblies **already loaded** in the AppDomain. In the game `Program` loads Demo before touching the identities. In tests, the Demo assembly must be loaded before touching `GameIdentities` or `MapLoader`: `ConsoleRoguelike.Application.Tests` does it once with a `[ModuleInitializer]` (`Fixtures/DemoAssemblyLoader.cs`).
 - `EventPresentationEngine` registers presenters from all loaded assemblies, test assemblies included.
 - Blueprints require concrete item constructors of the exact shape `(Guid, ItemCondition, ItemQuality[, Material|Fabric])`.
+- Captured states (§4.9) resolve type names (`StateTypes`, full names) in **all loaded assemblies**, and create entities and value objects through constructors whose parameters are named like their properties or captured values.
 
 ### 7.3 Global/static state
 
@@ -460,7 +500,7 @@ Everything in GameRules/Demo uses SadConsole only for the `Point` value type, so
 
 The test projects, conventions, commands and progress are documented in [Testing.md](Testing.md). In short:
 
-- **xUnit** test projects named after the module they test (`ConsoleRoguelike.Shared.Tests`, `ConsoleRoguelike.GameRules.Tests`, `ConsoleRoguelike.Demo.Tests`, `ConsoleRoguelike.Application.Tests`), under `tests/`, targeting `net6.0`, and included in `src/ConsoleRoguelike.sln`.
+- **xUnit** test projects named after the module they test (`ConsoleRoguelike.Shared.Tests`, `ConsoleRoguelike.GameRules.Tests`, `ConsoleRoguelike.Demo.Tests`, `ConsoleRoguelike.Application.Tests`, `ConsoleRoguelike.Multiplayer.Tests`, `ConsoleRoguelike.Networking.Tests`), under `tests/`, targeting `net6.0`, and included in `src/ConsoleRoguelike.sln`.
 - Coverage with coverlet through `tests/coverlet.runsettings`, which ignores the code listed in §10.
 - Hand-written test doubles in each project's `Fixtures/` folder, including a `TestWorldBuilder` (small walkable map, inhabitants, item types and enchantments), scriptable characters, equipment/weapon/armor doubles and usable item/ability doubles. The full list is in [Testing.md §3](Testing.md#3-conventions).
 - GameRules has no access modifiers that block testing (everything public); `InternalsVisibleTo` is not needed.
@@ -566,3 +606,91 @@ These parts of the codebase are **kept in the code but excluded from testing and
 | | `ListExtensions` | `Shared/ListExtensions.cs` |
 
 When an excluded part is finished or starts being used, remove it from this list and from the coverage exclusions.
+
+---
+
+## 11. ConsoleRoguelike.Multiplayer
+
+The layer that lets several players share a game over the network, as planned in [Plans/Multiplayer.md](Plans/Multiplayer.md). It knows GameRules and Networking but not the game's content or its presentation: content types are found through the loaded assemblies, the content assemblies are passed in, and the world is created by a function the host gives.
+
+### 11.1 Server and client
+
+| Type | Responsibility |
+|---|---|
+| `Server/GameServer` (+ `GameServerSettings`, `ServerPlayer`) | The authoritative game, on a `NetworkServer`. **A single loop** owns the lobby and the world: every network event becomes a piece of work on it, so the rules never run on two threads. **Lobby**: the first player to join is the host; names are unique (ignoring case and spaces), at most `MaxPlayers` (8); the host approves the others (a `JoinApprover` given by the host's game); the host starts the game once everyone else is ready, and the world is created with the names in lobby order. **Joining after the start**: only its players come back, by name, without asking from the address they last had, and with the host's approval from another one. **Turns**: an action is performed only on its player's turn (otherwise `ActionRejected` with `NotYourTurn`; unreadable ones with `Unreadable`; invalid ones with `Invalid` and the validation result); the turns of disconnected players are passed. After each turn every connected client gets the same `StateUpdate`. **Snapshots** at the start, when a player comes back and on `RequestResync`. When every player is dead they go back to the lobby (without the disconnected ones); when the host leaves, the server stops. **Dedicated servers** (`GameServerSettings.EndsWhenHostLeaves = false`, §13): the host only leads the lobby. When it leaves, the first connected player becomes the host (also when a game ends, and when someone comes back to a game nobody was connected to); the game goes on. A game with nobody connected waits instead of passing everyone's turns, and when someone comes back the turns of those still away are passed. By default every client's messages are limited to 64 KiB and 50 a second (§12). **Saved games**: `LoadGameAsync(world)`, before `Start` (it completes on the server's loop, so it is awaited after `Start`), makes the next game that world: only its players' names join the lobby (others are rejected as `GameAlreadyStarted`), each one gets the character with its name, and the characters of those who didn't join get a player who is away (it passes their turns, and joining later asks the host, since they have no last address). The game after that one is a new world again. It is also the `JoinApprover` of its `NetworkServer`, applying those rules before asking the host. |
+| `Client/GameClient` | A player's side, on a `NetworkClient`. Messages wait in a queue; the game thread calls `Update(eventBag)`, which handles them and applies **at most one state update**, adding its events, so they can be presented before the next one. It knows the `Lobby`, the `World` (a `WorldReplica`), its `Hero`, the `Players`, who is away, `IsMyTurn` / `IsActionPending`, and while joining `IsAwaitingApproval` (the host is being asked). `SubmitActionAsync` sends an action only on its turn, one at a time. `ActionRejected`, `WorldReplaced` (a full snapshot arrived) and `PlayerConnectionChanged` are raised from `Update`. |
+| `Server/HostJoinRequests`, `PendingJoinRequest`, `BanList` | The host's `JoinApprover`: a banned address is rejected at once; any other request waits in `Pending` until the host calls `Accept`, `Reject` (`Declined`) or `Ban` (which rejects every pending request from that address). A request whose player leaves goes away. `BanList` is a thread-safe set of addresses, saved as a JSON list when a path is given. |
+| `BuildFingerprints` | `Of(assemblies)`: 16 hex characters of SHA-256 over the assemblies' module version ids, so only identical builds play together. An update whose hash doesn't match, or a skipped version, makes it ask for a resync and ignore updates until the snapshot arrives. |
+
+### 11.2 Keeping copies in sync (`Sync/`)
+
+| Type | Responsibility |
+|---|---|
+| `SyncScope` | The part of the world an update can change: the current map (and the previous one after the party travelled), the players, the entities the update's events refer to, and everything they all reference. Only the current map is simulated. |
+| `StateChangeTracker` | The server's memory of what it last sent (every entity, map and the progress). After each turn it captures the scope again and reports the entities created, the values that changed (`CapturedValues.Diff`), inhabitants placed, moved or removed, item piles changed, tiles if any changed, and the progress (turn queue and hostility only when they changed). |
+| `CapturedValues` | Equality of captured values, the changes between two captures by path (`"resources.Sp"`: nested dictionaries with the same keys are compared entry by entry, anything else is replaced whole), and applying them. |
+| `StateHash` | 16 hex characters of SHA-256 over the scope and the progress as canonical JSON (keys sorted; placements and piles sorted), so the order things were added in doesn't matter. Visibility isn't hashed: every client computes it. |
+| `WorldReplica` | A client's copy: restored from a snapshot, it keeps the last values of every entity. Applying an update creates the new entities, merges each change into the entity's values and restores the entity from all of them (so an entity that changes is also repaired), removes, moves and places inhabitants in that order, updates piles and tiles, restores the progress, computes the visibility, turns the events into its own objects, and compares the hash. |
+| `LiveEntities` | The server's live entities and maps by id, from its captures, to resolve the actions players send. |
+
+### 11.3 Messages (`Messages/`)
+
+`GameProtocol` registers the game's messages on top of Networking's (with `CapturedValueJsonConverter` for captured values and network ids) and has the protocol `Version`. Lobby: `LobbyState` (`LobbyPlayer`s and whether a game is on), `SetReady`, `StartGame`. Game: `FullSnapshot` (version, the world as GZip-compressed JSON, every network id in order, the `GamePlayer`s), `NetworkIdsAssigned` (the ids of the entities the next update creates; the client numbers them as soon as it reads it, on the network thread, so the update can already refer to them), `StateUpdate` (`EntityState`s created, `EntityChange`s, `MapChange`s with `PlacementChange`s and `ItemPileChange`s, `ProgressChange`, captured events, hash), `SubmitAction`, `ActionRejected` (`ActionRejectionReason`), `RequestResync`, `PlayerConnectionChanged`. A step with the NPCs' turns after it is about 650 bytes.
+
+### 11.4 Serialization (`Serialization/`)
+
+| Type | Responsibility |
+|---|---|
+| `StateJsonSerializer` | `SerializeWorld` / `DeserializeWorld` for a `WorldState` (§4.9), with the Guids of its maps and entities, also GZip-compressed (`SerializeWorldCompressed`). `SerializeMessage(message, networkIds)` / `DeserializeMessage<T>(json, networkIds, resolver)` for actions and events: they are captured as value objects like any state, and their entities and maps travel as network ids that the receiver resolves in its own copy of the world (a `StateRestore` or a `StateCapture`). |
+| `CapturedValueJsonConverter` | The compact JSON of captured values: `{"$e": id}` for entities, `{"$m": id}` for maps, `{"$t": "Type", "argument": value...}` for value objects, `[x, y]` for points, enums by name. For example a step east is `{"$t":"WalkAction","direction":[1,0]}`. |
+| `GameTypeNames` | Writes a type by its simple name when it is unique among GameRules and the given content assemblies (Demo), and by its full name otherwise. |
+| `NetworkIds` (namespace root) | Small consecutive ids for maps and entities instead of Guids. `FromState(state)` numbers the maps and then the entities of a full snapshot in their order, so the server and every client that restored it agree; `Assign` numbers new ones. |
+
+A full snapshot of a generated world with 8 players (18 maps, about 1060 entities) is about 1.5 MB of JSON and 100 KB compressed.
+
+### 11.5 Save games (`Saves/`)
+
+| Type | Responsibility |
+|---|---|
+| `SaveGameFolder(directory, states, buildFingerprint)` | The save files of one folder, each one `name.save`: GZip-compressed JSON with the information first and the world last (`StateJsonSerializer.SerializeWorld`), so `List()` (newest first, skipping files that aren't saves) reads only the information. `Save(name, singlePlayer, hostName, players, world)` writes a new file and never overwrites: a name already used, ignoring case, is refused. `IsValidName`: letters, digits, spaces, `-` and `_`, at most 40 characters, and not a name Windows reserves (`CON`, `NUL`, `COM1`…). `Load(info)` refuses a save from another protocol version, and loads one from another build of the same version; a world that can't be read is reported. Every problem is a `SaveGameException` with a message for the player. |
+| `SaveGameInfo` | Name, date (UTC), whether it was single player, the host's name, the players in the world's order, protocol version, build fingerprint, and the file. |
+| `SaveGame` | The information and the `WorldState`. |
+
+The build fingerprint changes with any change to the code of GameRules, Demo, Multiplayer or Networking, so it is kept in the save only as information: refusing other builds, as clients are, would lose every save with each change. A saved world that this build can't restore (a type or value it no longer has) is refused by `OnlineGame.CreateFromSave` with "This save can't be loaded by this version of the game", and the error is logged. The AI's internal state isn't saved: NPCs choose their targets again after loading.
+
+---
+
+## 12. ConsoleRoguelike.Networking
+
+Connections between a server and its clients, with **no game knowledge**: it moves typed messages, lets clients join and finds games on the local network. It references only Shared (for logging) and Newtonsoft.Json. The game (Multiplayer, §11) registers its own messages and decides who joins.
+
+| Folder | Types | Responsibility |
+|---|---|---|
+| `Transports/` | `Transport` (`Listen()`, `ConnectAsync()`), `TransportListener` (`AcceptAsync()`, returns a `TransportConnection`: the stream and the remote address) | How bytes travel: a duplex stream per connection, in order and without losses. |
+| | `TcpTransport(host, port)`, `TcpTransportListener` | TCP with `NoDelay`. Port 0 listens on a free port (`TcpTransportListener.Port`). The remote address is the client's IP. |
+| | `CombinedTransport(transports)`, `CombinedTransportListener` | Listens on several transports at once (`Listeners`, in order) and connects through the first. The host's server uses it: its own client in memory, the others over TCP. |
+| | `InMemoryTransport`, `InMemoryTransportListener`, `InMemoryStream`, `BytePipe` | Within the process, for the host's own client, single player and tests. One instance is shared by the server and its clients. Disposing one end of a stream ends the other's (reads return 0). |
+| `Framing/` | `MessageFraming` | Each message is a 4-byte little-endian length and the bytes. A negative length or one beyond the limit is a `ProtocolException`; a stream ending inside a message is an `EndOfStreamException`; ending between messages returns null. |
+| `Messages/` | `MessageTypes`, `MessageSerializer`, `JsonMessageSerializer` | A fixed table of message types by name (the protocol's are always registered). Messages are JSON envelopes `{"type": "Welcome", "body": {...}}`; enums by name; `TypeNameHandling` and `$type` metadata are never used, so the sender can't choose a .NET type. Invalid input is a `ProtocolException`. The game can add JSON converters. |
+| | `Hello(protocolVersion, buildFingerprint, playerName)`, `AwaitingApproval`, `Welcome(playerId)`, `Rejected(reason)` with `RejectionReason`, `Ping`, `Pong`, `Disconnect(reason)` | The protocol's own messages. |
+| `Connections/` | `Connection`, `ConnectionSettings` (also `MaxReceivedMessageSize` and `MaxReceivedMessagesPerSecond`, the limits a server puts on what its clients send: a token bucket allowing bursts of twice the rate; breaking either is a protocol error), `ConnectionClosure`, `CloseReason` | Messages over a stream in both directions. `MessageReceived` reports them in order from a background task; sends from any thread are written one at a time (`SendAsync` returns false once closed). The heartbeat sends a `Ping` every interval (2 s) and answers with `Pong`; if nothing arrives for longer than the timeout (10 s) it closes as `TimedOut`. `CloseAsync(reason)` sends `Disconnect` first. It closes once, and `Closed` / `Completion` say why: closed locally, by the peer (with its reason), lost, timed out, or a protocol error. A failing `MessageReceived` handler is logged and doesn't close it. |
+| `Discovery/` | `DiscoverGames`, `GameAnnouncement(gameId, name, protocolVersion, buildFingerprint, players, maxPlayers, tcpPort, inLobby)`, `DiscoveredGame`, `DiscoverySettings`, `DiscoveryProtocol` | Finding games on the local network over UDP (port 47701 by default). The datagrams are the same JSON envelopes, with a type table of their own; anything else arriving, or anything too big, is ignored. Searches go to the general broadcast address (Windows sends it through one network only), the broadcast address of each of this computer's networks, and 127.0.0.1. |
+| | `DiscoveryResponder(announce, settings)` | A host's side: it listens on the port (shared with other hosts on the same computer) and answers each search with the announcement the function gives at that moment. |
+| | `LanGameFinder(settings, targets)` | Broadcasts a search every interval (2 s) and keeps the games that answer, one per game id (a game answering from several of its host's addresses is listed once, with an address other computers can use when there is one), dropping those silent for longer than the lifetime (6 s). `Games` can be read from any thread. |
+| `Server/` | `NetworkServer`, `ServerSettings`, `NetworkPeer`, `JoinApprover`, `JoinRequest`, `JoinDecision`, `AcceptEveryoneApprover` | Accepts clients. The first message must be `Hello` within the handshake timeout (otherwise `Disconnect`). A different protocol version or build fingerprint, or an invalid name (blank, too long, control characters), is rejected without asking anyone. Otherwise the client gets `AwaitingApproval` and the `JoinApprover` decides, as long as it needs (its token is cancelled if the client leaves or the server stops): `Welcome` with the player id it chose, or `Rejected` with its reason. `PeerJoined`, `MessageReceived` and `PeerLeft` come from background tasks; a peer's messages are never reported before its `PeerJoined`, even when it sends right after `Welcome`. `StopAsync(reason)` disconnects everyone. Clients that haven't joined yet (saying hello or waiting for approval) are limited to `MaxPendingConnections` (32) in total and `MaxPendingConnectionsPerAddress` (4) from one address: beyond that a new connection is closed at once. |
+| `Client/` | `NetworkClient`, `JoinResult` | `JoinAsync(hello)` connects, says hello and returns whether it joined (and as which player), was rejected (and why), or lost the connection. `AwaitingApproval`, `MessageReceived` and `Disconnected` events; subscribe before joining, since the server may send right after `Welcome`. |
+
+---
+
+## 13. ConsoleRoguelike.Server
+
+The dedicated server: a console app that runs a `GameServer` with no window and no player of its own. It is how a game is played online, from a computer that stays on (a server with a public address, or a home computer with the TCP port forwarded on the router), and it works on a local network too.
+
+| Type | Responsibility |
+|---|---|
+| `ServerOptions` | The command line: `--port` (TCP, 47700), `--lan-port` (UDP, 47701), `--no-lan`, `--name` (announced name, "Dedicated server"), `--accept-all`, `--load <save>`, `--saves <folder>`, `--help`. `TryParse` says what is wrong; `Usage` lists them. |
+| `DedicatedServer` | Starts a `GameServer` on TCP with `EndsWhenHostLeaves = false` (§11.1), the world generated by Demo's `WorldGenerator`, and the same build fingerprint as the game (`BuildFingerprints.OfGame`). With `--load` it plays that save (by name, ignoring case), so only its players join. It announces the game on the local network (a `DiscoveryResponder`, §12) unless told not to. Players asking to join wait in a `HostJoinRequests`, decided from the console, or with `--accept-all` an `AcceptUnbannedApprover` lets in everyone not banned. The ban list and the saves are in the saves folder. `Update()` writes what changed: players joining, leaving, coming back, leading the lobby, asking to join (with the commands to answer), games starting and ending. `ExecuteAsync(line)` runs a command: `help`, `status`, `requests`, `accept N`, `reject N`, `ban N` (N is 1 when left out), `bans`, `unban ADDRESS`, `save NAME`, `saves`, `stop`. Disposing it stops the server, telling the players "The server is shutting down". |
+| `AcceptUnbannedApprover` | The `JoinApprover` of `--accept-all`. |
+| `Program` | Parses the options, starts the log session and finds the saves folder as the game does, starts the server, and every 200 ms calls `Update` and runs the commands read from the console (on their own thread). Ctrl+C or `stop` stops it. |
+
+Whoever leads its lobby starts the games from their game, and nobody's leaving ends them (§11.1). Players join it with Join, by address and port, or from the list of games on the local network.

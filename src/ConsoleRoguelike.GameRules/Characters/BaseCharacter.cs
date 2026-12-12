@@ -10,11 +10,12 @@ using ConsoleRoguelike.GameRules.Characters.Skills.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Shared;
+using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public abstract class BaseCharacter : Character
+public abstract class BaseCharacter : Character, Restorable
 {
     public const int BaseVisionRange = 6;
     private const int MinimumVisionRange = 1;
@@ -63,14 +64,16 @@ public abstract class BaseCharacter : Character
     private readonly Dictionary<CharacterStat, float> _stats;
     private readonly Dictionary<Type, Buff> _buffs;
     private readonly HashSet<CharacterFaction> _factions;
+    private readonly HashSet<CharacterFaction> _enemyFactions;
     private readonly HashSet<Guid> _hostileCharacters;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
-    public TurnState TurnState { get; private set; }
+    public TurnState TurnState { get; protected set; }
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
     public Conversation Conversation { get; }
     public IReadOnlyCollection<CharacterFaction> Factions => _factions;
+    public IReadOnlyCollection<CharacterFaction> EnemyFactions => _enemyFactions;
 
     /// <summary>
     /// The last character that attacked this one, until it is forgotten.
@@ -95,6 +98,7 @@ public abstract class BaseCharacter : Character
         _stats = new Dictionary<CharacterStat, float>();
         _buffs = new Dictionary<Type, Buff>();
         _factions = new HashSet<CharacterFaction>();
+        _enemyFactions = new HashSet<CharacterFaction>();
         _hostileCharacters = new HashSet<Guid>();
 
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
@@ -150,6 +154,61 @@ public abstract class BaseCharacter : Character
         return _buffs.ContainsKey(buffType);
     }
 
+    /// <summary>
+    /// The character's own state. Its abilities, conversation and AI come from its type and aren't captured.
+    /// </summary>
+    public virtual void CaptureState(StateWriter writer)
+    {
+        writer.Write("name", Name);
+        writer.Write("resources", _resources);
+        writer.Write("attributes", _attributes);
+        writer.Write("baseSkills", _baseSkills);
+        writer.Write("bonusSkills", _bonusSkills);
+        writer.Write("stats", _stats);
+        writer.Write("buffs", _buffs.Values.ToList());
+        writer.Write("factions", _factions.OrderBy(x => x).ToList());
+        writer.Write("enemyFactions", _enemyFactions.OrderBy(x => x).ToList());
+        writer.Write("hostileCharacters", _hostileCharacters.OrderBy(x => x).ToList());
+        writer.Write("lastAttacker", LastAttacker);
+        writer.Write("turnState", TurnState);
+    }
+
+    /// <summary>
+    /// Sets every value as it was captured, without leveling handlers or events.
+    /// </summary>
+    public virtual void RestoreState(StateReader reader)
+    {
+        CopyInto(reader.Read<Dictionary<CharacterResource, ResourceI>>("resources"), _resources);
+        CopyInto(reader.Read<Dictionary<CharacterAttribute, int>>("attributes"), _attributes);
+        CopyInto(reader.Read<Dictionary<CharacterSkill, ResourceF>>("baseSkills"), _baseSkills);
+        CopyInto(reader.Read<Dictionary<CharacterSkill, int>>("bonusSkills"), _bonusSkills);
+        CopyInto(reader.Read<Dictionary<CharacterStat, float>>("stats"), _stats);
+
+        _buffs.Clear();
+        foreach (Buff buff in reader.Read<List<Buff>>("buffs"))
+        {
+            _buffs.Add(buff.GetType(), buff);
+        }
+
+        _factions.Clear();
+        _factions.UnionWith(reader.Read<List<CharacterFaction>>("factions"));
+        _enemyFactions.Clear();
+        _enemyFactions.UnionWith(reader.Read<List<CharacterFaction>>("enemyFactions"));
+        _hostileCharacters.Clear();
+        _hostileCharacters.UnionWith(reader.Read<List<Guid>>("hostileCharacters"));
+        LastAttacker = reader.Read<Character>("lastAttacker");
+        TurnState = reader.Read<TurnState>("turnState");
+    }
+
+    private static void CopyInto<TKey, TValue>(Dictionary<TKey, TValue> source, Dictionary<TKey, TValue> destination)
+    {
+        destination.Clear();
+        foreach (KeyValuePair<TKey, TValue> entry in source)
+        {
+            destination.Add(entry.Key, entry.Value);
+        }
+    }
+
     public void AddFaction(CharacterFaction faction)
     {
         _factions.Add(faction);
@@ -165,12 +224,36 @@ public abstract class BaseCharacter : Character
         return _factions.Contains(faction);
     }
 
+    public void AddEnemyFaction(CharacterFaction faction)
+    {
+        _enemyFactions.Add(faction);
+    }
+
+    public void RemoveEnemyFaction(CharacterFaction faction)
+    {
+        _enemyFactions.Remove(faction);
+    }
+
+    public bool HasEnemyFaction(CharacterFaction faction)
+    {
+        return _enemyFactions.Contains(faction);
+    }
+
     /// <summary>
-    /// Whether this character considers the other one an enemy because of something it did, whatever their factions.
+    /// Whether the other character belongs to any of this character's enemy factions, whatever other factions they both have.
+    /// </summary>
+    public bool IsEnemy(Character character)
+    {
+        return character.Factions.Any(_enemyFactions.Contains);
+    }
+
+    /// <summary>
+    /// Whether this character considers the other one an enemy: because it belongs to one of its enemy factions, which lasts for good,
+    /// or because of something it did (personal hostility, which ends when the player leaves the map).
     /// </summary>
     public virtual bool IsHostileTo(Character character, World world)
     {
-        return _hostileCharacters.Contains(character.Id);
+        return _hostileCharacters.Contains(character.Id) || IsEnemy(character);
     }
 
     public void BecomeHostileTo(Character character, EventBag eventBag)
@@ -331,6 +414,10 @@ public abstract class BaseCharacter : Character
     {
         //Self-inflicted attacks (e.g. casting an ability on its own tile) change no hostility for anyone.
         if (attacker.Id == Id)
+            return;
+
+        //Players are always allies: they can harm each other, but that never makes anyone hostile.
+        if (attacker is PlayerCharacter && this is PlayerCharacter)
             return;
 
         if (_resources[CharacterResource.Hp].CurrentValue > 0)

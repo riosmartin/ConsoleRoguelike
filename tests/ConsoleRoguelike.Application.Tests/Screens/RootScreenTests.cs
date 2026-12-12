@@ -1,11 +1,14 @@
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Application.Screens.Skills;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.Multiplayer.Server;
+using ConsoleRoguelike.Networking.Server;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Tests.Screens;
@@ -33,7 +36,7 @@ public class RootScreenTests
 
         AssertOnlyActive(root, root.MainScreen);
         Assert.IsType<DefaultState>(root.MainScreen.State);
-        Assert.Same(root.World, root.Engine.World);
+        Assert.Same(root.World, root.Session.World);
         Assert.Equal(new Point(160, 45), RootScreen.ScreenSize);
     }
 
@@ -97,7 +100,7 @@ public class RootScreenTests
             () => root.OpenBuyScreen(blacksmith),
             () => root.OpenSellScreen(blacksmith),
             () => { root.StealingScreen.SetTarget(blacksmith); root.SetActiveScreen(root.StealingScreen); },
-            () => { root.InventoryAbilityItemTargetScreen.SetOwner(world.Hero, new ConsoleRoguelike.Demo.Skills.Abilities.BlackMagic.RottingFeastAbility()); root.SetActiveScreen(root.InventoryAbilityItemTargetScreen); },
+            () => { root.InventoryAbilityItemTargetScreen.SetOwner(world.Players[0], new ConsoleRoguelike.Demo.Skills.Abilities.BlackMagic.RottingFeastAbility()); root.SetActiveScreen(root.InventoryAbilityItemTargetScreen); },
         };
 
         foreach (Action open in openers)
@@ -126,7 +129,7 @@ public class RootScreenTests
     {
         SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
         World world = _builder.Build();
-        world.Hero.AddItem(wand);
+        world.Players[0].AddItem(wand);
         RootScreen root = GameScreens.Create(world);
         root.OpenInventory();
         root.InventoryScreen.OnSelectedItemsUpdated(new List<ConsoleRoguelike.Application.Screens.Inventories.ItemLists.ItemStack>(), new List<Item> { wand });
@@ -169,7 +172,7 @@ public class RootScreenTests
         root.ProcessKeyboard(KeyboardInput.Press(Keys.F));
 
         AssertOnlyActive(root, root.MainScreen);
-        CastSelfTargetAbilityAction cast = Assert.IsType<CastSelfTargetAbilityAction>(world.Hero.GetAction(world));
+        CastSelfTargetAbilityAction cast = Assert.IsType<CastSelfTargetAbilityAction>(world.Players[0].GetAction(world));
         Assert.IsType<ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic.BerrycraftAbility>(cast.Ability);
     }
 
@@ -178,7 +181,7 @@ public class RootScreenTests
     {
         Apple apple = (Apple)DemoItemFactory.Create(typeof(Apple));
         World world = _builder.Build();
-        world.Hero.AddItem(apple);
+        world.Players[0].AddItem(apple);
         RootScreen root = GameScreens.Create(world);
         SkillsListScreen list = OpenSkillsAndExpand(root, 3);
         ListSurfaces.ClickRow(list, 4);
@@ -190,7 +193,242 @@ public class RootScreenTests
         root.ProcessKeyboard(KeyboardInput.Press(Keys.F));
 
         AssertOnlyActive(root, root.MainScreen);
-        CastItemTargetAbilityAction cast = Assert.IsType<CastItemTargetAbilityAction>(world.Hero.GetAction(world));
+        CastItemTargetAbilityAction cast = Assert.IsType<CastItemTargetAbilityAction>(world.Players[0].GetAction(world));
         Assert.Same(apple, cast.TargetItem);
+    }
+
+    private static (TestGameSession Session, Hero Bo) TwoPlayers(TestWorldBuilder builder)
+    {
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        return (new TestGameSession(builder.WithPlayer(bo, new Point(7, 5)).Build()), bo);
+    }
+
+    [Fact]
+    public void ActionOutsideTheTurn_IsRefusedWithAMessage()
+    {
+        (TestGameSession session, Hero _) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session);
+        session.CanPlay = false;
+
+        GameScreens.Press(root, Keys.D);
+
+        Assert.Contains("It's not your turn", GameScreens.LogText(root));
+        Assert.Equal(new Point(5, 5), root.World.CurrentMap.GetInhabitantPosition(root.Session.Hero));
+    }
+
+    [Fact]
+    public void PlayerLeavingAndComingBack_IsLogged()
+    {
+        (TestGameSession session, Hero bo) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session);
+
+        session.RaisePlayerConnectionChanged(bo, false);
+        Assert.Contains("Bo left the game. Their character passes its turns until they come back", GameScreens.LogText(root));
+
+        session.RaisePlayerConnectionChanged(bo, true);
+        Assert.Contains("Bo is back", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void SessionDisconnectedAndWorldReplaced_AreSignaled()
+    {
+        (TestGameSession session, Hero _) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session, PlayerRole.Guest);
+        List<string> reasons = new List<string>();
+        int replacements = 0;
+        root.OnDisconnectedSignal += reasons.Add;
+        root.OnWorldReplacedSignal += () => replacements++;
+
+        session.RaiseDisconnected("The host left");
+        session.RaiseWorldReplaced();
+
+        Assert.Equal(new[] { "The host left" }, reasons);
+        Assert.Equal(1, replacements);
+    }
+
+    [Fact]
+    public void DetachFromSession_StopsListeningToIt()
+    {
+        (TestGameSession session, Hero bo) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session, PlayerRole.Guest);
+        int signals = 0;
+        root.OnDisconnectedSignal += _ => signals++;
+        root.OnWorldReplacedSignal += () => signals++;
+
+        root.DetachFromSession();
+        session.RaiseDisconnected("The host left");
+        session.RaiseWorldReplaced();
+        session.RaisePlayerConnectionChanged(bo, false);
+
+        Assert.Equal(0, signals);
+        Assert.DoesNotContain("Bo left", GameScreens.LogText(root));
+    }
+
+    [Theory]
+    [InlineData(PlayerRole.Host)]
+    [InlineData(PlayerRole.Guest)]
+    public void GameOver_WithOthers_GoesBackToTheLobby(PlayerRole role)
+    {
+        (TestGameSession session, Hero _) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session, role);
+
+        root.OpenGameOverScreen();
+
+        Assert.Contains("Your party has died", ScreenText.All(root.GameOverScreen));
+        Assert.Contains("[Enter] Back to the lobby", ScreenText.All(root.GameOverScreen));
+    }
+
+    [Fact]
+    public void PauseMenu_ResumesAndLeaves()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+        int leaves = 0;
+        root.OnLeaveSignal += () => leaves++;
+
+        root.OpenPauseMenu();
+        Assert.Same(root.PauseMenuScreen, root.ActiveScreen);
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.Escape));
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+
+        root.OpenPauseMenu();
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.L));
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.Y));
+        Assert.Equal(1, leaves);
+    }
+
+    [Fact]
+    public void LootScreen_WhenSomeoneElseTakesThePile_Closes()
+    {
+        World world = _builder.Build();
+        Item apple = DemoItemFactory.Create(typeof(Apple));
+        world.CurrentMap.AddItem(apple, new Point(5, 6), new EventBag());
+        world.CurrentMap.AddItem(DemoItemFactory.Create(typeof(Apple)), new Point(5, 6), new EventBag());
+        RootScreen root = GameScreens.Create(world);
+        root.OpenLootScreen(new Point(5, 6));
+
+        world.CurrentMap.RemoveItem(apple, new Point(5, 6), new EventBag());
+        root.MainScreen.UpdateUI();
+        Assert.Same(root.LootScreen, root.ActiveScreen);
+
+        world.CurrentMap.RemoveItem(world.CurrentMap.GetItemContainerAt(new Point(5, 6)).Items[0], new Point(5, 6), new EventBag());
+        root.MainScreen.UpdateUI();
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void BuyScreen_WhenTheTraderLeaves_Closes()
+    {
+        Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+        World world = _builder.WithInhabitant(blacksmith, new Point(8, 8)).Build();
+        RootScreen root = GameScreens.Create(world);
+        root.OpenBuyScreen(blacksmith);
+
+        world.CurrentMap.RemoveInhabitant(blacksmith);
+        root.MainScreen.UpdateUI();
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void Inventory_StaysOpenAfterUpdates_UntilTheHeroDies()
+    {
+        World world = _builder.Build();
+        RootScreen root = GameScreens.Create(world);
+        root.OpenInventory();
+
+        root.MainScreen.UpdateUI();
+        Assert.Same(root.InventoryScreen, root.ActiveScreen);
+
+        world.CurrentMap.RemoveInhabitant(root.Session.Hero);
+        root.MainScreen.UpdateUI();
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public async Task JoinRequestsPanel_ShowsOnTheMapOnlyWhileSomeoneAsks()
+    {
+        HostJoinRequests requests = new HostJoinRequests(new BanList());
+        RootScreen root = GameScreens.Create(TwoPlayers(_builder).Session, PlayerRole.Host, requests);
+        root.Update(TimeSpan.FromMilliseconds(16));
+        Assert.False(root.JoinRequestsScreen.IsVisible);
+
+        Task<JoinDecision> decision = requests.DecideAsync(new JoinRequest("Bo", "192.168.1.20"), CancellationToken.None);
+        root.Update(TimeSpan.FromMilliseconds(16));
+        Assert.True(root.JoinRequestsScreen.IsVisible);
+        Assert.Contains("Bo (192.168.1.20)", ScreenText.All(root.JoinRequestsScreen));
+
+        root.OpenInventory();
+        root.Update(TimeSpan.FromMilliseconds(16));
+        Assert.False(root.JoinRequestsScreen.IsVisible);
+
+        root.OpenMainScreen();
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.F1));
+        root.Update(TimeSpan.FromMilliseconds(16));
+        Assert.True(decision.IsCompletedSuccessfully);
+        Assert.True((await decision).Accepted);
+        Assert.False(root.JoinRequestsScreen.IsVisible);
+    }
+
+    [Fact]
+    public void JoinRequestsPanel_IsOnlyTheHosts()
+    {
+        Assert.Null(GameScreens.Create(TwoPlayers(_builder).Session, PlayerRole.Guest).JoinRequestsScreen);
+    }
+
+    [Fact]
+    public void SaveFromThePauseMenu_OpensTheSaveScreenOverTheMap_AndSignalsTheName()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+        List<string> saves = new List<string>();
+        root.OnSaveSignal += saves.Add;
+
+        root.OpenPauseMenu();
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.S));
+        Assert.Same(root.SaveGameScreen, root.ActiveScreen);
+        Assert.True(root.MainScreen.IsVisible);
+
+        root.SaveGameScreen.NameField.Text = "Camp";
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.Enter));
+        Assert.Equal(new[] { "Camp" }, saves);
+        Assert.Equal("Saving...", root.SaveGameScreen.Status);
+
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.Escape));
+        Assert.Same(root.PauseMenuScreen, root.ActiveScreen);
+    }
+
+    //The game sends the keys to the focused object, not to the RootScreen.
+    private static void PressOnTheFocusedScreen(Keys key)
+    {
+        GameHost.Instance.FocusedScreenObjects.ScreenObject.ProcessKeyboard(KeyboardInput.Press(key));
+    }
+
+    [Fact]
+    public void SaveScreen_AfterClickingTheNameField_StillTakesEnterAndEscape()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+        List<string> saves = new List<string>();
+        root.OnSaveSignal += saves.Add;
+        root.OpenSaveGameScreen();
+
+        MouseInput.Click(root.SaveGameScreen.ContainedScreen, root.SaveGameScreen.NameField.Position + new Point(1, 0));
+        Assert.Same(root.SaveGameScreen, GameHost.Instance.FocusedScreenObjects.ScreenObject);
+        root.SaveGameScreen.NameField.Text = "Camp";
+        PressOnTheFocusedScreen(Keys.Enter);
+        Assert.Equal(new[] { "Camp" }, saves);
+
+        PressOnTheFocusedScreen(Keys.Escape);
+        Assert.Same(root.PauseMenuScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void ClickingTheMap_KeepsTheKeysOnTheMainScreen()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+        root.OpenMainScreen();
+        IScreenSurface tiles = (IScreenSurface)root.MainScreen.MapScreen.ContainedScreen.Children[0];
+
+        MouseInput.Click(tiles, new Point(3, 3));
+
+        Assert.Same(root.MainScreen, GameHost.Instance.FocusedScreenObjects.ScreenObject);
     }
 }

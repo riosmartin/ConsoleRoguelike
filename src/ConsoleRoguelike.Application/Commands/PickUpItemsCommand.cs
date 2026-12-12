@@ -14,7 +14,7 @@ public class PickUpItemsCommand : Command
 
     public void Execute(World world, RootScreen rootScreen)
     {
-        Point performerPosition = world.CurrentMap.GetInhabitantPosition(world.Hero);
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(rootScreen.Session.Hero);
         ItemContainer itemContainer = world.CurrentMap.GetItemContainerAt(performerPosition);
         
         if (itemContainer is null)
@@ -22,7 +22,7 @@ public class PickUpItemsCommand : Command
 
         if (itemContainer.Items.Count == 1)
         {
-            world.Hero.SetNextAction(new LootItemsFromTileAction(new List<Item>(itemContainer.Items), performerPosition));
+            rootScreen.Session.SubmitAction(new LootItemsFromTileAction(new List<Item>(itemContainer.Items), performerPosition));
             return;
         } else if (itemContainer.Items.Count > 1)
         {

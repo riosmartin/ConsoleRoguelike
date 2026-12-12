@@ -8,8 +8,8 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 public class RawMeat : BaseFood
 {
     public RawMeat(Guid id,
-                   ItemCondition itemCondition,
-                   ItemQuality itemQuality) : base(id, itemCondition, itemQuality, 0.1f, 15, 25, 5)
+                   ItemCondition condition,
+                   ItemQuality quality) : base(id, condition, quality, 0.1f, 15, 25, 5)
     {
 
     }
