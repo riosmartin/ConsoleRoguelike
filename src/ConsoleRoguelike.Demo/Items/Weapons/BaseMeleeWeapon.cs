@@ -7,6 +7,7 @@ using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.Demo.Items.Weapons;
 
@@ -82,5 +83,22 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
     public void RemoveOnHitEffect(OnHitEffect onHitEffect)
     {
         OnHitEffects.Remove(onHitEffect);
+    }
+
+    /// <summary>
+    /// The material is also a constructor argument.
+    /// </summary>
+    public override void CaptureState(StateWriter writer)
+    {
+        base.CaptureState(writer);
+        writer.Write("material", Material);
+        writer.Write("onHitEffects", OnHitEffects);
+    }
+
+    public override void RestoreState(StateReader reader)
+    {
+        base.RestoreState(reader);
+        OnHitEffects.Clear();
+        OnHitEffects.AddRange(reader.Read<List<OnHitEffect>>("onHitEffects"));
     }
 }

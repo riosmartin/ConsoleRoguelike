@@ -8,6 +8,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Items.Materials;
@@ -47,6 +48,7 @@ public class GameIdentities
     public ConversationPageIdentityProvider ConversationPageIdentityProvider { get; }
     public ConversationChoiceIdentityProvider ConversationChoiceIdentityProvider { get; }
     public SignpostMessageIdentityProvider SignpostMessageIdentityProvider { get; }
+    public PlayerIdentityProvider PlayerIdentityProvider { get; }
     
     private GameIdentities()
     {
@@ -70,6 +72,19 @@ public class GameIdentities
         ConversationPageIdentityProvider = CreateConversationPageIdentityProvider();
         ConversationChoiceIdentityProvider = CreateConversationChoiceIdentityProvider();
         SignpostMessageIdentityProvider = CreateSignpostMessageIdentityProvider();
+        PlayerIdentityProvider = CreatePlayerIdentityProvider();
+    }
+
+    private PlayerIdentityProvider CreatePlayerIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Players.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identityString = reader.ReadToEnd();
+
+        return new PlayerIdentityProvider(JsonConvert.DeserializeObject<PlayerIdentity>(identityString));
     }
 
 
@@ -280,8 +295,11 @@ public class GameIdentities
 
         foreach (KeyValuePair<string, TileInhabitantIdentity> pair in identitiesData)
         {
+            //Most inhabitants are Demo content, but some belong to the rules themselves, like the headstone.
             Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
-            Type abilityType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"TileInhabitant Type {pair.Key} couldn't be found in Demo assembly");
+            Type abilityType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key)
+                               ?? typeof(TileInhabitant).Assembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key)
+                               ?? throw new Exception($"TileInhabitant Type {pair.Key} couldn't be found in Demo or GameRules assemblies");
             identities.Add(abilityType, pair.Value);
         }
 

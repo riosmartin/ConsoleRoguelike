@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.UI;
 
@@ -20,9 +21,10 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
                              List<ElementDetailsWriter<ChildType>> childDetailsWriters,
                              List<MultiSelectionDetailsWriter<ParentType, ChildType>> multiSelectionWriters,
                              NullDetailsWriter nullDetailsWriter,
+                             PlayerCharacter hero,
                              World world) : base("DETAILS", new ScreenSurface(width, height))
     {
-        _context = new DetailsWriterContext(world.Hero, world);
+        _context = new DetailsWriterContext(hero, world);
         _parentDetailsWriters = parentDetailsWriters;
         _childDetailsWriters = childDetailsWriters;
         _multiSelectionWriters = multiSelectionWriters;

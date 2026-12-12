@@ -21,7 +21,7 @@ public class MapPopulatorTests
         };
         WorldProperties registries = new TestWorldBuilder().WithAllDemoItemTypes().WithAllDemoEnchantments().Build().Properties;
 
-        return new World(TestCharacters.CreateHero(), new WorldProperties(registries.CharacterAbilities, registries.ItemEnchantments, registries.ItemTypes, blueprints));
+        return new World(new List<PlayerCharacter> { TestCharacters.CreateHero() }, new WorldProperties(registries.CharacterAbilities, registries.ItemEnchantments, registries.ItemTypes, blueprints));
     }
 
     private static List<Point> PositionsOf<T>(TileMap map)
@@ -124,7 +124,7 @@ public class MapPopulatorTests
         for (int seed = 0; seed < Seeds; seed++)
         {
             TileMap map = new TileMap(new Tile[25, 25]);
-            map.AddInhabitant(world.Hero, new Point(12, 12));
+            map.AddInhabitant(world.Players[0], new Point(12, 12));
 
             new MapPopulator(world, new Random(seed)).PopulateWithGuards(map);
 

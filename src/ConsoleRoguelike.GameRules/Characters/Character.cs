@@ -27,6 +27,11 @@ public interface Character : Entity,
     public void AddFaction(CharacterFaction faction);
     public void RemoveFaction(CharacterFaction faction);
     public bool HasFaction(CharacterFaction faction);
+    public IReadOnlyCollection<CharacterFaction> EnemyFactions { get; }
+    public void AddEnemyFaction(CharacterFaction faction);
+    public void RemoveEnemyFaction(CharacterFaction faction);
+    public bool HasEnemyFaction(CharacterFaction faction);
+    public bool IsEnemy(Character character);
     public bool IsHostileTo(Character character, World world);
     public void BecomeHostileTo(Character character, EventBag eventBag);
     public void ForgetLastAttacker();

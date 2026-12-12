@@ -26,7 +26,7 @@ public class CharacterStoleItemsEventPresenter : EventPresenter<CharacterStoleIt
 
     protected override void Start()
     {
-        if (_evt.Character is PlayerCharacter)
+        if (_evt.Character == _rootScreen.Session.Hero)
         {
             TileInhabitantIdentity targetIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(_evt.Target);
             if (_evt.Items.Count > 1)

@@ -9,6 +9,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Worlds;
@@ -24,7 +25,12 @@ using SadConsole.Configuration;
 using System.Reflection;
 
 // Start the logging session: every log of this run goes to <project>/logs/<session ID>.log
-LogSystem logSystem = LogSystem.StartSession(LogSystem.FindLogsDirectory(AppContext.BaseDirectory));
+string logsDirectory = LogSystem.FindLogsDirectory(AppContext.BaseDirectory);
+LogSystem logSystem = LogSystem.StartSession(logsDirectory);
+
+// The saves folder sits next to the logs one. The addresses banned when hosting are kept there too.
+string savesDirectory = Path.Combine(Path.GetDirectoryName(logsDirectory), "saves");
+ApplicationScreen applicationScreen = null;
 
 Settings.WindowTitle = "SadConsole Game";
 
@@ -39,29 +45,20 @@ Builder configuration = new Builder()
 // Setup the engine and start the game
 Game.Create(configuration);
 Game.Instance.Run();
+
+// Leave the game being played, so the others are told (and, when hosting, the game ends for them)
+if (applicationScreen is not null && !applicationScreen.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5)))
+    logSystem.Logger.Warning("The game took too long to close its connections");
 Game.Instance.Dispose();
 
 IScreenObject CreateStartingScreen(GameHost host)
 {
     //Game.Instance.ToggleFullScreen();
-    return CreateRootScreen();
-}
-
-RootScreen CreateRootScreen()
-{
-    WorldGenerator worldGenerator = new WorldGenerator();
+    //The identities look for the Demo's types among the assemblies already loaded, so the Demo is loaded first.
+    _ = typeof(WorldGenerator).Assembly;
     GameIdentities gameIdentities = GameIdentities.Instance;
 
-    RootScreen rootScreen = new RootScreen(worldGenerator.Generate(), logSystem.Logger);
-    rootScreen.OnRestartSignal += RestartGame;
-    return rootScreen;
+    applicationScreen = new ApplicationScreen(logSystem.Logger, savesDirectory);
+    applicationScreen.OnExitSignal += () => Game.Instance.MonoGameInstance.Exit();
+    return applicationScreen;
 }
-
-//A new world and new screens replace the current ones, so nothing from the previous game is kept.
-void RestartGame()
-{
-    Game.Instance.Screen = CreateRootScreen();
-    Game.Instance.Screen.IsFocused = true;
-}
-
-

@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
@@ -18,11 +19,13 @@ public class DialogScreen : MarginContainer
     
     private readonly Dialog _dialog;
     private readonly World _world;
+    private readonly PlayerCharacter _hero;
     
     private int _selectedChoice = -1;
-    public DialogScreen(string title, World world, Dialog dialog) : base(title, new ScreenSurface(_screenSize.X - 4, _screenSize.Y - 2))
+    public DialogScreen(string title, World world, PlayerCharacter hero, Dialog dialog) : base(title, new ScreenSurface(_screenSize.X - 4, _screenSize.Y - 2))
     {
         _world = world;
+        _hero = hero;
         _dialog = dialog;
 
         _characterPortraitScreen = new CharacterPortraitScreen("NPC", 20, 10);
@@ -108,7 +111,7 @@ public class DialogScreen : MarginContainer
         _pageDisplayText.Clear();
         _choiceList.Clear();
 
-        string pageDisplayText = GameIdentities.Instance.ConversationPageIdentityProvider.GetText(_world.Hero, _dialog.Interlocutor, _dialog.CurrentPage);
+        string pageDisplayText = GameIdentities.Instance.ConversationPageIdentityProvider.GetText(_hero, _dialog.Interlocutor, _dialog.CurrentPage);
         ColoredString parsedText = StringParsing.Parse(pageDisplayText);
         List<ColoredString> pageDisplayTextRows = parsedText.SplitElegantly(_pageDisplayText.Width - 4);
         for (int i = 0; i < pageDisplayTextRows.Count; i++) 
@@ -119,7 +122,7 @@ public class DialogScreen : MarginContainer
         
         for (int i = 0; i < _dialog.CurrentPage.Choices.Count; i++)
         {
-            string choiceText = GameIdentities.Instance.ConversationChoiceIdentityProvider.GetText(_world.Hero, _dialog.Interlocutor, _dialog.CurrentPage.Choices[i]);
+            string choiceText = GameIdentities.Instance.ConversationChoiceIdentityProvider.GetText(_hero, _dialog.Interlocutor, _dialog.CurrentPage.Choices[i]);
             ColoredString choiceString = StringParsing.Parse(choiceText);
             _choiceList.Print(2, i, $"{i + 1}) {choiceString}");
         }

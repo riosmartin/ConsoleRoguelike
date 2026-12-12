@@ -1,0 +1,37 @@
+﻿using ConsoleRoguelike.Multiplayer.Serialization;
+using ConsoleRoguelike.Networking.Messages;
+
+namespace ConsoleRoguelike.Multiplayer.Messages;
+
+/// <summary>
+/// The game's messages on top of the networking protocol, and how they are serialized.
+/// </summary>
+public static class GameProtocol
+{
+    /// <summary>
+    /// Changes whenever the game's messages change, so different versions don't play together.
+    /// </summary>
+    public const int Version = 1;
+
+    public static MessageTypes CreateMessageTypes()
+    {
+        return new MessageTypes().Register<LobbyState>()
+                                 .Register<SetReady>()
+                                 .Register<StartGame>()
+                                 .Register<FullSnapshot>()
+                                 .Register<NetworkIdsAssigned>()
+                                 .Register<StateUpdate>()
+                                 .Register<SubmitAction>()
+                                 .Register<ActionRejected>()
+                                 .Register<RequestResync>()
+                                 .Register<PlayerConnectionChanged>();
+    }
+
+    /// <summary>
+    /// The serializer of one side: captured values travel with that side's network ids.
+    /// </summary>
+    public static JsonMessageSerializer CreateSerializer(GameTypeNames typeNames, NetworkIds networkIds)
+    {
+        return new JsonMessageSerializer(CreateMessageTypes(), new CapturedValueJsonConverter(typeNames, networkIds));
+    }
+}

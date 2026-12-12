@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -16,17 +17,21 @@ public class LootScreen : MarginContainer, TopLevelScreen
 
     private List<Item> _itemsToLoot;
     private readonly World _world;
+    private readonly GameSession _session;
     private readonly LootingListScreen _lootingListScreen;
     private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
     private List<Item> _selectedItems = new List<Item>();
     private Point _tilePosition;
 
-    public LootScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public Point TilePosition => _tilePosition;
+
+    public LootScreen(World world, GameSession session) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
+        _session = session;
         UseMouse = false;
 
-        _lootingListScreen = new LootingListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero);
+        _lootingListScreen = new LootingListScreen(RootScreen.ScreenSize.X - 62, 41, session.Hero);
 
         List<ElementDetailsWriter<Item>> itemWriters = new List<ElementDetailsWriter<Item>>()
         {
@@ -50,7 +55,7 @@ public class LootScreen : MarginContainer, TopLevelScreen
             new LootActionsItemStackWriter()
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new LootingNullDetailsWriter(), world);
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new LootingNullDetailsWriter(), session.Hero, world);
         _itemDetailsScreen.Position = new Point(_lootingListScreen.Width + 1, 0);
 
         _lootingListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;
@@ -111,12 +116,12 @@ public class LootScreen : MarginContainer, TopLevelScreen
         {
             if (_selectedItems.Count > 0)
             {
-                _world.Hero.SetNextAction(new LootItemsFromTileAction(_selectedItems, _tilePosition));
+                _session.SubmitAction(new LootItemsFromTileAction(_selectedItems, _tilePosition));
                 Close();
                 return true;
             }
 
-            _world.Hero.SetNextAction(new LootItemsFromTileAction(new List<Item>(_itemsToLoot), _tilePosition));
+            _session.SubmitAction(new LootItemsFromTileAction(new List<Item>(_itemsToLoot), _tilePosition));
             Close();
             return true;
         }

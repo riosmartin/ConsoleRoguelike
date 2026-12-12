@@ -27,7 +27,7 @@ public class BerryConsumedEventPresenter : EventPresenter<BerryConsumedEvent>
 
     protected override void Start()
     {        
-        if (_evt.Consumer is PlayerCharacter)
+        if (_evt.Consumer == _rootScreen.Session.Hero)
         {
             ItemIdentity berryIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Berry);
             CharacterResourceIdentity manaTypeIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(_evt.ManaType);

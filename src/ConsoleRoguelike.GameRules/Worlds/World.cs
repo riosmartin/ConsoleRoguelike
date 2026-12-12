@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.GameRules.Worlds;
 
@@ -9,14 +10,29 @@ public class World
 {
     private readonly TurnQueue _turnQueue;
     private readonly Dictionary<CharacterFaction, HashSet<CharacterFaction>> _hostileFactions;
+    private readonly List<PlayerCharacter> _players;
     public TileMap CurrentMap { get; private set; }
-    public PlayerCharacter Hero { get; private set; }
+
+    /// <summary>
+    /// Every player of the game, dead or alive. They play in the current map and travel together.
+    /// </summary>
+    public IReadOnlyList<PlayerCharacter> Players => _players;
     public WorldProperties Properties { get; private set; }
     public int CurrentRound { get; private set; }
-    public bool IsHeroDead { get; private set; }
-    public World(PlayerCharacter hero, WorldProperties properties)
+
+    /// <summary>
+    /// The game is over when every player is dead.
+    /// </summary>
+    public bool AllPlayersDead => _players.All(x => x.IsDead);
+
+    public World(List<PlayerCharacter> players, WorldProperties properties)
     {
-        Hero = hero;
+        if (players is null)
+            throw new ArgumentNullException(nameof(players));
+        if (!players.Any())
+            throw new ArgumentException("A world needs at least one player", nameof(players));
+
+        _players = new List<PlayerCharacter>(players);
         _turnQueue = new TurnQueue(new List<Character>(), 0);
         _hostileFactions = new Dictionary<CharacterFaction, HashSet<CharacterFaction>>();
         Properties = properties;
@@ -34,28 +50,45 @@ public class World
     }
 
     /// <summary>
-    /// Takes the hero to another map, to the given position or the nearest free one. The characters of the previous map
-    /// stay there without playing turns until the hero comes back, and the hostility between them ends.
+    /// Takes the party to another map: the traveler to the given position or the nearest free one, and every other living
+    /// player to the free positions nearest to it. The characters of the previous map stay there without playing turns until
+    /// the party comes back, and the hostility between them ends.
     /// </summary>
-    /// <returns>The position where the hero was placed.</returns>
-    public Point ChangeMap(TileMap destinationMap, Point destinationPosition)
+    /// <returns>The position where the traveler was placed.</returns>
+    public Point ChangeMap(TileMap destinationMap, Point destinationPosition, PlayerCharacter traveler)
     {
         Point position = destinationMap.GetNearestFreePosition(destinationPosition);
         if (position == Point.None)
-            throw new Exception("Tried to change to a map without free tiles to place the hero");
+            throw new Exception($"Tried to change to a map without free tiles to place the player {traveler.Name}");
+
+        List<PlayerCharacter> party = new List<PlayerCharacter> { traveler };
+        party.AddRange(GetLivingPlayers().Where(x => x.Id != traveler.Id));
 
         foreach (Character character in CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<Character>())
         {
             character.OnPlayerLeftMap();
         }
 
-        CurrentMap.RemoveInhabitant(Hero);
-        destinationMap.AddInhabitant(Hero, position);
+        foreach (PlayerCharacter player in party)
+        {
+            CurrentMap.RemoveInhabitant(player);
+        }
+
+        destinationMap.AddInhabitant(traveler, position);
+        foreach (PlayerCharacter player in party.Skip(1))
+        {
+            Point playerPosition = destinationMap.GetNearestFreePosition(position);
+            if (playerPosition == Point.None)
+                throw new Exception($"Tried to change to a map without free tiles to place the player {player.Name}");
+
+            destinationMap.AddInhabitant(player, playerPosition);
+        }
+
         SetMap(destinationMap);
 
-        //The hero changes map during its turn, so it must still be the current character.
-        List<Character> characters = new List<Character> { Hero };
-        characters.AddRange(CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<Character>().Where(x => x.Id != Hero.Id));
+        //The traveler changes map during its turn, so it must still be the current character.
+        List<Character> characters = new List<Character>(party);
+        characters.AddRange(CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<Character>().Where(x => !party.Any(player => player.Id == x.Id)));
         _turnQueue.SetCharacters(characters);
         UpdateVisibility();
 
@@ -63,14 +96,30 @@ public class World
     }
 
     /// <summary>
-    /// Updates which tiles of the current map the hero sees. Once the hero is dead, the last view is kept.
+    /// The players that are alive, all of them in the current map, in the order of <see cref="Players"/>.
+    /// </summary>
+    public List<PlayerCharacter> GetLivingPlayers()
+    {
+        return _players.Where(x => !x.IsDead && CurrentMap.InhabitantExists(x)).ToList();
+    }
+
+    /// <summary>
+    /// Updates which tiles of the current map the players see. The vision is shared: a tile is visible if any living player sees it.
+    /// Once every player is dead, the last view is kept.
     /// </summary>
     public void UpdateVisibility()
     {
-        if (!CurrentMap.InhabitantExists(Hero))
+        List<PlayerCharacter> livingPlayers = GetLivingPlayers();
+        if (!livingPlayers.Any())
             return;
 
-        CurrentMap.SetVisibleTiles(CurrentMap.GetFieldOfView(CurrentMap.GetInhabitantPosition(Hero), Hero.VisionRange));
+        HashSet<Point> visibleTiles = new HashSet<Point>();
+        foreach (PlayerCharacter player in livingPlayers)
+        {
+            visibleTiles.UnionWith(CurrentMap.GetFieldOfView(CurrentMap.GetInhabitantPosition(player), player.VisionRange));
+        }
+
+        CurrentMap.SetVisibleTiles(visibleTiles);
     }
 
     /// <summary>
@@ -123,12 +172,96 @@ public class World
             CurrentRound++;
     }
 
+    /// <summary>
+    /// Adds a character to the turn queue right after another one, which must be in the queue.
+    /// </summary>
+    public void AddCharacterAfter(Character character, Character previousCharacter)
+    {
+        _turnQueue.InsertCharacterAfter(character, previousCharacter);
+    }
+
+    /// <summary>
+    /// Captures the whole game: every map reachable from the current one, every entity on them or referenced by another one,
+    /// and the world's own state (players, turn order, round, faction hostility).
+    /// </summary>
+    public WorldState CaptureState()
+    {
+        return CaptureState(new StateCapture());
+    }
+
+    /// <summary>
+    /// Captures the whole game with the given capture, which then also resolves references to the live objects it captured.
+    /// </summary>
+    public WorldState CaptureState(StateCapture capture)
+    {
+        capture.AddMaps(CurrentMap);
+        foreach (PlayerCharacter player in _players)
+        {
+            capture.AddEntity(player);
+        }
+
+        WorldProgressState progress = CaptureProgress();
+        return new WorldState(progress.CurrentMapId,
+                              progress.CurrentRound,
+                              _players.Select(x => x.Id).ToList(),
+                              progress.TurnQueue,
+                              progress.HostileFactions,
+                              capture.Maps.ToList(),
+                              capture.Entities.ToList());
+    }
+
+    /// <summary>
+    /// The current map, the round, the turn queue and faction hostility.
+    /// </summary>
+    public WorldProgressState CaptureProgress()
+    {
+        List<FactionHostilityState> hostileFactions = _hostileFactions.SelectMany(x => x.Value.Select(target => new FactionHostilityState(x.Key, target)))
+                                                                      .OrderBy(x => x.Faction)
+                                                                      .ThenBy(x => x.TargetFaction)
+                                                                      .ToList();
+
+        return new WorldProgressState(CurrentMap.Id,
+                                      CurrentRound,
+                                      new TurnQueueState(_turnQueue.Characters.Select(x => x.Id).ToList(), _turnQueue.CurrentIndex, _turnQueue.CurrentCharacterRemoved),
+                                      hostileFactions);
+    }
+
+    /// <summary>
+    /// Sets the current map, the round, the turn queue and faction hostility as they were captured.
+    /// </summary>
+    public void RestoreProgress(WorldProgressState progress, StateResolver resolver)
+    {
+        SetMap(resolver.ResolveMap(progress.CurrentMapId));
+        _turnQueue.Restore(progress.TurnQueue.Characters.Select(x => (Character)resolver.ResolveEntity(x)).ToList(), progress.TurnQueue.CurrentIndex, progress.TurnQueue.CurrentCharacterRemoved);
+        CurrentRound = progress.CurrentRound;
+        _hostileFactions.Clear();
+        foreach (FactionHostilityState hostility in progress.HostileFactions)
+        {
+            SetFactionHostility(hostility.Faction, hostility.TargetFaction, new EventBag());
+        }
+    }
+
+    /// <summary>
+    /// Creates the world a <see cref="CaptureState()"/> captured. The registries aren't part of the state: they come from the game's content.
+    /// </summary>
+    public static World RestoreState(WorldState state, WorldProperties properties)
+    {
+        return RestoreState(new StateRestore(state.Maps, state.Entities), state, properties);
+    }
+
+    /// <summary>
+    /// Creates the world with a restore of its maps and entities, which then keeps resolving references to them.
+    /// </summary>
+    public static World RestoreState(StateRestore restore, WorldState state, WorldProperties properties)
+    {
+        World world = new World(state.Players.Select(restore.GetEntity<PlayerCharacter>).ToList(), properties);
+        world.RestoreProgress(new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TurnQueue, state.HostileFactions), restore);
+        return world;
+    }
+
     public void RemoveCharacter(Character character)
     {
         _turnQueue.RemoveCharacter(character);
         CurrentMap.RemoveInhabitant(character);
-
-        if (character.Id == Hero.Id)
-            IsHeroDead = true;
     }
 }

@@ -26,12 +26,12 @@ public class MainScreen : MarginContainer, TopLevelScreen
         UseMouse = true;
         UseKeyboard = true;
 
-        MapScreen = new MapScreen(world.CurrentMap, MapSize.X, MapSize.Y);
+        MapScreen = new MapScreen(world.CurrentMap, rootScreen.Session, MapSize.X, MapSize.Y);
         MapScreen.OnTileMouseOver += OnTileMouseOver;
         MapScreen.OnTileClicked += OnTileClicked;
         MapScreen.Position = new Point(0, 0);
 
-        InhabitantInfoScreen = new InhabitantInfoScreen(InhabitantInfoSize.X, InhabitantInfoSize.Y, World.Hero, World);
+        InhabitantInfoScreen = new InhabitantInfoScreen(InhabitantInfoSize.X, InhabitantInfoSize.Y, RootScreen.Session.Hero, RootScreen.Session.Hero, World, RootScreen.Session.IsAway);
         InhabitantInfoScreen.Position = new(MapScreen.Position.X + MapScreen.Width + 1, 0);
 
         LogScreen = new LogScreen(RootScreen.ScreenSize.X - 8, 6);
@@ -63,13 +63,15 @@ public class MainScreen : MarginContainer, TopLevelScreen
         if (!RootScreen.EventPresentationEngine.IsPresenting)
         {
             EventBag eventBag = new EventBag();
-            RootScreen.Engine.Next(eventBag);
+            bool changed = RootScreen.Session.Update(eventBag);
             if (eventBag.HasEvents())
                 RootScreen.EventPresentationEngine.AddEvents(eventBag);
+            else if (changed)
+                UpdateUI();
         } 
         else
         {
-            RootScreen.EventPresentationEngine.Update(delta, World.CurrentMap.InhabitantExists(World.Hero));
+            RootScreen.EventPresentationEngine.Update(delta, World.CurrentMap.InhabitantExists(RootScreen.Session.Hero));
             if (!RootScreen.EventPresentationEngine.IsPresenting)
             {
                 State.OnFinishedPresentingEvents();
@@ -79,10 +81,11 @@ public class MainScreen : MarginContainer, TopLevelScreen
         }
     }
 
-    private void UpdateUI()
+    public void UpdateUI()
     {
         InhabitantInfoScreen.UpdateView();
         MapScreen.UpdateView();
+        RootScreen.OnWorldUpdated();
     }
 
     public void OnTileMouseOver(Point tilePosition)
@@ -97,6 +100,10 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
+        //The host answers join requests at any moment, even while events are being shown.
+        if (RootScreen.JoinRequestsScreen?.HandleKeyboard(keyboard) == true)
+            return true;
+
         if (RootScreen.EventPresentationEngine.IsPresenting || !keyboard.HasKeysDown)
             return true;
 

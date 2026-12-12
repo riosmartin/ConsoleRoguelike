@@ -11,7 +11,7 @@ namespace ConsoleRoguelike.GameRules.Engine;
 
 public class GameEngine
 {
-    public delegate void OnInvalidActionResultNotification(CharacterAction action, ActionResult actionResult);
+    public delegate void OnInvalidActionResultNotification(Character performer, CharacterAction action, ActionResult actionResult);
     public event OnInvalidActionResultNotification OnInvalidActionResult;
     public World World { get; private set; }
 
@@ -29,12 +29,12 @@ public class GameEngine
     }
 
     /// <summary>
-    /// Plays turns until the hero has to choose an action. Once the hero is dead the game is over and nothing else is played.
+    /// Plays turns until a player has to choose an action. Once every player is dead the game is over and nothing else is played.
     /// </summary>
     public void Next(EventBag eventBag)
     {
         int iterations = 0;
-        while(!World.IsHeroDead && iterations++ < 50)
+        while(!World.AllPlayersDead && iterations++ < 50)
         {
             Character currentCharacter = World.CurrentCharacter();
 
@@ -43,7 +43,7 @@ public class GameEngine
                 currentCharacter.StartTurn(World, eventBag);
             }
 
-            while (currentCharacter.TurnState is TurnState.PlayingTurn && !World.IsHeroDead && World.CurrentMap.InhabitantExists(currentCharacter))
+            while (currentCharacter.TurnState is TurnState.PlayingTurn && !World.AllPlayersDead && World.CurrentMap.InhabitantExists(currentCharacter))
             {
                 if (currentCharacter.GetResourceCurrentValue(CharacterResource.Sp) <= 0)
                 {
@@ -102,7 +102,7 @@ public class GameEngine
 
     private void HandleInvalidAction(Character performer, CharacterAction action, ActionResult result, EventBag eventBag)
     {
-        OnInvalidActionResult?.Invoke(action, result);
+        OnInvalidActionResult?.Invoke(performer, action, result);
 
         //The player is asked again for a new action, but an NPC could keep choosing the same invalid action
         //forever and freeze the engine loop, so its turn is skipped instead.

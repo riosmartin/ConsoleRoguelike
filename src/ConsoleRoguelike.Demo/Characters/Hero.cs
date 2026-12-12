@@ -8,6 +8,7 @@ public class Hero : PlayerCharacter
     public Hero(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
     {
         AddFaction(CharacterFaction.Player);
-        AddFaction(CharacterFaction.Citizen);
+        AddEnemyFaction(CharacterFaction.Criminal);
+        AddEnemyFaction(CharacterFaction.Wilderness);
     }
 }

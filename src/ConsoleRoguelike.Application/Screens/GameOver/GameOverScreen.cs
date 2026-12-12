@@ -7,6 +7,9 @@ namespace ConsoleRoguelike.Application.Screens.GameOver;
 public class GameOverScreen : MarginContainer, TopLevelScreen
 {
     private const string Message = "You have died";
+    private const string PartyMessage = "Your party has died";
+    private const string RestartText = "[Enter] Restart";
+    private const string LobbyText = "[Enter] Back to the lobby";
 
     public delegate void OnRestartSignalEvent();
     public event OnRestartSignalEvent OnRestartSignal;
@@ -15,18 +18,19 @@ public class GameOverScreen : MarginContainer, TopLevelScreen
     private readonly Label _messageLabel;
     private readonly ButtonBox _restartButton;
 
-    public GameOverScreen() : base("GAME OVER", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    /// <param name="multiplayer">Whether others play too: then the whole party died, and the players go back to the lobby.</param>
+    public GameOverScreen(bool multiplayer = false) : base("GAME OVER", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         int centerY = ContainedScreen.Height / 2;
 
         _controls = new();
-        _messageLabel = new Label(Message);
+        _messageLabel = new Label(multiplayer ? PartyMessage : Message);
         _messageLabel.TextColor = Color.AnsiRedBright;
         _messageLabel.Position = (ContainedScreen.Width / 2 - _messageLabel.Width / 2, centerY - 3);
         _controls.Add(_messageLabel);
 
         _restartButton = new ButtonBox(40, 3);
-        _restartButton.Text = "[Enter] Restart";
+        _restartButton.Text = multiplayer ? LobbyText : RestartText;
         _restartButton.Position = (ContainedScreen.Width / 2 - _restartButton.Width / 2, centerY);
         _restartButton.Click += OnRestartButtonPressed;
         _controls.Add(_restartButton);

@@ -23,6 +23,7 @@ namespace ConsoleRoguelike.Demo.Worlds;
 
 public class WorldGenerator
 {
+    private static readonly Point HeroStartingPosition = new Point(5, 32);
     private readonly ItemGenerator _itemGenerator;
     private readonly Random _random = new Random();
 
@@ -31,21 +32,42 @@ public class WorldGenerator
         _itemGenerator = new ItemGenerator();
     }
 
+    /// <summary>
+    /// The registries of the Demo content: abilities, enchantments, item types and humanoid blueprints. A world restored from a
+    /// snapshot gets them from here, since they aren't part of its state.
+    /// </summary>
+    public WorldProperties CreateWorldProperties()
+    {
+        return new WorldProperties(CreateAbilities(), CreateItemEnchantments(), CreateItemTypes(), CreateHumanoidBlueprints());
+    }
+
+    /// <summary>
+    /// Generates a world for a single player.
+    /// </summary>
     public World Generate()
     {
+        return Generate(new List<string> { "Potamia" });
+    }
+
+    /// <summary>
+    /// Generates a world with one hero per player name. The heroes start next to each other, in the order of the names.
+    /// </summary>
+    public World Generate(List<string> playerNames)
+    {
+        if (playerNames is null || !playerNames.Any())
+            throw new ArgumentException("A world needs at least one player", nameof(playerNames));
+
         MapLoader mapLoader = new MapLoader();
-        PlayerCharacter hero = CreateHero();
-        hero.AlterGold(500, new EventBag());
-        WorldProperties worldProperties = new WorldProperties(CreateAbilities(),
-                                                              CreateItemEnchantments(),
-                                                              CreateItemTypes(),
-                                                              CreateHumanoidBlueprints());
-        World world = new World(hero, worldProperties);
+        List<PlayerCharacter> heroes = playerNames.Select(CreateHero).ToList();
+        World world = new World(heroes, CreateWorldProperties());
         TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json", world);
         TileMap castle = AddCastle(tileMap);
         OverworldGenerator overworldGenerator = new OverworldGenerator(_random);
         overworldGenerator.Surround(tileMap);
-        tileMap.AddInhabitant(hero, new Point(5, 32));
+        foreach (PlayerCharacter hero in heroes)
+        {
+            tileMap.AddInhabitant(hero, tileMap.GetNearestFreePosition(HeroStartingPosition));
+        }
         Populate(world, tileMap, castle, overworldGenerator);
         world.SetMap(tileMap);
         world.Initialize();
@@ -150,9 +172,10 @@ public class WorldGenerator
 
     
 
-    private PlayerCharacter CreateHero()
+    private PlayerCharacter CreateHero(string name)
     {
-        PlayerCharacter hero = new Hero(Guid.NewGuid(), "Potamia", 100, 100);
+        PlayerCharacter hero = new Hero(Guid.NewGuid(), name, 100, 100);
+        hero.AlterGold(500, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.RedMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.BlackMagic, 10, new EventBag());

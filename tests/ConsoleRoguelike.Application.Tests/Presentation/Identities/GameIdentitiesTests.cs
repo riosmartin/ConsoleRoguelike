@@ -7,6 +7,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
@@ -287,6 +288,16 @@ public class GameIdentitiesTests
     }
 
     public static TheoryData<Type> TileInhabitantTypes => DemoTypes.ConcreteTypesOf<TileInhabitant>();
+
+    [Fact]
+    public void Headstone_IsABrightPurpleGlyph158()
+    {
+        TileInhabitantIdentity identity = Identities.TileInhabitantIdentityProvider.Get(new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Ana", 100, 100)));
+
+        Assert.Equal("Headstone", identity.Name);
+        Assert.Equal(158, (int)identity.Symbol);
+        Assert.Equal(new Color(180, 70, 255), identity.Color);
+    }
 
     [Theory]
     [MemberData(nameof(TileInhabitantTypes))]

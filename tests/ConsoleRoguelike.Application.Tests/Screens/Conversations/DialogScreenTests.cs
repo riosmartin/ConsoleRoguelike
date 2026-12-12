@@ -19,7 +19,7 @@ public class DialogScreenTests
         HeadlessGameHost.Start();
         _world = new TestWorldBuilder().WithInhabitant(_blacksmith, new Point(6, 5)).Build();
         _dialog = new Dialog(_blacksmith);
-        _screen = new DialogScreen("Dialog", _world, _dialog);
+        _screen = new DialogScreen("Dialog", _world, _world.Players[0], _dialog);
         _screen.DrawDialog();
     }
 
@@ -32,12 +32,12 @@ public class DialogScreenTests
     public void DrawDialog_ShowsThePageTextAndTheNumberedChoices()
     {
         List<string> lines = ScreenText.Lines(_screen);
-        string pageText = GameIdentities.Instance.ConversationPageIdentityProvider.GetText(_world.Hero, _blacksmith, _dialog.CurrentPage);
+        string pageText = GameIdentities.Instance.ConversationPageIdentityProvider.GetText(_world.Players[0], _blacksmith, _dialog.CurrentPage);
 
         Assert.Contains(lines, x => pageText.StartsWith(x.Substring(0, Math.Min(10, x.Length))));
         for (int i = 0; i < _dialog.CurrentPage.Choices.Count; i++)
         {
-            string choiceText = GameIdentities.Instance.ConversationChoiceIdentityProvider.GetText(_world.Hero, _blacksmith, _dialog.CurrentPage.Choices[i]);
+            string choiceText = GameIdentities.Instance.ConversationChoiceIdentityProvider.GetText(_world.Players[0], _blacksmith, _dialog.CurrentPage.Choices[i]);
             Assert.Contains($"{i + 1}) {choiceText}", lines);
         }
         Assert.Equal("Dialog", _screen.Title);

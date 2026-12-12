@@ -1,11 +1,12 @@
 ﻿using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Inhabitants.Signposts;
 
-public class Signpost : TileInhabitant
+public class Signpost : TileInhabitant, Restorable
 {
     public bool BlocksVision => false;
 
@@ -36,5 +37,14 @@ public class Signpost : TileInhabitant
     {
         return 0;
     }
-}
 
+    public void CaptureState(StateWriter writer)
+    {
+        writer.Write("message", Message);
+    }
+
+    public void RestoreState(StateReader reader)
+    {
+
+    }
+}

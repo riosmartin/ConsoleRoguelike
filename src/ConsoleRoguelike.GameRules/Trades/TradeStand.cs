@@ -3,14 +3,15 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
+using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Trades;
 
-public abstract class TradeStand : Trader, TileInhabitant
+public abstract class TradeStand : Trader, TileInhabitant, Restorable
 {
     private readonly ItemContainer _wares;
-    private readonly ResourceI _hp;
+    private ResourceI _hp;
     public Guid Id { get; private set; }
     public Trader Owner { get; }
     public bool BlocksVision => false;
@@ -25,6 +26,23 @@ public abstract class TradeStand : Trader, TileInhabitant
         _wares = wares;
         _hp = hp;
         Owner = owner;
+    }
+
+    /// <summary>
+    /// The owner and the wares are also constructor arguments.
+    /// </summary>
+    public virtual void CaptureState(StateWriter writer)
+    {
+        writer.Write("owner", Owner);
+        writer.Write("wares", _wares);
+        writer.Write("hp", _hp);
+    }
+
+    public virtual void RestoreState(StateReader reader)
+    {
+        _wares.Items.Clear();
+        _wares.Items.AddRange(reader.Read<ItemContainer>("wares").Items);
+        _hp = reader.Read<ResourceI>("hp");
     }
 
     public void AddItem(Item item)

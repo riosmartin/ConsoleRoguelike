@@ -8,7 +8,7 @@ public class WorldTests
 
     private World CreateWorld(params Character[] characters)
     {
-        World world = new World(_hero, new WorldProperties(new CharacterAbilities(new Dictionary<Type, CharacterAbility>()),
+        World world = new World(new List<PlayerCharacter> { _hero }, new WorldProperties(new CharacterAbilities(new Dictionary<Type, CharacterAbility>()),
                                                            new ItemEnchantments(new List<ItemEnchantment>()),
                                                            new List<Type>(),
                                                            new Dictionary<Type, HumanoidBlueprint>()));

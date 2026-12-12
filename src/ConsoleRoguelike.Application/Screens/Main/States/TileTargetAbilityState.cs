@@ -20,7 +20,7 @@ public class TileTargetAbilityState : MainScreenState
 
     public override void OnStateActivated()
     {
-        Point targetPosition = _mainScreen.MapScreen.WorldToScreenPosition(_mainScreen.MapScreen.GetInhabitantPosition(_world.Hero));
+        Point targetPosition = _mainScreen.MapScreen.WorldToScreenPosition(_mainScreen.MapScreen.GetInhabitantPosition(_rootScreen.Session.Hero));
         ICellSurface[] surfaces = new ICellSurface[1];
         ColoredGlyph targetGlyph = new ColoredGlyph(Color.Red, Color.Black, 'X');
         surfaces[0] = new CellSurface(1, 1, new ColoredGlyphBase[] { targetGlyph });
@@ -45,7 +45,7 @@ public class TileTargetAbilityState : MainScreenState
         if (inhabitant is not null)
             _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
         else
-            _mainScreen.InhabitantInfoScreen.SetInhabitant(_world.Hero);
+            _mainScreen.InhabitantInfoScreen.SetInhabitant(_rootScreen.Session.Hero);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
     }
 
@@ -61,7 +61,7 @@ public class TileTargetAbilityState : MainScreenState
 
     public override void OnTileClicked(Point tilePosition)
     {
-        _world.Hero.SetNextAction(new CastTileTargetAbilityAction(_ability, tilePosition));
+        _rootScreen.Session.SubmitAction(new CastTileTargetAbilityAction(_ability, tilePosition));
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
     }
 }

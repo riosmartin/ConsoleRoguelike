@@ -9,7 +9,21 @@ public class MarginContainer : ScreenSurface
         SetTitle(title);
         ContainedScreen = containedScreen;
         containedScreen.Position = new Point(2, 1);
+        containedScreen.Focused += OnContainedScreenFocused;
         Children.Add(containedScreen);
+    }
+
+    //Clicking a control (a text field, a button) focuses the surface holding it, but the keys are handled by the screens around it:
+    //the outermost container gets the focus back, so its keys keep working.
+    private void OnContainedScreenFocused(object sender, EventArgs args)
+    {
+        IScreenObject keyHandler = this;
+        for (IScreenObject parent = Parent; parent is not null; parent = parent.Parent)
+        {
+            if (parent is MarginContainer)
+                keyHandler = parent;
+        }
+        keyHandler.IsFocused = true;
     }
 
     //Validates the contained screen before the base constructor reads its size.

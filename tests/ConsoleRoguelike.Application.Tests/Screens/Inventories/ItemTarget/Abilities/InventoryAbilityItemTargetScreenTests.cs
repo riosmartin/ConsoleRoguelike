@@ -23,12 +23,12 @@ public class InventoryAbilityItemTargetScreenTests
     public InventoryAbilityItemTargetScreenTests()
     {
         World world = new TestWorldBuilder().Build();
-        world.Hero.AddItem(_apple);
-        world.Hero.AddItem(_secondApple);
-        world.Hero.AddItem(_sword);
+        world.Players[0].AddItem(_apple);
+        world.Players[0].AddItem(_secondApple);
+        world.Players[0].AddItem(_sword);
         _root = GameScreens.Create(world);
         _screen = _root.InventoryAbilityItemTargetScreen;
-        _screen.SetOwner(world.Hero, _ability);
+        _screen.SetOwner(world.Players[0], _ability);
         _root.SetActiveScreen(_screen);
         _screen.OnCastOnItemSignal += (item, ability) => _casts.Add((item, ability));
     }

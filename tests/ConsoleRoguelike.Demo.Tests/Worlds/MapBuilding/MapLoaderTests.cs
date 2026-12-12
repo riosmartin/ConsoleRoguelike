@@ -32,7 +32,7 @@ public class MapLoaderTests
                                                              { typeof(Blacksmith), new BlacksmithBlueprint() },
                                                              { typeof(Citizen), new CitizenBlueprint() },
                                                          });
-        return new World(TestCharacters.CreateHero(), properties);
+        return new World(new List<PlayerCharacter> { TestCharacters.CreateHero() }, properties);
     }
 
     private IEnumerable<T> InhabitantsOf<T>()

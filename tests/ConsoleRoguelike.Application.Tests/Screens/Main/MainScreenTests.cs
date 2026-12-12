@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Main.States;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
@@ -17,11 +18,11 @@ public class MainScreenTests
     public void Update_NothingToPresent_RunsTheEngineUntilTheHeroMustAct()
     {
         World world = _builder.Build();
-        RootScreen root = new RootScreen(world, new NullLogger());
+        RootScreen root = new RootScreen(new LocalGameSession(world, new NullLogger()));
 
         root.MainScreen.Update(TimeSpan.FromMilliseconds(16));
 
-        Assert.Equal(TurnState.PlayingTurn, world.Hero.TurnState);
+        Assert.Equal(TurnState.PlayingTurn, world.Players[0].TurnState);
         Assert.True(root.EventPresentationEngine.IsPresenting);
     }
 
@@ -29,13 +30,13 @@ public class MainScreenTests
     public void ProcessKeyboard_WhilePresentingEvents_IsIgnored()
     {
         World world = _builder.Build();
-        RootScreen root = new RootScreen(world, new NullLogger());
+        RootScreen root = new RootScreen(new LocalGameSession(world, new NullLogger()));
         root.MainScreen.Update(TimeSpan.FromMilliseconds(16));
 
         bool handled = root.MainScreen.ProcessKeyboard(KeyboardInput.Press(Keys.D));
 
         Assert.True(handled);
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
     }
 
     [Fact]
@@ -47,7 +48,7 @@ public class MainScreenTests
         bool handled = root.MainScreen.ProcessKeyboard(KeyboardInput.Press());
 
         Assert.True(handled);
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
     }
 
     [Fact]
@@ -58,8 +59,8 @@ public class MainScreenTests
 
         GameScreens.Press(root, Keys.S);
 
-        Assert.Equal(new Point(5, 6), world.CurrentMap.GetInhabitantPosition(world.Hero));
-        Assert.Equal(new Point(5, 6), root.MainScreen.MapScreen.GetInhabitantPosition(world.Hero));
+        Assert.Equal(new Point(5, 6), world.CurrentMap.GetInhabitantPosition(world.Players[0]));
+        Assert.Equal(new Point(5, 6), root.MainScreen.MapScreen.GetInhabitantPosition(world.Players[0]));
     }
 
     [Fact]

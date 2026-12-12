@@ -26,7 +26,7 @@ public class DefaultStateTests
         bool handled = root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(key));
 
         Assert.True(handled);
-        Assert.Equal(new Point(dx, dy), Assert.IsType<WalkAction>(world.Hero.GetAction(world)).Direction);
+        Assert.Equal(new Point(dx, dy), Assert.IsType<WalkAction>(world.Players[0].GetAction(world)).Direction);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public class DefaultStateTests
 
         root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.Space));
 
-        Assert.IsType<PassAction>(world.Hero.GetAction(world));
+        Assert.IsType<PassAction>(world.Players[0].GetAction(world));
     }
 
     [Fact]
@@ -49,7 +49,7 @@ public class DefaultStateTests
 
         root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.G));
 
-        Assert.IsType<LootItemsFromTileAction>(world.Hero.GetAction(world));
+        Assert.IsType<LootItemsFromTileAction>(world.Players[0].GetAction(world));
     }
 
     [Fact]
@@ -122,19 +122,60 @@ public class DefaultStateTests
         RootScreen root = GameScreens.Create(world);
 
         Assert.False(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.Z)));
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
     }
 
     [Fact]
-    public void Keys_WhenItIsNotTheHeroTurn_AreIgnored()
+    public void ActionKeys_WhenItIsNotTheHeroTurn_AreRefused()
     {
         Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
         World world = _builder.WithInhabitant(citizen, new Point(10, 10)).Build();
         RootScreen root = GameScreens.Create(world);
         world.AdvanceTurn();
 
-        Assert.False(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D)));
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D)));
+
+        Assert.Null(world.Players[0].GetAction(world));
+        Assert.Contains("It's not your turn", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void OtherKeys_WhenItIsNotTheHeroTurn_StillWork()
+    {
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        World world = _builder.WithInhabitant(citizen, new Point(10, 10)).Build();
+        RootScreen root = GameScreens.Create(world);
+        world.AdvanceTurn();
+
+        Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.I)));
+
+        Assert.Same(root.InventoryScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void Escape_OpensThePauseMenuOverTheMap()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+
+        Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.Escape)));
+
+        Assert.Same(root.PauseMenuScreen, root.ActiveScreen);
+        Assert.True(root.PauseMenuScreen.IsVisible);
+        Assert.True(root.MainScreen.IsVisible);
+    }
+
+    [Fact]
+    public void Keys_WhileTheHeroIsDead_DoNothing()
+    {
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        World world = _builder.WithInhabitant(citizen, new Point(10, 10)).Build();
+        RootScreen root = GameScreens.Create(world);
+        world.CurrentMap.RemoveInhabitant(root.Session.Hero);
+
+        Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D)));
+
+        Assert.Null(world.Players[0].GetAction(world));
+        Assert.DoesNotContain("It's not your turn", GameScreens.LogText(root));
     }
 
     [Fact]
@@ -161,6 +202,6 @@ public class DefaultStateTests
         state.OnFinishedPresentingEvents();
 
         Assert.Same(state, root.MainScreen.State);
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
     }
 }

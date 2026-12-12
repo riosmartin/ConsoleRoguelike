@@ -26,7 +26,7 @@ public class GameOverScreenTests
 
     private static void KillHeroWithSpark(RootScreen root)
     {
-        Hero hero = (Hero)root.World.Hero;
+        Hero hero = (Hero)root.Session.Hero;
         hero.AlterResourceMaxValue(CharacterResource.RedMana, 1, new EventBag());
         hero.AlterResourceCurrentValue(CharacterResource.RedMana, 1, new EventBag());
         hero.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
@@ -57,7 +57,7 @@ public class GameOverScreenTests
         _builder.WithInhabitant(citizen, new Point(6, 5));
         RootScreen root = Create();
         citizen.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
-        citizen.BecomeHostileTo(root.World.Hero, new EventBag());
+        citizen.BecomeHostileTo(root.Session.Hero, new EventBag());
 
         GameScreens.Press(root, Keys.D);
 
@@ -98,8 +98,8 @@ public class GameOverScreenTests
         Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
         _builder.WithInhabitant(citizen, new Point(6, 5));
         RootScreen root = Create();
-        Humanoid attacker = targetIsTheHero ? citizen : root.World.Hero;
-        Character target = targetIsTheHero ? root.World.Hero : citizen;
+        Humanoid attacker = targetIsTheHero ? citizen : root.Session.Hero;
+        Character target = targetIsTheHero ? root.Session.Hero : citizen;
         EventBag eventBag = new EventBag();
         attacker.EquipItem(DemoItemFactory.Create(typeof(LongSword)), BodyPart.MainHand, eventBag);
         attacker.EquipItem(DemoItemFactory.Create(typeof(LongSword)), BodyPart.OffHand, eventBag);

@@ -11,6 +11,7 @@ public class TestWorldBuilder
     private int _width = 10;
     private int _height = 10;
     private PlayerCharacter _hero = new TestPlayer("Hero");
+    private readonly List<PlayerCharacter> _otherPlayers = new List<PlayerCharacter>();
     private bool _placeHero;
     private Point _heroPosition;
     private CharacterAbilities _abilities = new CharacterAbilities(new Dictionary<Type, CharacterAbility>());
@@ -31,6 +32,16 @@ public class TestWorldBuilder
         _heroPosition = position ?? Point.None;
         if (_placeHero)
             _inhabitants.Add((hero, _heroPosition));
+        return this;
+    }
+
+    /// <summary>
+    /// Adds another player, after the hero in <see cref="World.Players"/>. It is queued for turns in the order it is added, like any inhabitant.
+    /// </summary>
+    public TestWorldBuilder WithPlayer(PlayerCharacter player, Point position)
+    {
+        _otherPlayers.Add(player);
+        _inhabitants.Add((player, position));
         return this;
     }
 
@@ -79,7 +90,7 @@ public class TestWorldBuilder
             map.AddInhabitant(inhabitant, position);
         }
 
-        World world = new World(_hero, new WorldProperties(_abilities, _enchantments, _itemTypes, new Dictionary<Type, HumanoidBlueprint>()));
+        World world = new World(new List<PlayerCharacter> { _hero }.Concat(_otherPlayers).ToList(), new WorldProperties(_abilities, _enchantments, _itemTypes, new Dictionary<Type, HumanoidBlueprint>()));
         world.SetMap(map);
         world.Initialize();
         return world;

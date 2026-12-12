@@ -34,7 +34,7 @@ public class StealingScreenTests
 
     private string Chance(params Item[] items)
     {
-        return ItemPresentationUtils.GetStealChanceString(StealItemsAction.GetStealChance(_world.Hero, _victim, items.ToList()));
+        return ItemPresentationUtils.GetStealChanceString(StealItemsAction.GetStealChance(_world.Players[0], _victim, items.ToList()));
     }
 
     private bool Press(Keys key)
@@ -79,7 +79,7 @@ public class StealingScreenTests
 
         Assert.True(Press(Keys.T));
 
-        StealItemsAction steal = Assert.IsType<StealItemsAction>(_world.Hero.GetAction(_world));
+        StealItemsAction steal = Assert.IsType<StealItemsAction>(_world.Players[0].GetAction(_world));
         Assert.Equal(new[] { _apple }, steal.Items);
         Assert.Same(_victim, steal.Target);
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
@@ -89,7 +89,7 @@ public class StealingScreenTests
     public void T_WithoutSelection_IsNotHandled()
     {
         Assert.False(Press(Keys.T));
-        Assert.Null(_world.Hero.GetAction(_world));
+        Assert.Null(_world.Players[0].GetAction(_world));
     }
 
     [Theory]

@@ -3,6 +3,7 @@ using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
@@ -23,7 +24,7 @@ public class DialogState : MainScreenState
             //Show null conversation screen? Or throw Exception?
         }
         _dialog = new Dialog(interlocutor);
-        _dialogScreen = new DialogScreen("Dialog", world, _dialog);
+        _dialogScreen = new DialogScreen("Dialog", world, rootScreen.Session.Hero, _dialog);
         _dialogScreen.Parent = mainScreen;
         _dialogScreen.Position = new Point(mainScreen.MapScreen.Width / 2 - _dialogScreen.Width / 2, mainScreen.MapScreen.Height / 2 - _dialogScreen.Height / 2);
         _dialogScreen.IsVisible = true;
@@ -33,10 +34,28 @@ public class DialogState : MainScreenState
 
     private void OnChoiceSelected(ConversationChoice choice)
     {
-        _world.Hero.SetNextAction(new ExecuteConversationChoiceAction(_dialog, choice));
+        //Saying bye and opening the shop change nothing in the world, so they don't wait for the hero's turn.
+        if (!_rootScreen.Session.IsMyTurn && (choice is ByeConversationChoice || choice is TradeConversationChoice))
+        {
+            AfterChoiceExecuted(choice);
+            return;
+        }
+
+        _rootScreen.Session.SubmitAction(new ExecuteConversationChoiceAction(_dialog, choice));
     }
 
-    public void AfterChoiceExecuted(ConversationChoice choice)
+    /// <summary>
+    /// Follows the dialog the choice was executed on. Played through a server, that is a copy of this one, which got the new page.
+    /// </summary>
+    public void AfterChoiceExecuted(Dialog executedDialog, ConversationChoice choice)
+    {
+        if (executedDialog != _dialog && executedDialog.Interlocutor == _dialog.Interlocutor)
+            _dialog.SetPage(executedDialog.CurrentPage, new EventBag());
+
+        AfterChoiceExecuted(choice);
+    }
+
+    private void AfterChoiceExecuted(ConversationChoice choice)
     {
         if (choice is ByeConversationChoice)
         {

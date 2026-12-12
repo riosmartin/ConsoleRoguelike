@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Shared;
@@ -16,21 +17,25 @@ public class StealingScreen : MarginContainer, TopLevelScreen
     public event OnCloseSignalEvent OnCloseSignal;
 
     private readonly World _world;
+    private readonly GameSession _session;
     private readonly StealingListScreen _stealingListScreen;
     private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
     private List<Item> _selectedItems;
     private Stealable _target;
 
+    public Stealable Target => _target;
+
     private readonly StealActionsSingleItemWriter _stealActionsSingleItemWriter;
     private readonly StealActionsItemStackWriter _stealActionsItemStackWriter;
     private readonly StealActionsMultipleItemWriter _stealActionsMultipleItemWriter;
 
-    public StealingScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public StealingScreen(World world, GameSession session) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
+        _session = session;
         UseMouse = false;
         _selectedItems = new List<Item>();
-        _stealingListScreen = new StealingListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero);
+        _stealingListScreen = new StealingListScreen(RootScreen.ScreenSize.X - 62, 41, session.Hero);
 
         _stealActionsSingleItemWriter = new StealActionsSingleItemWriter();
         _stealActionsItemStackWriter = new StealActionsItemStackWriter();
@@ -58,7 +63,7 @@ public class StealingScreen : MarginContainer, TopLevelScreen
             _stealActionsItemStackWriter
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), world);
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), session.Hero, world);
         _itemDetailsScreen.Position = new Point(_stealingListScreen.Width + 1, 0);
 
         _stealingListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;
@@ -70,10 +75,10 @@ public class StealingScreen : MarginContainer, TopLevelScreen
     public void SetTarget(Stealable target)
     {
         _target = target;
-        _stealingListScreen.SetActors(_world.Hero, target);
-        _stealActionsSingleItemWriter.SetActors(_world.Hero, target);
-        _stealActionsItemStackWriter.SetActors(_world.Hero, target);
-        _stealActionsMultipleItemWriter.SetActors(_world.Hero, target);
+        _stealingListScreen.SetActors(_session.Hero, target);
+        _stealActionsSingleItemWriter.SetActors(_session.Hero, target);
+        _stealActionsItemStackWriter.SetActors(_session.Hero, target);
+        _stealActionsMultipleItemWriter.SetActors(_session.Hero, target);
         _itemDetailsScreen.PrintNullSelection();
     }
 
@@ -121,7 +126,7 @@ public class StealingScreen : MarginContainer, TopLevelScreen
         {
             if (_selectedItems.Count > 0)
             {
-                _world.Hero.SetNextAction(new StealItemsAction(_selectedItems, _target));
+                _session.SubmitAction(new StealItemsAction(_selectedItems, _target));
                 Close();
                 return true;
             }

@@ -9,6 +9,11 @@ public class ItemContainer
         Items = new List<Item>();
     }
 
+    public ItemContainer(List<Item> items)
+    {
+        Items = new List<Item>(items ?? throw new ArgumentNullException(nameof(items)));
+    }
+
     public int Count()
     {
         return Items.Count;

@@ -22,15 +22,19 @@ public class WalkCommand : Command
 
     public void Execute(World world, RootScreen rootScreen)
     {
-        Point targetPosition = world.CurrentMap.GetInhabitantPosition(world.Hero) + _delta;
+        Point targetPosition = world.CurrentMap.GetInhabitantPosition(rootScreen.Session.Hero) + _delta;
         TileInhabitant tileInhabitant = world.CurrentMap.GetInhabitantAt(targetPosition);
         if (tileInhabitant is not null)
         {
             if (tileInhabitant is Signpost signpost)
             {
-                world.Hero.SetNextAction(new ReadSignpostAction(signpost));
+                rootScreen.Session.SubmitAction(new ReadSignpostAction(signpost));
             } 
-            else if (tileInhabitant is TradeStand { Owner: Character owner } && world.CurrentMap.InhabitantExists(owner) && owner.IsHostileTo(world.Hero, world))
+            else if (tileInhabitant is Headstone headstone)
+            {
+                rootScreen.Session.SubmitAction(new ResurrectAction(headstone));
+            }
+            else if (tileInhabitant is TradeStand { Owner: Character owner } && world.CurrentMap.InhabitantExists(owner) && owner.IsHostileTo(rootScreen.Session.Hero, world))
             {
                 rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(owner)} doesn't want to trade with you");
             }
@@ -38,26 +42,35 @@ public class WalkCommand : Command
             {
                 rootScreen.OpenBuyScreen(tradeStand);
             }
-            else if (tileInhabitant is Character enemy && enemy.IsHostileTo(world.Hero, world))
+            else if (tileInhabitant is Character enemy && IsHostileToHero(enemy, rootScreen.Session.Hero, world))
             {
-                world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
+                rootScreen.Session.SubmitAction(new MeleeAttackAction(targetPosition));
             }
             else if (tileInhabitant is Character character && character.Conversation is not null)
             {
                 rootScreen.MainScreen.SetState(new DialogState(rootScreen.MainScreen, world, rootScreen, character));
             }
-            else if (tileInhabitant is Character ally && world.Hero.Factions.Any(ally.HasFaction))
+            else if (tileInhabitant is Character peaceful)
             {
-                //Attacking a peaceful character has to be explicit (AttackState).
-                rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(ally)} is in your way");
+                //Walking only attacks hostile characters. Attacking anyone else has to be explicit (AttackState).
+                rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(peaceful)} is in your way");
             }
             else if (tileInhabitant is Attackable)
             {
-                world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
+                rootScreen.Session.SubmitAction(new MeleeAttackAction(targetPosition));
             }
             return;
         }
 
-        world.Hero.SetNextAction(new WalkAction(_delta));
+        rootScreen.Session.SubmitAction(new WalkAction(_delta));
+    }
+
+    /// <summary>
+    /// The character belongs to one of the hero's enemy factions, or it is hostile to the hero: it has the hero's faction as an enemy,
+    /// it is personally hostile to the hero, or it follows a faction hostile to the hero (as guards do).
+    /// </summary>
+    private static bool IsHostileToHero(Character character, PlayerCharacter hero, World world)
+    {
+        return hero.IsEnemy(character) || character.IsHostileTo(hero, world);
     }
 }

@@ -1,0 +1,16 @@
+global using ConsoleRoguelike.Demo.Characters;
+global using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+global using ConsoleRoguelike.Demo.Trading;
+global using ConsoleRoguelike.Demo.Worlds;
+global using ConsoleRoguelike.GameRules.Characters;
+global using ConsoleRoguelike.GameRules.Characters.Actions;
+global using ConsoleRoguelike.GameRules.Characters.Conversations;
+global using ConsoleRoguelike.GameRules.Events;
+global using ConsoleRoguelike.GameRules.Items;
+global using ConsoleRoguelike.GameRules.Maps;
+global using ConsoleRoguelike.GameRules.Shared;
+global using ConsoleRoguelike.GameRules.States;
+global using ConsoleRoguelike.GameRules.Worlds;
+global using ConsoleRoguelike.Multiplayer;
+global using ConsoleRoguelike.Multiplayer.Serialization;
+global using ConsoleRoguelike.Multiplayer.Tests.Fixtures;

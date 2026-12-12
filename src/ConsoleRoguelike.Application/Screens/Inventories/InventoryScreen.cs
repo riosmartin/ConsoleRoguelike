@@ -3,6 +3,7 @@ using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
@@ -24,15 +25,17 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
     public event OnCloseSignalEvent OnCloseSignal;
 
     private readonly World _world;
+    private readonly GameSession _session;
     private readonly InventoryListScreen _inventoryListScreen;
     private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
     private Humanoid _owner;
     private List<Item> _selectedItems = new List<Item>();
-    public InventoryScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public InventoryScreen(World world, GameSession session) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
+        _session = session;
         UseMouse = false;
-        _inventoryListScreen = new InventoryListScreen(RootScreen.ScreenSize.X - 62, 41, new InventoryFooter(world.Hero), world.Hero);
+        _inventoryListScreen = new InventoryListScreen(RootScreen.ScreenSize.X - 62, 41, new InventoryFooter(session.Hero), session.Hero);
 
         List<ElementDetailsWriter<Item>> itemWriters = new List<ElementDetailsWriter<Item>>()
         {
@@ -41,7 +44,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new MeleeItemDetailsWriter(),
             new UsableItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
-            new InventoryActionsSingleItemWriter(world.Hero)
+            new InventoryActionsSingleItemWriter(session.Hero)
         };
 
         List<ElementDetailsWriter<ItemStack>> parentWriters = new List<ElementDetailsWriter<ItemStack>>()
@@ -56,7 +59,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new InventoryActionsMultipleItemWriter()
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), world);
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), session.Hero, world);
         _itemDetailsScreen.Position = new Point(_inventoryListScreen.Width + 1, 0);
 
         _inventoryListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;
@@ -116,7 +119,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
         {
             if (_selectedItems.Count > 0)
             {
-                _world.Hero.SetNextAction(new DropItemsAction(_selectedItems));
+                _session.SubmitAction(new DropItemsAction(_selectedItems));
                 Close();
                 return true;
             }
@@ -128,12 +131,12 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
                 BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
                 if (equippedBodyPart is not null)
                 {
-                    _world.Hero.SetNextAction(new UnequipItemAction(equippedBodyPart.Value));
+                    _session.SubmitAction(new UnequipItemAction(equippedBodyPart.Value));
                     Close();
                     return true;
                 } 
                 
-                _world.Hero.SetNextAction(new EquipItemAction(_selectedItems.First(), equipment.BodyParts.First()));
+                _session.SubmitAction(new EquipItemAction(_selectedItems.First(), equipment.BodyParts.First()));
                 Close();
                 return true;
             }
@@ -146,7 +149,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
 
                 if (item is UsableOnSelfItem usableOnSelfItem)
                 {
-                    _world.Hero.SetNextAction(new UseItemOnSelfAction(usableOnSelfItem));
+                    _session.SubmitAction(new UseItemOnSelfAction(usableOnSelfItem));
                     Close();
                     return true;
                 } 

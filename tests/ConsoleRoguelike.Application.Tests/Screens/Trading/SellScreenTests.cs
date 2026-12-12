@@ -23,8 +23,8 @@ public class SellScreenTests
     public SellScreenTests()
     {
         _world = new TestWorldBuilder().WithInhabitant(_buyer, new Point(6, 5)).Build();
-        _world.Hero.AddItem(_sword);
-        _world.Hero.AddItem(_apple);
+        _world.Players[0].AddItem(_sword);
+        _world.Players[0].AddItem(_apple);
         _root = GameScreens.Create(_world);
         _root.OpenSellScreen(_buyer);
         _screen = _root.SellScreen;
@@ -32,7 +32,7 @@ public class SellScreenTests
 
     private int Price(params Item[] items)
     {
-        return items.Sum(x => SellItemsAction.CalculateSellPrice(x, _buyer, _world.Hero));
+        return items.Sum(x => SellItemsAction.CalculateSellPrice(x, _buyer, _world.Players[0]));
     }
 
     private void Select(params Item[] items)
@@ -93,7 +93,7 @@ public class SellScreenTests
 
         Assert.True(Press(Keys.B));
 
-        SellItemsAction sell = Assert.IsType<SellItemsAction>(_world.Hero.GetAction(_world));
+        SellItemsAction sell = Assert.IsType<SellItemsAction>(_world.Players[0].GetAction(_world));
         Assert.Equal(new[] { _sword }, sell.Items);
         Assert.Same(_buyer, sell.Buyer);
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
@@ -106,7 +106,7 @@ public class SellScreenTests
 
         Assert.True(Press(Keys.B));
 
-        Assert.Null(_world.Hero.GetAction(_world));
+        Assert.Null(_world.Players[0].GetAction(_world));
         Assert.Same(_screen, _root.ActiveScreen);
     }
 
@@ -155,7 +155,7 @@ public class SellScreenTests
     [Fact]
     public void ExpandingAStack_ShowsEachItemPrice()
     {
-        _world.Hero.AddItem(DemoItemFactory.Create(typeof(Apple)));
+        _world.Players[0].AddItem(DemoItemFactory.Create(typeof(Apple)));
         _root.OpenSellScreen(_buyer);
         SellListScreen list = _screen.ContainedScreen.Children.OfType<SellListScreen>().Single();
         int rowsBefore = ScreenText.Lines(list).Count(x => x.Contains($"${Price(_apple)}"));

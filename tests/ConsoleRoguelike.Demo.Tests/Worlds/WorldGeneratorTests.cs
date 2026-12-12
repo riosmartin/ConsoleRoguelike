@@ -21,7 +21,7 @@ public class WorldGeneratorTests
     [Fact]
     public void Generate_CreatesTheHeroWithItsStartingGoldAndKit()
     {
-        Hero hero = Assert.IsType<Hero>(_world.Hero);
+        Hero hero = Assert.IsType<Hero>(_world.Players[0]);
 
         Assert.Equal("Potamia", hero.Name);
         Assert.Equal(500, hero.Gold);
@@ -34,8 +34,8 @@ public class WorldGeneratorTests
     [Fact]
     public void Generate_StartingSwordsHaveTheirBonusesAndEnchantments()
     {
-        ShortSword shortSword = Assert.Single(_world.Hero.GetItems().OfType<ShortSword>());
-        List<LongSword> longSwords = _world.Hero.GetItems().OfType<LongSword>().ToList();
+        ShortSword shortSword = Assert.Single(_world.Players[0].GetItems().OfType<ShortSword>());
+        List<LongSword> longSwords = _world.Players[0].GetItems().OfType<LongSword>().ToList();
 
         Assert.NotEmpty(shortSword.CharacterMutators);
         Assert.NotEmpty(shortSword.OnHitEffects);
@@ -47,8 +47,28 @@ public class WorldGeneratorTests
     [Fact]
     public void Generate_PlacesTheHeroOnAFreeWalkableTile()
     {
-        Assert.Equal(HeroStartPosition, _world.CurrentMap.GetInhabitantPosition(_world.Hero));
+        Assert.Equal(HeroStartPosition, _world.CurrentMap.GetInhabitantPosition(_world.Players[0]));
         Assert.True(_world.CurrentMap.GetTile(HeroStartPosition).IsWalkable());
+    }
+
+    [Fact]
+    public void Generate_SeveralPlayers_CreatesOneHeroPerNameNextToEachOther()
+    {
+        World world = new WorldGenerator().Generate(new List<string> { "Ana", "Bo", "Cid" });
+
+        Assert.Equal(new[] { "Ana", "Bo", "Cid" }, world.Players.Select(x => x.Name));
+        Assert.All(world.Players, x => Assert.IsType<Hero>(x));
+        Assert.All(world.Players, x => Assert.Equal(500, x.Gold));
+        Assert.Equal(3, world.Players.SelectMany(x => x.GetItems().OfType<ShortSword>()).Distinct().Count());
+        Assert.Equal(HeroStartPosition, world.CurrentMap.GetInhabitantPosition(world.Players[0]));
+        Assert.All(world.Players, x => Assert.InRange(ConsoleRoguelike.Shared.PointExtensions.Distance(world.CurrentMap.GetInhabitantPosition(x), HeroStartPosition), 0, 2));
+    }
+
+    [Fact]
+    public void Generate_WithoutPlayers_Throws()
+    {
+        Assert.Throws<ArgumentException>(() => new WorldGenerator().Generate(new List<string>()));
+        Assert.Throws<ArgumentException>(() => new WorldGenerator().Generate(null));
     }
 
     [Fact]
@@ -72,7 +92,7 @@ public class WorldGeneratorTests
         }
 
         Assert.Equal(_world.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<Character>().ToHashSet(), charactersInTurnOrder);
-        Assert.Contains(_world.Hero, charactersInTurnOrder);
+        Assert.Contains(_world.Players[0], charactersInTurnOrder);
     }
 
     [Fact]
@@ -114,24 +134,24 @@ public class WorldGeneratorTests
     {
         World other = new WorldGenerator().Generate();
 
-        Assert.NotSame(_world.Hero, other.Hero);
-        Assert.NotEqual(_world.Hero.Id, other.Hero.Id);
+        Assert.NotSame(_world.Players[0], other.Players[0]);
+        Assert.NotEqual(_world.Players[0].Id, other.Players[0].Id);
         Assert.NotSame(_world.CurrentMap, other.CurrentMap);
     }
 
     [Fact]
     public void Generate_TheHeroStartsWithTheShortSwordEquippedAndItsBonuses()
     {
-        ShortSword shortSword = Assert.Single(_world.Hero.GetItems().OfType<ShortSword>());
+        ShortSword shortSword = Assert.Single(_world.Players[0].GetItems().OfType<ShortSword>());
 
-        Assert.Same(shortSword, _world.Hero.GetEquipment(BodyPart.MainHand));
-        Assert.Equal(7, _world.Hero.VisionRange);
-        Assert.Equal(99, _world.Hero.GetResourceMaxValue(CharacterResource.Sp));
-        Assert.Equal(45, _world.Hero.GetMeleeAttacksCost());
-        Attack attack = Assert.Single(_world.Hero.GetMeleeAttacks(null));
+        Assert.Same(shortSword, _world.Players[0].GetEquipment(BodyPart.MainHand));
+        Assert.Equal(7, _world.Players[0].VisionRange);
+        Assert.Equal(99, _world.Players[0].GetResourceMaxValue(CharacterResource.Sp));
+        Assert.Equal(45, _world.Players[0].GetMeleeAttacksCost());
+        Attack attack = Assert.Single(_world.Players[0].GetMeleeAttacks(null));
         Assert.InRange(attack.Damage, 15, 25);
         Assert.NotEmpty(attack.OnHitEffects);
-        Assert.All(Enum.GetValues<BodyPart>().Where(x => x is not BodyPart.MainHand), x => Assert.Null(_world.Hero.GetEquipment(x)));
+        Assert.All(Enum.GetValues<BodyPart>().Where(x => x is not BodyPart.MainHand), x => Assert.Null(_world.Players[0].GetEquipment(x)));
     }
 
     private static readonly Point CastleEntrancePosition = new Point(121, 29);
@@ -182,22 +202,22 @@ public class WorldGeneratorTests
     {
         GameEngine engine = new GameEngine(_world);
         List<CharacterAction> invalidActions = new List<CharacterAction>();
-        engine.OnInvalidActionResult += (action, _) => invalidActions.Add(action);
+        engine.OnInvalidActionResult += (_, action, _) => invalidActions.Add(action);
         //Nobody attacks the hero, so the game doesn't end before all the rounds are played.
-        _world.Hero.RemoveFaction(CharacterFaction.Citizen);
-        _world.Hero.AddFaction(CharacterFaction.Wilderness);
+        _world.Players[0].RemoveFaction(CharacterFaction.Player);
+        _world.Players[0].AddFaction(CharacterFaction.Wilderness);
 
         foreach (TileMap map in GetEveryMap(_world))
         {
             if (map != _world.CurrentMap)
-                _world.ChangeMap(map, MapAnalysis.Neighbors(map.Transitions.Keys.First()).First(map.IsWalkable));
+                _world.ChangeMap(map, MapAnalysis.Neighbors(map.Transitions.Keys.First()).First(map.IsWalkable), _world.Players[0]);
 
             int firstRound = _world.CurrentRound;
             EventBag eventBag = new EventBag();
-            _world.Hero.AlterResourceCurrentValue(CharacterResource.Food, 100, eventBag);
+            _world.Players[0].AlterResourceCurrentValue(CharacterResource.Food, 100, eventBag);
             for (int i = 0; i < 150; i++)
             {
-                _world.Hero.SetNextAction(new PassAction());
+                _world.Players[0].SetNextAction(new PassAction());
                 engine.Next(eventBag);
             }
 
@@ -227,19 +247,19 @@ public class WorldGeneratorTests
             foreach ((Point position, MapTransition transition) in map.Transitions)
             {
                 Point origin = MapAnalysis.Neighbors(position).First(x => map.IsWalkable(x) && map.GetTransitionAt(x) is null);
-                _world.ChangeMap(map, origin);
+                _world.ChangeMap(map, origin, _world.Players[0]);
 
-                new WalkAction(position - origin).Perform(_world.Hero, _world, new EventBag());
+                new WalkAction(position - origin).Perform(_world.Players[0], _world, new EventBag());
 
                 TileMap destination = _world.CurrentMap;
-                Point arrival = destination.GetInhabitantPosition(_world.Hero);
+                Point arrival = destination.GetInhabitantPosition(_world.Players[0]);
                 Assert.Same(transition.DestinationMap, destination);
 
                 Point wayBack = MapAnalysis.Neighbors(arrival).Single(x => destination.GetTransitionAt(x)?.DestinationMap == map);
-                new WalkAction(wayBack - arrival).Perform(_world.Hero, _world, new EventBag());
+                new WalkAction(wayBack - arrival).Perform(_world.Players[0], _world, new EventBag());
 
                 Assert.Same(map, _world.CurrentMap);
-                Assert.Contains(map.GetInhabitantPosition(_world.Hero), MapAnalysis.Neighbors(position));
+                Assert.Contains(map.GetInhabitantPosition(_world.Players[0]), MapAnalysis.Neighbors(position));
             }
         }
     }

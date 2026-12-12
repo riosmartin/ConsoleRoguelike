@@ -22,10 +22,13 @@ public class TileInhabitantIdentity
     }
 
     /// <summary>
-    /// The kind of inhabitant followed by its own name, if it is a character that has one.
+    /// The kind of inhabitant followed by its own name, if it is a character that has one. A headstone tells whose it is.
     /// </summary>
     public string GetFullName(TileInhabitant inhabitant)
     {
+        if (inhabitant is Headstone headstone)
+            return $"{Name} of {headstone.Player.Name}";
+
         return inhabitant is Character character && character.Name.Length > 0 ? $"{Name} {character.Name}" : Name;
     }
 

@@ -47,7 +47,7 @@ public class LootScreenTests
     {
         Assert.True(Press(Keys.G));
 
-        LootItemsFromTileAction loot = Assert.IsType<LootItemsFromTileAction>(_world.Hero.GetAction(_world));
+        LootItemsFromTileAction loot = Assert.IsType<LootItemsFromTileAction>(_world.Players[0].GetAction(_world));
         Assert.Equal(new[] { _apple, _sword }, loot.Items);
         Assert.Equal(new Point(5, 5), loot.Position);
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
@@ -60,7 +60,7 @@ public class LootScreenTests
 
         Assert.True(Press(Keys.G));
 
-        Assert.Equal(new[] { _sword }, Assert.IsType<LootItemsFromTileAction>(_world.Hero.GetAction(_world)).Items);
+        Assert.Equal(new[] { _sword }, Assert.IsType<LootItemsFromTileAction>(_world.Players[0].GetAction(_world)).Items);
     }
 
     [Fact]

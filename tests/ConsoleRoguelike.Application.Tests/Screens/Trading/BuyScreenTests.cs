@@ -32,7 +32,7 @@ public class BuyScreenTests
 
     private int Price(params Item[] items)
     {
-        return items.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _world.Hero, _seller));
+        return items.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _world.Players[0], _seller));
     }
 
     private void Select(params Item[] items)
@@ -48,7 +48,7 @@ public class BuyScreenTests
     [Fact]
     public void SetSeller_ListsTheSellerItemsWithTheirPricesAndBothGolds()
     {
-        _world.Hero.AlterGold(7, new EventBag());
+        _world.Players[0].AlterGold(7, new EventBag());
         _root.OpenBuyScreen(_seller);
 
         List<string> lines = ScreenText.Lines(_screen);
@@ -61,7 +61,7 @@ public class BuyScreenTests
     [Fact]
     public void SelectingAnAffordableItem_OffersToBuyIt()
     {
-        _world.Hero.AlterGold(10000, new EventBag());
+        _world.Players[0].AlterGold(10000, new EventBag());
 
         Select(_sword);
 
@@ -80,7 +80,7 @@ public class BuyScreenTests
     [Fact]
     public void SelectingSeveralItemsOrAStack_OffersToBuyThemAll()
     {
-        _world.Hero.AlterGold(10000, new EventBag());
+        _world.Players[0].AlterGold(10000, new EventBag());
 
         Select(_sword, _apple);
         Assert.Contains($"Buy price : ${Price(_sword, _apple)}", ScreenText.Lines(_screen));
@@ -91,7 +91,7 @@ public class BuyScreenTests
         _screen.OnSelectedItemsUpdated(new List<ItemStack> { stack }, new List<Item>());
         Assert.Contains("[B] Buy all", ScreenText.Lines(_screen));
 
-        _world.Hero.AlterGold(-10000, new EventBag());
+        _world.Players[0].AlterGold(-10000, new EventBag());
         _screen.OnSelectedItemsUpdated(new List<ItemStack> { stack }, new List<Item>());
         Assert.Contains("[B] Buy all (Not enough gold)", ScreenText.Lines(_screen));
         Select(_sword, _apple);
@@ -106,12 +106,12 @@ public class BuyScreenTests
     [Fact]
     public void B_WithEnoughGold_QueuesTheBuyAndCloses()
     {
-        _world.Hero.AlterGold(10000, new EventBag());
+        _world.Players[0].AlterGold(10000, new EventBag());
         Select(_sword);
 
         Assert.True(Press(Keys.B));
 
-        BuyItemsAction buy = Assert.IsType<BuyItemsAction>(_world.Hero.GetAction(_world));
+        BuyItemsAction buy = Assert.IsType<BuyItemsAction>(_world.Players[0].GetAction(_world));
         Assert.Equal(new[] { _sword }, buy.Items);
         Assert.Same(_seller, buy.Seller);
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
@@ -124,7 +124,7 @@ public class BuyScreenTests
 
         Assert.True(Press(Keys.B));
 
-        Assert.Null(_world.Hero.GetAction(_world));
+        Assert.Null(_world.Players[0].GetAction(_world));
         Assert.Same(_screen, _root.ActiveScreen);
     }
 
@@ -132,7 +132,7 @@ public class BuyScreenTests
     public void B_WithoutSelection_IsNotHandled()
     {
         Assert.False(Press(Keys.B));
-        Assert.Null(_world.Hero.GetAction(_world));
+        Assert.Null(_world.Players[0].GetAction(_world));
     }
 
     [Fact]

@@ -26,12 +26,12 @@ public class InventoryAbilityItemTargetScreen : MarginContainer, TopLevelScreen
     private Humanoid _owner;
     private ItemTargetAbility _ability;
     private List<Item> _selectedItems = new List<Item>();
-    public InventoryAbilityItemTargetScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public InventoryAbilityItemTargetScreen(World world, PlayerCharacter hero) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
         UseMouse = false;
         _footer = new UseAbilityOnItemFooter();
-        _inventoryListScreen = new InventoryListScreen(RootScreen.ScreenSize.X - 62, 41, _footer, world.Hero);
+        _inventoryListScreen = new InventoryListScreen(RootScreen.ScreenSize.X - 62, 41, _footer, hero);
 
         List<ElementDetailsWriter<Item>> itemWriters = new List<ElementDetailsWriter<Item>>()
         {
@@ -52,7 +52,7 @@ public class InventoryAbilityItemTargetScreen : MarginContainer, TopLevelScreen
             new DefaultMultipleItemWriter(),
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), world);
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 41, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), hero, world);
         _itemDetailsScreen.Position = new Point(_inventoryListScreen.Width + 1, 0);
 
         _inventoryListScreen.OnSelectedRowsUpdated += OnSelectedItemsUpdated;

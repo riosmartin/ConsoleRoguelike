@@ -180,7 +180,7 @@ public class TargetingStatesTests
 
         Enter(root, new AttackState(root.MainScreen, root.World, root)).OnTileClicked(new Point(6, 5));
 
-        Assert.Equal(new Point(6, 5), Assert.IsType<MeleeAttackAction>(root.World.Hero.GetAction(root.World)).Target);
+        Assert.Equal(new Point(6, 5), Assert.IsType<MeleeAttackAction>(root.Session.Hero.GetAction(root.World)).Target);
         Assert.IsType<DefaultState>(root.MainScreen.State);
     }
 
@@ -194,7 +194,7 @@ public class TargetingStatesTests
         Enter(root, new AttackState(root.MainScreen, root.World, root)).OnTileClicked(new Point(x, y));
 
         Assert.Contains("You are too far away to attack that", GameScreens.LogText(root));
-        Assert.Null(root.World.Hero.GetAction(root.World));
+        Assert.Null(root.Session.Hero.GetAction(root.World));
         Assert.IsType<DefaultState>(root.MainScreen.State);
     }
 
@@ -211,7 +211,7 @@ public class TargetingStatesTests
         Enter(root, new AttackState(root.MainScreen, root.World, root)).OnTileClicked(new Point(x, y));
 
         Assert.Contains("Nothing to attack in that position", GameScreens.LogText(root));
-        Assert.Null(root.World.Hero.GetAction(root.World));
+        Assert.Null(root.Session.Hero.GetAction(root.World));
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public class TargetingStatesTests
 
         state.OnTileClicked(new Point(8, 8));
 
-        CastTileTargetAbilityAction cast = Assert.IsType<CastTileTargetAbilityAction>(root.World.Hero.GetAction(root.World));
+        CastTileTargetAbilityAction cast = Assert.IsType<CastTileTargetAbilityAction>(root.Session.Hero.GetAction(root.World));
         Assert.Same(spark, cast.Ability);
         Assert.Equal(new Point(8, 8), cast.TargetTile);
         Assert.IsType<DefaultState>(root.MainScreen.State);
@@ -254,7 +254,7 @@ public class TargetingStatesTests
 
         state.OnTileClicked(new Point(8, 8));
 
-        UseItemOnTileAction use = Assert.IsType<UseItemOnTileAction>(root.World.Hero.GetAction(root.World));
+        UseItemOnTileAction use = Assert.IsType<UseItemOnTileAction>(root.Session.Hero.GetAction(root.World));
         Assert.Same(wand, use.Item);
         Assert.Equal(new Point(8, 8), use.TargetTile);
         Assert.IsType<DefaultState>(root.MainScreen.State);
@@ -304,8 +304,8 @@ public class TargetingStatesTests
         Point behindTheWall = new Point(7, 5);
         _builder.WithTile(new Point(6, 5), Tile.StoneWall);
         RootScreen root = CreateRoot(behindTheWall);
-        root.World.Hero.AlterResourceMaxValue(CharacterResource.RedMana, 5, new EventBag());
-        root.World.Hero.AlterResourceCurrentValue(CharacterResource.RedMana, 5, new EventBag());
+        root.Session.Hero.AlterResourceMaxValue(CharacterResource.RedMana, 5, new EventBag());
+        root.Session.Hero.AlterResourceCurrentValue(CharacterResource.RedMana, 5, new EventBag());
         SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
         int condition = wand.Condition.CurrentValue;
 
@@ -318,8 +318,8 @@ public class TargetingStatesTests
         Assert.Contains("UseItemOnTileAction failed with result OutOfLineOfSightResult", GameScreens.LogText(root));
 
         Assert.Equal(100, _citizen.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(100, root.World.Hero.GetResourceCurrentValue(CharacterResource.Sp));
-        Assert.Equal(5, root.World.Hero.GetResourceCurrentValue(CharacterResource.RedMana));
+        Assert.Equal(100, root.Session.Hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Equal(5, root.Session.Hero.GetResourceCurrentValue(CharacterResource.RedMana));
         Assert.Equal(condition, wand.Condition.CurrentValue);
     }
 }

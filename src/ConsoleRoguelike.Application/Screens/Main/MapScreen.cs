@@ -1,4 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Players;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
@@ -16,6 +18,8 @@ public class MapScreen : MarginContainer
     private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
     private static readonly ColoredGlyph _emptyGlyph = new ColoredGlyph(Color.Transparent, Color.Transparent, 0);
     private TileMap _map;
+    private readonly GameSession _session;
+    private readonly PlayerCharacter _hero;
     private readonly ScreenSurface _tileMapScreen;
     private readonly ScreenSurface _charactersScreen;
     private readonly ScreenSurface _itemContainersScreen;
@@ -26,9 +30,11 @@ public class MapScreen : MarginContainer
 
     public int CameraZoom { get; private set; }
 
-    public MapScreen(TileMap map, int screenWidth, int screenHeight) : base("MAP", new ScreenSurface(screenWidth - 2, screenHeight - 2))
+    public MapScreen(TileMap map, GameSession session, int screenWidth, int screenHeight) : base("MAP", new ScreenSurface(screenWidth - 2, screenHeight - 2))
     {
         _map = map;
+        _session = session ?? throw new ArgumentNullException(nameof(session));
+        _hero = session.Hero;
         LoadInhabitants(_map.Inhabitants);  
         LoadItemContainers(_map.ItemContainers);
         _tileMapScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
@@ -94,6 +100,11 @@ public class MapScreen : MarginContainer
         _map = map;
         LoadInhabitants(_map.Inhabitants);
         LoadItemContainers(_map.ItemContainers);
+    }
+
+    public void AddInhabitant(TileInhabitant inhabitant, Point position)
+    {
+        _inhabitants.Add(inhabitant.Id, new BaseMapObject<TileInhabitant>(position, inhabitant));
     }
 
     public void RemoveInhabitant(TileInhabitant inhabitant)
@@ -206,10 +217,23 @@ public class MapScreen : MarginContainer
             if (!_map.IsInhabitantKnown(inhabitantMapObject.Object, inhabitantMapObject.Position))
                 continue;
 
-            TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitantMapObject.Object);
-            ColoredGlyph inhabitantGlyph = IsTileVisible(inhabitantMapObject.Position) ? inhabitantIdentity.GetGlyph() : inhabitantIdentity.GetExploredGlyph();
-            inhabitantGlyph.CopyAppearanceTo(_charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
+            ColoredGlyphBase cell = _charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)];
+            GetInhabitantGlyph(inhabitantMapObject).CopyAppearanceTo(cell);
+            if (inhabitantMapObject.Object is PlayerCharacter player && _session.IsAway(player))
+                CellDecoratorHelpers.SetDecorator(GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker(), cell);
         }
+    }
+
+    //Players are drawn in the colour of their slot, which is their place in the world's players.
+    private ColoredGlyph GetInhabitantGlyph(MapObject<TileInhabitant> inhabitantMapObject)
+    {
+        TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitantMapObject.Object);
+        bool inSight = IsTileVisible(inhabitantMapObject.Position);
+        int slot = inhabitantMapObject.Object is PlayerCharacter player ? PlayerIdentityProvider.GetSlot(_session.World, player) : -1;
+        if (slot >= 0)
+            return GameIdentities.Instance.PlayerIdentityProvider.GetGlyph(inhabitantIdentity, slot, inSight);
+
+        return inSight ? inhabitantIdentity.GetGlyph() : inhabitantIdentity.GetExploredGlyph();
     }
 
     public void DrawItemContainers()
@@ -256,9 +280,9 @@ public class MapScreen : MarginContainer
 
     public void UpdateView()
     {
-        MapObject<TileInhabitant> hero = _inhabitants.Values.SingleOrDefault(x => x.Object is PlayerCharacter);
-        _cameraOrigin = new Point(GetCameraOrigin(hero?.Position.X, _cameraOrigin.X, _cameraSize.X, _map.Width, MapBorder.West, MapBorder.East),
-                                  GetCameraOrigin(hero?.Position.Y, _cameraOrigin.Y, _cameraSize.Y, _map.Height, MapBorder.North, MapBorder.South));
+        MapObject<TileInhabitant> followed = GetFollowedPlayer();
+        _cameraOrigin = new Point(GetCameraOrigin(followed?.Position.X, _cameraOrigin.X, _cameraSize.X, _map.Width, MapBorder.West, MapBorder.East),
+                                  GetCameraOrigin(followed?.Position.Y, _cameraOrigin.Y, _cameraSize.Y, _map.Height, MapBorder.North, MapBorder.South));
 
         DrawMap();
         DrawInhabitants();
@@ -266,6 +290,14 @@ public class MapScreen : MarginContainer
         _charactersScreen.IsDirty = true;
         _tileMapScreen.IsDirty = true;
         _itemContainersScreen.IsDirty = true;
+    }
+
+    /// <summary>
+    /// The camera follows the hero, or another player on the map while the hero is dead. With nobody to follow it stays where it is.
+    /// </summary>
+    private MapObject<TileInhabitant> GetFollowedPlayer()
+    {
+        return _inhabitants.GetValueOrDefault(_hero.Id) ?? _inhabitants.Values.FirstOrDefault(x => x.Object is PlayerCharacter);
     }
 
     /// <summary>

@@ -78,7 +78,7 @@ public class TestWorldBuilder
                                                          new ItemEnchantments(_enchantments),
                                                          _itemTypes,
                                                          new Dictionary<Type, HumanoidBlueprint>());
-        World world = new World(hero, properties);
+        World world = new World(new List<PlayerCharacter> { hero }, properties);
 
         Tile[,] tiles = new Tile[_width, _height];
         for (int x = 0; x < _width; x++)

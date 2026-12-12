@@ -12,6 +12,7 @@ public class TestWorldBuilder
 {
     private readonly List<(TileInhabitant Inhabitant, Point Position)> _inhabitants = new List<(TileInhabitant, Point)>();
     private readonly List<(Point Position, Tile Tile)> _tiles = new List<(Point, Tile)>();
+    private readonly List<PlayerCharacter> _otherPlayers = new List<PlayerCharacter>();
     // Larger than the map viewport at every zoom, so the camera follows the hero as in the real game (smaller maps are shown centered).
     private int _width = 200;
     private int _height = 60;
@@ -36,6 +37,15 @@ public class TestWorldBuilder
     {
         _inhabitants.Add((inhabitant, position));
         return this;
+    }
+
+    /// <summary>
+    /// Another player, after the hero in the world's players (so in the next slot), placed like any other inhabitant.
+    /// </summary>
+    public TestWorldBuilder WithPlayer(PlayerCharacter player, Point position)
+    {
+        _otherPlayers.Add(player);
+        return WithInhabitant(player, position);
     }
 
     public TestWorldBuilder WithTile(Point position, Tile tile)
@@ -70,7 +80,7 @@ public class TestWorldBuilder
                                                          new ItemEnchantments(new List<ItemEnchantment> { new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment(), new ScoutingEnchantment() }),
                                                          new List<Type>(),
                                                          new Dictionary<Type, HumanoidBlueprint>());
-        World world = new World(Hero, properties);
+        World world = new World(new List<PlayerCharacter> { Hero }.Concat(_otherPlayers).ToList(), properties);
         world.SetMap(map);
         world.Initialize();
         return world;

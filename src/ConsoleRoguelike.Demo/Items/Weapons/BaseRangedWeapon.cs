@@ -7,6 +7,7 @@ using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.States;
 using System.Diagnostics.CodeAnalysis;
 
 namespace ConsoleRoguelike.Demo.Items.Weapons;
@@ -101,5 +102,22 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
     public void AlterRange(int delta, EventBag eventBag)
     {
         _baseRange += delta;
+    }
+
+    /// <summary>
+    /// The material is also a constructor argument.
+    /// </summary>
+    public override void CaptureState(StateWriter writer)
+    {
+        base.CaptureState(writer);
+        writer.Write("material", Material);
+        writer.Write("onHitEffects", OnHitEffects);
+    }
+
+    public override void RestoreState(StateReader reader)
+    {
+        base.RestoreState(reader);
+        OnHitEffects.Clear();
+        OnHitEffects.AddRange(reader.Read<List<OnHitEffect>>("onHitEffects"));
     }
 }

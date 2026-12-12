@@ -25,3 +25,5 @@ data_*/
 mono_crash.*.json
 # Game session logs
 logs/
+# Save games and the host's ban list
+saves/

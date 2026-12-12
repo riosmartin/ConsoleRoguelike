@@ -171,7 +171,7 @@ public class AnimalsBehaviorTests
         world.Initialize();
         GameEngine engine = new GameEngine(world);
         List<CharacterAction> invalidActions = new List<CharacterAction>();
-        engine.OnInvalidActionResult += (action, _) => invalidActions.Add(action);
+        engine.OnInvalidActionResult += (_, action, _) => invalidActions.Add(action);
 
         for (int i = 0; i < 200; i++)
         {

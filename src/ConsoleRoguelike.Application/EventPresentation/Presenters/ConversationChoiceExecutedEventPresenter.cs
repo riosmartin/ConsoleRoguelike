@@ -26,7 +26,7 @@ public class ConversationChoiceExecutedEventPresenter : EventPresenter<Conversat
     {        
         if (_rootScreen.MainScreen.State is DialogState dialogState)
         {
-            dialogState.AfterChoiceExecuted(_evt.Choice);
+            dialogState.AfterChoiceExecuted(_evt.Dialog, _evt.Choice);
         }
     }
 }

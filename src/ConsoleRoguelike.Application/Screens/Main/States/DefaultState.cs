@@ -13,10 +13,8 @@ public class DefaultState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
+        //Every key works outside the hero's turn too: the session refuses the actions sent then.
         Command command = null;
-
-        if (_world.CurrentCharacter().Id != _world.Hero.Id)
-            return false;
 
         if (keyboard.IsKeyPressed(Keys.W))
         {
@@ -74,12 +72,15 @@ public class DefaultState : MainScreenState
         }
         else if (keyboard.IsKeyPressed(Keys.Escape))
         {
-            Game.Instance.MonoGameInstance.Exit();
+            _rootScreen.OpenPauseMenu();
+            return true;
         }
 
         if (command is not null)
         {
-            command.Execute(_world, _rootScreen);
+            //A dead hero isn't on the map (its headstone is), and can only wait to be resurrected.
+            if (_world.CurrentMap.InhabitantExists(_rootScreen.Session.Hero))
+                command.Execute(_world, _rootScreen);
             return true;
         }
 
@@ -88,7 +89,7 @@ public class DefaultState : MainScreenState
 
     public override void OnStateActivated()
     {
-        _mainScreen.InhabitantInfoScreen.SetInhabitant(_world.Hero);
+        _mainScreen.InhabitantInfoScreen.SetInhabitant(_rootScreen.Session.Hero);
     }
 
     public override void OnTileMouseOver(Point tilePosition)

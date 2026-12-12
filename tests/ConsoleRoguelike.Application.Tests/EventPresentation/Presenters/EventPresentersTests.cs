@@ -32,7 +32,7 @@ public class EventPresentersTests
     public EventPresentersTests()
     {
         _root = GameScreens.Create(new TestWorldBuilder().WithInhabitant(_citizen, new Point(6, 5)).WithInhabitant(_farCitizen, new Point(190, 55)).Build());
-        _hero = _root.World.Hero;
+        _hero = _root.Session.Hero;
     }
 
     private string Present(Event evt)
@@ -80,7 +80,7 @@ public class EventPresentersTests
         RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(5, 5)).WithInhabitant(guard, new Point(6, 5)).Build());
         EventBag bag = new EventBag();
 
-        guard.ReceiveAttack(new Attack(root.World.Hero, AttackType.Melee, DamageType.True, 1, 100, 0, null), root.World, bag);
+        guard.ReceiveAttack(new Attack(root.Session.Hero, AttackType.Melee, DamageType.True, 1, 100, 0, null), root.World, bag);
         root.EventPresentationEngine.AddEvents(bag);
         root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(16), true);
 
@@ -225,10 +225,10 @@ public class EventPresentersTests
         GiantRat rat = new GiantRat(Guid.NewGuid());
         RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(5, 5)).WithInhabitant(rat, new Point(8, 5)).Build());
         EventBag bag = new EventBag();
-        bag.AddEvent(new MeleeAttackEvent(root.World.Hero, rat, new AttackResult(4)));
-        bag.AddEvent(new MeleeAttackEvent(rat, root.World.Hero, new AttackResult(5)));
-        bag.AddEvent(new SparkAbilityEvent(root.World.Hero, rat, new AttackResult(6)));
-        bag.AddEvent(new CharacterBecameHostileEvent(rat, root.World.Hero));
+        bag.AddEvent(new MeleeAttackEvent(root.Session.Hero, rat, new AttackResult(4)));
+        bag.AddEvent(new MeleeAttackEvent(rat, root.Session.Hero, new AttackResult(5)));
+        bag.AddEvent(new SparkAbilityEvent(root.Session.Hero, rat, new AttackResult(6)));
+        bag.AddEvent(new CharacterBecameHostileEvent(rat, root.Session.Hero));
         bag.AddEvent(new CharacterDiedEvent(rat));
 
         root.EventPresentationEngine.AddEvents(bag);
@@ -258,6 +258,52 @@ public class EventPresentersTests
         Assert.Contains("Citizen Bob died!", Present(new CharacterDiedEvent(_citizen)));
 
         Assert.Throws<KeyNotFoundException>(() => _root.MainScreen.MapScreen.GetInhabitantPosition(_citizen));
+    }
+
+    [Fact]
+    public void HeadstoneRaised_AddsItToTheMapScreen()
+    {
+        Headstone headstone = new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Friend", 100, 100));
+
+        Present(new HeadstoneRaisedEvent(headstone, new Point(7, 5)));
+
+        Assert.Equal(new Point(7, 5), _root.MainScreen.MapScreen.GetInhabitantPosition(headstone));
+    }
+
+    [Fact]
+    public void PlayerCharacterResurrected_ReplacesTheHeadstoneWithThePlayerAndLogsIt()
+    {
+        Hero friend = new Hero(Guid.NewGuid(), "Friend", 100, 100);
+        Headstone headstone = new Headstone(Guid.NewGuid(), friend);
+        Present(new HeadstoneRaisedEvent(headstone, new Point(7, 5)));
+
+        string log = Present(new PlayerCharacterResurrectedEvent(_hero, friend, headstone, new Point(7, 5)));
+
+        Assert.False(_root.MainScreen.MapScreen.InhabitantExists(headstone));
+        Assert.Equal(new Point(7, 5), _root.MainScreen.MapScreen.GetInhabitantPosition(friend));
+        Assert.Contains("resurrected Hero Friend!", log);
+    }
+
+    [Fact]
+    public void PlayerCharacterDied_WhileOtherPlayersLive_TellsTheHeroItCanBeResurrected()
+    {
+        Assert.Contains("Another player can resurrect you", Present(new PlayerCharacterDiedEvent((PlayerCharacter)_hero)));
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void PlayerCharacterDied_OfAnotherPlayer_IsNotLogged()
+    {
+        Assert.DoesNotContain("resurrect", Present(new PlayerCharacterDiedEvent(new Hero(Guid.NewGuid(), "Friend", 100, 100))));
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void AllPlayersDied_ShowsTheGameOverScreen()
+    {
+        Present(new AllPlayersDiedEvent());
+
+        Assert.Same(_root.GameOverScreen, _root.ActiveScreen);
     }
 
     [Fact]
