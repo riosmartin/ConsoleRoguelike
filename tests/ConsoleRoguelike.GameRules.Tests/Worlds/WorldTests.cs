@@ -125,4 +125,32 @@ public class WorldTests
 
         Assert.True(world.CanSee(_first, new Point(7, 0)));
     }
+
+    [Fact]
+    public void GetVisibleCharacters_ReturnsTheOtherCharactersInSight()
+    {
+        TestCreature hidden = new TestCreature("Behind the wall");
+        World world = new TestWorldBuilder().WithSize(20, 3)
+                                            .WithHero(_hero, new Point(6, 0))
+                                            .WithInhabitant(_first, new Point(0, 0))
+                                            .WithInhabitant(_second, new Point(7, 0))
+                                            .WithInhabitant(hidden, new Point(0, 2))
+                                            .WithInhabitant(new StaticInhabitant(), new Point(1, 0))
+                                            .WithTile(new Point(0, 1), Tile.StoneWall)
+                                            .Build();
+
+        Assert.Equal(new Character[] { _hero }, world.GetVisibleCharacters(_first));
+
+        _first.AlterStat(CharacterStat.VisionRange, 1, new EventBag());
+
+        Assert.Equal(new Character[] { _hero, _second }, world.GetVisibleCharacters(_first));
+    }
+
+    [Fact]
+    public void GetVisibleCharacters_NobodyInSight_ReturnsNone()
+    {
+        World world = new TestWorldBuilder().WithInhabitant(_first, new Point(1, 1)).Build();
+
+        Assert.Empty(world.GetVisibleCharacters(_first));
+    }
 }

@@ -15,6 +15,7 @@ public class TradeStandTests
         TestTradeStand stand = new TestTradeStand(_owner);
 
         Assert.NotEqual(Guid.Empty, stand.Id);
+        Assert.Same(_owner, stand.Owner);
         Assert.Equal(40, stand.Gold);
         Assert.Equal(6f, stand.Bartering);
         Assert.Equal(3, stand.StealthDetection);

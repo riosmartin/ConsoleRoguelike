@@ -1,6 +1,6 @@
 # Plan – Map generators, transitions, fog of war and game over
 
-**Status: finished.** All the phases in [§7](#7-implementation-phases) are done. The enemy AI work left for later is in [§8](#8-decisions).
+**Status: finished.** All the phases in [§7](#7-implementation-phases) are done. The enemy AI left for later ([§8](#8-decisions)) was done in [CreaturesAndAI.md](CreaturesAndAI.md).
 
 Paths are relative to `src/`. See [Architecture.md](../Architecture.md) for the existing systems.
 
@@ -329,6 +329,8 @@ Some `MapScreenTests` that assumed the whole map is drawn were updated in phase 
 6. Blank tiles that make the fog hard to see, and vision reaching past the camera, are accepted as they are.
 
 ### Deferred: enemy AI
+
+*Done later in [CreaturesAndAI.md](CreaturesAndAI.md).*
 
 No map has enemies yet, so this is left for a later stage:
 

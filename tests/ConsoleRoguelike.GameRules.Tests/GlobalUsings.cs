@@ -7,6 +7,7 @@ global using ConsoleRoguelike.GameRules.Characters.Attributes;
 global using ConsoleRoguelike.GameRules.Characters.Blueprints;
 global using ConsoleRoguelike.GameRules.Characters.Bodies;
 global using ConsoleRoguelike.GameRules.Characters.Conversations;
+global using ConsoleRoguelike.GameRules.Characters.Factions;
 global using ConsoleRoguelike.GameRules.Characters.Mutators;
 global using ConsoleRoguelike.GameRules.Characters.Skills;
 global using ConsoleRoguelike.GameRules.Combat;

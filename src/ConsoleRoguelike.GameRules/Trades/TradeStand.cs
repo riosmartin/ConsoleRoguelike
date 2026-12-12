@@ -11,20 +11,20 @@ public abstract class TradeStand : Trader, TileInhabitant
 {
     private readonly ItemContainer _wares;
     private readonly ResourceI _hp;
-    private readonly Trader _owner;
     public Guid Id { get; private set; }
+    public Trader Owner { get; }
     public bool BlocksVision => false;
     public bool AllowsItemBeneath => false;
-    public float Bartering => _owner.Bartering;
-    public int Gold => _owner.Gold;
-    public int StealthDetection => _owner.StealthDetection;
+    public float Bartering => Owner.Bartering;
+    public int Gold => Owner.Gold;
+    public int StealthDetection => Owner.StealthDetection;
 
     protected TradeStand(Guid id, ItemContainer wares, ResourceI hp, Trader owner)
     {
         Id = id;
         _wares = wares;
         _hp = hp;
-        _owner = owner;
+        Owner = owner;
     }
 
     public void AddItem(Item item)
@@ -43,7 +43,7 @@ public abstract class TradeStand : Trader, TileInhabitant
 
     public void AlterGold(int delta, EventBag eventBag)
     {
-        _owner.AlterGold(delta, eventBag);
+        Owner.AlterGold(delta, eventBag);
     }
 
     public bool HasItem(Item item)

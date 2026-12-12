@@ -1,37 +1,20 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Worlds;
+﻿using ConsoleRoguelike.Demo.Characters.AI;
+using ConsoleRoguelike.GameRules.Characters.Factions;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
-public class Citizen : BaseHumanoid
+/// <summary>
+/// Stays where it is, and runs away from whoever attacks it.
+/// </summary>
+public class Citizen : BaseNpc
 {
-    private List<Point> _currentPath = new List<Point>();
-
-    public Citizen(Guid id, string name) : base(id, name, 100, 50, null)
+    public Citizen(Guid id, string name) : base(id, name, 100, 50, null, CreateAI())
     {
-
+        AddFaction(CharacterFaction.Citizen);
     }
 
-    public override CharacterAction GetAction(World world)
+    private static CharacterAI CreateAI()
     {
-        /*
-        if (!_currentPath.Any())
-            _currentPath = world.CurrentMap.FindPath(world.CurrentMap.GetInhabitantPosition(this), world.CurrentMap.GetRandomTilePosition(x => x is Tile.StoneFloor));
-        
-        if (!_currentPath.Any())
-            return new PassAction();
-
-        CharacterAction action = new WalkAction(_currentPath.First() - world.CurrentMap.GetInhabitantPosition(this));
-
-        if (action.Validate(this, world) is not SuccessfulActionResult)
-        {
-            _currentPath.Clear();
-            return new PassAction();
-        }
-
-        _currentPath.RemoveAt(0);*/
-        return new PassAction();
-        //return action;
+        return new CharacterAI(new FleeBehavior(new CharacterDetector()));
     }
 }

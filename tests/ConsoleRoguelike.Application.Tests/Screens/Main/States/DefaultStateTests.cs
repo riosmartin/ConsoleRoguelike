@@ -93,6 +93,16 @@ public class DefaultStateTests
     }
 
     [Fact]
+    public void F_SwitchesToAttacking()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+
+        root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.F));
+
+        Assert.IsType<AttackState>(root.MainScreen.State);
+    }
+
+    [Fact]
     public void PlusAndMinus_ZoomTheMap()
     {
         RootScreen root = GameScreens.Create(_builder.Build());

@@ -54,7 +54,7 @@ public class BaseMagicWandTests
         CreateWand().Use(_user, new Point(3, 1), world, _eventBag);
 
         Assert.Equal(80, _target.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.IsType<SparkAbilityEvent>(_eventBag.Events.Last());
+        Assert.IsType<SparkAbilityEvent>(_eventBag.Events.First());
     }
 
     [Fact]

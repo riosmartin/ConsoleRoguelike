@@ -29,6 +29,16 @@ public class CommandsTests
         return (world, GameScreens.Create(world));
     }
 
+    /// <summary>
+    /// Places the character next to the hero once the game is already waiting for the player, so it hasn't moved yet.
+    /// </summary>
+    private (World World, RootScreen Root) CreateNextTo(Type characterType, params object[] arguments)
+    {
+        (World world, RootScreen root) = Create();
+        world.CurrentMap.AddInhabitant((TileInhabitant)Activator.CreateInstance(characterType, arguments), EastOfHero);
+        return (world, root);
+    }
+
     [Fact]
     public void Walk_IntoAnEmptyTile_QueuesTheWalk()
     {
@@ -74,6 +84,26 @@ public class CommandsTests
     }
 
     [Fact]
+    public void Walk_IntoATradeStandWhoseOwnerIsHostile_IsRejectedUntilThePlayerLeavesTheMap()
+    {
+        Blacksmith owner = new Blacksmith(Guid.NewGuid(), "Rickard");
+        (World world, RootScreen root) = Create(new WeaponRack(Guid.NewGuid(), new ItemContainer(), 100, owner));
+        world.CurrentMap.AddInhabitant(owner, new Point(20, 20));
+        owner.BecomeHostileTo(world.Hero, new EventBag());
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.Null(world.Hero.GetAction(world));
+        Assert.Contains("Blacksmith Rickard doesn't want to trade with you", GameScreens.LogText(root));
+
+        owner.OnPlayerLeftMap();
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Same(root.BuyScreen, root.ActiveScreen);
+    }
+
+    [Fact]
     public void Walk_IntoACharacterWithAConversation_StartsTheDialog()
     {
         (World world, RootScreen root) = Create(new Blacksmith(Guid.NewGuid(), "Rickard"));
@@ -84,14 +114,58 @@ public class CommandsTests
         Assert.Null(world.Hero.GetAction(world));
     }
 
-    [Fact]
-    public void Walk_IntoAnotherAttackableCharacter_QueuesAttackingIt()
+    [Theory]
+    [InlineData(typeof(Wolf))]
+    [InlineData(typeof(Bunny))]
+    [InlineData(typeof(GiantRat))]
+    public void Walk_IntoAnAnimal_QueuesAttackingIt(Type animalType)
     {
-        (World world, RootScreen root) = Create(new Citizen(Guid.NewGuid(), "Bob"));
+        (World world, RootScreen root) = CreateNextTo(animalType, Guid.NewGuid());
 
         new WalkCommand(East).Execute(world, root);
 
+        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Hero.GetAction(world)).Target);
+    }
+
+    [Fact]
+    public void Walk_IntoAPeacefulCharacterOfTheSameFactionWithoutConversation_IsRejected()
+    {
+        (World world, RootScreen root) = CreateNextTo(typeof(Citizen), Guid.NewGuid(), "Bob");
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Null(world.Hero.GetAction(world));
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.Contains("Citizen Bob is in your way", GameScreens.LogText(root));
+    }
+
+    [Theory]
+    [InlineData(typeof(Citizen))]
+    [InlineData(typeof(Guard))]
+    [InlineData(typeof(Blacksmith))]
+    public void Walk_IntoAHostileCharacterOfTheSameFaction_QueuesAttackingIt(Type characterType)
+    {
+        (World world, RootScreen root) = CreateNextTo(characterType, Guid.NewGuid(), "Bob");
+        ((Character)world.CurrentMap.GetInhabitantAt(EastOfHero)).BecomeHostileTo(world.Hero, new EventBag());
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Hero.GetAction(world)).Target);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void Walk_WhenTheCitizensAreHostile_AttacksTheGuardsButStillTalksToTheBlacksmith()
+    {
+        (World world, RootScreen root) = CreateNextTo(typeof(Guard), Guid.NewGuid(), "Bob");
+        world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+        new WalkCommand(East).Execute(world, root);
         Assert.IsType<MeleeAttackAction>(world.Hero.GetAction(world));
+
+        (world, root) = CreateNextTo(typeof(Blacksmith), Guid.NewGuid(), "Bob");
+        world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+        new WalkCommand(East).Execute(world, root);
+        Assert.IsType<DialogState>(root.MainScreen.State);
     }
 
     [Fact]

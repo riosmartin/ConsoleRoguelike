@@ -9,6 +9,7 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Blueprints;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
@@ -41,9 +42,11 @@ public class WorldGenerator
                                                               CreateHumanoidBlueprints());
         World world = new World(hero, worldProperties);
         TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json", world);
-        AddCastle(tileMap);
-        new OverworldGenerator(_random).Surround(tileMap);
+        TileMap castle = AddCastle(tileMap);
+        OverworldGenerator overworldGenerator = new OverworldGenerator(_random);
+        overworldGenerator.Surround(tileMap);
         tileMap.AddInhabitant(hero, new Point(5, 32));
+        Populate(world, tileMap, castle, overworldGenerator);
         world.SetMap(tileMap);
         world.Initialize();
         return world;
@@ -52,13 +55,32 @@ public class WorldGenerator
     /// <summary>
     /// The entrance to the castle is in the road at the north of the central fountain.
     /// </summary>
-    private void AddCastle(TileMap lindernix)
+    private TileMap AddCastle(TileMap lindernix)
     {
         TileMap castle = new CastleMapGenerator(OverworldGenerator.MapWidth, OverworldGenerator.MapHeight, _random).Generate();
         MapExit lindernixExit = new MapExit(lindernix, new Point(121, 29), new Point(121, 28));
         MapExit castleExit = new TransitionPlacer(castle, _random).PlaceExit();
 
         lindernixExit.ConnectWith(castleExit, Tile.CastleEntrance, Tile.Passage);
+
+        return castle;
+    }
+
+    private void Populate(World world, TileMap lindernix, TileMap castle, OverworldGenerator overworldGenerator)
+    {
+        MapPopulator mapPopulator = new MapPopulator(world, _random);
+        mapPopulator.PopulateWithGuards(lindernix);
+        mapPopulator.PopulateWithGuards(castle);
+
+        foreach (TileMap forest in overworldGenerator.Forests)
+        {
+            mapPopulator.PopulateForest(forest);
+        }
+
+        foreach (TileMap cavern in overworldGenerator.Caverns)
+        {
+            mapPopulator.PopulateCavern(cavern);
+        }
     }
 
     private static CharacterAbilities CreateAbilities()
@@ -150,6 +172,7 @@ public class WorldGenerator
         sword1.SetEnchantment(new ScoutingEnchantment());
         
         hero.AddItem(sword1);
+        hero.EquipItem(sword1, BodyPart.MainHand, new EventBag());
 
         Item longSword = _itemGenerator.GenerateLongSword();
         longSword.SetEnchantment(new ArcanistEnchantment());

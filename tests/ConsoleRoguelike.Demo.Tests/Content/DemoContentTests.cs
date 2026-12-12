@@ -12,13 +12,10 @@ namespace ConsoleRoguelike.Demo.Tests.Content;
 /// </summary>
 public class DemoContentTests
 {
-    // Excluded from testing (docs/Architecture.md §10).
-    private static readonly Type[] ExcludedTypes = { typeof(Wolf) };
-
     private static IEnumerable<Type> ConcreteDemoTypes<T>()
     {
         return typeof(Hero).Assembly.GetTypes()
-                                    .Where(x => typeof(T).IsAssignableFrom(x) && !x.IsAbstract && !x.IsInterface && !ExcludedTypes.Contains(x))
+                                    .Where(x => typeof(T).IsAssignableFrom(x) && !x.IsAbstract && !x.IsInterface)
                                     .OrderBy(x => x.Name);
     }
 

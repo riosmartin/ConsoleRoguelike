@@ -27,6 +27,6 @@ public class CharacterDiedEventPresenter : EventPresenter<CharacterDiedEvent>
         _rootScreen.MainScreen.MapScreen.RemoveInhabitant(_evt.Character);
 
         if (isVisible)
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"{_evt.Character.Name} died!");
+            _rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(_evt.Character)} died!");
     }
 }

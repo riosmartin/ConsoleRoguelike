@@ -31,7 +31,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
         MapScreen.OnTileClicked += OnTileClicked;
         MapScreen.Position = new Point(0, 0);
 
-        InhabitantInfoScreen = new InhabitantInfoScreen(InhabitantInfoSize.X, InhabitantInfoSize.Y, World.Hero);
+        InhabitantInfoScreen = new InhabitantInfoScreen(InhabitantInfoSize.X, InhabitantInfoSize.Y, World.Hero, World);
         InhabitantInfoScreen.Position = new(MapScreen.Position.X + MapScreen.Width + 1, 0);
 
         LogScreen = new LogScreen(RootScreen.ScreenSize.X - 8, 6);

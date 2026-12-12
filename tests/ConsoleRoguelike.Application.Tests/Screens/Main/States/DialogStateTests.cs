@@ -70,6 +70,26 @@ public class DialogStateTests
     }
 
     [Fact]
+    public void Guard_SaysItsOnlyLineAndTheOnlyChoiceLeavesTheConversation()
+    {
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().Build());
+        root.World.CurrentMap.AddInhabitant(new Guard(Guid.NewGuid(), "Tom"), new Point(6, 5));
+
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.D));
+
+        Assert.IsType<DialogState>(root.MainScreen.State);
+        string text = string.Join(" ", ScreenText.Lines(root.MainScreen).Select(x => x.Trim()));
+        Assert.Contains("I'm a guard defending the city from", text);
+        Assert.Contains("criminals!", text);
+        Assert.Equal("1) [Leave]", Assert.Single(ScreenText.Lines(root.MainScreen), x => x.Length > 1 && char.IsDigit(x[0]) && x[1] == ')'));
+
+        GameScreens.Press(root, Keys.D1);
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.DoesNotContain(ScreenText.Lines(root.MainScreen), x => x.StartsWith("1)"));
+    }
+
+    [Fact]
     public void TradeChoice_OpensTheBuyScreenForTheInterlocutor()
     {
         RootScreen root = TalkToTheBlacksmith();

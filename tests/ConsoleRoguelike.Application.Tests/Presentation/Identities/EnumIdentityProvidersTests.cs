@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
@@ -34,6 +35,7 @@ public class EnumIdentityProvidersTests
         Assert.Throws<ArgumentNullException>(() => new CharacterResourceIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new SkillIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new StatIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new FactionIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new DamageTypeIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new ResistanceIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new FabricIdentityProvider(null));
@@ -51,6 +53,7 @@ public class EnumIdentityProvidersTests
         Assert.Throws<ArgumentException>(() => new StatIdentityProvider(new Dictionary<CharacterStat, StatIdentity> { { CharacterStat.Dodge, new StatIdentity("Dodge", "") } }));
         Assert.Throws<ArgumentException>(() => new DamageTypeIdentityProvider(new Dictionary<DamageType, DamageTypeIdentity> { { DamageType.True, new DamageTypeIdentity("True") } }));
         Assert.Throws<ArgumentException>(() => new ResistanceIdentityProvider(new Dictionary<Resistance, ResistanceIdentity> { { Resistance.Physical, new ResistanceIdentity("Phys", "Physical") } }));
+        Assert.Throws<ArgumentException>(() => new FactionIdentityProvider(new Dictionary<CharacterFaction, FactionIdentity> { { CharacterFaction.Prey, new FactionIdentity("Prey", Color.Red) } }));
         Assert.Throws<ArgumentException>(() => new MapBorderIdentityProvider(new Dictionary<MapBorder, TileIdentity> { { MapBorder.North, new TileIdentity("North", Color.Red, 'n') } }));
     }
 
@@ -73,6 +76,7 @@ public class EnumIdentityProvidersTests
         CharacterResourceIdentityProvider resources = new CharacterResourceIdentityProvider(CreateIdentities<CharacterResource, CharacterResourceIdentity>(x => new CharacterResourceIdentity(x.ToString(), 'r', Color.Red)));
         SkillIdentityProvider skills = new SkillIdentityProvider(CreateIdentities<CharacterSkill, SkillIdentity>(CreateSkillIdentity));
         StatIdentityProvider stats = new StatIdentityProvider(CreateIdentities<CharacterStat, StatIdentity>(x => new StatIdentity(x.ToString(), "description")));
+        FactionIdentityProvider factions = new FactionIdentityProvider(CreateIdentities<CharacterFaction, FactionIdentity>(x => new FactionIdentity(x.ToString(), Color.Red)));
         DamageTypeIdentityProvider damageTypes = new DamageTypeIdentityProvider(CreateIdentities<DamageType, DamageTypeIdentity>(x => new DamageTypeIdentity(x.ToString())));
         ResistanceIdentityProvider resistances = new ResistanceIdentityProvider(CreateIdentities<Resistance, ResistanceIdentity>(x => new ResistanceIdentity(x.ToString(), "full")));
         FabricIdentityProvider fabrics = new FabricIdentityProvider(CreateIdentities<Fabric, FabricIdentity>(x => new FabricIdentity(x.ToString(), "{ItemName}")));
@@ -84,6 +88,7 @@ public class EnumIdentityProvidersTests
         Assert.Equal("Food", resources.Get(CharacterResource.Food).Name);
         Assert.Equal("Crafting", skills.Get(CharacterSkill.Crafting).Name);
         Assert.Equal("Stealing", stats.Get(CharacterStat.Stealing).Name);
+        Assert.Equal("Hunter", factions.Get(CharacterFaction.Hunter).Name);
         Assert.Equal("Phantasmal", damageTypes.Get(DamageType.Phantasmal).Name);
         Assert.Equal("Magical", resistances.Get(Resistance.Magical).Name);
         Assert.Equal("Leather", fabrics.Get(Fabric.Leather).Name);

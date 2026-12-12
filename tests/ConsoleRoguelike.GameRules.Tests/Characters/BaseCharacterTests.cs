@@ -458,41 +458,27 @@ public class BaseCharacterTests
         Assert.Equal(TurnState.EndingTurn, character.TurnState);
     }
 
-    [Fact]
-    public void EndTurn_OnARoundMultipleOfTen_ConsumesFoodAndWaits()
+    [Theory]
+    [InlineData(100)]
+    [InlineData(0)]
+    public void EndTurn_NonPlayer_NeitherConsumesFoodNorStarves(int food)
     {
-        TestCreature character = new TestCreature();
+        TestCreature character = new TestCreature(maxHp: 10);
+        character.AlterResourceCurrentValue(CharacterResource.Food, food - 100, _eventBag);
         World world = new TestWorldBuilder().WithInhabitant(character, new Point(1, 1)).Build();
+        character.StartTurn(world, _eventBag);
 
         character.EndTurn(world, _eventBag);
 
         Assert.Equal(TurnState.WaitingForTurn, character.TurnState);
-        Assert.Equal(99, character.GetResourceCurrentValue(CharacterResource.Food));
+        Assert.Equal(10, character.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(food, character.GetResourceCurrentValue(CharacterResource.Food));
     }
 
     [Fact]
-    public void EndTurn_OnOtherRounds_DoesNotConsumeFood()
+    public void GetWalkCost_IsTheBaseCost()
     {
-        TestCreature character = new TestCreature();
-        World world = new TestWorldBuilder().WithInhabitant(character, new Point(1, 1)).Build();
-        world.AdvanceTurn();
-
-        character.EndTurn(world, _eventBag);
-
-        Assert.Equal(1, world.CurrentRound);
-        Assert.Equal(100, character.GetResourceCurrentValue(CharacterResource.Food));
-    }
-
-    [Fact]
-    public void EndTurn_Starving_LosesOneHp()
-    {
-        TestCreature character = new TestCreature(maxHp: 10);
-        character.AlterResourceCurrentValue(CharacterResource.Food, -100, _eventBag);
-        World world = new TestWorldBuilder().WithInhabitant(character, new Point(1, 1)).Build();
-
-        character.EndTurn(world, _eventBag);
-
-        Assert.Equal(9, character.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(0, character.GetResourceCurrentValue(CharacterResource.Food));
+        Assert.Equal(50, new TestHumanoid().GetWalkCost());
+        Assert.Equal(50, new TestPlayer().GetWalkCost());
     }
 }

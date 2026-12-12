@@ -9,6 +9,7 @@ using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
+using ConsoleRoguelike.GameRules.Characters.Factions;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
@@ -21,6 +22,15 @@ public interface Character : Entity,
     public int VisionRange { get; }
     //Derived Stats
     public Conversation Conversation { get; }
+    public IReadOnlyCollection<CharacterFaction> Factions { get; }
+    public Character LastAttacker { get; }
+    public void AddFaction(CharacterFaction faction);
+    public void RemoveFaction(CharacterFaction faction);
+    public bool HasFaction(CharacterFaction faction);
+    public bool IsHostileTo(Character character, World world);
+    public void BecomeHostileTo(Character character, EventBag eventBag);
+    public void ForgetLastAttacker();
+    public void OnPlayerLeftMap();
     public void AddBuff(Buff buff, EventBag eventBag);
     public void RemoveBuff(Buff buff, EventBag eventBag);
     public void ReplaceBuff(Buff newBuff, EventBag eventBag);
@@ -39,6 +49,7 @@ public interface Character : Entity,
     public int GetSkill(CharacterSkill skill);
     public float GetStat(CharacterStat stat);
     public void AlterStat(CharacterStat stat, float delta, EventBag eventBag);
+    public int GetWalkCost();
     public int GetMeleeAttacksCost();
     public List<Attack> GetMeleeAttacks(Attackable target);
     public int GetRangedAttacksCost();

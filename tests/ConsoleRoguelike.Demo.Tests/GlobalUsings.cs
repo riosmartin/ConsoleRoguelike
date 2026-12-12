@@ -1,8 +1,10 @@
 global using ConsoleRoguelike.Demo.Characters;
+global using ConsoleRoguelike.Demo.Characters.AI;
 global using ConsoleRoguelike.Demo.Characters.Actions;
 global using ConsoleRoguelike.Demo.Characters.Blueprints;
 global using ConsoleRoguelike.Demo.Characters.Conversations.Blacksmith;
 global using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
+global using ConsoleRoguelike.Demo.Characters.Conversations.Guard;
 global using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 global using ConsoleRoguelike.Demo.Events;
 global using ConsoleRoguelike.Demo.Inhabitants.Signposts;
@@ -45,6 +47,7 @@ global using ConsoleRoguelike.GameRules.Characters.Blueprints;
 global using ConsoleRoguelike.GameRules.Characters.Bodies;
 global using ConsoleRoguelike.GameRules.Characters.Conversations;
 global using ConsoleRoguelike.GameRules.Characters.Equipments;
+global using ConsoleRoguelike.GameRules.Characters.Factions;
 global using ConsoleRoguelike.GameRules.Characters.Mutators;
 global using ConsoleRoguelike.GameRules.Characters.Skills;
 global using ConsoleRoguelike.GameRules.Combat;

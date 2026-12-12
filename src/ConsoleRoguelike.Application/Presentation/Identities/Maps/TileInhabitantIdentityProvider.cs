@@ -15,4 +15,9 @@ public class TileInhabitantIdentityProvider
     {
         return _identities[inhabitant.GetType()];
     }
+
+    public string GetFullName(TileInhabitant inhabitant)
+    {
+        return Get(inhabitant).GetFullName(inhabitant);
+    }
 }

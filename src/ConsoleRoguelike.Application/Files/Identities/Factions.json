@@ -1,0 +1,26 @@
+{
+  "Player": {
+    "Name": "Player",
+    "Color": [ 255, 255, 255 ]
+  },
+  "Wilderness": {
+    "Name": "Wilderness",
+    "Color": [ 90, 190, 80 ]
+  },
+  "Criminal": {
+    "Name": "Criminal",
+    "Color": [ 255, 85, 85 ]
+  },
+  "Citizen": {
+    "Name": "Citizen",
+    "Color": [ 90, 150, 255 ]
+  },
+  "Hunter": {
+    "Name": "Hunter",
+    "Color": [ 255, 150, 50 ]
+  },
+  "Prey": {
+    "Name": "Prey",
+    "Color": [ 235, 225, 170 ]
+  }
+}

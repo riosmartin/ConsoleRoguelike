@@ -36,6 +36,18 @@ public class OverworldGeneratorTests
     }
 
     [Fact]
+    public void Surround_ExposesTheForestsAndTheirCavernsWithoutInhabitants()
+    {
+        OverworldGenerator generator = new OverworldGenerator(new Random(1));
+
+        generator.Surround(_center);
+
+        Assert.Equal(8, generator.Forests.Distinct().Count());
+        Assert.True(generator.Forests.Select(x => x.Transitions.Values.Single().DestinationMap).SequenceEqual(generator.Caverns));
+        Assert.True(generator.Forests.Concat(generator.Caverns).All(x => !x.Inhabitants.Any()));
+    }
+
+    [Fact]
     public void Surround_CreatesAThreeByThreeGridOfDifferentMaps()
     {
         Dictionary<Point, TileMap> grid = Generate(1);

@@ -59,6 +59,7 @@ public class MeleeAttackActionTests
         Assert.Collection(eventBag.Events,
                           x => Assert.Equal(10, Assert.IsType<MeleeAttackEvent>(x).AttackResult.DamageDealt),
                           x => Assert.IsType<CharacterResourceCurrentValueChangedEvent>(x),
+                          x => Assert.IsType<CharacterBecameHostileEvent>(x),
                           x => Assert.Equal(5, Assert.IsType<MeleeAttackEvent>(x).AttackResult.DamageDealt),
                           x => Assert.IsType<CharacterResourceCurrentValueChangedEvent>(x));
     }

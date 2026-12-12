@@ -16,6 +16,10 @@ public class OverworldGenerator
     private static readonly Point _centerCell = new Point(1, 1);
 
     private readonly Random _random;
+    private readonly List<TileMap> _forests = new List<TileMap>();
+    private readonly List<TileMap> _caverns = new List<TileMap>();
+    public IReadOnlyList<TileMap> Forests => _forests;
+    public IReadOnlyList<TileMap> Caverns => _caverns;
 
     public OverworldGenerator(Random random)
     {
@@ -51,6 +55,9 @@ public class OverworldGenerator
         MapExit forestExit = new TransitionPlacer(forest, _random).PlaceRandomExit(CavernEntranceBorderDistance);
         MapExit cavernExit = new TransitionPlacer(cavern, _random).PlaceExit();
         forestExit.ConnectWith(cavernExit, Tile.CavernEntrance, Tile.ForestEntrance);
+
+        _forests.Add(forest);
+        _caverns.Add(cavern);
 
         return forest;
     }
