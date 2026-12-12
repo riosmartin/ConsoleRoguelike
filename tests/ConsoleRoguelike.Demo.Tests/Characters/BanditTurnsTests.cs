@@ -56,20 +56,36 @@ public class BanditTurnsTests
     }
 
     [Fact]
-    public void Bandit_HeroOutOfReach_PassesEveryTurn()
+    public void Bandit_HeroOutOfSight_RoamsWithoutAttacking()
     {
         World world = new TestWorldBuilder().WithHero(_hero)
                                             .WithInhabitant(_bandit, new Point(0, 0))
-                                            .WithInhabitant(_hero, new Point(9, 9))
+                                            .WithInhabitant(_hero, new Point(14, 14))
                                             .Build();
         GameEngine engine = new GameEngine(world);
 
         engine.Next(_eventBag);
+
+        Assert.Equal(2, _eventBag.Events.OfType<CharacterWalkedEvent>().Count(x => x.Character == _bandit));
+        Assert.Empty(_eventBag.Events.OfType<MeleeAttackEvent>());
+    }
+
+    [Fact]
+    public void Bandit_HeroLeavesTheMapAndComesBackFarAway_StopsChasingIt()
+    {
+        //The bandit is in a room whose only way out is closed while the hero is away, so it would wait there if it was still chasing it.
+        World world = new TestWorldBuilder().WithSize(20, 1).WithInhabitant(_bandit, new Point(0, 0)).WithInhabitant(_hero, new Point(5, 0)).Build();
+        TileMap map = world.CurrentMap;
+        GameEngine engine = new GameEngine(world);
+        engine.Next(_eventBag);
+        Assert.Equal(new Point(2, 0), map.GetInhabitantPosition(_bandit));
+        map.SetTile(4, 0, Tile.StoneWall);
+
+        world.ChangeMap(new TileMap(new Tile[5, 5]), new Point(1, 1));
+        world.ChangeMap(map, new Point(18, 0));
         _hero.SetNextAction(new PassAction());
         engine.Next(_eventBag);
 
-        Assert.Equal(new Point(0, 0), world.CurrentMap.GetInhabitantPosition(_bandit));
-        Assert.Empty(_eventBag.Events.OfType<CharacterWalkedEvent>());
-        Assert.Equal(1, world.CurrentRound);
+        Assert.NotEqual(new Point(2, 0), map.GetInhabitantPosition(_bandit));
     }
 }

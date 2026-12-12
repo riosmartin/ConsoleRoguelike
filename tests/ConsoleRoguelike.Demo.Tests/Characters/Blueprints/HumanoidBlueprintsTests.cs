@@ -21,6 +21,7 @@ public class HumanoidBlueprintsTests
         Assert.Equal(typeof(Bandit), new BanditBlueprint().HumanoidType);
         Assert.Equal(typeof(Citizen), new CitizenBlueprint().HumanoidType);
         Assert.Equal(typeof(Blacksmith), new BlacksmithBlueprint().HumanoidType);
+        Assert.Equal(typeof(Guard), new GuardBlueprint().HumanoidType);
     }
 
     [Fact]
@@ -73,6 +74,24 @@ public class HumanoidBlueprintsTests
         Assert.NotNull(vest);
         Assert.Contains(vest.Fabric, Enum.GetValues<Fabric>());
         Assert.InRange(vest.Condition.CurrentValue, 25, 75);
+    }
+
+    [Fact]
+    public void GuardBlueprint_Create_ArmsTheGuardWithIron()
+    {
+        for (int i = 0; i < Iterations; i++)
+        {
+            Guard guard = Assert.IsType<Guard>(new GuardBlueprint().Create(Guid.NewGuid(), "Guard", _world));
+
+            LongSword sword = Assert.IsType<LongSword>(guard.GetEquipment(BodyPart.MainHand));
+            Assert.InRange(sword.GetMeleeDamage(guard), 60, 80);
+            Assert.Equal(70, guard.GetMeleeAttacksCost());
+            Assert.IsType<Platemail>(guard.GetEquipment(BodyPart.Chest));
+            Assert.All(guard.GetItems().OfType<MadeOfMaterial>(), x => Assert.Equal(Material.Iron, x.Material));
+            Assert.All(guard.GetItems().OfType<BaseHeavyArmor>(), x => Assert.Same(x, guard.GetEquipment(x.BodyParts[0])));
+            Assert.InRange(CountOf<Apple>(guard), 1, 3);
+            Assert.InRange(guard.Gold, 10, 50);
+        }
     }
 
     [Fact]

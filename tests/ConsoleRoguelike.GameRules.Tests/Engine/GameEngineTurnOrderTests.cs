@@ -22,9 +22,9 @@ public class GameEngineTurnOrderTests
         return world;
     }
 
-    private static TestCreature CreatePassingCreature(string name, int maxHp = 100)
+    private static TestCreature CreatePassingCreature(string name)
     {
-        return new TestCreature(name, maxHp) { ActionProvider = _ => new PassAction() };
+        return new TestCreature(name) { ActionProvider = _ => new PassAction() };
     }
 
     [Fact]
@@ -42,37 +42,37 @@ public class GameEngineTurnOrderTests
     }
 
     [Fact]
-    public void Next_CharacterStarvesToDeathAtTheEndOfItsTurn_TheFollowingCharacterStillPlays()
+    public void Next_CharacterDiesAtTheEndOfItsTurn_TheFollowingCharacterStillPlays()
     {
         EventBag eventBag = new EventBag();
-        TestCreature starving = CreatePassingCreature("Starving", maxHp: 1);
-        starving.AlterResourceCurrentValue(CharacterResource.Food, -100, eventBag);
+        TestCreature dying = CreatePassingCreature("Dying");
+        dying.DiesAtTheEndOfItsTurn = true;
         TestCreature follower = CreatePassingCreature("Follower");
-        World world = CreateWorld(starving, follower, _hero);
+        World world = CreateWorld(dying, follower, _hero);
 
         new GameEngine(world).Next(eventBag);
 
-        Assert.Contains(eventBag.Events, x => x is CharacterDiedEvent died && died.Character == starving);
-        Assert.False(world.CurrentMap.InhabitantExists(starving));
+        Assert.Contains(eventBag.Events, x => x is CharacterDiedEvent died && died.Character == dying);
+        Assert.False(world.CurrentMap.InhabitantExists(dying));
         Assert.Equal(1, follower.GetActionCalls);
         Assert.Same(_hero, world.CurrentCharacter());
     }
 
     [Fact]
-    public void Next_LastCharacterStarvesToDeath_TheFirstCharacterPlaysInANewRound()
+    public void Next_LastCharacterDiesAtTheEndOfItsTurn_TheFirstCharacterPlaysInANewRound()
     {
         EventBag eventBag = new EventBag();
         TestCreature first = CreatePassingCreature("First");
-        TestCreature starving = CreatePassingCreature("Starving", maxHp: 1);
-        starving.AlterResourceCurrentValue(CharacterResource.Food, -100, eventBag);
-        World world = CreateWorld(_hero, first, starving);
+        TestCreature dying = CreatePassingCreature("Dying");
+        dying.DiesAtTheEndOfItsTurn = true;
+        World world = CreateWorld(_hero, first, dying);
         GameEngine engine = new GameEngine(world);
         engine.Next(eventBag);
         _hero.SetNextAction(new PassAction());
 
         engine.Next(eventBag);
 
-        Assert.False(world.CurrentMap.InhabitantExists(starving));
+        Assert.False(world.CurrentMap.InhabitantExists(dying));
         Assert.Equal(1, first.GetActionCalls);
         Assert.Equal(1, world.CurrentRound);
         Assert.Same(_hero, world.CurrentCharacter());

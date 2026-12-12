@@ -488,48 +488,54 @@ public class MapScreenTests
         Assert.IsType<DefaultState>(root.MainScreen.State);
     }
 
+    private static void LeaveWithOneHp(Character character)
+    {
+        character.AlterResourceCurrentValue(CharacterResource.Hp, 1 - character.GetResourceCurrentValue(CharacterResource.Hp), new EventBag());
+    }
+
     [Fact]
     public void Transition_CharactersActingOnTheNewMapRightAfterArriving_ArePresentedOnIt()
     {
         RootScreen root = Create(new Point(5, 5));
         TileMap otherMap = new TileMap(new Tile[200, 60]);
-        Citizen starving = new Citizen(Guid.NewGuid(), "Starving");
-        starving.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)));
-        starving.AlterResourceCurrentValue(CharacterResource.Food, -100, new EventBag());
-        starving.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
-        otherMap.AddInhabitant(starving, new Point(10, 12));
+        Citizen victim = new Citizen(Guid.NewGuid(), "Victim");
+        victim.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)));
+        LeaveWithOneHp(victim);
+        otherMap.AddInhabitant(victim, new Point(10, 16));
+        otherMap.AddInhabitant(new Bandit(Guid.NewGuid(), "Killer"), new Point(10, 17));
         root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(otherMap, new Point(10, 10)));
         root.World.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
 
-        //It dies on the same frames in which the hero arrives, dropping its items on a map that was just loaded.
+        //The bandit kills it on the same frames in which the hero arrives, dropping its items on a map that was just loaded.
         Walk(root, SadConsole.Input.Keys.A, 1);
         GameLoop.Settle(root);
 
-        Assert.Contains("Starving died!", GameScreens.LogText(root));
-        Assert.False(root.MainScreen.MapScreen.InhabitantExists(starving));
-        Assert.NotEqual(0, ItemContainerSurface(root.MainScreen.MapScreen).Surface[root.MainScreen.MapScreen.WorldToScreenPosition(new Point(10, 12))].Glyph);
+        Assert.Contains("Victim died!", GameScreens.LogText(root));
+        Assert.False(root.MainScreen.MapScreen.InhabitantExists(victim));
+        Assert.NotEqual(0, ItemContainerSurface(root.MainScreen.MapScreen).Surface[root.MainScreen.MapScreen.WorldToScreenPosition(new Point(10, 16))].Glyph);
     }
 
     [Fact]
     public void Teleport_MovesTheHeroAndTheCameraWhileTheRestOfTheMapKeepsActing()
     {
-        Citizen starving = new Citizen(Guid.NewGuid(), "Starving");
-        starving.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)));
-        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(5, 5)).WithInhabitant(starving, new Point(102, 30)).Build());
+        Citizen victim = new Citizen(Guid.NewGuid(), "Victim");
+        victim.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)));
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(5, 5)).WithInhabitant(victim, new Point(106, 30))
+                                                                  .WithInhabitant(new Bandit(Guid.NewGuid(), "Killer"), new Point(107, 30))
+                                                                  .Build());
         MapScreen map = root.MainScreen.MapScreen;
         root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(root.World.CurrentMap, new Point(100, 30)));
-        starving.AlterResourceCurrentValue(CharacterResource.Food, -100, new EventBag());
-        starving.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
+        LeaveWithOneHp(victim);
         root.World.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
 
-        //The citizen dies in the same engine step as the teleport, dropping its items.
+        //The bandit kills the citizen in the same engine step as the teleport, dropping its items.
         Walk(root, SadConsole.Input.Keys.A, 1);
 
         Point cameraSize = CameraSize(map);
         Assert.Equal(new Point(100, 30), map.GetInhabitantPosition(root.World.Hero));
         Assert.Equal(new Point(cameraSize.X / 2, cameraSize.Y / 2), map.WorldToScreenPosition(new Point(100, 30)));
-        Assert.False(map.InhabitantExists(starving));
-        Assert.Contains("Starving died!", GameScreens.LogText(root));
+        Assert.False(map.InhabitantExists(victim));
+        Assert.Contains("Victim died!", GameScreens.LogText(root));
     }
 
     private static int GlyphAt(MapScreen map, Point mapPosition)

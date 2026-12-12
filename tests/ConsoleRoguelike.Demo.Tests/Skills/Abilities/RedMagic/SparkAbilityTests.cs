@@ -75,14 +75,14 @@ public class SparkAbilityTests
     }
 
     [Fact]
-    public void Cast_DealsMagicalDamageToTheTargetAndEmitsAnEvent()
+    public void Cast_DealsMagicalDamageToTheTargetAndEmitsAnEventBeforeItsConsequences()
     {
         World world = CreateWorld(new Point(3, 1));
 
         _ability.Cast(_caster, new Point(3, 1), world, _eventBag);
 
         Assert.Equal(80, _target.GetResourceCurrentValue(CharacterResource.Hp));
-        SparkAbilityEvent sparkEvent = Assert.IsType<SparkAbilityEvent>(_eventBag.Events.Last());
+        SparkAbilityEvent sparkEvent = Assert.IsType<SparkAbilityEvent>(_eventBag.Events.First());
         Assert.Equal(new SparkAbilityEvent(_caster, _target, new AttackResult(20)), sparkEvent);
     }
 
@@ -107,6 +107,7 @@ public class SparkAbilityTests
 
         Assert.False(world.CurrentMap.InhabitantExists(_target));
         Assert.Contains(_eventBag.Events, x => x is CharacterDiedEvent died && died.Character == _target);
+        Assert.True(_eventBag.Events.FindIndex(x => x is SparkAbilityEvent) < _eventBag.Events.FindIndex(x => x is CharacterDiedEvent));
     }
 
     [Fact]

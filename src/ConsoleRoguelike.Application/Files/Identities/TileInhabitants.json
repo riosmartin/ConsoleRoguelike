@@ -14,10 +14,25 @@
     "Symbol": 288,
     "Color": [ 255, 85, 255 ]
   },
+  "Guard": {
+    "Name": "Guard",
+    "Symbol": 288,
+    "Color": [ 80, 220, 255 ]
+  },
   "Wolf": {
     "Name": "Wolf",
-    "Symbol": 64,
+    "Symbol": 119,
     "Color": [ 125, 125, 125 ]
+  },
+  "Bunny": {
+    "Name": "Bunny",
+    "Symbol": 98,
+    "Color": [ 235, 225, 205 ]
+  },
+  "GiantRat": {
+    "Name": "Giant Rat",
+    "Symbol": 114,
+    "Color": [ 150, 105, 70 ]
   },
   "Hero": {
     "Name": "Hero",

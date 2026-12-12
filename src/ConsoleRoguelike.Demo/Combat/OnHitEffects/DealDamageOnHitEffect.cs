@@ -24,7 +24,8 @@ public class DealDamageOnHitEffect : OnHitEffect
             return;
 
         Attack attack = new Attack(owner, AttackType.OnHit, DamageType, Damage, int.MaxValue, 0, null);
+        int eventIndex = eventBag.Events.Count;
         AttackResult attackResult = target.ReceiveAttack(attack, world, eventBag);
-        eventBag.AddEvent(new DealDamageOnHitEffectEvent(owner, target, attackResult, this));
+        eventBag.InsertEvent(new DealDamageOnHitEffectEvent(owner, target, attackResult, this), eventIndex);
     }
 }

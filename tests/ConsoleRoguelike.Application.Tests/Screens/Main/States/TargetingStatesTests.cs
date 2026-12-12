@@ -10,7 +10,7 @@ using SadConsole.Input;
 namespace ConsoleRoguelike.Application.Tests.Screens.Main.States;
 
 /// <summary>
-/// The cursor-based states: <see cref="LookAtState"/>, <see cref="StealingState"/>, <see cref="TileTargetAbilityState"/> and <see cref="TileTargetItemState"/>.
+/// The cursor-based states: <see cref="LookAtState"/>, <see cref="StealingState"/>, <see cref="AttackState"/>, <see cref="TileTargetAbilityState"/> and <see cref="TileTargetItemState"/>.
 /// </summary>
 [Collection(SadConsoleCollection.Name)]
 public class TargetingStatesTests
@@ -132,6 +132,86 @@ public class TargetingStatesTests
 
         Assert.Same(root.StealingScreen, root.ActiveScreen);
         Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void Attack_F_ReturnsToTheDefaultState()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
+
+        Assert.False(state.ProcessKeyboard(KeyboardInput.Press(Keys.L)));
+        Assert.True(state.ProcessKeyboard(KeyboardInput.Press(Keys.F)));
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void Attack_HoveringATile_ShowsWhatIsThere()
+    {
+        RootScreen root = CreateRoot(new Point(5, 6));
+        AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
+
+        state.OnTileMouseOver(new Point(5, 6));
+        state.OnFinishedPresentingEvents();
+
+        Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.EndsWith("Bob"));
+    }
+
+    [Fact]
+    public void Attack_ClickingAPeacefulAdjacentCharacter_AttacksItAndTheLogShowsTheConsequences()
+    {
+        RootScreen root = CreateRoot(new Point(5, 6));
+        AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
+
+        state.OnTileClicked(new Point(5, 6));
+        GameLoop.Settle(root);
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.Equal(99, _citizen.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Contains("You attacked Citizen Bob for 1 Damage", GameScreens.LogText(root));
+        Assert.Contains("The guards are now hostile to you!", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void Attack_TheBlacksmith_IsAttackedInsteadOfStartingTheDialog()
+    {
+        _builder.WithInhabitant(new Blacksmith(Guid.NewGuid(), "Rickard"), new Point(6, 5));
+        RootScreen root = CreateRoot(new Point(8, 8));
+
+        Enter(root, new AttackState(root.MainScreen, root.World, root)).OnTileClicked(new Point(6, 5));
+
+        Assert.Equal(new Point(6, 5), Assert.IsType<MeleeAttackAction>(root.World.Hero.GetAction(root.World)).Target);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Theory]
+    [InlineData(6, 6)]
+    [InlineData(5, 8)]
+    public void Attack_ClickingATargetThatIsNotAdjacent_LogsThatItIsTooFar(int x, int y)
+    {
+        RootScreen root = CreateRoot(new Point(x, y));
+
+        Enter(root, new AttackState(root.MainScreen, root.World, root)).OnTileClicked(new Point(x, y));
+
+        Assert.Contains("You are too far away to attack that", GameScreens.LogText(root));
+        Assert.Null(root.World.Hero.GetAction(root.World));
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Theory]
+    [InlineData(5, 5)]
+    [InlineData(4, 5)]
+    [InlineData(6, 5)]
+    [InlineData(30, 30)]
+    public void Attack_ClickingTheHeroAnEmptyTileASignpostOrSomeoneOutOfSight_LogsThatThereIsNothingToAttack(int x, int y)
+    {
+        _builder.WithInhabitant(new ConsoleRoguelike.Demo.Inhabitants.Signposts.Signpost(Guid.NewGuid(), default), new Point(6, 5));
+        RootScreen root = CreateRoot(new Point(30, 30));
+
+        Enter(root, new AttackState(root.MainScreen, root.World, root)).OnTileClicked(new Point(x, y));
+
+        Assert.Contains("Nothing to attack in that position", GameScreens.LogText(root));
+        Assert.Null(root.World.Hero.GetAction(root.World));
     }
 
     [Fact]

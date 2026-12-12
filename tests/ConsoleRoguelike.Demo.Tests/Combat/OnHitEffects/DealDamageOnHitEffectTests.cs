@@ -24,14 +24,14 @@ public class DealDamageOnHitEffectTests
     }
 
     [Fact]
-    public void Apply_AttackableTarget_DealsTheDamageAndEmitsAnEvent()
+    public void Apply_AttackableTarget_DealsTheDamageAndEmitsAnEventBeforeItsConsequences()
     {
         DealDamageOnHitEffect onHitEffect = new DealDamageOnHitEffect(DamageType.Magical, 5);
 
         onHitEffect.Apply(_owner, _target, _world, _eventBag);
 
         Assert.Equal(95, _target.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(new DealDamageOnHitEffectEvent(_owner, _target, new AttackResult(5), onHitEffect), _eventBag.Events.Last());
+        Assert.Equal(new DealDamageOnHitEffectEvent(_owner, _target, new AttackResult(5), onHitEffect), _eventBag.Events.First());
     }
 
     [Fact]

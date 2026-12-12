@@ -3,6 +3,7 @@ global using ConsoleRoguelike.GameRules.Characters;
 global using ConsoleRoguelike.GameRules.Characters.Abilities;
 global using ConsoleRoguelike.GameRules.Characters.Attributes;
 global using ConsoleRoguelike.GameRules.Characters.Conversations;
+global using ConsoleRoguelike.GameRules.Characters.Factions;
 global using ConsoleRoguelike.GameRules.Characters.Skills;
 global using ConsoleRoguelike.GameRules.Combat;
 global using ConsoleRoguelike.GameRules.Combat.OnHitEffects;

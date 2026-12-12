@@ -1,19 +1,21 @@
-﻿using ConsoleRoguelike.Demo.Characters.Conversations.Blacksmith;
-using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Worlds;
+﻿using ConsoleRoguelike.Demo.Characters.AI;
+using ConsoleRoguelike.Demo.Characters.Conversations.Blacksmith;
+using ConsoleRoguelike.GameRules.Characters.Factions;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
-public class Blacksmith : BaseHumanoid
+/// <summary>
+/// Never leaves its place, but hits back whoever attacks it.
+/// </summary>
+public class Blacksmith : BaseNpc
 {
-    public Blacksmith(Guid id, string name) : base(id, name, 100, 50, new BlacksmithConversation())
+    public Blacksmith(Guid id, string name) : base(id, name, 100, 50, new BlacksmithConversation(), CreateAI())
     {
-
+        AddFaction(CharacterFaction.Citizen);
     }
 
-    public override CharacterAction GetAction(World world)
+    private static CharacterAI CreateAI()
     {
-        return new PassAction();
+        return new CharacterAI(new AttackBehavior(new CharacterDetector(), false));
     }
 }

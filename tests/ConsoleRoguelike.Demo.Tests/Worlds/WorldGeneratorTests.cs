@@ -5,6 +5,7 @@ using ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
 using ConsoleRoguelike.Demo.Trading;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Engine;
 
 namespace ConsoleRoguelike.Demo.Tests.Worlds;
 
@@ -105,6 +106,7 @@ public class WorldGeneratorTests
         Assert.IsType<BanditBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Bandit)]);
         Assert.IsType<BlacksmithBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Blacksmith)]);
         Assert.IsType<CitizenBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Citizen)]);
+        Assert.IsType<GuardBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Guard)]);
     }
 
     [Fact]
@@ -118,15 +120,18 @@ public class WorldGeneratorTests
     }
 
     [Fact]
-    public void Generate_StartingEquipmentCanBeWornWithoutSlotClashes()
+    public void Generate_TheHeroStartsWithTheShortSwordEquippedAndItsBonuses()
     {
-        Hero hero = Assert.IsType<Hero>(_world.Hero);
-        EventBag eventBag = new EventBag();
-        ShortSword shortSword = hero.GetItems().OfType<ShortSword>().Single();
+        ShortSword shortSword = Assert.Single(_world.Hero.GetItems().OfType<ShortSword>());
 
-        hero.EquipItem(shortSword, BodyPart.MainHand, eventBag);
-
-        Assert.Same(shortSword, hero.GetEquipment(BodyPart.MainHand));
+        Assert.Same(shortSword, _world.Hero.GetEquipment(BodyPart.MainHand));
+        Assert.Equal(7, _world.Hero.VisionRange);
+        Assert.Equal(99, _world.Hero.GetResourceMaxValue(CharacterResource.Sp));
+        Assert.Equal(45, _world.Hero.GetMeleeAttacksCost());
+        Attack attack = Assert.Single(_world.Hero.GetMeleeAttacks(null));
+        Assert.InRange(attack.Damage, 15, 25);
+        Assert.NotEmpty(attack.OnHitEffects);
+        Assert.All(Enum.GetValues<BodyPart>().Where(x => x is not BodyPart.MainHand), x => Assert.Null(_world.Hero.GetEquipment(x)));
     }
 
     private static readonly Point CastleEntrancePosition = new Point(121, 29);
@@ -151,7 +156,56 @@ public class WorldGeneratorTests
         Assert.Equal(8, maps.Count(x => x.Tiles.Cast<Tile>().Contains(Tile.ForestFloor)));
         Assert.Equal(8, maps.Count(x => x.Tiles.Cast<Tile>().Contains(Tile.CavernFloor)));
         Assert.Single(maps, x => x.Tiles.Cast<Tile>().Contains(Tile.TiledFloor));
-        Assert.All(maps.Skip(1), x => Assert.Empty(x.Inhabitants));
+    }
+
+    [Fact]
+    public void Generate_PopulatesEveryMap()
+    {
+        foreach (TileMap map in GetEveryMap(_world))
+        {
+            List<Type> characterTypes = map.Inhabitants.Values.Select(x => x.Object).OfType<Character>().Select(x => x.GetType()).Distinct().OrderBy(x => x.Name).ToList();
+            Tile[] tiles = map.Tiles.Cast<Tile>().ToArray();
+
+            if (map == _world.CurrentMap)
+                Assert.Equal(new[] { typeof(Blacksmith), typeof(Guard), typeof(Hero) }, characterTypes);
+            else if (tiles.Contains(Tile.ForestFloor))
+                Assert.Equal(new[] { typeof(Bandit), typeof(Bunny), typeof(Wolf) }, characterTypes);
+            else if (tiles.Contains(Tile.CavernFloor))
+                Assert.Equal(new[] { typeof(GiantRat), typeof(Wolf) }, characterTypes);
+            else
+                Assert.Equal(new[] { typeof(Guard) }, characterTypes);
+        }
+    }
+
+    [Fact]
+    public void Generate_ManyRoundsOnEveryMap_NobodyChoosesAnInvalidAction()
+    {
+        GameEngine engine = new GameEngine(_world);
+        List<CharacterAction> invalidActions = new List<CharacterAction>();
+        engine.OnInvalidActionResult += (action, _) => invalidActions.Add(action);
+        //Nobody attacks the hero, so the game doesn't end before all the rounds are played.
+        _world.Hero.RemoveFaction(CharacterFaction.Citizen);
+        _world.Hero.AddFaction(CharacterFaction.Wilderness);
+
+        foreach (TileMap map in GetEveryMap(_world))
+        {
+            if (map != _world.CurrentMap)
+                _world.ChangeMap(map, MapAnalysis.Neighbors(map.Transitions.Keys.First()).First(map.IsWalkable));
+
+            int firstRound = _world.CurrentRound;
+            EventBag eventBag = new EventBag();
+            _world.Hero.AlterResourceCurrentValue(CharacterResource.Food, 100, eventBag);
+            for (int i = 0; i < 150; i++)
+            {
+                _world.Hero.SetNextAction(new PassAction());
+                engine.Next(eventBag);
+            }
+
+            Assert.InRange(_world.CurrentRound - firstRound, 149, 150);
+            Assert.NotEmpty(eventBag.Events.OfType<CharacterWalkedEvent>());
+        }
+
+        Assert.Empty(invalidActions);
     }
 
     [Fact]

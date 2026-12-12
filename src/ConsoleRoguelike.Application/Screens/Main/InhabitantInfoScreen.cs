@@ -1,9 +1,12 @@
 ﻿using SadConsole.UI;
 using SadConsole.UI.Controls;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Factions;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
 
@@ -11,15 +14,20 @@ public class InhabitantInfoScreen : MarginContainer
 {
     private readonly Dictionary<CharacterResource, ProgressBar> _resourceBars;
     private readonly Dictionary<CharacterResource, Label> _resourceLabels;
+    private readonly Dictionary<CharacterFaction, Label> _factionLabels;
+    private readonly Label _hostileLabel;
     private readonly Label _nameLabel;
+    private readonly World _world;
     private TileInhabitant _currentInhabitant;
     
-    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant) : base("CHARACTER", new ScreenSurface(width - 2, height - 2))
+    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant, World world) : base("CHARACTER", new ScreenSurface(width - 2, height - 2))
     {
         _currentInhabitant = currentInhabitant ?? throw new ArgumentException($"{nameof(currentInhabitant)} cannot be null");
+        _world = world ?? throw new ArgumentNullException(nameof(world));
         
         _resourceBars = new Dictionary<CharacterResource, ProgressBar>();
         _resourceLabels = new Dictionary<CharacterResource, Label>();
+        _factionLabels = new Dictionary<CharacterFaction, Label>();
         _nameLabel = new Label(22);
         _nameLabel.Alignment = HorizontalAlignment.Center;
         ControlHost controls = new();
@@ -33,6 +41,24 @@ public class InhabitantInfoScreen : MarginContainer
             (_resourceLabels[characterResource], _resourceBars[characterResource]) = CreateResourceBar(controls, resourceIdentity.Color, $"{resourceIdentity.Symbol}");
         }
 
+        foreach (CharacterFaction faction in Enum.GetValues<CharacterFaction>())
+        {
+            FactionIdentity factionIdentity = GameIdentities.Instance.FactionIdentityProvider.Get(faction);
+            _factionLabels[faction] = CreateLabel(controls, factionIdentity.Color, factionIdentity.Name);
+        }
+
+        _hostileLabel = CreateLabel(controls, Color.Red, "Hostile");
+    }
+
+    private static Label CreateLabel(ControlHost controls, Color color, string text)
+    {
+        Label label = new Label(22);
+        label.DisplayText = text;
+        label.TextColor = color;
+        label.IsVisible = false;
+        controls.Add(label);
+
+        return label;
     }
 
     public static (Label, ProgressBar) CreateResourceBar(ControlHost controls, Color color, string title)
@@ -76,6 +102,19 @@ public class InhabitantInfoScreen : MarginContainer
         {
             resourceLabel.IsVisible = false;
         }
+
+        foreach (ControlBase factionLabel in _factionLabels.Values)
+        {
+            factionLabel.IsVisible = false;
+        }
+
+        _hostileLabel.IsVisible = false;
+    }
+
+    private static void ShowLabel(Label label, int y)
+    {
+        label.IsVisible = true;
+        label.Position = new Point(1, y);
     }
 
     private void UpdateResourceBar(CharacterResource resource, int currentValue, int maxValue, int y)
@@ -119,18 +158,14 @@ public class InhabitantInfoScreen : MarginContainer
         int y = 1;
         _nameLabel.Position = new Point(1, y);
         TileInhabitantIdentity characterIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(character);
-        string characterName = characterIdentity.Name;
-
-        if (character.Name.Length > 0)
-            characterName = $"{characterName} {character.Name}";
-
-        _nameLabel.DisplayText = characterName;
+        _nameLabel.DisplayText = characterIdentity.GetFullName(character);
         y += 2;
 
         foreach (CharacterResource resource in Enum.GetValues(typeof(CharacterResource)))
         {
 
-            if (character.GetResourceMaxValue(resource) == 0)
+            //Only the player consumes food.
+            if (character.GetResourceMaxValue(resource) == 0 || (resource is CharacterResource.Food && character is not PlayerCharacter))
             {
                 _resourceBars[resource].IsVisible = false;
                 _resourceLabels[resource].IsVisible = false;
@@ -139,5 +174,14 @@ public class InhabitantInfoScreen : MarginContainer
             UpdateResourceBar(resource, character.GetResourceCurrentValue(resource), character.GetResourceMaxValue(resource), y);
             y += 2;
         }
+
+        foreach (CharacterFaction faction in Enum.GetValues<CharacterFaction>().Where(character.HasFaction))
+        {
+            ShowLabel(_factionLabels[faction], y);
+            y++;
+        }
+
+        if (character.IsHostileTo(_world.Hero, _world))
+            ShowLabel(_hostileLabel, y);
     }
 }

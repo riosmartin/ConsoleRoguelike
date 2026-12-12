@@ -4,6 +4,9 @@
   },
   "BlacksmithConversationStoryPage": {
     "Text": "Well, I arrived here and set up shop 5 years ago. Fortunately, in these lands weapons are always in high demand"
+  },
+  "GuardConversationHomePage": {
+    "Text": "I'm a guard defending the city from criminals!"
   }
 }
 

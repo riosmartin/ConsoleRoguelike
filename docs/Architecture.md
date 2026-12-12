@@ -69,7 +69,7 @@ sequenceDiagram
                 GE->>C: PerformAction → pays costs, action.Perform
                 C->>EB: AddEvent(...)
             end
-            GE->>C: EndTurn (food consumption)
+            GE->>C: EndTurn (food consumption of the player)
             GE->>GE: World.AdvanceTurn()
         end
         MS->>EPE: AddEvents(eventBag.Events)
@@ -94,7 +94,7 @@ Key points:
 `TurnState` (`GameRules/Characters/TurnState.cs`): `WaitingForTurn → (StartTurn) → PlayingTurn → (Pass / SP exhausted) → EndingTurn → (EndTurn) → WaitingForTurn`.
 
 - `BaseCharacter.StartTurn` adds `Sp.MaxValue` to SP (capped at max).
-- `BaseCharacter.EndTurn` processes food: if Food is 0 the character takes 1 True damage, otherwise every 10th round (`World.CurrentRound % 10 == 0`) food drops by 1.
+- `PlayerCharacter.EndTurn` processes food: if Food is 0 the player loses 1 HP (it isn't an attack) and dies at 0, otherwise every 10th round (`World.CurrentRound % 10 == 0`) food drops by 1. NPCs don't consume food.
 - `World.AdvanceTurn` moves the `TurnQueue` and increments `CurrentRound` when the queue wraps around. If the current character was removed during its turn (e.g. it died), the turn goes to the character that followed it.
 
 ---
@@ -133,7 +133,7 @@ Flow: the Application starts the session once at game start (§2.1) and passes `
 | Type | File | Responsibility |
 |---|---|---|
 | `GameEngine` | `Engine/GameEngine.cs` | Turn loop (§2.2). Event `OnInvalidActionResult(action, result)`. |
-| `World` | `Worlds/World.cs` | Holds `Hero`, `CurrentMap`, `Properties`, `CurrentRound` and a private `TurnQueue`. `Initialize()` fills the queue with every `Character` inhabitant of the map. `UpdateVisibility()` computes what the hero sees and stores it in the current map; it runs in `Initialize()` and after every action performed by the `GameEngine`, so walking or equipping a vision item takes effect at once. It does nothing once the hero is dead. `CanSee(character, position)` tells whether any character sees a tile, with its own vision range; the tile-targeted actions use it (§4.4). `RemoveCharacter` removes from both queue and map. `ChangeMap(map, position)` takes the hero to another map, to the position or the nearest free one, and rebuilds the queue with the hero first, because it happens during the hero's turn. The previous map is kept as it is (items, characters, explored tiles), and its characters don't play until the hero comes back. |
+| `World` | `Worlds/World.cs` | Holds `Hero`, `CurrentMap`, `Properties`, `CurrentRound` and a private `TurnQueue`. `Initialize()` fills the queue with every `Character` inhabitant of the map. `UpdateVisibility()` computes what the hero sees and stores it in the current map; it runs in `Initialize()` and after every action performed by the `GameEngine`, so walking or equipping a vision item takes effect at once. It does nothing once the hero is dead. `CanSee(character, position)` tells whether any character sees a tile, with its own vision range; the tile-targeted actions use it (§4.4). `GetVisibleCharacters(character)` returns the other characters it sees, computing its field of view only once. `RemoveCharacter` removes from both queue and map. `ChangeMap(map, position)` takes the hero to another map, to the position or the nearest free one, and rebuilds the queue with the hero first, because it happens during the hero's turn. The previous map is kept as it is (items, characters, explored tiles), and its characters don't play until the hero comes back. It also ends the hostility between its characters (§4.3). `SetFactionHostility` / `IsFactionHostileTo` keep which factions are hostile to which, in every map and for the rest of the game. |
 | `WorldProperties` | `Worlds/WorldProperties.cs` | Registries used by content generation: `CharacterAbilities`, `ItemEnchantments`, `ItemTypes` (list of concrete `Item` types), `HumanoidBlueprints` (by humanoid type). All ctor args are null-checked. |
 | `TurnQueue` | `TurnQueue.cs` | Round-robin list with `Current`, `Advance()` (wraps; returns `true` when a new round starts), `AddCharacter`, `RemoveCharacter` (decrements `CurrentIndex` when removing someone before the current one; when removing the current one, the next `Advance` hands the turn to its follower instead of skipping it). |
 
@@ -177,6 +177,11 @@ classDiagram
   - **Skills** (`CharacterSkill`, 22 values): a *base* part (`ResourceF` 0–100, fractional to allow gradual training) plus an integer *bonus* part (from equipment). `GetSkill` = base + bonus rounded toward zero. When the integer level of a skill changes, the matching **`SkillLevelingHandler`** (`Characters/Skills/LevelingHandlers/`, one per skill) applies stat changes. Magic skills raise their spellpower stat and mana pool; many weapon/armor handlers are intentionally empty.
   - **Stats** (`CharacterStat`, 35 floats): derived values altered by handlers and mutators. They start at 0, except `VisionRange`, which starts at 6 tiles (`BaseVisionRange`). `Character.VisionRange` is that stat rounded down, with a minimum of 1. Items change it with a `StatMutator`, and each Perception level adds 1% of the base range.
   - **Combat**: `ReceiveAttack` reduces damage by resistance (`damage / (1 + resistance/100)`, True damage ignores it), reduces HP, and calls `Die` at 0 HP. Ignored if HP already 0. **Hit/crit/dodge chances are not rolled yet**: every attack hits.
+  - **Factions** (`Characters/Factions/CharacterFaction`: Player, Wilderness, Criminal, Citizen, Hunter, Prey): a character can belong to several (`AddFaction`, `RemoveFaction`, `HasFaction`). The concrete characters add theirs in their constructor.
+  - **Hostility**: who a character considers an enemy because of what it did, whatever their factions (`IsHostileTo`). It starts in `ReceiveAttack`, so every kind of attack causes it, even without damage:
+    - *Between characters*: the victim, if it survives, becomes hostile to its attacker (`CharacterBecameHostileEvent`). It ends when the player leaves the map (`OnPlayerLeftMap`). The victim also remembers its `LastAttacker` until it is forgotten, which the AI uses to switch targets (§5.3).
+    - *Between factions*: if a `Player` attacks a `Citizen`, the `Citizen` faction becomes hostile to the `Player` faction (`FactionBecameHostileEvent`). `World` keeps it and it never ends. `Guard` overrides `IsHostileTo` to follow it, so every guard of every map turns against the player.
+    - Self-inflicted attacks (Spark on its own tile) change no hostility for anyone.
   - `Die` → `OnBeforeDying` (abstract) → `world.RemoveCharacter` → `CharacterDiedEvent`.
   - `HasEnoughResources` / `PerformAction` **ignore SP** when checking costs (SP may go negative; the character then passes).
 - **`BaseHumanoid`**: inventory (`ItemContainer`), gold, equipment slots (`BodyPart`: Head, Chest, MainHand, OffHand, Legs, Feet, Hands, Left/RightFinger, Neck).
@@ -186,7 +191,7 @@ classDiagram
   - `AddItem(GoldPouch)` converts the pouch into gold.
   - On death all inventory items are dropped on the tile (`CharacterDroppedItemsEvent`, only if there were any).
   - `Bartering` = Persuasion skill; `StealthDetection` = StealthDetection stat.
-- **`PlayerCharacter`**: `SetNextAction` / `GetAction` single-slot queue (§2.2). Its `Die` adds a `PlayerCharacterDiedEvent` after the usual `CharacterDiedEvent`.
+- **`PlayerCharacter`**: the only character that needs to eat (§2.3). `SetNextAction` / `GetAction` single-slot queue (§2.2). Its `Die` adds a `PlayerCharacterDiedEvent` after the usual `CharacterDiedEvent`.
 - **`Creature`**: non-humanoid, no conversation, 0 resistances.
 - **Mutators** (`Characters/Mutators/`): `CharacterMutator.Mutate/Unmutate` reversible modifiers: `AttributeMutator`, `BonusSkillMutator`, `StatMutator`, `CurrentResourceValueMutator`, `MaxResourceValueMutator`. Constructors reject a value of 0.
 - **Blueprints** (`Characters/Blueprints/`): `HumanoidBlueprint` creates a humanoid via `Activator.CreateInstance(type, id, name)`, runs its starting-item `BlueprintExecutor`s, and auto-equips equipment into the first free compatible slot. `CreatureBlueprint` uses `(id)`.
@@ -209,7 +214,7 @@ Validation returns an `ActionResult` record (`Characters/Actions/Results/`). `Su
 
 | Action | SP cost | Validation | Effect / events |
 |---|---|---|---|
-| `WalkAction(direction)` | 50 | \|dx\|,\|dy\| ≤ 1; in bounds (or the player leaving through a connected border); walkable; unoccupied | Moves inhabitant; `CharacterWalkedEvent`. If the player steps on a transition, `World.ChangeMap` and `CharacterChangedMapEvent`; if it leads to the same map, the player is only moved there (`CharacterTeleportedEvent`), so neither the turn order nor the map screen is reloaded. Walking out of the map through a connected border only emits `CharacterChangedMapEvent`. NPCs walk over transitions as normal floor |
+| `WalkAction(direction)` | `GetWalkCost()` (50 by default) | \|dx\|,\|dy\| ≤ 1; in bounds (or the player leaving through a connected border); walkable; unoccupied | Moves inhabitant; `CharacterWalkedEvent`. If the player steps on a transition, `World.ChangeMap` and `CharacterChangedMapEvent`; if it leads to the same map, the player is only moved there (`CharacterTeleportedEvent`), so neither the turn order nor the map screen is reloaded. Walking out of the map through a connected border only emits `CharacterChangedMapEvent`. NPCs walk over transitions as normal floor |
 | `PassAction` | – | always OK | `performer.Pass` |
 | `MeleeAttackAction(target)` | `GetMeleeAttacksCost()` | `IsAdjacent`; target is `Attackable` | One `ReceiveAttack` per weapon; inserts `MeleeAttackEvent` *before* the damage events; applies `OnHitEffect`s on hit |
 | `ThrowItemAction(item, tile)` *(not implemented yet, excluded from testing, §10)* | `item.GetThrowSpCost()` | Humanoid; within `GetThrowDistance` | Precision roll (`new Random()`), may land on random adjacent tile; attacks inhabitant; item placed on map; `ItemThrowEvent` |
@@ -248,11 +253,11 @@ Validation returns an `ActionResult` record (`Characters/Actions/Results/`). `Su
 
 - `Trader : ItemCarrier, Stealable` + `Bartering`.
 - `Stealable : TileInhabitant, ItemCarrier` + `StealthDetection`.
-- `TradeStand` (`Trades/TradeStand.cs`): abstract map object that holds wares and delegates gold, bartering and detection to its `Trader` owner. It has its own HP. When destroyed it removes itself and drops its wares. It is immune to Phantasmal damage (`int.MaxValue` resistance).
+- `TradeStand` (`Trades/TradeStand.cs`): abstract map object that holds wares and delegates gold, bartering and detection to its `Trader` owner (`Owner`). It has its own HP. When destroyed it removes itself and drops its wares. It is immune to Phantasmal damage (`int.MaxValue` resistance).
 
 ### 4.8 Events
 
-`Events/`: `Event` is an empty base `record`. `EventBag` is an ordered list (`AddEvent`, `InsertEvent(evt, index)`, `HasEvents`). About 25 concrete event records, one per kind of change (walked, died, resource/attribute/skill/stat changed, gold changed, equipped/unequipped, bought/sold/stole/failed to steal/looted/dropped, item container added/removed, item thrown, melee attack, conversation page changed/choice executed). Constructors null-check reference arguments.
+`Events/`: `Event` is an empty base `record`. `EventBag` is an ordered list (`AddEvent`, `InsertEvent(evt, index)`, `HasEvents`). About 30 concrete event records, one per kind of change (walked, died, resource/attribute/skill/stat changed, gold changed, equipped/unequipped, bought/sold/stole/failed to steal/looted/dropped, item container added/removed, item thrown, melee attack, character/faction became hostile, conversation page changed/choice executed). Constructors null-check reference arguments.
 
 **Events are the main observable output of GameRules.** Most tests should assert on the `EventBag` contents in addition to state.
 
@@ -266,10 +271,10 @@ Demo provides concrete subclasses of the GameRules abstractions. Most Demo types
 
 | Folder | Types | Extends (GameRules) |
 |---|---|---|
-| `Characters/` | `Hero` (empty, player), `Bandit` (AI), `Citizen`, `Blacksmith` (always pass), `Wolf` (creature, unfinished, excluded from testing (§10)) | `PlayerCharacter`, `BaseHumanoid`, `Creature` |
+| `Characters/` | `Hero` (player; factions `Player` and `Citizen`), `BaseNpc` (abstract humanoid with an AI, §5.3) → `Bandit` (`Criminal`), `Guard`, `Citizen` and `Blacksmith` (`Citizen`), `BaseAnimal` (abstract nameless creature with an AI, a melee attack and raw meat to drop) → `Wolf` (`Wilderness`, `Hunter`), `GiantRat` (`Wilderness`), `Bunny` (`Wilderness`, `Prey`; walks for half the cost and can't attack) | `PlayerCharacter`, `BaseHumanoid`, `Creature` |
 | `Characters/Actions/` | `ReadSignpostAction` (0 SP → `CharacterReadSignpostEvent`) | `CharacterAction` |
-| `Characters/Blueprints/` | `BanditBlueprint`, `BlacksmithBlueprint`, `CitizenBlueprint` (static weighted item tables) | `HumanoidBlueprint` |
-| `Characters/Conversations/` | Blacksmith conversation (Home page: Trade / Story / Bye; Story page: Go home). Choices: `ByeConversationChoice`, `TradeConversationChoice` (empty `Execute`, handled by UI), `ChangePageConversationChoice`, `GoToHomeConversationChoice` | `Conversation`, `ConversationPage`, `ConversationChoice` |
+| `Characters/Blueprints/` | `BanditBlueprint`, `BlacksmithBlueprint`, `CitizenBlueprint`, `GuardBlueprint` (static weighted item tables) | `HumanoidBlueprint` |
+| `Characters/Conversations/` | Blacksmith conversation (Home page: Trade / Story / Bye; Story page: Go home) and guard conversation (Home page: Leave), shared by every guard. Choices: `ByeConversationChoice` and its variant `LeaveConversationChoice` (both close the dialog), `TradeConversationChoice` (empty `Execute`, handled by UI), `ChangePageConversationChoice`, `GoToHomeConversationChoice` | `Conversation`, `ConversationPage`, `ConversationChoice` |
 | `Combat/OnHitEffects/` | `DealDamageOnHitEffect(damageType, damage)` + event | `OnHitEffect` |
 | `Inhabitants/Signposts/` | `Signpost` (non-attackable, `SignpostMessage` enum) | `TileInhabitant` |
 | `Items/` | Category bases: `BaseFood`, `BaseBerry`, `BasePotion`, `BaseManaPotion`, `BaseMagicWand`, `BaseUsableOnSelfItem`, `BaseUsableOnTileItem`. Weapons: `BaseMeleeWeapon` → `BaseSword/Axe/BluntWeapon/Dagger/Staff`, `BaseRangedWeapon` → `BaseBow/Crossbow`. Armor: `BaseHeavyArmor` (Material), `BaseLightArmor` (Fabric), `BaseJewelry`. ~70 concrete instances under `Items/Instances/`. `ItemGenerator` for hard-coded starting gear. | `BaseItem`, `BaseEquipment`, usable/weapon/armor interfaces |
@@ -278,7 +283,7 @@ Demo provides concrete subclasses of the GameRules abstractions. Most Demo types
 | `Items/Enchantments/` | `BaseItemEnchantment` → Arcanist (on-hit magic damage), Gilded (value only), Warding (+magic/phantasmal res, armor only), Archmage (+spellpower, armor only), Scouting (+1 vision range, any equipment) | `ItemEnchantment` |
 | `Skills/Abilities/` | `SparkAbility` (Red, tile target, range 3, magical attack), `RottingFeastAbility` (Black, item target: food → heal + `RottenMatter`), `MysticAugmentAbility` (Blue, item target: +quality to potions/wands), `BerrycraftAbility` (Green, self: random berry) + one event each | `CharacterAbility` + target interface |
 | `Trading/` | `WeaponRack` | `TradeStand` |
-| `Worlds/` | `WorldGenerator`, `MapLoader` + Ogmo DTOs; `MapGenerator` and its procedural implementations, `OverworldGenerator`, `TransitionPlacer` and `MapExit` (§5.4); `OldMapGenerator` is unused | – |
+| `Worlds/` | `WorldGenerator`, `MapLoader` + Ogmo DTOs; `MapGenerator` and its procedural implementations, `OverworldGenerator`, `TransitionPlacer` and `MapExit` (§5.4), `MapPopulator` (§5.2); `OldMapGenerator` is unused | – |
 
 **Typical item definition.** A concrete class passes fixed stats to its category base:
 
@@ -293,7 +298,7 @@ public class LongSword : BaseSword {
 
 ### 5.2 World generation (`Worlds/WorldGenerator.cs`)
 
-1. Creates the hero (`Hero "Potamia"`, 100 HP / 100 SP) with hard-coded skills, gear (`ItemGenerator`) and 500 gold.
+1. Creates the hero (`Hero "Potamia"`, 100 HP / 100 SP) with hard-coded skills, gear (`ItemGenerator`) and 500 gold. It starts with the short sword equipped.
 2. Builds `WorldProperties` by **scanning all loaded assemblies** for concrete `CharacterAbility`, `ItemEnchantment`, `Item` and `HumanoidBlueprint` types. Each is instantiated with a parameterless constructor (items are only collected as types).
 3. `MapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json", world)`:
    - Reads the **embedded resource** and deserialises it with Newtonsoft into `OgmoLevel`.
@@ -301,11 +306,35 @@ public class LongSword : BaseSword {
    - Layer `"TileInhabitants"`: entities `"Humanoid"` (built via `WorldProperties.HumanoidBlueprints`), `"TradeStand"` (owner looked up by id), `"Signpost"`. Type names are resolved by simple name within the assembly whose name contains `"Demo"`. Positions are pixel coordinates / (8,16).
 4. Adds the castle, whose entrance is in the road at the north of the central fountain (121,29).
 5. `OverworldGenerator.Surround(lindernix)` places Lindernix at the centre of a 3×3 grid of maps, all 128×64 and connected by their borders. The other 8 are random forests, each with the entrance to its own cavern. The outside of the grid is closed.
-6. Places the hero at (5,32), `SetMap`, `Initialize`.
+6. Places the hero at (5,32).
+7. `MapPopulator` places the NPCs: 10 guards in Lindernix and 10 in the castle; 4–6 wolves, 4–6 bunnies and 1–2 bandits in each forest; 7–12 giant rats and 2–3 wolves in each cavern. Each one goes to a random tile of the largest connected area, at 10 tiles or more from where the player can arrive (transitions, connected borders, its starting position). Bunnies are also placed at 12 tiles or more from any wolf. Guards and bandits get a random first name.
+8. `SetMap`, `Initialize`.
 
 ### 5.3 AI
 
-Only `Bandit` has real AI (`Characters/Bandit.cs`): it targets the hero if closer than 7 tiles, otherwise the nearest `Citizen` closer than 7. When the target is at distance exactly 1 it attacks; otherwise it walks along `TileMap.FindPath(..., 3)`, or passes if there is no target or no path. It is deterministic given a map.
+`Characters/AI/`. An NPC owns a `CharacterAI`: a list of `AIBehavior`s, from the most to the least important. The first one that returns an action decides, and if none does, the NPC passes. `BaseNpc` connects it with the humanoids, and `BaseAnimal` with the animals. `CharacterAI.OnPlayerLeftMap` tells the behaviors when the player leaves the map.
+
+| Type | What it does |
+|---|---|
+| `DetectionRule` | A kind of character to react to (a condition), and how close it has to be in a straight line. Without a distance, it is enough to see it. |
+| `CharacterDetector` | Combines several rules. `Detect` returns the matching characters in sight, plus any the NPC is hostile to, starting from the nearest one. |
+| `AttackBehavior` | Chooses the nearest detected target that it can reach, follows it and attacks it when adjacent. It **keeps its target** even if another one comes closer, and only switches to whoever attacks it. If it loses sight of the target, it goes to where it last saw it and gives up if it isn't in sight from there. If the way is blocked it waits, and chooses again after 3 actions. With `canMove: false` it only attacks whoever is adjacent. |
+| `FleeBehavior` | Runs from the detected characters: of the tiles within 8 steps, it heads for the one that takes them the longest to reach. It stays if there is nowhere better. |
+| `RoamBehavior` | Walks to a random tile 8–15 steps away, then to another one. It never stops at a door or a transition. |
+| `WanderBehavior` | Stays still most of the time, and sometimes takes a random step. |
+| `WalkingDistances` | The walking distance from one or several tiles to the ones around them. Used to flee and roam, where the destination isn't known beforehand. `AttackBehavior` uses `TileMap.FindPath` instead. |
+
+| NPC | Behaviors | Reacts to |
+|---|---|---|
+| `Bandit` | attack, roam | Any `Citizen` in sight that isn't also a `Criminal`, the hero included |
+| `Guard` | attack, roam | Any `Criminal` in sight, and the factions that the `Citizen` faction is hostile to |
+| `Blacksmith` | attack without moving | Only who attacked it |
+| `Citizen` | flee | Only who attacked it |
+| `Wolf` | attack, roam | Any `Prey` in sight, and anyone that isn't from the `Wilderness` within 5 tiles |
+| `GiantRat` | attack, wander | Anyone that isn't from the `Wilderness` within 2 tiles |
+| `Bunny` | flee, wander | Anyone that isn't a `Prey` within 5 tiles |
+
+`RoamBehavior` and `WanderBehavior` receive their `Random`, so the tests can fix the seed. The other behaviors are deterministic.
 
 ### 5.4 Procedural maps (`Worlds/MapGenerators/`)
 
@@ -326,9 +355,9 @@ Only `Bandit` has real AI (`Characters/Bandit.cs`): it targets the hero if close
 ### 6.1 Composition & navigation
 
 - **`Screens/RootScreen.cs`**: composition root and screen router. Owns `GameEngine`, `EventPresentationEngine`, `MainScreen` and every top-level screen (Inventory, Loot, Stealing, Buy, Sell, Skills, item-target screens). Subscribes to their C# events and translates them into `Hero.SetNextAction(...)` or screen switches (`SetActiveScreen`, `OpenInventory`, `OpenBuyScreen(trader)`…).
-- **`Screens/Main/MainScreen.cs`**: contains `MapScreen`, `InhabitantInfoScreen` and `LogScreen`. Runs the game loop (§2.2) and holds the current **`MainScreenState`** (State pattern):
-  - `DefaultState`: key bindings on the hero's turn. WASD → `WalkCommand`, Space → `PassCommand`, G → `PickUpItemsCommand`, I → inventory, Q → skills, L → `LookAtState`, T → `StealingState`, +/- zoom, Esc exits.
-  - `LookAtState`, `StealingState`, `TileTargetAbilityState`, `TileTargetItemState`: cursor-based tile selection.
+- **`Screens/Main/MainScreen.cs`**: contains `MapScreen`, `InhabitantInfoScreen` (name, resources and factions of a character, with the food only for the player, and whether it is hostile to the hero) and `LogScreen`. Runs the game loop (§2.2) and holds the current **`MainScreenState`** (State pattern):
+  - `DefaultState`: key bindings on the hero's turn. WASD → `WalkCommand`, Space → `PassCommand`, G → `PickUpItemsCommand`, I → inventory, Q → skills, L → `LookAtState`, T → `StealingState`, F → `AttackState`, +/- zoom, Esc exits.
+  - `LookAtState`, `StealingState`, `AttackState` (attack whoever is next to the hero, the only way to start a melee fight with a peaceful character), `TileTargetAbilityState`, `TileTargetItemState`: cursor-based tile selection.
   - `DialogState`: wraps a GameRules `Dialog` + `DialogScreen`; choices → `ExecuteConversationChoiceAction`; Bye/Trade choices are handled after execution.
 - **`MapScreen`** keeps its **own mirror** of inhabitant positions and item containers. It is updated only by presenters, so the view lags the model until events are presented. Camera/zoom logic lives here. The camera follows the hero and stays inside the map borders, plus one cell at the borders connected with other maps, where an arrow (`MapBorderIdentityProvider`) marks each seen tile from which the player can walk out. On an axis where the map is smaller than the viewport, the map is centred and the cells around it stay empty.
 - **Fog of war** (`MapScreen`): hidden tiles are empty. Explored tiles use the identity's `GetExploredGlyph()`: the same glyph and colour at 50% alpha over an opaque black cell (over a transparent one SadConsole applies the alpha several times and the glyph is almost black). Characters and item piles are drawn only in visible tiles, and signposts and trade stands also in explored ones. The visibility is read from the `TileMap`, not mirrored. `SetMap`, called by `CharacterChangedMapEventPresenter`, reloads the whole mirror from the new map. The targeting states only show known inhabitants when hovering, and deaths and melee attacks out of sight are not presented.
@@ -337,7 +366,7 @@ Only `Bandit` has real AI (`Characters/Bandit.cs`): it targets the hero if close
 
 `Command.Execute(World, RootScreen)`:
 
-- `WalkCommand(delta)` decides by what occupies the target tile. Signpost → `ReadSignpostAction`; Bandit → `MeleeAttackAction`; TradeStand → open buy screen; character with conversation → `DialogState`; other `Attackable` → attack; empty → `WalkAction`.
+- `WalkCommand(delta)` decides by what occupies the target tile. Signpost → `ReadSignpostAction`; TradeStand → open buy screen, or only a message in the log if its owner is hostile to the hero; character hostile to the hero → `MeleeAttackAction`; character with conversation → `DialogState`; character that shares a faction with the hero → nothing, only a message in the log; other `Attackable` → attack; empty → `WalkAction`.
 - `PassCommand` → `PassAction`.
 - `PickUpItemsCommand` → one item: `LootItemsFromTileAction`; several: open `LootScreen`.
 
@@ -347,8 +376,8 @@ Other screens queue actions directly (drop/equip/use/buy/sell/steal/loot/cast).
 
 An **identity** is the presentation data for a rules concept: name, description, glyph symbol (index in `Fonts/DefaultFont.png`), colours, text templates.
 
-- **`GameIdentities.Instance`**: static singleton that loads 19 embedded JSON files from `Files/Identities/` into `*IdentityProvider`s.
-  - **Enum-keyed** files: Tiles, MapBorders, Skills, Stats, CharacterResources, Attributes, ItemCategories, DamageTypes, Resistances, Materials, Fabrics, SignpostMessages. Several providers verify that every enum value has an entry.
+- **`GameIdentities.Instance`**: static singleton that loads 20 embedded JSON files from `Files/Identities/` into `*IdentityProvider`s.
+  - **Enum-keyed** files: Tiles, MapBorders, Skills, Stats, CharacterResources, Attributes, Factions, ItemCategories, DamageTypes, Resistances, Materials, Fabrics, SignpostMessages. Several providers verify that every enum value has an entry.
   - **Type-keyed** files: Items, Abilities, OnHitEffects, ItemEnchantments, TileInhabitants, ConversationPages, ConversationChoices. JSON keys are *simple class names* resolved by reflection in the Demo assembly.
 - Custom converters: `ColorJsonConverter` (`[r,g,b]` → `Color`) and `DescriptorJsonConverter` (`{Type, Template}` → descriptor instance by class name).
 - Providers index dictionaries directly, so a missing identity throws `KeyNotFoundException` at runtime.
@@ -362,7 +391,7 @@ Template renderers that turn JSON text into SadConsole colour markup. `Descripto
 ### 6.5 Event presentation (`EventPresentation/`)
 
 - **`EventPresentationEngine`**: queue of `Event`s. Presenters are discovered by **scanning all loaded assemblies** for `IEventPresenter` implementations. An event is matched to `EventPresenter<T>` by comparing `typeof(T).Name` with the event's **simple type name** (no inheritance fallback; events without a presenter are skipped). The presenter is created via `Activator.CreateInstance(type, evt)`, then `Start(rootScreen)` → `Update` until `Ended` → `Dispose`.
-- **Presenters** (`Presenters/`, ~22): one per event. Most write a log line built from identities or update the `MapScreen` mirror (walk, death, item containers, melee animation).
+- **Presenters** (`Presenters/`, ~25): one per event. Attacks are reported before their consequences (death, hostility). Most write a log line built from identities or update the `MapScreen` mirror (walk, death, item containers, melee animation).
 - **Coreographies / Audiovisuals**: a sequencing framework (`SerialCoreography`, `ParallelCoreography`, `WaitAudiovisual`, `CustomInstantAudiovisual`). Nothing uses it yet, so it is excluded from testing (§10).
 
 ### 6.6 Secondary screens
@@ -392,9 +421,9 @@ All derive from `MarginContainer` (bordered `ScreenSurface`).
 
 | Source | Used by |
 |---|---|
-| `Shared.Rng` (static) | `BlueprintExecutor`, `GenericItemBlueprint`, `GoldPouchBlueprint`, `MaterialItemBlueprint`, `FabricItemBlueprint`, `BaseJewelry` ctor |
+| `Shared.Rng` (static) | `BlueprintExecutor`, `GenericItemBlueprint`, `GoldPouchBlueprint`, `MaterialItemBlueprint`, `FabricItemBlueprint`, `BaseJewelry` ctor, `BaseAnimal.OnBeforeDying` |
 | `IEnumerableExtensions.Random()` (static) | `TileMap.GetRandomAdjacentTile`, blueprints (random concrete type / enchantment) |
-| `new Random()` inline | `TileMap.GetRandomTilePosition`, `StealItemsAction.Perform`, `ThrowItemAction.Perform`, `Wolf.OnBeforeDying`, `BerrycraftAbility`, `ItemGenerator`, `OldMapGenerator` |
+| `new Random()` inline | `TileMap.GetRandomTilePosition`, `StealItemsAction.Perform`, `ThrowItemAction.Perform`, the AI of the NPCs, `BerrycraftAbility`, `ItemGenerator`, `OldMapGenerator` |
 
 Until an injectable RNG is introduced, random behaviour can only be tested with range or statistical assertions, or with edge cases where the outcome is forced (e.g. a 0% or 100% steal chance).
 
@@ -451,7 +480,7 @@ The defects found during analysis have all been reviewed. Each one is now **fixe
 | 3 | `StatMutator.Unmutate` | Subtracts its value, so equipping then unequipping restores the original stat. |
 | 5 | `BaseItem` | The constructor assigns the `rarity` argument (default `Common`). `AlterCondition` / `AlterQuality` invoke `OnConditionAltered` / `OnQualityAltered` with a null guard, so nothing happens when nobody is subscribed. |
 | 7 | `TileMap.GetArea` | The scan area includes its last row and column (`right − left + 1`), so `FindPath` works when the origin or destination is on the map border. |
-| 8 | `PointExtensions.IsAdjacent` | True only for the 4 orthogonal neighbours (`|dx| + |dy| == 1`). Diagonals and distant points such as (2,−1) are not adjacent. This matches the Bandit's attack range and the non-diagonal pathfinder. |
+| 8 | `PointExtensions.IsAdjacent` | True only for the 4 orthogonal neighbours (`|dx| + |dy| == 1`). Diagonals and distant points such as (2,−1) are not adjacent. This matches the NPCs' attack range and the non-diagonal pathfinder. |
 | 9 | `Rng.WeightedRandom` | Rolls once in `[0, totalWeight)` with the shared static `Random` and returns the first element whose cumulative weight exceeds the roll. Each element is chosen with probability `weight / totalWeight`, and zero-weight elements are never chosen. Throws `ArgumentException` for negative weights or a total weight ≤ 0. |
 | 9 | `Rng.Int(min, max, rollCount)` | Returns the sum of `rollCount` inclusive rolls whose combined bounds are exactly `[min, max]`. The division remainders are spread across the rolls, and floor division handles negative bounds. Throws `ArgumentException` if `rollCount ≤ 0` or `min > max`. |
 | 11 | `BaseCharacter.AlterBaseSkill` | The new value is read *after* clamping. The integer-level comparison, the `SkillLevelingHandler` call and `CharacterBaseSkillLevelChangedEvent` all use the clamped value. `CharacterSkillChangedEvent` still carries the requested `delta`. |
@@ -473,7 +502,7 @@ The defects found during analysis have all been reviewed. Each one is now **fixe
 | 4 | `CharacterAbilities.GetAbility` checks `abilityType.IsAssignableFrom(typeof(CharacterAbility))`. |
 | 10 | `EquipItemAction.Validate` does not require the item to be in the performer's inventory, since a character may equip something it doesn't own yet. |
 | 18 | `BaseStaff` uses `ItemCategory.WeaponBlunt`. `BaseMagicWand` loses 10 condition per use, and its `ConditionCost` (25) is not used. |
-| 19 | `Bandit` attacks only when its target is at distance exactly 1 (orthogonal neighbour). |
+| 19 | NPCs attack only when their target is at distance exactly 1 (orthogonal neighbour). |
 | 21 | `StealChanceColumn` colours with `ColorFromCondition((int)stealChance)`. |
 | 22 | `MeleeAttackEventPresenter` ends inside `Start()`. |
 | 25 | `FoodDescriptor` casts the character to `Humanoid` without checking. |
@@ -487,7 +516,7 @@ These were found while writing the tests (Tiers 1–5) and have been fixed. Each
 | `StealItemsAction.GetStealChance` | Used `0` as "nothing accumulated yet", so when a 0%-chance item came first, the next item's chance replaced it. | Returns `0` for an empty list. Otherwise it starts at `1` and multiplies every item's chance, so any impossible item makes the whole steal 0%. | `StealChanceTests` |
 | `ResourceI` / `ResourceF.AlterMaxValue` | Lowering the max did not clamp the current value, so `CurrentValue > MaxValue` was possible (e.g. losing a max-HP bonus at full HP). | After changing the max, the current value is clamped to it. Raising the max and negative current values (`AllowNegative`) are unaffected. | `ResourceITests`, `ResourceFTests`, `CharacterMutatorsTests` |
 | `StringSplit.SplitElegantly` (both overloads) | The separating space was counted even for a chunk's first word, so a first word of length ≥ `maxLength` produced an empty leading chunk (a blank line). | The space is only counted when the chunk already has words, and empty chunks are never emitted. A word longer than `maxLength` is still kept whole on its own line. | `StringSplitTests` |
-| `TurnQueue` / `World` turn order | When the *current* character was removed (e.g. it starved to death in `EndTurn`), its follower took its index, and the following `World.AdvanceTurn` skipped that follower. If the removed character was last, the new round was not counted and the first character was skipped instead. | `TurnQueue.RemoveCharacter` remembers that the current character was removed, and the next `Advance` gives the turn to the follower instead of moving past it (wrapping to the first character if the removed one was last). `Advance` now returns whether a new round started, and `World.AdvanceTurn` counts rounds from that. Removing a character that is not in the queue no longer changes the current index. | `TurnQueueTests`, `WorldTests`, `GameEngineTurnOrderTests` |
+| `TurnQueue` / `World` turn order | When the *current* character was removed (e.g. it died in `EndTurn`), its follower took its index, and the following `World.AdvanceTurn` skipped that follower. If the removed character was last, the new round was not counted and the first character was skipped instead. | `TurnQueue.RemoveCharacter` remembers that the current character was removed, and the next `Advance` gives the turn to the follower instead of moving past it (wrapping to the first character if the removed one was last). `Advance` now returns whether a new round started, and `World.AdvanceTurn` counts rounds from that. Removing a character that is not in the queue no longer changes the current index. | `TurnQueueTests`, `WorldTests`, `GameEngineTurnOrderTests` |
 | `GameEngine.Next` | The loop inside a turn had no limit. An NPC whose action kept failing validation was asked again forever, so `Next` never returned and the game froze. | An invalid action from an NPC is still reported through `OnInvalidActionResult`, but the NPC's turn is then skipped and a warning with the action and the result is written to the session log (§3.1). The player's behaviour is unchanged: it keeps its turn and is asked for new input. | `GameEngineTests` |
 | `TradeStand.ReceiveAttack` | A destroyed stand dropped its wares on the floor but also kept them in its stock, so the same items existed in two places. | Each item is removed from the stock as it is dropped, so a destroyed stand is left empty. | `TradeStandTests`, `WeaponRackTests` (Demo) |
 | `Legguards`, `Pants`, `Coif` (Demo armor) | Legguards were worn on the Head (clashing with the Helmet), Pants on the Feet (clashing with Boots) and the Coif on the Feet. No item used the Legs slot. | Legguards and Pants are worn on `BodyPart.Legs`, the Coif on `BodyPart.Head`. A full heavy set (Helmet, Platemail, Gauntlets, Legguards, Greaves) or light set (Coif, Vest, Gloves, Pants, Boots) can now be worn at once. | `ArmorTests` (Demo) |
@@ -525,7 +554,6 @@ These parts of the codebase are **kept in the code but excluded from testing and
 |---|---|---|
 | **Distance-based ranged hit chance is not implemented yet** | `BaseRangedWeapon.GetHitChance(attacker, distance)`, which throws `NotImplementedException`. Nothing calls it: ranged attacks use `GetHitChance(attacker)`. It is marked `[ExcludeFromCodeCoverage]` because the rest of the file is tested. | `Demo/Items/Weapons/BaseRangedWeapon.cs` (that method only) |
 | **Throwing is not implemented yet** (defect #6) | `ThrowItemAction`; `ItemThrowEvent`; the throw members of `Item`: `GetThrowDistance`, `GetThrowDamage`, `GetThrowPrecision`, `GetThrowSpCost` in `BaseItem` and `GoldPouch` | `GameRules/Characters/Actions/ThrowItemAction.cs`, `GameRules/Events/ItemThrowEvent.cs`, `GameRules/Items/BaseItem.cs`, `GameRules/Items/GoldPouch.cs` |
-| **Wolf is not finished** (defect #18) | `Wolf`, including its `GetAction` (`NotImplementedException`) and `OnBeforeDying` meat drop | `Demo/Characters/Wolf.cs` |
 | **Item-on-item usage UI is work in progress** (defect #24) | `InventoryItemTargetScreen`, `UseItemOnItemFooter`, `InventoryItemTargetItemWriter`; `InventoryScreen.OnUseItemOnSelfSignal`, which is never raised | `Application/Screens/Inventories/ItemTarget/Items/` (whole folder), `Application/Screens/Inventories/InventoryScreen.cs` (that event only) |
 | **Currently unused code** (defect #26) | `StringProvider` | `Application/Presentation/StringProvider.cs` |
 | | `ResourcesDescriptor` | `Application/Presentation/Descriptors/Generic/ResourcesDescriptor.cs` |

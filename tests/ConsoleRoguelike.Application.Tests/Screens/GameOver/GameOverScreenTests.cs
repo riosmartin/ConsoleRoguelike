@@ -57,6 +57,7 @@ public class GameOverScreenTests
         _builder.WithInhabitant(citizen, new Point(6, 5));
         RootScreen root = Create();
         citizen.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
+        citizen.BecomeHostileTo(root.World.Hero, new EventBag());
 
         GameScreens.Press(root, Keys.D);
 

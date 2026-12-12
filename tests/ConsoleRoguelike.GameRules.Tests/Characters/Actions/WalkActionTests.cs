@@ -18,6 +18,14 @@ public class WalkActionTests
         Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 50 } }, new WalkAction(new Point(1, 0)).GetActionCosts(_walker));
     }
 
+    [Fact]
+    public void GetActionCosts_UsesTheWalkCostOfThePerformer()
+    {
+        _walker.WalkCost = 25;
+
+        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 25 } }, new WalkAction(new Point(1, 0)).GetActionCosts(_walker));
+    }
+
     [Theory]
     [InlineData(1, 0)]
     [InlineData(-1, 0)]

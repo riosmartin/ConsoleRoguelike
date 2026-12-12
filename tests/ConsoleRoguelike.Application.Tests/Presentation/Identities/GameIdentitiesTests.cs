@@ -1,3 +1,4 @@
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities;
 using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Conversations;
@@ -93,6 +94,16 @@ public class GameIdentitiesTests
 
         Assert.False(string.IsNullOrWhiteSpace(identity.Name));
         Assert.Equal(expectedGlyph, identity.Symbol);
+    }
+
+    [Fact]
+    public void EveryFaction_HasANameAndItsOwnColor()
+    {
+        List<FactionIdentity> identities = Enum.GetValues<CharacterFaction>().Select(Identities.FactionIdentityProvider.Get).ToList();
+
+        Assert.All(identities, x => Assert.False(string.IsNullOrWhiteSpace(x.Name)));
+        Assert.Equal(identities.Count, identities.Select(x => x.Name).Distinct().Count());
+        Assert.Equal(identities.Count, identities.Select(x => x.Color).Distinct().Count());
     }
 
     public static TheoryData<CharacterSkill> Skills => ValuesOf<CharacterSkill>();

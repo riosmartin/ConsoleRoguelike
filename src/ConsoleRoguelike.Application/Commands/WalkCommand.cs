@@ -1,6 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Main.States;
-using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Actions;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.GameRules.Characters;
@@ -31,17 +30,26 @@ public class WalkCommand : Command
             {
                 world.Hero.SetNextAction(new ReadSignpostAction(signpost));
             } 
-            else if (tileInhabitant is Bandit bandit)
+            else if (tileInhabitant is TradeStand { Owner: Character owner } && world.CurrentMap.InhabitantExists(owner) && owner.IsHostileTo(world.Hero, world))
             {
-                world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
+                rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(owner)} doesn't want to trade with you");
             }
             else if (tileInhabitant is TradeStand tradeStand)
             {
                 rootScreen.OpenBuyScreen(tradeStand);
             }
+            else if (tileInhabitant is Character enemy && enemy.IsHostileTo(world.Hero, world))
+            {
+                world.Hero.SetNextAction(new MeleeAttackAction(targetPosition));
+            }
             else if (tileInhabitant is Character character && character.Conversation is not null)
             {
                 rootScreen.MainScreen.SetState(new DialogState(rootScreen.MainScreen, world, rootScreen, character));
+            }
+            else if (tileInhabitant is Character ally && world.Hero.Factions.Any(ally.HasFaction))
+            {
+                //Attacking a peaceful character has to be explicit (AttackState).
+                rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(ally)} is in your way");
             }
             else if (tileInhabitant is Attackable)
             {

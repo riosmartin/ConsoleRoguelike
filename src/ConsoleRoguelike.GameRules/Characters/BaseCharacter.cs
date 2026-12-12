@@ -4,6 +4,7 @@ using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Attributes.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
+using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Characters.Skills.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Combat;
@@ -17,6 +18,7 @@ public abstract class BaseCharacter : Character
 {
     public const int BaseVisionRange = 6;
     private const int MinimumVisionRange = 1;
+    private const int BaseWalkCost = 50;
 
     private static readonly Dictionary<CharacterAttribute, AttributeLevelingHandler> _attributeLevelingHandlers = new Dictionary<CharacterAttribute, AttributeLevelingHandler>
     {
@@ -60,12 +62,20 @@ public abstract class BaseCharacter : Character
     private readonly Dictionary<CharacterResource, ResourceI> _resources;
     private readonly Dictionary<CharacterStat, float> _stats;
     private readonly Dictionary<Type, Buff> _buffs;
+    private readonly HashSet<CharacterFaction> _factions;
+    private readonly HashSet<Guid> _hostileCharacters;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
     public TurnState TurnState { get; private set; }
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
     public Conversation Conversation { get; }
+    public IReadOnlyCollection<CharacterFaction> Factions => _factions;
+
+    /// <summary>
+    /// The last character that attacked this one, until it is forgotten.
+    /// </summary>
+    public Character LastAttacker { get; private set; }
 
     //Rounded before truncating, so a value that should be whole isn't lowered by float precision errors.
     public int VisionRange => Math.Max(MinimumVisionRange, (int)Math.Round(GetStat(CharacterStat.VisionRange), 2));
@@ -84,6 +94,8 @@ public abstract class BaseCharacter : Character
         _bonusSkills = new Dictionary<CharacterSkill, int>();
         _stats = new Dictionary<CharacterStat, float>();
         _buffs = new Dictionary<Type, Buff>();
+        _factions = new HashSet<CharacterFaction>();
+        _hostileCharacters = new HashSet<Guid>();
 
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
         _resources[CharacterResource.Sp] = new ResourceI(maxSp, maxSp, true);
@@ -136,6 +148,49 @@ public abstract class BaseCharacter : Character
     public bool HasBuff(Type buffType)
     {
         return _buffs.ContainsKey(buffType);
+    }
+
+    public void AddFaction(CharacterFaction faction)
+    {
+        _factions.Add(faction);
+    }
+
+    public void RemoveFaction(CharacterFaction faction)
+    {
+        _factions.Remove(faction);
+    }
+
+    public bool HasFaction(CharacterFaction faction)
+    {
+        return _factions.Contains(faction);
+    }
+
+    /// <summary>
+    /// Whether this character considers the other one an enemy because of something it did, whatever their factions.
+    /// </summary>
+    public virtual bool IsHostileTo(Character character, World world)
+    {
+        return _hostileCharacters.Contains(character.Id);
+    }
+
+    public void BecomeHostileTo(Character character, EventBag eventBag)
+    {
+        if (_hostileCharacters.Add(character.Id))
+            eventBag.AddEvent(new CharacterBecameHostileEvent(this, character));
+    }
+
+    public void ForgetLastAttacker()
+    {
+        LastAttacker = null;
+    }
+
+    /// <summary>
+    /// The hostility between characters ends when the player leaves their map. The one between factions is kept by the world.
+    /// </summary>
+    public virtual void OnPlayerLeftMap()
+    {
+        _hostileCharacters.Clear();
+        ForgetLastAttacker();
     }
 
     public int GetResourceCurrentValue(CharacterResource resource)
@@ -267,7 +322,25 @@ public abstract class BaseCharacter : Character
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
             Die(world, eventBag);
 
+        ReactToAttacker(attack.Attacker, world, eventBag);
+
         return attackResult;
+    }
+
+    private void ReactToAttacker(Character attacker, World world, EventBag eventBag)
+    {
+        //Self-inflicted attacks (e.g. casting an ability on its own tile) change no hostility for anyone.
+        if (attacker.Id == Id)
+            return;
+
+        if (_resources[CharacterResource.Hp].CurrentValue > 0)
+        {
+            LastAttacker = attacker;
+            BecomeHostileTo(attacker, eventBag);
+        }
+
+        if (attacker.HasFaction(CharacterFaction.Player) && HasFaction(CharacterFaction.Citizen))
+            world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, eventBag);
     }
 
     public virtual void Die(World world, EventBag eventBag)
@@ -322,21 +395,15 @@ public abstract class BaseCharacter : Character
         TurnState = TurnState.EndingTurn;
     }
 
-    public void EndTurn(World world, EventBag eventBag)
+    public virtual void EndTurn(World world, EventBag eventBag)
     {
         //Trigger end of turn buffs & effects
-        ProcessFoodConsumption(world, eventBag);
         TurnState = TurnState.WaitingForTurn;
     }
 
-    private void ProcessFoodConsumption(World world, EventBag eventBag)
+    public virtual int GetWalkCost()
     {
-        if (_resources[CharacterResource.Food].CurrentValue == 0) 
-            //Create a "Starve" action or something like that to encapsulate
-            //the behaviour and create its own CharacterStarvedEvent.
-            ReceiveAttack(new Attack(this, AttackType.True, DamageType.True, 1, 99999, 0, null), world, eventBag);
-        else if (world.CurrentRound % 10 == 0)
-            _resources[CharacterResource.Food].AlterCurrentValue(-1);
+        return BaseWalkCost;
     }
 
     public abstract CharacterAction GetAction(World world);

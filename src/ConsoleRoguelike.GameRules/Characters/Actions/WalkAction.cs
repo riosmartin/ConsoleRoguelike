@@ -7,7 +7,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class WalkAction : CharacterAction
 {
-    private const int BaseSpCost = 50;
     public Point Direction { get; }
 
     public WalkAction(Point direction)
@@ -90,6 +89,6 @@ public class WalkAction : CharacterAction
 
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, performer.GetWalkCost() } };
     }
 }

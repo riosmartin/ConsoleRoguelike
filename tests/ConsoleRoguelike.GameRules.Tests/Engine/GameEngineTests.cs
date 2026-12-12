@@ -24,10 +24,10 @@ public class GameEngineTests
         return new TestCreature(name) { ActionProvider = _ => new PassAction() };
     }
 
-    private static TestCreature CreatePacingCreature(int maxSp)
+    private static TestCreature CreatePacingCreature(int maxSp, int walkCost = 50)
     {
         int steps = 0;
-        return new TestCreature("Pacer", maxSp: maxSp) { ActionProvider = _ => new WalkAction(steps++ % 2 == 0 ? new Point(1, 0) : new Point(-1, 0)) };
+        return new TestCreature("Pacer", maxSp: maxSp) { WalkCost = walkCost, ActionProvider = _ => new WalkAction(steps++ % 2 == 0 ? new Point(1, 0) : new Point(-1, 0)) };
     }
 
     [Fact]
@@ -208,15 +208,35 @@ public class GameEngineTests
     }
 
     [Fact]
-    public void Next_ManyRounds_FoodIsConsumedEveryTenRounds()
+    public void Next_ManyRounds_OnlyTheHeroConsumesFoodEveryTenRounds()
     {
         TestCreature creature = CreatePassingCreature();
-        World world = new TestWorldBuilder().WithInhabitant(creature, new Point(1, 1)).Build();
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(5, 5)).WithInhabitant(creature, new Point(1, 1)).Build();
+        GameEngine engine = CreateEngine(world);
+
+        for (int i = 0; i < 50; i++)
+        {
+            _hero.SetNextAction(new PassAction());
+            engine.Next(_eventBag);
+        }
+
+        Assert.Equal(50, world.CurrentRound);
+        Assert.Equal(95, _hero.GetResourceCurrentValue(CharacterResource.Food));
+        Assert.Equal(100, creature.GetResourceCurrentValue(CharacterResource.Food));
+    }
+
+    [Theory]
+    [InlineData(100, 50, 2)]
+    [InlineData(50, 25, 2)]
+    [InlineData(75, 25, 3)]
+    public void Next_CheaperWalk_TakesMoreStepsPerTurn(int maxSp, int walkCost, int expectedSteps)
+    {
+        TestCreature pacer = CreatePacingCreature(maxSp, walkCost);
+        World world = new TestWorldBuilder().WithInhabitant(pacer, new Point(1, 1)).WithHero(_hero, new Point(5, 5)).Build();
 
         CreateEngine(world).Next(_eventBag);
 
-        Assert.Equal(50, world.CurrentRound);
-        Assert.Equal(95, creature.GetResourceCurrentValue(CharacterResource.Food));
+        Assert.Equal(expectedSteps, _eventBag.Events.OfType<CharacterWalkedEvent>().Count());
     }
 
     [Fact]

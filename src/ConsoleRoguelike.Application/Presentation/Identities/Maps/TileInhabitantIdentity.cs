@@ -1,4 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Maps;
 using Newtonsoft.Json;
 
 namespace ConsoleRoguelike.Application.Presentation.Identities.Maps;
@@ -17,6 +19,14 @@ public class TileInhabitantIdentity
         Name = name ?? throw new ArgumentNullException(nameof(name));
         Color = color;
         Symbol = symbol;
+    }
+
+    /// <summary>
+    /// The kind of inhabitant followed by its own name, if it is a character that has one.
+    /// </summary>
+    public string GetFullName(TileInhabitant inhabitant)
+    {
+        return inhabitant is Character character && character.Name.Length > 0 ? $"{Name} {character.Name}" : Name;
     }
 
     public ColoredGlyph GetGlyph()

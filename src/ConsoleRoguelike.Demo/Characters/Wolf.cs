@@ -1,58 +1,25 @@
-﻿using ConsoleRoguelike.Demo.Items.Instances;
-using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Characters.Actions;
-using ConsoleRoguelike.GameRules.Combat;
-using ConsoleRoguelike.GameRules.Events;
-using ConsoleRoguelike.GameRules.Items;
-using ConsoleRoguelike.GameRules.Worlds;
+﻿using ConsoleRoguelike.Demo.Characters.AI;
+using ConsoleRoguelike.GameRules.Characters.Factions;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
-public class Wolf : Creature
+/// <summary>
+/// Roams looking for prey, and also attacks anyone from outside the wilderness that comes close.
+/// </summary>
+public class Wolf : BaseAnimal
 {
-    public Wolf(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
-    {
+    private const int AggroDistance = 5;
 
+    public Wolf(Guid id) : base(id, 40, 100, 10, 75, 3, 5, CreateAI())
+    {
+        AddFaction(CharacterFaction.Wilderness);
+        AddFaction(CharacterFaction.Hunter);
     }
 
-    public override CharacterAction GetAction(World world)
+    private static CharacterAI CreateAI()
     {
-        throw new NotImplementedException();
-    }
-
-    public override List<Attack> GetMeleeAttacks(Attackable attackable)
-    {
-        Attack attack = new Attack(this, AttackType.Melee, DamageType.Physical, 15, 75, 10, null);
-        return new List<Attack>() { attack };
-    }
-
-    public override int GetMeleeAttacksCost()
-    {
-        return 75;
-    }
-
-    public override List<Attack> GetRangedAttacks(Attackable attackable)
-    {
-        return new List<Attack>();
-    }
-
-    public override int GetRangedAttacksCost()
-    {
-        return 0;
-    }
-
-    protected override void OnBeforeDying(World world, EventBag eventBag)
-    {
-        Point performerPosition = world.CurrentMap.GetInhabitantPosition(this);
-        List<Item> items = new List<Item>();
-        Random rnd = new Random();
-        int meatCount = rnd.Next(3, 6);
-        for (int i = 0; i < meatCount; i++)
-        {
-            Item meat = new RawMeat(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(rnd.Next(50, 101)));
-            items.Add(meat);
-            world.CurrentMap.AddItem(meat, performerPosition, eventBag);
-        }
-        eventBag.AddEvent(new CharacterDroppedItemsEvent(this, items, performerPosition));
+        CharacterDetector targetDetector = new CharacterDetector(new DetectionRule(x => x.HasFaction(CharacterFaction.Prey)),
+                                                                 new DetectionRule(x => !x.HasFaction(CharacterFaction.Wilderness), AggroDistance));
+        return new CharacterAI(new AttackBehavior(targetDetector), new RoamBehavior(new Random()));
     }
 }

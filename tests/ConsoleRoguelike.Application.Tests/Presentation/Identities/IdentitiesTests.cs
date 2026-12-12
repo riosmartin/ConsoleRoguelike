@@ -1,7 +1,9 @@
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Demo.Characters;
 
 namespace ConsoleRoguelike.Application.Tests.Presentation.Identities;
 
@@ -64,11 +66,22 @@ public class IdentitiesTests
     }
 
     [Fact]
+    public void TileInhabitantIdentity_GetFullName_AddsTheNameOfCharactersThatHaveOne()
+    {
+        TileInhabitantIdentity identity = new TileInhabitantIdentity("Citizen", Color.Red, 'C');
+
+        Assert.Equal("Citizen Bob", identity.GetFullName(new Citizen(Guid.NewGuid(), "Bob")));
+        Assert.Equal("Citizen", identity.GetFullName(new Citizen(Guid.NewGuid(), string.Empty)));
+        Assert.Equal("Citizen", identity.GetFullName(new ConsoleRoguelike.Demo.Inhabitants.Signposts.Signpost(Guid.NewGuid(), default)));
+    }
+
+    [Fact]
     public void NameBasedIdentities_NullName_ThrowArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>(() => new TileIdentity(null, Color.White, 't'));
         Assert.Throws<ArgumentNullException>(() => new CharacterResourceIdentity(null, 'r', Color.White));
         Assert.Throws<ArgumentNullException>(() => new ItemCategoryIdentity(null, 'c'));
+        Assert.Throws<ArgumentNullException>(() => new FactionIdentity(null, Color.White));
     }
 
     [Fact]

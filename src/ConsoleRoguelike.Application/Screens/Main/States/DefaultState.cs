@@ -60,6 +60,10 @@ public class DefaultState : MainScreenState
         {
             _mainScreen.SetState(new StealingState(_mainScreen, _world, _rootScreen));
         }
+        else if (keyboard.IsKeyPressed(Keys.F))
+        {
+            _mainScreen.SetState(new AttackState(_mainScreen, _world, _rootScreen));
+        }
         else if (keyboard.IsKeyPressed(Keys.OemPlus))
         {
             _mainScreen.MapScreen.ZoomIn();

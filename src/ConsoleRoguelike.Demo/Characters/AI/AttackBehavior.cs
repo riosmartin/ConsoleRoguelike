@@ -1,0 +1,132 @@
+﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Worlds;
+using ConsoleRoguelike.Shared;
+
+namespace ConsoleRoguelike.Demo.Characters.AI;
+
+/// <summary>
+/// Follows a target and attacks it. It keeps the same target until it dies, it is lost, or someone else attacks the performer.
+/// </summary>
+public class AttackBehavior : AIBehavior
+{
+    private const int PathMargin = 8;
+    private const int MaxBlockedActions = 3;
+
+    private readonly CharacterDetector _targetDetector;
+    private readonly bool _canMove;
+    private Character _target;
+    private Point _lastKnownPosition;
+    private int _blockedActions;
+
+    public AttackBehavior(CharacterDetector targetDetector, bool canMove = true)
+    {
+        _targetDetector = targetDetector ?? throw new ArgumentNullException(nameof(targetDetector));
+        _canMove = canMove;
+    }
+
+    public CharacterAction GetAction(Character performer, World world)
+    {
+        SwitchToLastAttacker(performer, world);
+
+        CharacterAction action = FollowTarget(performer, world);
+        if (action is not null)
+            return action;
+
+        Character newTarget = _targetDetector.Detect(performer, world).FirstOrDefault(x => CanReach(performer, x, world));
+        if (newTarget is null)
+            return null;
+
+        SetTarget(newTarget, world);
+        return FollowTarget(performer, world);
+    }
+
+    public void OnPlayerLeftMap()
+    {
+        if (_target is PlayerCharacter)
+            ForgetTarget();
+    }
+
+    private void SwitchToLastAttacker(Character performer, World world)
+    {
+        Character lastAttacker = performer.LastAttacker;
+        performer.ForgetLastAttacker();
+
+        if (lastAttacker is not null && lastAttacker != _target && world.CurrentMap.InhabitantExists(lastAttacker))
+            SetTarget(lastAttacker, world);
+    }
+
+    private void SetTarget(Character target, World world)
+    {
+        _target = target;
+        _lastKnownPosition = world.CurrentMap.GetInhabitantPosition(target);
+        _blockedActions = 0;
+    }
+
+    private void ForgetTarget()
+    {
+        _target = null;
+        _blockedActions = 0;
+    }
+
+    /// <returns>Null if there isn't a target or it was given up.</returns>
+    private CharacterAction FollowTarget(Character performer, World world)
+    {
+        if (_target is null)
+            return null;
+
+        if (!world.CurrentMap.InhabitantExists(_target) || !_targetDetector.IsRelevant(performer, _target, world))
+        {
+            ForgetTarget();
+            return null;
+        }
+
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
+        Point targetPosition = world.CurrentMap.GetInhabitantPosition(_target);
+
+        if (performerPosition.IsAdjacent(targetPosition))
+        {
+            _blockedActions = 0;
+            return new MeleeAttackAction(targetPosition);
+        }
+
+        bool isTargetVisible = world.CanSee(performer, targetPosition);
+        if (isTargetVisible)
+            _lastKnownPosition = targetPosition;
+
+        if (!_canMove || (!isTargetVisible && performerPosition == _lastKnownPosition))
+        {
+            ForgetTarget();
+            return null;
+        }
+
+        return WalkToLastKnownPosition(performerPosition, world);
+    }
+
+    private CharacterAction WalkToLastKnownPosition(Point performerPosition, World world)
+    {
+        List<Point> path = world.CurrentMap.FindPath(performerPosition, _lastKnownPosition, PathMargin);
+
+        //The path can always end in an occupied tile, e.g. if someone else is now where the target was last seen.
+        if (path.Any() && !world.CurrentMap.IsOccupied(path.First()))
+        {
+            _blockedActions = 0;
+            return new WalkAction(path.First() - performerPosition);
+        }
+
+        _blockedActions++;
+        if (_blockedActions < MaxBlockedActions)
+            return new PassAction();
+
+        ForgetTarget();
+        return null;
+    }
+
+    private bool CanReach(Character performer, Character target, World world)
+    {
+        Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
+        Point targetPosition = world.CurrentMap.GetInhabitantPosition(target);
+
+        return performerPosition.IsAdjacent(targetPosition) || (_canMove && world.CurrentMap.FindPath(performerPosition, targetPosition, PathMargin).Any());
+    }
+}

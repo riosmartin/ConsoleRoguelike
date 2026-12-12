@@ -9,22 +9,30 @@ namespace ConsoleRoguelike.Application.Tests.Screens.Main;
 public class InhabitantInfoScreenTests
 {
     private readonly Hero _hero = new Hero(Guid.NewGuid(), "Potamia", 100, 50);
+    private readonly World _world;
 
     public InhabitantInfoScreenTests()
     {
         HeadlessGameHost.Start();
+        _world = new World(_hero, null);
     }
 
     [Fact]
     public void Constructor_NullInhabitant_Throws()
     {
-        Assert.Throws<ArgumentException>(() => new InhabitantInfoScreen(30, 20, null));
+        Assert.Throws<ArgumentException>(() => new InhabitantInfoScreen(30, 20, null, _world));
+    }
+
+    [Fact]
+    public void Constructor_NullWorld_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => new InhabitantInfoScreen(30, 20, _hero, null));
     }
 
     [Fact]
     public void Character_ShowsItsNameAndEveryResourceItHas()
     {
-        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero);
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
         _hero.AlterResourceCurrentValue(CharacterResource.Hp, -10, new EventBag());
 
         screen.SetInhabitant(_hero);
@@ -38,9 +46,19 @@ public class InhabitantInfoScreenTests
     }
 
     [Fact]
+    public void NonPlayerCharacter_DoesNotShowItsFood()
+    {
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
+
+        screen.SetInhabitant(new Citizen(Guid.NewGuid(), "Bob"));
+
+        Assert.Equal(new[] { "100/100", "50/50" }, ScreenText.Lines(screen).Where(x => x.Contains('/')));
+    }
+
+    [Fact]
     public void Character_WithMana_ShowsItsManaBar()
     {
-        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 30, _hero);
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 30, _hero, _world);
         _hero.AlterResourceMaxValue(CharacterResource.RedMana, 4, new EventBag());
 
         screen.SetInhabitant(_hero);
@@ -52,7 +70,7 @@ public class InhabitantInfoScreenTests
     public void CharacterWithoutName_ShowsOnlyItsKind()
     {
         Citizen citizen = new Citizen(Guid.NewGuid(), string.Empty);
-        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero);
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
 
         screen.SetInhabitant(citizen);
 
@@ -61,10 +79,80 @@ public class InhabitantInfoScreenTests
     }
 
     [Fact]
+    public void Character_ShowsOnlyItsFactions()
+    {
+        Citizen forestRobber = new Citizen(Guid.NewGuid(), "Robber");
+        forestRobber.RemoveFaction(CharacterFaction.Citizen);
+        forestRobber.AddFaction(CharacterFaction.Criminal);
+        forestRobber.AddFaction(CharacterFaction.Wilderness);
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
+
+        screen.SetInhabitant(forestRobber);
+
+        List<string> lines = ScreenText.Lines(screen);
+        Assert.Equal(lines.IndexOf("Wilderness") + 1, lines.IndexOf("Criminal"));
+        Assert.Contains("Wilderness", lines);
+        Assert.DoesNotContain("Citizen", lines);
+        Assert.DoesNotContain("Player", lines);
+        Assert.DoesNotContain("Hostile", lines);
+    }
+
+    [Fact]
+    public void Character_HostileToTheHero_IsShownAsHostile()
+    {
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
+        citizen.BecomeHostileTo(_hero, new EventBag());
+
+        screen.SetInhabitant(citizen);
+
+        Assert.Contains("Hostile", ScreenText.Lines(screen));
+    }
+
+    [Fact]
+    public void Guard_WhenTheCitizensAreHostileToThePlayer_IsShownAsHostile()
+    {
+        Guard guard = new Guard(Guid.NewGuid(), "Tom");
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
+        screen.SetInhabitant(guard);
+        Assert.DoesNotContain("Hostile", ScreenText.Lines(screen));
+
+        _world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+        screen.UpdateView();
+
+        Assert.Contains("Hostile", ScreenText.Lines(screen));
+    }
+
+    [Fact]
+    public void Character_HostileToSomeoneElse_IsNotShownAsHostile()
+    {
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
+        citizen.BecomeHostileTo(new Citizen(Guid.NewGuid(), "Eve"), new EventBag());
+
+        screen.SetInhabitant(citizen);
+
+        Assert.DoesNotContain("Hostile", ScreenText.Lines(screen));
+    }
+
+    [Fact]
+    public void NonCharacterInhabitant_AfterAHostileCharacter_HidesItsFactionsAndHostility()
+    {
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
+        citizen.BecomeHostileTo(_hero, new EventBag());
+        screen.SetInhabitant(citizen);
+
+        screen.SetInhabitant(new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory));
+
+        Assert.DoesNotContain(ScreenText.Lines(screen), x => x is "Citizen" or "Hostile");
+    }
+
+    [Fact]
     public void NonCharacterInhabitant_ShowsOnlyItsName()
     {
         Signpost signpost = new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
-        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero);
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
 
         screen.SetInhabitant(signpost);
 
@@ -76,7 +164,7 @@ public class InhabitantInfoScreenTests
     [Fact]
     public void NoInhabitant_ShowsThatNothingIsSelected()
     {
-        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero);
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, _hero, _world);
 
         screen.SetInhabitant(null);
 

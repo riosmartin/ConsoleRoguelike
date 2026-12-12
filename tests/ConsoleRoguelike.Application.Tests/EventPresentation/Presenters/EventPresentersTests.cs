@@ -66,6 +66,37 @@ public class EventPresentersTests
     }
 
     [Fact]
+    public void CharacterBecameHostile_LogsItOnlyWhenItIsHostileToTheHero()
+    {
+        Assert.DoesNotContain("hostile", Present(new CharacterBecameHostileEvent(_citizen, _farCitizen)));
+        Assert.DoesNotContain("hostile", Present(new CharacterBecameHostileEvent(_hero, _citizen)));
+        Assert.Contains("Citizen Bob is now hostile to you!", Present(new CharacterBecameHostileEvent(_citizen, _hero)));
+    }
+
+    [Fact]
+    public void AttackingAGuard_LogsTheHostilityOfTheGuardsOnlyOnce()
+    {
+        Guard guard = new Guard(Guid.NewGuid(), "Tom");
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(5, 5)).WithInhabitant(guard, new Point(6, 5)).Build());
+        EventBag bag = new EventBag();
+
+        guard.ReceiveAttack(new Attack(root.World.Hero, AttackType.Melee, DamageType.True, 1, 100, 0, null), root.World, bag);
+        root.EventPresentationEngine.AddEvents(bag);
+        root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(16), true);
+
+        Assert.Single(ScreenText.Lines(root.MainScreen.LogScreen), x => x.Contains("hostile"));
+        Assert.Contains("The guards are now hostile to you!", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void FactionBecameHostile_LogsThatTheGuardsAreHostileToTheHero()
+    {
+        Assert.DoesNotContain("hostile", Present(new FactionBecameHostileEvent(CharacterFaction.Criminal, CharacterFaction.Player)));
+        Assert.DoesNotContain("hostile", Present(new FactionBecameHostileEvent(CharacterFaction.Citizen, CharacterFaction.Criminal)));
+        Assert.Contains("The guards are now hostile to you!", Present(new FactionBecameHostileEvent(CharacterFaction.Citizen, CharacterFaction.Player)));
+    }
+
+    [Fact]
     public void DroppedItems_LogsTheItemOrTheItemCount()
     {
         Assert.Contains("You dropped a", Present(new CharacterDroppedItemsEvent(_hero, new List<Item> { _apple }, new Point(5, 5))));
@@ -138,7 +169,7 @@ public class EventPresentersTests
         Assert.Contains("quality by 6!", Present(new MysticAugmentAbilityEvent(_hero, _apple, 6)));
         Assert.Contains("You withered a", Present(new RottingFeastAbilityEvent(_hero, _apple, 12)));
         Assert.Contains("and regained 12", GameScreens.LogText(_root));
-        Assert.Contains("You casted Spark on", Present(new SparkAbilityEvent(_hero, _citizen, new AttackResult(7))));
+        Assert.Contains("You casted Spark on Citizen Bob dealing 7 dmg", Present(new SparkAbilityEvent(_hero, _citizen, new AttackResult(7))));
         Assert.Contains("dealing 7 dmg", GameScreens.LogText(_root));
     }
 
@@ -183,9 +214,32 @@ public class EventPresentersTests
     {
         int childrenBefore = _root.MainScreen.MapScreen.Children.Count;
 
-        Assert.Contains("You attacked Citizen for 4 Damage", Present(new MeleeAttackEvent(_hero, _citizen, new AttackResult(4))));
-        Assert.Contains("Character Bob Attacked you for 3 Damage", Present(new MeleeAttackEvent(_citizen, _hero, new AttackResult(3))));
+        Assert.Contains("You attacked Citizen Bob for 4 Damage", Present(new MeleeAttackEvent(_hero, _citizen, new AttackResult(4))));
+        Assert.Contains("Citizen Bob attacked you for 3 Damage", Present(new MeleeAttackEvent(_citizen, _hero, new AttackResult(3))));
         Assert.Equal(childrenBefore, _root.MainScreen.MapScreen.Children.Count);
+    }
+
+    [Fact]
+    public void CombatMessages_AboutAnAnimal_UseTheNameOfItsKind()
+    {
+        GiantRat rat = new GiantRat(Guid.NewGuid());
+        RootScreen root = GameScreens.Create(new TestWorldBuilder().WithHeroAt(new Point(5, 5)).WithInhabitant(rat, new Point(8, 5)).Build());
+        EventBag bag = new EventBag();
+        bag.AddEvent(new MeleeAttackEvent(root.World.Hero, rat, new AttackResult(4)));
+        bag.AddEvent(new MeleeAttackEvent(rat, root.World.Hero, new AttackResult(5)));
+        bag.AddEvent(new SparkAbilityEvent(root.World.Hero, rat, new AttackResult(6)));
+        bag.AddEvent(new CharacterBecameHostileEvent(rat, root.World.Hero));
+        bag.AddEvent(new CharacterDiedEvent(rat));
+
+        root.EventPresentationEngine.AddEvents(bag);
+        root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(16), true);
+
+        string log = GameScreens.LogText(root);
+        Assert.Contains("You attacked Giant Rat for 4 Damage", log);
+        Assert.Contains("Giant Rat attacked you for 5 Damage", log);
+        Assert.Contains("You casted Spark on Giant Rat dealing 6 dmg", log);
+        Assert.Contains("Giant Rat is now hostile to you!", log);
+        Assert.Contains("Giant Rat died!", log);
     }
 
     [Fact]
@@ -201,7 +255,7 @@ public class EventPresentersTests
     [Fact]
     public void CharacterDied_LogsItAndRemovesItFromTheMapScreen()
     {
-        Assert.Contains("Bob died!", Present(new CharacterDiedEvent(_citizen)));
+        Assert.Contains("Citizen Bob died!", Present(new CharacterDiedEvent(_citizen)));
 
         Assert.Throws<KeyNotFoundException>(() => _root.MainScreen.MapScreen.GetInhabitantPosition(_citizen));
     }
