@@ -28,6 +28,8 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     private readonly BuyActionsMultipleItemWriter _buyActionsMultipleItemWriter;
     private readonly TradeFooter _footer;
     private Trader _seller;
+
+    public Trader Seller => _seller;
     private List<Item> _selectedItems = new List<Item>();
 
 
@@ -38,16 +40,16 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         UseMouse = true;
         ContainedScreen.UseMouse = true;
 
-        _buyPriceColumn = new BuyPriceColumn(10, world.Hero);
-        _buyPriceSingleItemDetailsWriter = new BuyPriceSingleItemDetailsWriter(world.Hero);
-        _buyPriceItemStackDetailsWriter = new BuyPriceItemStackDetailsWriter(world.Hero);
-        _buyPriceMultipleItemDetailsWriter = new BuyPriceMultipleItemDetailsWriter(world.Hero);
-        _buyActionsSingleItemWriter = new BuyActionsSingleItemWriter(world.Hero);
-        _buyActionsItemStackWriter = new BuyActionsItemStackWriter(world.Hero);
-        _buyActionsMultipleItemWriter = new BuyActionsMultipleItemWriter(world.Hero);
-        _footer = new TradeFooter(world.Hero);
+        _buyPriceColumn = new BuyPriceColumn(10, rootScreen.Session.Hero);
+        _buyPriceSingleItemDetailsWriter = new BuyPriceSingleItemDetailsWriter(rootScreen.Session.Hero);
+        _buyPriceItemStackDetailsWriter = new BuyPriceItemStackDetailsWriter(rootScreen.Session.Hero);
+        _buyPriceMultipleItemDetailsWriter = new BuyPriceMultipleItemDetailsWriter(rootScreen.Session.Hero);
+        _buyActionsSingleItemWriter = new BuyActionsSingleItemWriter(rootScreen.Session.Hero);
+        _buyActionsItemStackWriter = new BuyActionsItemStackWriter(rootScreen.Session.Hero);
+        _buyActionsMultipleItemWriter = new BuyActionsMultipleItemWriter(rootScreen.Session.Hero);
+        _footer = new TradeFooter(rootScreen.Session.Hero);
 
-        _buyListScreen = new BuyListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero, _footer);
+        _buyListScreen = new BuyListScreen(RootScreen.ScreenSize.X - 62, 41, rootScreen.Session.Hero, _footer);
 
         List<ElementDetailsWriter<Item>> itemWriters = new List<ElementDetailsWriter<Item>>()
         {
@@ -73,7 +75,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
             _buyActionsMultipleItemWriter
         };
 
-        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 36, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), world);
+        _itemDetailsScreen = new ListDetailsScreen<ItemStack, Item>(49, 36, parentWriters, itemWriters, multiSelectionWriters, new InventoryNullDetailsWriter(), rootScreen.Session.Hero, world);
         _itemDetailsScreen.Position = new Point(_buyListScreen.Width + 1, 0);
 
         _tradeModeScreen = new TradeModeScreen(true);
@@ -153,12 +155,12 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         else if (keyboard.IsKeyPressed(Keys.B))
         {
             
-            if (_selectedItems.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _world.Hero, _seller)) > _world.Hero.Gold)
+            if (_selectedItems.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _rootScreen.Session.Hero, _seller)) > _rootScreen.Session.Hero.Gold)
                 return true;
 
             if (_selectedItems.Count > 0)
             {
-                _world.Hero.SetNextAction(new BuyItemsAction(_selectedItems, _seller));
+                _rootScreen.Session.SubmitAction(new BuyItemsAction(_selectedItems, _seller));
                 Close();
                 return true;
             }

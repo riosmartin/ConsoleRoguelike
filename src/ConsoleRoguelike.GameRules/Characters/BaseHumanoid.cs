@@ -6,6 +6,7 @@ using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters;
@@ -26,6 +27,29 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
             _equipment[bodyPart] = null;
         }
         _inventory = new ItemContainer();
+    }
+
+    public override void CaptureState(StateWriter writer)
+    {
+        base.CaptureState(writer);
+        writer.Write("gold", Gold);
+        writer.Write("inventory", _inventory.Items);
+        writer.Write("equipment", _equipment);
+    }
+
+    /// <summary>
+    /// The equipped items are set directly: their mutators are already part of the captured stats.
+    /// </summary>
+    public override void RestoreState(StateReader reader)
+    {
+        base.RestoreState(reader);
+        Gold = reader.Read<int>("gold");
+        _inventory.Items.Clear();
+        _inventory.Items.AddRange(reader.Read<List<Item>>("inventory"));
+        foreach (KeyValuePair<BodyPart, Item> slot in reader.Read<Dictionary<BodyPart, Item>>("equipment"))
+        {
+            _equipment[slot.Key] = slot.Value;
+        }
     }
 
     public override int GetResistance(Resistance resistance)

@@ -18,9 +18,22 @@ public class CharacterFactionsTests
     }
 
     [Fact]
+    public void EveryCharacter_HasItsEnemyFactions()
+    {
+        Assert.Equal(new[] { CharacterFaction.Criminal, CharacterFaction.Wilderness }.OrderBy(x => x), _hero.EnemyFactions.OrderBy(x => x));
+        Assert.Equal(new[] { CharacterFaction.Player, CharacterFaction.Citizen }.OrderBy(x => x), new Bandit(Guid.NewGuid(), "Bandit").EnemyFactions.OrderBy(x => x));
+        Assert.Equal(new[] { CharacterFaction.Criminal }, new Guard(Guid.NewGuid(), "Guard").EnemyFactions);
+        Assert.Equal(new[] { CharacterFaction.Prey }, new Wolf(Guid.NewGuid()).EnemyFactions);
+        Assert.Empty(_blacksmith.EnemyFactions);
+        Assert.Empty(TestCharacters.CreateCitizen().EnemyFactions);
+        Assert.Empty(new Bunny(Guid.NewGuid()).EnemyFactions);
+        Assert.Empty(new GiantRat(Guid.NewGuid()).EnemyFactions);
+    }
+
+    [Fact]
     public void EveryCharacter_HasItsFactions()
     {
-        Assert.Equal(new[] { CharacterFaction.Player, CharacterFaction.Citizen }, _hero.Factions);
+        Assert.Equal(new[] { CharacterFaction.Player }, _hero.Factions);
         Assert.Equal(new[] { CharacterFaction.Citizen }, _blacksmith.Factions);
         Assert.Equal(new[] { CharacterFaction.Citizen }, TestCharacters.CreateCitizen().Factions);
         Assert.Equal(new[] { CharacterFaction.Citizen }, new Guard(Guid.NewGuid(), "Guard").Factions);

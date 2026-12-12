@@ -26,7 +26,7 @@ public class CharacterEquippedItemEventPresenter : EventPresenter<CharacterEquip
 
     protected override void Start()
     {
-        if (_evt.Character is PlayerCharacter)
+        if (_evt.Character == _rootScreen.Session.Hero)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Item);
             _rootScreen.MainScreen.LogScreen.PrintMessage($"You equipped {itemIdentity.GetFullNameWithSymbol(_evt.Item)} on {_evt.BodyPart}");

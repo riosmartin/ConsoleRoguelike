@@ -13,19 +13,32 @@ public class TileMap
     private readonly TileMapFieldOfView _tileMapFieldOfView;
     private readonly TileVisibility[,] _visibility;
     private HashSet<Point> _visibleTiles = new HashSet<Point>();
+    public Guid Id { get; }
     public Tile[,] Tiles { get; private set; }
     public Dictionary<Guid, MapObject<TileInhabitant>> Inhabitants { get; private set; }
     public Dictionary<Point, ItemContainer> ItemContainers { get; private set; }
     public Dictionary<Point, MapTransition> Transitions { get; private set; }
     public Dictionary<MapBorder, TileMap> BorderingMaps { get; private set; }
 
-    public TileMap(Tile[,] tiles) : this(tiles, new Dictionary <Guid, MapObject<TileInhabitant>>() , new Dictionary<Point, ItemContainer>())
+    public TileMap(Tile[,] tiles) : this(Guid.NewGuid(), tiles)
     {
         
     }
 
-    public TileMap(Tile[,] tiles, Dictionary<Guid, MapObject<TileInhabitant>> inhabitants, Dictionary<Point, ItemContainer> itemContainers)
+    public TileMap(Guid id, Tile[,] tiles) : this(id, tiles, new Dictionary<Guid, MapObject<TileInhabitant>>(), new Dictionary<Point, ItemContainer>())
     {
+
+    }
+
+    public TileMap(Tile[,] tiles, Dictionary<Guid, MapObject<TileInhabitant>> inhabitants, Dictionary<Point, ItemContainer> itemContainers)
+        : this(Guid.NewGuid(), tiles, inhabitants, itemContainers)
+    {
+
+    }
+
+    public TileMap(Guid id, Tile[,] tiles, Dictionary<Guid, MapObject<TileInhabitant>> inhabitants, Dictionary<Point, ItemContainer> itemContainers)
+    {
+        Id = id;
         Tiles = tiles ?? throw new ArgumentNullException(nameof(tiles));
         Inhabitants = inhabitants ?? throw new ArgumentNullException(nameof(inhabitants));
         ItemContainers = itemContainers ?? throw new ArgumentNullException(nameof(itemContainers));
@@ -119,6 +132,23 @@ public class TileMap
         }
 
         _visibleTiles = visibleTiles;
+    }
+
+    /// <summary>
+    /// The tiles the player sees now.
+    /// </summary>
+    public IReadOnlyCollection<Point> VisibleTiles => _visibleTiles;
+
+    /// <summary>
+    /// Sets the visibility of every tile as it was captured, and which ones are seen now.
+    /// </summary>
+    public void RestoreVisibility(TileVisibility[,] visibility, HashSet<Point> visibleTiles)
+    {
+        if (visibility.GetLength(0) != Width || visibility.GetLength(1) != Height)
+            throw new ArgumentException("The visibility grid must have the size of the map", nameof(visibility));
+
+        Array.Copy(visibility, _visibility, visibility.Length);
+        _visibleTiles = new HashSet<Point>(visibleTiles);
     }
 
     public TileVisibility GetVisibility(Point position)

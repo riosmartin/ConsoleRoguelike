@@ -1,4 +1,6 @@
 using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Sessions;
+using ConsoleRoguelike.Multiplayer.Server;
 using ConsoleRoguelike.Shared.Logging;
 
 namespace ConsoleRoguelike.Application.Tests.Fixtures.Headless;
@@ -11,8 +13,13 @@ public static class GameScreens
 {
     public static RootScreen Create(World world)
     {
+        return Create(new LocalGameSession(world, new NullLogger()));
+    }
+
+    public static RootScreen Create(GameSession session, PlayerRole role = PlayerRole.SinglePlayer, HostJoinRequests joinRequests = null)
+    {
         HeadlessGameHost.Start();
-        RootScreen rootScreen = new RootScreen(world, new NullLogger());
+        RootScreen rootScreen = new RootScreen(session, role, joinRequests);
         GameLoop.Settle(rootScreen);
         return rootScreen;
     }

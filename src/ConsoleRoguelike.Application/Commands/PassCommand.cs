@@ -8,6 +8,6 @@ public class PassCommand : Command
 {
     public void Execute(World world, RootScreen rootScreen)
     {
-        world.Hero.SetNextAction(new PassAction());
+        rootScreen.Session.SubmitAction(new PassAction());
     }
 }

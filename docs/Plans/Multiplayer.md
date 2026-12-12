@@ -1,6 +1,6 @@
 # Plan – Multiplayer over the network
 
-**Status: agreed, not started.** Nothing is implemented yet. Every decision is in [§11](#11-decisions).
+**Status: finished.** Every phase is implemented, reviewed and tested; the result is described in [Architecture.md](../Architecture.md) (§6, §11, §12, §13). Every decision is in [§11](#11-decisions). Progress is in [§13](#13-implementation-phases).
 
 Paths are relative to `src/`. See [Architecture.md](../Architecture.md) for the existing systems.
 
@@ -103,7 +103,7 @@ graph LR
 
 - **`GameServer`** owns the real `World` and `GameEngine`. All world changes happen on **one server thread**, fed by a queue of incoming messages, so the rules never need to be thread-safe. Network I/O is asynchronous and only puts messages in that queue.
 - **`GameClient`** owns a **replica `World`** with every map, character and item. It is built from the first snapshot and then changed only by the server's updates. It never runs `GameEngine`, and its NPCs' AI is never asked for anything.
-- **The replica's `World.Hero` is the local player's character.** That keeps the existing screens almost unchanged: they keep reading `World.Hero`, inventories, maps and identities as they do today.
+- **The session's `Hero` is the local player's character.** `World` has no single hero (it has `Players`), so the screens read "the hero" from `GameSession.Hero`, and otherwise keep reading the world, inventories, maps and identities as they do today.
 - **The host and single player are clients too**, through the in-memory transport. There's one code path for every player, and the UI on the game thread never shares objects with the server thread.
 
 ### 4.3 A turn, end to end
@@ -133,7 +133,7 @@ sequenceDiagram
 
 | When | Message | Contents | Approximate size |
 |---|---|---|---|
-| Game start, a player joining or reconnecting, a desync, loading a saved game | `FullSnapshot` | The whole world: every map, inhabitant, item and pile, the turn queue, the round, faction hostility, the explored tiles. GZip-compressed. | About 18 maps of 128×64 tiles and a few hundred NPCs with their inventories: tens to a few hundred KB, to be measured in phase 3. Sent once per game per player in normal play. |
+| Game start, a player joining or reconnecting, a desync, loading a saved game | `FullSnapshot` | The whole world: every map, inhabitant, item and pile, the turn queue, the round, faction hostility, the explored tiles. GZip-compressed. | About 18 maps of 128×64 tiles and a few hundred NPCs with their inventories: measured in phase 3 at about 1.5 MB of JSON and 100 KB compressed for 8 players. Sent once per game per player in normal play. |
 | After every `GameEngine.Next` | `StateUpdate` | The events produced, the fields that changed, whose turn it is, a hash. | A step with no NPCs moving: about 200 bytes. With a dozen NPCs moving: 1–2 KB. |
 | Invalid action | `ActionRejected` | The validation result. Only to the player who sent it. | Tens of bytes. |
 
@@ -232,7 +232,7 @@ Smaller GameRules changes:
 | Changing map | The party travels together. When a living player takes a transition or walks out through a border, every other living player is placed at the nearest free tiles to them at the destination. `ChangeMap` puts every living player first in the turn queue, in their order, starting with the one who took the exit. Headstones stay where they are (§7.2). |
 | Turn order | Unchanged: players are characters in the same turn queue. |
 | Food | Unchanged: every living player eats, once per round. |
-| Players attacking players | Already possible through `AttackState` (`F`). The victim becomes personally hostile to the attacker, as with any attack, so walking into the attacker attacks back. Players are only of the `Player` faction (§7.3), so the faction rule in `BaseCharacter.ReceiveAttack` (a `Player` attacking a `Citizen`) doesn't apply between them and the guards stay out of it. |
+| Players attacking players | Possible through `AttackState` (`F`), and it deals its damage, but it never causes hostility: players are always allies. The victim doesn't become hostile and no faction becomes hostile. Players are only of the `Player` faction (§7.3), so the guards stay out of it too. |
 | Attacking a citizen | Unchanged: the `Citizen` faction turns against the `Player` faction, so the guards attack every player. |
 | `GameEngine.OnInvalidActionResult` | Also reports which player performed the action, so the server only tells that player. |
 
@@ -266,7 +266,7 @@ Smaller GameRules changes:
 | `RootScreen` | Takes a `GameSession` instead of creating `GameEngine`. |
 | Outside your turn | Everything that doesn't send an action still works: moving the cursor and looking at tiles, opening the inventory, skills, loot, shop and stealing screens, reading the log, opening and reading conversations. Anything that would send an action (walking, attacking, picking up, buying, selling, stealing, equipping, conversation choices…) is ignored with a log message ("It's not your turn"). Two conversation choices only affect the screen, so outside your turn they are handled locally: Bye/Leave closes the conversation, and Trade opens the shop to browse. |
 | Trading during your turn | Choosing Trade costs no SP, so the turn stays with the player while the shop is open, and the engine waits for them: each purchase or sale is its own action, sent when the player confirms it. Same for the stealing screen. |
-| Walking into characters | `WalkCommand` only attacks a character that is hostile to the player, by faction or personally (`IsHostileTo`). Walking into any other character, whatever its faction, is blocked with "is in your way", unless it has a conversation, which opens as now. This changes today's behaviour: walking into a wolf, rat or bunny that isn't hostile yet no longer attacks it; starting that fight takes `F`, as with peaceful humans. Other players are blocked the same way. Non-character targets are unchanged (signposts are read, trade stands open their shop, headstones resurrect). |
+| Walking into characters | `WalkCommand` attacks a character of one of the hero's enemy factions, or one hostile to the hero: it has the `Player` faction as an enemy, it is personally hostile to the hero, or it is a guard following the city's hostility to the players. Walking into any other character is blocked with "is in your way", unless it has a conversation, which opens as now. Attacking it takes `F`. The hero's enemy factions are `Criminal` and `Wilderness`, so bandits and wild animals are attacked by walking into them. Other players are blocked. Non-character targets are unchanged (signposts are read, trade stands open their shop, headstones resurrect). |
 | Updates while in another screen | The client applies every update as it arrives, even while the inventory or a shop is open. Open screens refresh after an update, and close if what they show is gone (the pile was looted, the trader died). |
 | One action at a time | After sending an action, input waits for the answer, as it already waits while events are presented. |
 | Whose turn it is | Shown in `InhabitantInfoScreen`, which also marks disconnected and dead players. |
@@ -276,7 +276,7 @@ Smaller GameRules changes:
 | Death | `PlayerCharacterDiedEventPresenter` no longer opens the game over screen. It writes "<name> has died" in the log, and on the dead player's own client, that another player can resurrect them at their headstone. The camera then follows the first living player. `AllPlayersDiedEvent` opens the game over screen for everyone. |
 | Menus | A start menu: New game / Load game / Host / Join (with the LAN game list and an address field) / Exit. A lobby with the players, their colours, ready status, and Start for the host. Esc during a game opens a menu: Save (host only) and Leave, which for the host ends the game for everyone, after a confirmation. |
 | Join requests | The host sees a panel with the name and IP address of each player asking to join, with Accept / Reject / Ban (§9.4). During a game it doesn't stop play: it stays in a corner until answered. A joining player sees "Waiting for the host…". |
-| Messages | Players joining, leaving and reconnecting, and rejected actions, go to the log. |
+| Messages | Players joining, leaving and reconnecting, and rejected actions, go to the log. Many presenters write "You …" for any `PlayerCharacter` (bought, equipped, attacked…); they must compare with the session's `Hero` and name the other players instead. |
 
 **Identities** (as `CLAUDE.md` requires for new things on screen):
 
@@ -293,7 +293,7 @@ The full snapshot already contains everything needed to restore a game, so save 
 
 | Part | Detail |
 |---|---|
-| File | The `FullSnapshot` JSON, GZip-compressed, with the protocol version and build fingerprint. A save from a different build is refused, as a client from a different build is. |
+| File | The `FullSnapshot` JSON, GZip-compressed, with the protocol version and build fingerprint. A save from a different protocol version is refused. One from a different build of the same version is loaded, since the build changes with every change to the code; if its world can't be restored, loading says so. (Changed in phase 7: refusing other builds, as for clients, lost every save after each change.) |
 | Saving | Only the host (in single player, the player), whenever they want, from the Esc menu. The server writes the snapshot on its own thread between two `Next` calls, so the saved world is always between two actions. Saves are kept after loading. |
 | Save names | The host names each save, and each save is a new file. A name already used is rejected with a message, comparing without case, since Windows file names ignore it. Names only allow letters, digits, spaces, `-` and `_`, so they are always valid file names. |
 | Where | A `saves` folder found the same way as the `logs` folder (`LogSystem.FindLogsDirectory`): the project root while developing, next to the game otherwise. The ban list goes next to it, in `bans.json`. |
@@ -369,7 +369,7 @@ Following [Testing.md](../Testing.md), with two new test projects, `ConsoleRogue
 | Q2 | Turns | Players take turns in the same queue as the NPCs. |
 | Q3 | Vision | Shared by the whole party. |
 | Q4 | Death | A headstone is placed where the player died. Another player resurrects them with a resurrect action, next to the headstone, with 1 HP. The headstone disappears then. |
-| Q5 | Players attacking each other | Allowed, only explicitly. Attacking a citizen turns the guards against the whole party. |
+| Q5 | Players attacking each other | Allowed, only explicitly, and only as harm: players are always allies, so it causes no hostility of any kind. Attacking a citizen turns the guards against the whole party. |
 | Q6 | Disconnected players | Their character passes its turns until they reconnect, with a small away marker at the top right of its glyph. |
 | Q7 | Host leaving | The game ends for everyone. |
 | Q8 | Single player | Goes through a local server, like multiplayer. |
@@ -397,7 +397,7 @@ Following [Testing.md](../Testing.md), with two new test projects, `ConsoleRogue
 | Q30 | When the resurrected player comes back | At once. The reviver then passes 4 turns because of the negative SP. |
 | Q31 | Resurrection cost with more max SP | A fixed 500 SP: heroes with more max SP recover sooner. |
 | Q32 | Bandits and players | Bandits also attack the `Player` faction. |
-| Q33 | Walking into characters | Only characters hostile to the player are attacked by walking into them. Every other character blocks the way. |
+| Q33 | Walking into characters | Characters have **enemy factions** they are always hostile to (and NPCs chase in sight). Walking into a character attacks it if it belongs to one of the hero's enemy factions (`Criminal`, `Wilderness`), has `Player` as an enemy faction, or is personally hostile to the hero. Every other character blocks the way. Bandits' enemies are `Player` and `Citizen`. |
 | Q34 | Ban list | Kept between games, in a file on the host's computer, with a list in the host's menu to remove bans. |
 | Q35 | Reconnecting | No approval needed from the same IP address; approval needed from another one. |
 | Q36 | Save files | A new file every time the host saves, with a name the host chooses. Names already used are rejected. |
@@ -413,7 +413,7 @@ Also decided while adapting the plan, given that cheating isn't a concern: clien
 | Screens open outside your turn show things that another player's action has just changed or removed. | Screens refresh after every update and close when their subject is gone. The server rejects actions on items that no longer exist. |
 | Each extra player makes everyone wait longer. | Looking around, inventory, skills and shops all work outside your turn. |
 | The firewall blocks the ports. | The lobby shows the address and port, and explains the firewall prompt. |
-| The first snapshot is larger than expected. | It's measured in phase 3. If needed, maps not yet visited can be sent when the party first enters them. |
+| The first snapshot is larger than expected. | Measured in phase 3: about 100 KB compressed for 8 players. If needed, maps not yet visited can be sent when the party first enters them. |
 | Removing `Citizen` from the hero, and the new walking rule, change how NPCs and walking treat the player in ways not listed here. | The existing faction, AI and command tests run with the change in phase 2, and every test that changes is reviewed, not just updated. |
 | A join request arrives in the middle of a fight. | The panel doesn't stop the game, and the request waits until the host answers. |
 
@@ -423,14 +423,14 @@ Each phase ends with every test passing and the single-player game working as be
 
 | Phase | Content | Network? |
 |---|---|---|
-| 1 | `GameSession` in the Application, with `LocalGameSession`. Nothing changes for the player. | No |
-| 2 | Several players, shared vision, the party changing map together, headstones and resurrection, the hero leaving the `Citizen` faction with the bandit and walking rules (§7.1–§7.3), tested without network. | No |
-| 3 | Capture/restore of the game state, map IDs, network IDs, serializing actions and events by reference, round-trip tests. Measure the size of the full snapshot. | No |
-| 4 | `ConsoleRoguelike.Networking`: transports, framing, messages, handshake, heartbeat. | Yes |
-| 5 | `ConsoleRoguelike.Multiplayer`: `GameServer`, `GameClient`, change detection, hashes, resync, disconnected players, reconnecting, tested in-process. | In memory |
-| 6 | Application: `NetworkGameSession` for every mode, menus, lobby, join requests and bans, turn display, player colours, away marker, headstone, glyph 297. Tried with two hidden-window processes. | Yes |
-| 7 | Save games. | No |
-| 8 | LAN discovery. | Yes |
-| 9 | Online: `ConsoleRoguelike.Server`, message limits. | Yes |
+| 1 | `GameSession` in the Application, with `LocalGameSession`. Nothing changes for the player. **Finished.** | No |
+| 2 | Several players, shared vision, the party changing map together, headstones and resurrection, the hero leaving the `Citizen` faction with the bandit and walking rules (§7.1–§7.3), tested without network. Also in this phase, to keep the game working: `GameSession.Hero` replaces `World.Hero` in the screens, the presenters and identity of the new events and the headstone, and the map camera following the local hero. Characters also got enemy factions (Q33), and attacks between players cause no hostility. **Finished.** | No |
+| 3 | Capture/restore of the game state, map IDs, network IDs, serializing actions and events by reference, round-trip tests. Measure the size of the full snapshot. Done as Architecture.md §4.9 and §11 describe: entities implement `Restorable`, other objects are captured as value objects by a constructor/property naming convention, and the new `ConsoleRoguelike.Multiplayer` project has the JSON, network ids and short type names. Measured: a generated world with 8 players is about 1.5 MB of JSON and **100 KB compressed**. **Finished.** | No |
+| 4 | `ConsoleRoguelike.Networking`: transports, framing, messages, handshake, heartbeat. Done as Architecture.md §12 describes. Joining asks a `JoinApprover`, where phase 6 plugs in the host's Accept / Reject / Ban panel; the game's own rules (reconnecting by name, game full) also live there. **Finished.** | Yes |
+| 5 | `ConsoleRoguelike.Multiplayer`: `GameServer`, `GameClient`, change detection, hashes, resync, disconnected players, reconnecting, tested in-process. Done as Architecture.md §11 describes. Also the server side of the lobby (host, ready, start, approvals by the host's `JoinApprover`, back to the lobby when everyone is dead), which phase 6 gives screens to. A step with the NPCs' turns is about **650 bytes**. **Finished.** | In memory |
+| 6 | Application: `NetworkGameSession` for every mode, menus, lobby, join requests and bans, turn display, player colours, away marker, headstone, glyph 297. Tried with two hidden-window processes. Done as Architecture.md §6.1 describes: an `ApplicationScreen` goes from the start menu (New game, Host, Join, Exit) to the lobby and the game; single player has its own server in memory; Esc opens a pause menu (Resume, Leave). Load game and Save come with phase 7, and the LAN game list with phase 8. The menu and log texts are written in the screens, as the existing screens do. **Finished.** | Yes |
+| 7 | Save games. Done as Architecture.md §11.5 and §6.1 describe: Save in the pause menu for the host and single player, Load game in the start menu. A save is a new GZip-compressed JSON file with its information first and the world, and keeps whether it was single player and who hosted it, so loading plays it alone or hosts it with the same host character. Saves from other builds of the same protocol version load (§8). **Finished.** | No |
+| 8 | LAN discovery. Done as Architecture.md §12 and §6.1 describe: hosts answer searches on UDP 47701 with their game's announcement, and the join screen lists the games found, filling the address and port of the one chosen. Announcements carry an id of the game, since one host can answer from several addresses. **Finished.** | Yes |
+| 9 | Online: `ConsoleRoguelike.Server`, message limits. Done as Architecture.md §13 and §12 describe. The dedicated server is a console app: players asking to join are accepted, rejected or banned from its console (or everyone not banned with `--accept-all`), it saves with `save NAME` and plays a save with `--load`, and it is announced on the local network. Whoever leads its lobby starts the games, and the game goes on when they leave. Servers limit what clients send (64 KiB a message, 50 messages a second) and how many clients can be joining at once (32, 4 per address). **Finished.** | Yes |
 
 When the work is done, Architecture.md gets sections for the two new projects and the changes to the existing ones.

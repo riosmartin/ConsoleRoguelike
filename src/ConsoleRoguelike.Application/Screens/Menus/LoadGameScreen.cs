@@ -1,0 +1,125 @@
+﻿using ConsoleRoguelike.Application.Sessions;
+using ConsoleRoguelike.Multiplayer.Saves;
+using SadConsole.Input;
+using SadConsole.UI.Controls;
+
+namespace ConsoleRoguelike.Application.Screens.Menus;
+
+/// <summary>
+/// The saves, newest first, with their date and players. A single-player save is played alone again; any other is hosted on the port,
+/// and its players join to get their characters back.
+/// </summary>
+public class LoadGameScreen : BaseMenuScreen
+{
+    private const int ListTop = 1;
+    private const int ShownSaves = 20;
+
+    public delegate void OnLoadSignalEvent(SaveGameInfo save, int port);
+    public delegate void OnBackSignalEvent();
+    public event OnLoadSignalEvent OnLoadSignal;
+    public event OnBackSignalEvent OnBackSignal;
+
+    private readonly ScreenSurface _listSurface;
+    private List<SaveGameInfo> _saves = new List<SaveGameInfo>();
+    private int _selected;
+
+    public TextBox PortField { get; }
+    public IReadOnlyList<SaveGameInfo> Saves => _saves;
+    public SaveGameInfo SelectedSave => _saves.Count == 0 ? null : _saves[_selected];
+
+    public LoadGameScreen() : base("LOAD GAME")
+    {
+        _listSurface = new ScreenSurface(ContainedScreen.Width - 8, ShownSaves + 2);
+        _listSurface.Position = new Point(4, ListTop);
+        _listSurface.UseMouse = false;
+        ContainedScreen.Children.Add(_listSurface);
+
+        int y = ListTop + ShownSaves + 4;
+        PortField = AddTextField("Port", y, OnlineGame.DefaultPort.ToString(), 5);
+        AddLabel("Saves with other players are hosted on this port", y + 1, Color.Gray);
+        AddButton("[Enter] Load", y + 3, Load);
+        AddButton("[Esc] Back", y + 7, Back);
+        Draw();
+    }
+
+    /// <summary>
+    /// Shows these saves, with the newest one selected.
+    /// </summary>
+    public void SetSaves(List<SaveGameInfo> saves)
+    {
+        _saves = saves ?? throw new ArgumentNullException(nameof(saves));
+        _selected = 0;
+        SetStatus(string.Empty, Color.White);
+        Draw();
+    }
+
+    private void Draw()
+    {
+        _listSurface.Clear();
+        if (_saves.Count == 0)
+        {
+            _listSurface.Print(0, 0, "There are no saved games", Color.Gray);
+            return;
+        }
+
+        int first = Math.Clamp(_selected - ShownSaves + 1, 0, Math.Max(_saves.Count - ShownSaves, 0));
+        for (int i = 0; i < Math.Min(ShownSaves, _saves.Count - first); i++)
+        {
+            SaveGameInfo save = _saves[first + i];
+            bool selected = first + i == _selected;
+            Color color = selected ? Color.White : Color.Gray;
+            string players = save.SinglePlayer ? "Single player" : string.Join(", ", save.Players);
+            _listSurface.Print(0, i, selected ? ">" : " ", color);
+            _listSurface.Print(2, i, Fit(save.Name, 42), color);
+            _listSurface.Print(45, i, save.SavedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm"), color);
+            _listSurface.Print(63, i, Fit(players, _listSurface.Width - 63), color);
+        }
+        if (_saves.Count > ShownSaves)
+            _listSurface.Print(0, ShownSaves + 1, $"{_selected + 1}/{_saves.Count}  [Up/Down] Select", Color.Yellow);
+        else
+            _listSurface.Print(0, ShownSaves + 1, "[Up/Down] Select", Color.Yellow);
+    }
+
+    private static string Fit(string text, int width)
+    {
+        return text.Length <= width ? text : text.Substring(0, Math.Max(width - 3, 0)) + "...";
+    }
+
+    private void Load()
+    {
+        if (SelectedSave is null)
+        {
+            SetStatus("There is no save to load", Color.AnsiRedBright);
+            return;
+        }
+        if (!MenuInput.TryGetPort(PortField.Text, out int port, out string error))
+        {
+            SetStatus(error, Color.AnsiRedBright);
+            return;
+        }
+
+        OnLoadSignal?.Invoke(SelectedSave, port);
+    }
+
+    private void Back()
+    {
+        OnBackSignal?.Invoke();
+    }
+
+    public override bool ProcessKeyboard(Keyboard keyboard)
+    {
+        if (keyboard.IsKeyPressed(Keys.Enter))
+            Load();
+        else if (keyboard.IsKeyPressed(Keys.Escape))
+            Back();
+        else if (keyboard.IsKeyPressed(Keys.Up) && _saves.Count > 0)
+            _selected = Math.Max(_selected - 1, 0);
+        else if (keyboard.IsKeyPressed(Keys.Down) && _saves.Count > 0)
+            _selected = Math.Min(_selected + 1, _saves.Count - 1);
+        else
+            return ProcessTextFields(keyboard);
+
+        Draw();
+        return true;
+    }
+}

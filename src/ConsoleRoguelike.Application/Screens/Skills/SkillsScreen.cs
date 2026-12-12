@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Screens.Skills.Details;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
@@ -25,12 +26,12 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
     private readonly SkillsListScreen _skillsListScreen;
     private readonly ListDetailsScreen<SkillWithAbilities, CharacterAbility> _skillsDetailsScreen;
     private CharacterAbility _selectedAbility;
-    public SkillsScreen(World world) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public SkillsScreen(World world, PlayerCharacter hero) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
         UseMouse = false;
 
-        _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, world.Hero);
+        _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, hero);
 
         List<ElementDetailsWriter<CharacterAbility>> abilityWriters = new List<ElementDetailsWriter<CharacterAbility>>()
         {
@@ -43,7 +44,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
             new SkillDetailsWriter(),
         };
 
-        _skillsDetailsScreen = new ListDetailsScreen<SkillWithAbilities, CharacterAbility>(49, 41, parentWriters, abilityWriters, null, null, world);
+        _skillsDetailsScreen = new ListDetailsScreen<SkillWithAbilities, CharacterAbility>(49, 41, parentWriters, abilityWriters, null, null, hero, world);
         _skillsDetailsScreen.Position = new Point(_skillsListScreen.Width + 1, 0);
 
         _skillsListScreen.OnSelectedRowsUpdated += OnSelectionUpdated;

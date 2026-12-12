@@ -27,7 +27,7 @@ public class PotionConsumedEventPresenter : EventPresenter<PotionConsumedEvent>
 
     protected override void Start()
     {        
-        if (_evt.Consumer is PlayerCharacter)
+        if (_evt.Consumer == _rootScreen.Session.Hero)
         {
             ItemIdentity potionIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Potion);
             string resourceString = "";

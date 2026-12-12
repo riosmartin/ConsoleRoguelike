@@ -1,0 +1,13 @@
+﻿namespace ConsoleRoguelike.GameRules.States;
+
+/// <summary>
+/// The whole captured game: every map reachable from the current one, and every entity on them or referenced by another one
+/// (dead players, trade stand owners...). Entities refer to each other by id.
+/// </summary>
+public record WorldState(Guid CurrentMapId,
+                         int CurrentRound,
+                         List<Guid> Players,
+                         TurnQueueState TurnQueue,
+                         List<FactionHostilityState> HostileFactions,
+                         List<MapState> Maps,
+                         List<EntityState> Entities);

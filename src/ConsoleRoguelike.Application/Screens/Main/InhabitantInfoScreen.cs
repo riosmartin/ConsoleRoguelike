@@ -5,6 +5,7 @@ using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 
@@ -16,14 +17,22 @@ public class InhabitantInfoScreen : MarginContainer
     private readonly Dictionary<CharacterResource, Label> _resourceLabels;
     private readonly Dictionary<CharacterFaction, Label> _factionLabels;
     private readonly Label _hostileLabel;
+    private readonly Label _awayLabel;
+    private readonly Label _deadLabel;
+    private readonly Label _turnLabel;
     private readonly Label _nameLabel;
     private readonly World _world;
+    private readonly PlayerCharacter _hero;
+    private readonly Func<PlayerCharacter, bool> _isAway;
     private TileInhabitant _currentInhabitant;
-    
-    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant, World world) : base("CHARACTER", new ScreenSurface(width - 2, height - 2))
+
+    /// <param name="isAway">Whether a player's connection is lost. Nobody is away when it isn't given.</param>
+    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant, PlayerCharacter hero, World world, Func<PlayerCharacter, bool> isAway = null) : base("CHARACTER", new ScreenSurface(width - 2, height - 2))
     {
         _currentInhabitant = currentInhabitant ?? throw new ArgumentException($"{nameof(currentInhabitant)} cannot be null");
         _world = world ?? throw new ArgumentNullException(nameof(world));
+        _hero = hero ?? throw new ArgumentNullException(nameof(hero));
+        _isAway = isAway ?? (_ => false);
         
         _resourceBars = new Dictionary<CharacterResource, ProgressBar>();
         _resourceLabels = new Dictionary<CharacterResource, Label>();
@@ -48,6 +57,10 @@ public class InhabitantInfoScreen : MarginContainer
         }
 
         _hostileLabel = CreateLabel(controls, Color.Red, "Hostile");
+        _awayLabel = CreateLabel(controls, GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker().Color, "Away");
+        _deadLabel = CreateLabel(controls, Color.Gray, "Dead");
+        _turnLabel = CreateLabel(controls, Color.White, string.Empty);
+        _turnLabel.Position = new Point(1, ContainedScreen.Height - 2);
     }
 
     private static Label CreateLabel(ControlHost controls, Color color, string text)
@@ -109,6 +122,9 @@ public class InhabitantInfoScreen : MarginContainer
         }
 
         _hostileLabel.IsVisible = false;
+        _awayLabel.IsVisible = false;
+        _deadLabel.IsVisible = false;
+        _turnLabel.IsVisible = false;
     }
 
     private static void ShowLabel(Label label, int y)
@@ -137,6 +153,19 @@ public class InhabitantInfoScreen : MarginContainer
             UpdateViewWithCharacter(character);
         else
             UpdateViewWithInhabitant(_currentInhabitant);
+
+        UpdateTurn();
+    }
+
+    //With other players, the bottom line tells whose turn it is, in the colour of that player.
+    private void UpdateTurn()
+    {
+        if (_world.Players.Count < 2 || _world.CurrentCharacter() is not PlayerCharacter player)
+            return;
+
+        _turnLabel.DisplayText = player == _hero ? "Your turn" : $"{player.Name}'s turn";
+        _turnLabel.TextColor = GameIdentities.Instance.PlayerIdentityProvider.GetColor(PlayerIdentityProvider.GetSlot(_world, player));
+        _turnLabel.IsVisible = true;
     }
 
     private void UpdateViewWithNullInhabitant()
@@ -181,7 +210,22 @@ public class InhabitantInfoScreen : MarginContainer
             y++;
         }
 
-        if (character.IsHostileTo(_world.Hero, _world))
+        if (character.IsHostileTo(_hero, _world))
+        {
             ShowLabel(_hostileLabel, y);
+            y++;
+        }
+
+        if (character is PlayerCharacter player)
+        {
+            if (player.IsDead)
+            {
+                ShowLabel(_deadLabel, y);
+                y++;
+            }
+
+            if (_isAway(player))
+                ShowLabel(_awayLabel, y);
+        }
     }
 }

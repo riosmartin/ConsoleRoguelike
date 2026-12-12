@@ -14,12 +14,13 @@ public class Wolf : BaseAnimal
     {
         AddFaction(CharacterFaction.Wilderness);
         AddFaction(CharacterFaction.Hunter);
+        AddEnemyFaction(CharacterFaction.Prey);
     }
 
     private static CharacterAI CreateAI()
     {
-        CharacterDetector targetDetector = new CharacterDetector(new DetectionRule(x => x.HasFaction(CharacterFaction.Prey)),
-                                                                 new DetectionRule(x => !x.HasFaction(CharacterFaction.Wilderness), AggroDistance));
+        //Prey is an enemy faction, so it is chased whenever it is in sight. The rule is for intruders that come too close.
+        CharacterDetector targetDetector = new CharacterDetector(new DetectionRule(x => !x.HasFaction(CharacterFaction.Wilderness), AggroDistance));
         return new CharacterAI(new AttackBehavior(targetDetector), new RoamBehavior(new Random()));
     }
 }

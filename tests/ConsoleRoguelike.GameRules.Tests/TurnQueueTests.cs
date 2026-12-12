@@ -201,4 +201,57 @@ public class TurnQueueTests
 
         Assert.Same(_second, queue.Current);
     }
+    [Fact]
+    public void InsertCharacterAfter_TheCurrentCharacter_PlaysNext()
+    {
+        TurnQueue queue = new TurnQueue(new List<Character> { _first, _second }, 0);
+
+        queue.InsertCharacterAfter(_third, _first);
+
+        Assert.Same(_first, queue.Current);
+        queue.Advance();
+        Assert.Same(_third, queue.Current);
+    }
+
+    [Fact]
+    public void InsertCharacterAfter_TheLastCharacter_PlaysBeforeTheRoundEnds()
+    {
+        TurnQueue queue = new TurnQueue(new List<Character> { _first, _second }, 1);
+
+        queue.InsertCharacterAfter(_third, _second);
+
+        Assert.False(queue.Advance());
+        Assert.Same(_third, queue.Current);
+    }
+
+    [Fact]
+    public void InsertCharacterAfter_ACharacterBeforeTheCurrentOne_KeepsTheCurrentCharacter()
+    {
+        TurnQueue queue = new TurnQueue(new List<Character> { _first, _second }, 1);
+
+        queue.InsertCharacterAfter(_third, _first);
+
+        Assert.Same(_second, queue.Current);
+        Assert.Equal(new[] { _first, _third, _second }, queue.Characters);
+    }
+
+    [Fact]
+    public void InsertCharacterAfter_TheCharacterBeforeARemovedCurrentOne_PlaysNext()
+    {
+        TurnQueue queue = new TurnQueue(new List<Character> { _first, _second }, 1);
+        queue.RemoveCharacter(_second);
+
+        queue.InsertCharacterAfter(_third, _first);
+        queue.Advance();
+
+        Assert.Same(_third, queue.Current);
+    }
+
+    [Fact]
+    public void InsertCharacterAfter_ACharacterNotInTheQueue_Throws()
+    {
+        TurnQueue queue = new TurnQueue(new List<Character> { _first }, 0);
+
+        Assert.Throws<ArgumentException>(() => queue.InsertCharacterAfter(_third, _second));
+    }
 }

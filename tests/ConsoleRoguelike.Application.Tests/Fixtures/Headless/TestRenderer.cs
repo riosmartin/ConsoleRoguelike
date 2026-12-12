@@ -14,6 +14,11 @@ public class TestRenderer : IRenderer
     public ITexture Output => null;
     public List<IRenderStep> Steps { get; set; } = new List<IRenderStep>();
 
+    /// <summary>
+    /// Whether the surface let its renderer go, as it does when it is disposed.
+    /// </summary>
+    public bool IsDisposed { get; private set; }
+
     public void Refresh(IScreenSurface surface, bool force = false)
     {
 
@@ -26,6 +31,6 @@ public class TestRenderer : IRenderer
 
     public void Dispose()
     {
-
+        IsDisposed = true;
     }
 }

@@ -3,6 +3,7 @@ using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.Demo.Items.Armors;
 
@@ -37,5 +38,14 @@ public abstract class BaseLightArmor : BaseEquipment, MadeOfFabric, Armor
         if (resistance is Resistance.Physical) 
             return GetAdjustedValue((int)(_basePhysicalResistance * Fabric.GetFabricMultiplier()));
         return 0;
+    }
+
+    /// <summary>
+    /// The fabric is a constructor argument.
+    /// </summary>
+    public override void CaptureState(StateWriter writer)
+    {
+        base.CaptureState(writer);
+        writer.Write("fabric", Fabric);
     }
 }

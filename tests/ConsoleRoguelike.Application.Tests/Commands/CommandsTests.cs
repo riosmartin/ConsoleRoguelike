@@ -46,7 +46,7 @@ public class CommandsTests
 
         new WalkCommand(East).Execute(world, root);
 
-        Assert.Equal(East, Assert.IsType<WalkAction>(world.Hero.GetAction(world)).Direction);
+        Assert.Equal(East, Assert.IsType<WalkAction>(world.Players[0].GetAction(world)).Direction);
     }
 
     [Fact]
@@ -57,7 +57,7 @@ public class CommandsTests
 
         new WalkCommand(East).Execute(world, root);
 
-        Assert.IsType<ReadSignpostAction>(world.Hero.GetAction(world));
+        Assert.IsType<ReadSignpostAction>(world.Players[0].GetAction(world));
     }
 
     [Fact]
@@ -67,7 +67,66 @@ public class CommandsTests
 
         new WalkCommand(East).Execute(world, root);
 
-        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Hero.GetAction(world)).Target);
+        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Players[0].GetAction(world)).Target);
+    }
+
+    [Fact]
+    public void Walk_IntoACharacterWhoseEnemiesIncludeThePlayerFaction_QueuesAttackingIt()
+    {
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        citizen.AddEnemyFaction(CharacterFaction.Player);
+        (World world, RootScreen root) = Create(citizen);
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Players[0].GetAction(world)).Target);
+    }
+
+    [Fact]
+    public void Walk_IntoACharacterOfAFactionTheHeroMadeAnEnemy_QueuesAttackingIt()
+    {
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        (World world, RootScreen root) = Create(citizen);
+        world.Players[0].AddEnemyFaction(CharacterFaction.Citizen);
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Players[0].GetAction(world)).Target);
+    }
+
+    [Fact]
+    public void Walk_IntoAPeacefulCharacterTheHeroIsPersonallyHostileTo_IsBlocked()
+    {
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        (World world, RootScreen root) = Create(citizen);
+        world.Players[0].BecomeHostileTo(citizen, new EventBag());
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Null(world.Players[0].GetAction(world));
+        Assert.Contains("Citizen Bob is in your way", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void Walk_IntoAnotherPlayer_IsBlocked()
+    {
+        (World world, RootScreen root) = Create(new Hero(Guid.NewGuid(), "Friend", 100, 100));
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Null(world.Players[0].GetAction(world));
+        Assert.Contains("Hero Friend is in your way", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void Walk_IntoAHeadstone_QueuesResurrectingItsPlayer()
+    {
+        Headstone headstone = new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Friend", 100, 100));
+        (World world, RootScreen root) = Create(headstone);
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Same(headstone, Assert.IsType<ResurrectAction>(world.Players[0].GetAction(world)).Headstone);
     }
 
     [Fact]
@@ -80,7 +139,7 @@ public class CommandsTests
         new WalkCommand(East).Execute(world, root);
 
         Assert.Same(root.BuyScreen, root.ActiveScreen);
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
     }
 
     [Fact]
@@ -89,12 +148,12 @@ public class CommandsTests
         Blacksmith owner = new Blacksmith(Guid.NewGuid(), "Rickard");
         (World world, RootScreen root) = Create(new WeaponRack(Guid.NewGuid(), new ItemContainer(), 100, owner));
         world.CurrentMap.AddInhabitant(owner, new Point(20, 20));
-        owner.BecomeHostileTo(world.Hero, new EventBag());
+        owner.BecomeHostileTo(world.Players[0], new EventBag());
 
         new WalkCommand(East).Execute(world, root);
 
         Assert.Same(root.MainScreen, root.ActiveScreen);
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
         Assert.Contains("Blacksmith Rickard doesn't want to trade with you", GameScreens.LogText(root));
 
         owner.OnPlayerLeftMap();
@@ -111,30 +170,30 @@ public class CommandsTests
         new WalkCommand(East).Execute(world, root);
 
         Assert.IsType<DialogState>(root.MainScreen.State);
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
     }
 
     [Theory]
     [InlineData(typeof(Wolf))]
     [InlineData(typeof(Bunny))]
     [InlineData(typeof(GiantRat))]
-    public void Walk_IntoAnAnimal_QueuesAttackingIt(Type animalType)
+    public void Walk_IntoAWildAnimal_QueuesAttackingIt(Type animalType)
     {
         (World world, RootScreen root) = CreateNextTo(animalType, Guid.NewGuid());
 
         new WalkCommand(East).Execute(world, root);
 
-        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Hero.GetAction(world)).Target);
+        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Players[0].GetAction(world)).Target);
     }
 
     [Fact]
-    public void Walk_IntoAPeacefulCharacterOfTheSameFactionWithoutConversation_IsRejected()
+    public void Walk_IntoAPeacefulCitizenWithoutConversation_IsBlocked()
     {
         (World world, RootScreen root) = CreateNextTo(typeof(Citizen), Guid.NewGuid(), "Bob");
 
         new WalkCommand(East).Execute(world, root);
 
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
         Assert.IsType<DefaultState>(root.MainScreen.State);
         Assert.Contains("Citizen Bob is in your way", GameScreens.LogText(root));
     }
@@ -143,14 +202,14 @@ public class CommandsTests
     [InlineData(typeof(Citizen))]
     [InlineData(typeof(Guard))]
     [InlineData(typeof(Blacksmith))]
-    public void Walk_IntoAHostileCharacterOfTheSameFaction_QueuesAttackingIt(Type characterType)
+    public void Walk_IntoAHostileCitizen_QueuesAttackingIt(Type characterType)
     {
         (World world, RootScreen root) = CreateNextTo(characterType, Guid.NewGuid(), "Bob");
-        ((Character)world.CurrentMap.GetInhabitantAt(EastOfHero)).BecomeHostileTo(world.Hero, new EventBag());
+        ((Character)world.CurrentMap.GetInhabitantAt(EastOfHero)).BecomeHostileTo(world.Players[0], new EventBag());
 
         new WalkCommand(East).Execute(world, root);
 
-        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Hero.GetAction(world)).Target);
+        Assert.Equal(EastOfHero, Assert.IsType<MeleeAttackAction>(world.Players[0].GetAction(world)).Target);
         Assert.IsType<DefaultState>(root.MainScreen.State);
     }
 
@@ -160,7 +219,7 @@ public class CommandsTests
         (World world, RootScreen root) = CreateNextTo(typeof(Guard), Guid.NewGuid(), "Bob");
         world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
         new WalkCommand(East).Execute(world, root);
-        Assert.IsType<MeleeAttackAction>(world.Hero.GetAction(world));
+        Assert.IsType<MeleeAttackAction>(world.Players[0].GetAction(world));
 
         (world, root) = CreateNextTo(typeof(Blacksmith), Guid.NewGuid(), "Bob");
         world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
@@ -175,7 +234,7 @@ public class CommandsTests
 
         new PassCommand().Execute(world, root);
 
-        Assert.IsType<PassAction>(world.Hero.GetAction(world));
+        Assert.IsType<PassAction>(world.Players[0].GetAction(world));
     }
 
     [Fact]
@@ -185,7 +244,7 @@ public class CommandsTests
 
         new PickUpItemsCommand().Execute(world, root);
 
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
         Assert.Same(root.MainScreen, root.ActiveScreen);
     }
 
@@ -198,7 +257,7 @@ public class CommandsTests
 
         new PickUpItemsCommand().Execute(world, root);
 
-        LootItemsFromTileAction loot = Assert.IsType<LootItemsFromTileAction>(world.Hero.GetAction(world));
+        LootItemsFromTileAction loot = Assert.IsType<LootItemsFromTileAction>(world.Players[0].GetAction(world));
         Assert.Equal(new[] { apple }, loot.Items);
         Assert.Equal(new Point(5, 5), loot.Position);
     }
@@ -213,6 +272,6 @@ public class CommandsTests
         new PickUpItemsCommand().Execute(world, root);
 
         Assert.Same(root.LootScreen, root.ActiveScreen);
-        Assert.Null(world.Hero.GetAction(world));
+        Assert.Null(world.Players[0].GetAction(world));
     }
 }

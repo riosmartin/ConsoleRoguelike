@@ -137,7 +137,7 @@ public class MapTransitionsTests
         TileMap fullMap = new TileMap(new Tile[1, 1]);
         fullMap.AddInhabitant(new TestCreature(), new Point(0, 0));
 
-        Assert.Throws<Exception>(() => _world.ChangeMap(fullMap, new Point(0, 0)));
+        Assert.Throws<Exception>(() => _world.ChangeMap(fullMap, new Point(0, 0), _world.Players[0]));
 
         Assert.Same(_firstMap, _world.CurrentMap);
         Assert.True(_firstMap.InhabitantExists(_hero));

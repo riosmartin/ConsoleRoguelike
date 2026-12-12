@@ -143,6 +143,24 @@ public class HostilityTests
         Assert.Empty(_eventBag.Events.OfType<FactionBecameHostileEvent>());
     }
 
+    [Fact]
+    public void PlayerAttacksAnotherPlayer_DealsItsDamageButChangesNoHostility()
+    {
+        //Even a player that is also a citizen: players are always allies.
+        TestPlayer friend = new TestPlayer("Friend");
+        friend.AddFaction(CharacterFaction.Player);
+        friend.AddFaction(CharacterFaction.Citizen);
+        _world.CurrentMap.AddInhabitant(friend, new Point(3, 3));
+
+        Attack(_hero, friend, 5);
+
+        Assert.Equal(95, friend.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.False(friend.IsHostileTo(_hero, _world));
+        Assert.Null(friend.LastAttacker);
+        Assert.False(AreCitizensHostileToThePlayer());
+        Assert.DoesNotContain(_eventBag.Events, x => x is CharacterBecameHostileEvent or FactionBecameHostileEvent);
+    }
+
     [Theory]
     [InlineData(5)]
     [InlineData(100)]
@@ -189,11 +207,11 @@ public class HostilityTests
         Attack(_wolf, _otherCitizen);
         Attack(_wolf, _hero);
 
-        _world.ChangeMap(otherMap, new Point(5, 5));
+        _world.ChangeMap(otherMap, new Point(5, 5), _world.Players[0]);
 
         AssertOnlyFactionsAreHostile();
 
-        _world.ChangeMap(firstMap, new Point(1, 1));
+        _world.ChangeMap(firstMap, new Point(1, 1), _world.Players[0]);
 
         AssertOnlyFactionsAreHostile();
     }
@@ -215,7 +233,7 @@ public class HostilityTests
         otherMap.AddInhabitant(foreigner, new Point(0, 0));
         foreigner.BecomeHostileTo(_wolf, _eventBag);
 
-        _world.ChangeMap(otherMap, new Point(5, 5));
+        _world.ChangeMap(otherMap, new Point(5, 5), _world.Players[0]);
 
         Assert.True(foreigner.IsHostileTo(_wolf, _world));
     }
@@ -237,8 +255,8 @@ public class HostilityTests
     {
         TileMap firstMap = _world.CurrentMap;
         Attack(_hero, _wolf);
-        _world.ChangeMap(new TileMap(new Tile[10, 10]), new Point(5, 5));
-        _world.ChangeMap(firstMap, new Point(1, 1));
+        _world.ChangeMap(new TileMap(new Tile[10, 10]), new Point(5, 5), _world.Players[0]);
+        _world.ChangeMap(firstMap, new Point(1, 1), _world.Players[0]);
 
         Attack(_hero, _wolf);
 
@@ -275,7 +293,7 @@ public class HostilityTests
     {
         Attack(_hero, _wolf);
 
-        _world.ChangeMap(new TileMap(new Tile[10, 10]), new Point(5, 5));
+        _world.ChangeMap(new TileMap(new Tile[10, 10]), new Point(5, 5), _world.Players[0]);
 
         Assert.Null(_wolf.LastAttacker);
     }

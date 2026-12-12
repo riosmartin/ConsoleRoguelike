@@ -8,7 +8,7 @@ public class GameEngineTurnOrderTests
 
     private World CreateWorld(params Character[] characters)
     {
-        World world = new World(_hero, new WorldProperties(new CharacterAbilities(new Dictionary<Type, CharacterAbility>()),
+        World world = new World(new List<PlayerCharacter> { _hero }, new WorldProperties(new CharacterAbilities(new Dictionary<Type, CharacterAbility>()),
                                                            new ItemEnchantments(new List<ItemEnchantment>()),
                                                            new List<Type>(),
                                                            new Dictionary<Type, HumanoidBlueprint>()));
@@ -99,7 +99,7 @@ public class GameEngineTurnOrderTests
         engine.Next(eventBag);
         engine.Next(eventBag);
 
-        Assert.True(world.IsHeroDead);
+        Assert.True(world.AllPlayersDead);
         Assert.Equal(otherActions, other.GetActionCalls);
         Assert.Same(_hero, Assert.Single(eventBag.Events.OfType<PlayerCharacterDiedEvent>()).Character);
     }
@@ -117,7 +117,7 @@ public class GameEngineTurnOrderTests
         engine.Next(eventBag);
         engine.Next(eventBag);
 
-        Assert.True(world.IsHeroDead);
+        Assert.True(world.AllPlayersDead);
         Assert.Single(eventBag.Events.OfType<PlayerCharacterDiedEvent>());
     }
 
@@ -135,7 +135,7 @@ public class GameEngineTurnOrderTests
 
         new GameEngine(world).Next(eventBag);
 
-        Assert.True(world.IsHeroDead);
+        Assert.True(world.AllPlayersDead);
         Assert.Equal(1, killer.GetActionCalls);
     }
 
@@ -156,7 +156,7 @@ public class GameEngineTurnOrderTests
         Assert.Equal(1, suicidal.GetActionCalls);
         Assert.Equal(1, other.GetActionCalls);
         Assert.False(world.CurrentMap.InhabitantExists(suicidal));
-        Assert.False(world.IsHeroDead);
+        Assert.False(world.AllPlayersDead);
         Assert.Same(_hero, world.CurrentCharacter());
         Assert.Equal(isLast ? 1 : 0, world.CurrentRound);
         Assert.Empty(eventBag.Events.OfType<PlayerCharacterDiedEvent>());

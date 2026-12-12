@@ -26,7 +26,7 @@ public class CharacterLootedItemsFromTileEventPresenter : EventPresenter<Charact
 
     protected override void Start()
     {
-        if (_evt.Character is PlayerCharacter)
+        if (_evt.Character == _rootScreen.Session.Hero)
         {
             if (_evt.Items.Count > 1)
             {

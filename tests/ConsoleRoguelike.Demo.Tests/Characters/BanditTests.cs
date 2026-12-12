@@ -110,13 +110,13 @@ public class BanditTests
     }
 
     [Fact]
-    public void GetAction_CitizenThatIsAlsoACriminal_IsNotAttacked()
+    public void GetAction_CitizenThatIsAlsoACriminal_IsAttackedForBeingACitizen()
     {
         Citizen accomplice = TestCharacters.CreateCitizen();
         accomplice.AddFaction(CharacterFaction.Criminal);
         World world = new TestWorldBuilder().WithHero(_hero).WithInhabitant(_bandit, BanditPosition).WithInhabitant(accomplice, new Point(4, 5)).Build();
 
-        Assert.IsType<WalkAction>(_bandit.GetAction(world));
+        Assert.Equal(new Point(4, 5), Assert.IsType<MeleeAttackAction>(_bandit.GetAction(world)).Target);
     }
 
     [Fact]

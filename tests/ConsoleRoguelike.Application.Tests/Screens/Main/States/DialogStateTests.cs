@@ -44,7 +44,7 @@ public class DialogStateTests
 
         Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D1)));
 
-        ExecuteConversationChoiceAction action = Assert.IsType<ExecuteConversationChoiceAction>(root.World.Hero.GetAction(root.World));
+        ExecuteConversationChoiceAction action = Assert.IsType<ExecuteConversationChoiceAction>(root.Session.Hero.GetAction(root.World));
         Assert.Same(_blacksmith.Conversation.HomePage.Choices[0], action.Choice);
         Assert.Same(_blacksmith, action.Dialog.Interlocutor);
     }
@@ -55,7 +55,7 @@ public class DialogStateTests
         RootScreen root = TalkToTheBlacksmith();
 
         Assert.False(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D9)));
-        Assert.Null(root.World.Hero.GetAction(root.World));
+        Assert.Null(root.Session.Hero.GetAction(root.World));
     }
 
     [Fact]
@@ -134,5 +134,66 @@ public class DialogStateTests
         state.OnFinishedPresentingEvents();
 
         Assert.Same(state, root.MainScreen.State);
+    }
+
+    private (RootScreen Root, TestGameSession Session) TalkToTheBlacksmithWithOthers()
+    {
+        TestGameSession session = new TestGameSession(new TestWorldBuilder().WithInhabitant(_blacksmith, new Point(6, 5)).WithPlayer(new Hero(Guid.NewGuid(), "Bo", 100, 100), new Point(8, 8)).Build());
+        RootScreen root = GameScreens.Create(session);
+        GameScreens.Press(root, Keys.D);
+        Assert.IsType<DialogState>(root.MainScreen.State);
+        session.CanPlay = false;
+        return (root, session);
+    }
+
+    [Fact]
+    public void ByeChoice_OutsideTheTurn_ClosesTheDialogHere()
+    {
+        (RootScreen root, TestGameSession _) = TalkToTheBlacksmithWithOthers();
+
+        root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D1 + ChoiceIndex<ByeConversationChoice>(_blacksmith)));
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.Null(root.Session.Hero.GetAction(root.World));
+        Assert.DoesNotContain("It's not your turn", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void TradeChoice_OutsideTheTurn_OpensTheShopHere()
+    {
+        (RootScreen root, TestGameSession _) = TalkToTheBlacksmithWithOthers();
+
+        root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D1 + ChoiceIndex<TradeConversationChoice>(_blacksmith)));
+
+        Assert.Same(root.BuyScreen, root.ActiveScreen);
+        Assert.Same(_blacksmith, root.BuyScreen.Seller);
+    }
+
+    [Fact]
+    public void OtherChoices_OutsideTheTurn_AreRefused()
+    {
+        (RootScreen root, TestGameSession _) = TalkToTheBlacksmithWithOthers();
+        int pageChoice = _blacksmith.Conversation.HomePage.Choices.FindIndex(x => x is not ByeConversationChoice && x is not TradeConversationChoice);
+
+        root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.D1 + pageChoice));
+
+        Assert.IsType<DialogState>(root.MainScreen.State);
+        Assert.Contains("It's not your turn", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void ChoiceExecutedOnTheServersCopy_ShowsItsNewPage()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+        DialogState state = (DialogState)root.MainScreen.State;
+        string homeText = ScreenText.All(root.MainScreen);
+        ConversationChoice pageChoice = _blacksmith.Conversation.HomePage.Choices.First(x => x is not ByeConversationChoice && x is not TradeConversationChoice);
+        Dialog copy = new Dialog(_blacksmith);
+        pageChoice.Execute(copy, root.World, new EventBag());
+
+        state.AfterChoiceExecuted(copy, pageChoice);
+
+        Assert.NotEqual(homeText, ScreenText.All(root.MainScreen));
+        Assert.Contains(copy.CurrentPage.Choices.Count + ")", ScreenText.All(root.MainScreen));
     }
 }

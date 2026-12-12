@@ -38,6 +38,9 @@
     <EmbeddedResource Include="Files\Identities\TileInhabitants.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Files\Identities\Players.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
     <EmbeddedResource Include="Files\Identities\DamageTypes.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -96,6 +99,8 @@
   <ItemGroup>
     <ProjectReference Include="..\ConsoleRoguelike.Demo\ConsoleRoguelike.Demo.csproj" />
     <ProjectReference Include="..\ConsoleRoguelike.GameRules\ConsoleRoguelike.GameRules.csproj" />
+    <ProjectReference Include="..\ConsoleRoguelike.Multiplayer\ConsoleRoguelike.Multiplayer.csproj" />
+    <ProjectReference Include="..\ConsoleRoguelike.Networking\ConsoleRoguelike.Networking.csproj" />
     <ProjectReference Include="..\ConsoleRoguelike.Shared\ConsoleRoguelike.Shared.csproj" />
   </ItemGroup>
 

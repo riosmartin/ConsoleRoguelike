@@ -18,7 +18,7 @@ public class StealingState : MainScreenState
 
     public override void OnStateActivated()
     {
-        Point targetPosition = _mainScreen.MapScreen.WorldToScreenPosition(_mainScreen.MapScreen.GetInhabitantPosition(_world.Hero));
+        Point targetPosition = _mainScreen.MapScreen.WorldToScreenPosition(_mainScreen.MapScreen.GetInhabitantPosition(_rootScreen.Session.Hero));
         ICellSurface[] surfaces = new ICellSurface[1];
         ColoredGlyph targetGlyph = new ColoredGlyph(Color.Red, Color.Black, 'X');
         surfaces[0] = new CellSurface(1, 1, new ColoredGlyphBase[] { targetGlyph });
@@ -69,7 +69,7 @@ public class StealingState : MainScreenState
             return;
         }
 
-        if (_world.CurrentMap.GetInhabitantPosition(_world.Hero).Distance(tilePosition) > 1)
+        if (_world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero).Distance(tilePosition) > 1)
         {
             _mainScreen.LogScreen.PrintMessage("You are too far away to steal from that");
             return;

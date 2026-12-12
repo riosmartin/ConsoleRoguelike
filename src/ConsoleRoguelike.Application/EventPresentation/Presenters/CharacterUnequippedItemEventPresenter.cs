@@ -26,7 +26,7 @@ public class CharacterUnequippedItemEventPresenter : EventPresenter<CharacterUne
 
     protected override void Start()
     {
-        if (_evt.Character is PlayerCharacter)
+        if (_evt.Character == _rootScreen.Session.Hero)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Item);
             _rootScreen.MainScreen.LogScreen.PrintMessage($"You unequipped {itemIdentity.GetFullNameWithSymbol(_evt.Item)} off {_evt.BodyPart}");

@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Items;
@@ -44,5 +45,17 @@ public abstract class BaseUsableOnSelfItem : BaseItem, UsableOnSelfItem
     public void IncurCooldown(EventBag eventBag)
     {
         RemainingCooldown = Cooldown;
+    }
+
+    public override void CaptureState(StateWriter writer)
+    {
+        base.CaptureState(writer);
+        writer.Write("remainingCooldown", RemainingCooldown);
+    }
+
+    public override void RestoreState(StateReader reader)
+    {
+        base.RestoreState(reader);
+        RemainingCooldown = reader.Read<int>("remainingCooldown");
     }
 }

@@ -48,6 +48,11 @@
     "Name": "Signpost",
     "Symbol": 294,
     "Color": [ 226, 154, 0 ]
+  },
+  "Headstone": {
+    "Name": "Headstone",
+    "Symbol": 158,
+    "Color": [ 180, 70, 255 ]
   }
 }
 

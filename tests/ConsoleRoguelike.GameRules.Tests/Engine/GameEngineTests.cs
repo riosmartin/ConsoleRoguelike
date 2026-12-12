@@ -15,7 +15,7 @@ public class GameEngineTests
     private GameEngine CreateEngine(World world)
     {
         GameEngine engine = new GameEngine(world, _logger);
-        engine.OnInvalidActionResult += (action, result) => _invalidActions.Add((action, result));
+        engine.OnInvalidActionResult += (_, action, result) => _invalidActions.Add((action, result));
         return engine;
     }
 
