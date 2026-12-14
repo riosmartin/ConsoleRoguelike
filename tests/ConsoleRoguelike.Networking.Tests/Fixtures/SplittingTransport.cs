@@ -1,8 +1,8 @@
 namespace ConsoleRoguelike.Networking.Tests.Fixtures;
 
 /// <summary>
-/// Wraps another transport so that every write arrives in small pieces with a short delay between them, and every read gets
-/// only a few bytes, as over a slow network.
+/// Wraps another transport so that writes and reads split into small pieces. A flush completes after a short delay,
+/// so the receiver can handle a frame before the sender's write has completed.
 /// </summary>
 public class SplittingTransport : Transport
 {
@@ -47,7 +47,8 @@ public class SplittingTransport : Transport
     private class SplittingStream : Stream
     {
         private readonly Stream _inner;
-        private readonly Random _random = new Random(7);
+        private readonly Random _readRandom = new Random(7);
+        private readonly Random _writeRandom = new Random(7);
 
         public SplittingStream(Stream inner)
         {
@@ -62,7 +63,7 @@ public class SplittingTransport : Transport
 
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            return _inner.ReadAsync(buffer[..Math.Min(buffer.Length, _random.Next(1, 4))], cancellationToken);
+            return _inner.ReadAsync(buffer[..Math.Min(buffer.Length, _readRandom.Next(1, 4))], cancellationToken);
         }
 
         public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
@@ -70,16 +71,20 @@ public class SplittingTransport : Transport
             int written = 0;
             while (written < buffer.Length)
             {
-                int count = Math.Min(buffer.Length - written, _random.Next(1, 6));
+                int count = Math.Min(buffer.Length - written, _writeRandom.Next(1, 6));
                 await _inner.WriteAsync(buffer.Slice(written, count), cancellationToken);
                 await _inner.FlushAsync(cancellationToken);
                 written += count;
-                if (_random.Next(4) == 0)
-                    await Task.Delay(1, cancellationToken);
+                if (written < buffer.Length)
+                    await Task.Yield();
             }
         }
 
-        public override Task FlushAsync(CancellationToken cancellationToken) => _inner.FlushAsync(cancellationToken);
+        public override async Task FlushAsync(CancellationToken cancellationToken)
+        {
+            await _inner.FlushAsync(cancellationToken);
+            await Task.Delay(1, cancellationToken);
+        }
         public override void Flush() => _inner.Flush();
         public override int Read(byte[] buffer, int offset, int count) => ReadAsync(buffer.AsMemory(offset, count)).AsTask().GetAwaiter().GetResult();
         public override void Write(byte[] buffer, int offset, int count) => WriteAsync(buffer.AsMemory(offset, count)).AsTask().GetAwaiter().GetResult();

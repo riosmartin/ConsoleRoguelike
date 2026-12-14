@@ -68,6 +68,11 @@ public abstract class BaseCharacter : Character, Restorable
     private readonly HashSet<Guid> _hostileCharacters;
     public Guid Id { get; private set; }
     public string Name { get; private set; }
+
+    internal void SetCreationName(string name)
+    {
+        Name = name;
+    }
     public TurnState TurnState { get; protected set; }
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }

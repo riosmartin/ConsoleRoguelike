@@ -46,7 +46,7 @@ public class GameOverScreenTests
         Assert.True(root.GameOverScreen.IsVisible);
         Assert.False(root.MainScreen.IsVisible);
         Assert.Contains("You have died", ScreenText.All(root.GameOverScreen));
-        Assert.Contains("[Enter] Restart", ScreenText.All(root.GameOverScreen));
+        Assert.Contains("[Enter] Back to the main menu", ScreenText.All(root.GameOverScreen));
         Assert.Equal(0, _restarts);
     }
 

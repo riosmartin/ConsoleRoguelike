@@ -193,8 +193,13 @@ public class NetworkServer : IAsyncDisposable
                 return;
             }
 
+            // The client can read Welcome and send a message before this send finishes.
+            lock (client)
+            {
+                client.Peer = peer;
+            }
             await connection.SendAsync(new Welcome(peer.PlayerId));
-            Join(client, peer);
+            AnnounceJoined(client, peer);
         }
         catch (TimeoutException)
         {
@@ -238,7 +243,7 @@ public class NetworkServer : IAsyncDisposable
 
             if (!client.Announced)
             {
-                //Nothing is expected before Welcome; after it, messages wait until the peer is announced.
+                // Once approved, messages wait until the peer is announced.
                 if (client.Peer is null)
                     _ = connection.CloseAsync($"Received {message.GetType().Name} before joining");
                 else
@@ -250,11 +255,10 @@ public class NetworkServer : IAsyncDisposable
         }
     }
 
-    private void Join(ClientState client, NetworkPeer peer)
+    private void AnnounceJoined(ClientState client, NetworkPeer peer)
     {
         lock (client)
         {
-            client.Peer = peer;
             if (!peer.Connection.IsOpen)
             {
                 //It left between Welcome and now: it never counted as joined.

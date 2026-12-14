@@ -43,11 +43,6 @@ public class OnlineGameTests : IAsyncLifetime
         return Track(OnlineGame.CreateHost(0, bans ?? new BanList(), new NullLogger()));
     }
 
-    private static void WaitForWorld(OnlineGame game)
-    {
-        Polling.Until(() => game.Client.World is not null, () => game.Client.Update(new EventBag()), "the world");
-    }
-
     private async Task<(OnlineGame Host, OnlineGame Guest)> HostWithGuestAsync()
     {
         OnlineGame host = Host();
@@ -61,12 +56,12 @@ public class OnlineGameTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task SinglePlayer_Joining_StartsTheGameAtOnce()
+    public async Task SinglePlayer_CreatingACharacter_StartsTheGame()
     {
         OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger()));
 
         JoinResult result = await game.JoinAsync(OnlineGame.SinglePlayerName);
-        WaitForWorld(game);
+        await StartOnlineGame.PlayAsync(game);
 
         Assert.True(result.Joined);
         Assert.Equal(PlayerRole.SinglePlayer, game.Role);
@@ -81,7 +76,7 @@ public class OnlineGameTests : IAsyncLifetime
     {
         OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger()));
         await game.JoinAsync(OnlineGame.SinglePlayerName);
-        WaitForWorld(game);
+        await StartOnlineGame.PlayAsync(game);
 
         NetworkGameSession session = game.GetSession();
         Assert.Same(session, game.GetSession());
@@ -241,7 +236,7 @@ public class OnlineGameTests : IAsyncLifetime
         {
             OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger()));
             await game.JoinAsync(OnlineGame.SinglePlayerName);
-            WaitForWorld(game);
+            await StartOnlineGame.PlayAsync(game);
             Point position = game.Client.World.CurrentMap.GetInhabitantPosition(game.Client.Hero);
             Guid heroId = game.Client.Hero.Id;
 
@@ -249,7 +244,7 @@ public class OnlineGameTests : IAsyncLifetime
             SaveGame save = Folder(directory).Load(Assert.Single(Folder(directory).List()));
             OnlineGame loaded = Track(OnlineGame.CreateFromSave(save, 0, new BanList(), new NullLogger()));
             Assert.True((await loaded.JoinAsync(save.Info.HostName)).Joined);
-            WaitForWorld(loaded);
+            await StartOnlineGame.PlayAsync(loaded);
 
             Assert.True(saved.SinglePlayer);
             Assert.Equal(OnlineGame.SinglePlayerName, saved.HostName);
@@ -274,9 +269,7 @@ public class OnlineGameTests : IAsyncLifetime
         {
             OnlineGame host = Host();
             await host.JoinAsync("Ana");
-            Polling.Until(() => host.Client.Lobby is not null, () => host.Client.Update(new EventBag()), "the lobby");
-            await host.Client.StartGameAsync();
-            WaitForWorld(host);
+            await StartOnlineGame.PlayAsync(host);
             SaveGameInfo saved = await host.SaveAsync("Party", Folder(directory));
 
             OnlineGame loaded = Track(OnlineGame.CreateFromSave(Folder(directory).Load(saved), 0, new BanList(), new NullLogger()));
@@ -286,7 +279,7 @@ public class OnlineGameTests : IAsyncLifetime
             Assert.Equal(PlayerRole.Host, loaded.Role);
             Assert.True((await loaded.JoinAsync(saved.HostName)).Joined);
             OnlineGame stranger = Track(OnlineGame.CreateGuest("127.0.0.1", loaded.Port, new NullLogger()));
-            Assert.Equal(RejectionReason.GameAlreadyStarted, (await stranger.JoinAsync("Dan")).RejectionReason);
+            Assert.Equal(RejectionReason.GameFull, (await stranger.JoinAsync("Dan")).RejectionReason);
         }
         finally
         {

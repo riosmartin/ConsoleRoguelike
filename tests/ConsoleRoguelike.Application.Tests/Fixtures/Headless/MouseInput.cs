@@ -10,6 +10,31 @@ public static class MouseInput
 {
     private static readonly TimeSpan Frame = TimeSpan.FromMilliseconds(16);
 
+    public static void Scroll(IScreenObject screen, IScreenSurface surface, Point cell, int delta)
+    {
+        HeadlessGameHost host = HeadlessGameHost.Start();
+        IScreenObject previous = host.Screen;
+        Point fontSize = surface.FontSize;
+        Mouse mouse = new Mouse();
+        try
+        {
+            host.Screen = screen;
+            host.MouseState.ScreenPosition = surface.AbsoluteArea.Position + new Point(cell.X * fontSize.X + fontSize.X / 2,
+                                                                                       cell.Y * fontSize.Y + fontSize.Y / 2);
+            mouse.Update(Frame);
+            mouse.Process();
+            host.MouseState.MouseWheel += delta;
+            mouse.Update(Frame);
+            mouse.Process();
+        }
+        finally
+        {
+            host.Screen = previous;
+            host.MouseState.MouseWheel = 0;
+            host.MouseState.ScreenPosition = Point.Zero;
+        }
+    }
+
     /// <summary>
     /// Left-clicks the given cell of <paramref name="surface"/>.
     /// </summary>

@@ -17,7 +17,7 @@ public class NetworkGameSessionTests : IAsyncLifetime
     {
         _game = OnlineGame.CreateSinglePlayer(new NullLogger());
         await _game.JoinAsync(OnlineGame.SinglePlayerName);
-        Polling.Until(() => _game.Client.World is not null, () => _game.Client.Update(new EventBag()), "the world");
+        await StartOnlineGame.PlayAsync(_game);
         _session = _game.GetSession();
         WaitForMyTurn();
     }

@@ -1,5 +1,9 @@
 ﻿using ConsoleRoguelike.Application.Screens.Menus;
 using ConsoleRoguelike.Application.Sessions;
+using ConsoleRoguelike.Application.Screens.Creation;
+using ConsoleRoguelike.Demo.Worlds;
+using ConsoleRoguelike.GameRules.Characters.Creation;
+using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer.Saves;
@@ -42,6 +46,13 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     private BaseMenuScreen _joiningFrom;
     private World _endedWorld;
     private bool _startRequested;
+    private bool _openCharacterStep;
+    private CharacterDraft _draft;
+    private int? _draftSeed;
+    private CharacterPickerScreen _picker;
+    private Task<bool> _choiceSending;
+    private int _choiceId;
+    private WorldProperties _creationProperties;
 
     public StartMenuScreen StartMenuScreen { get; }
     public HostScreen HostScreen { get; }
@@ -49,6 +60,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     public LoadGameScreen LoadGameScreen { get; }
     public WaitingScreen WaitingScreen { get; }
     public LobbyScreen LobbyScreen { get; private set; }
+    public CharacterCreationScreen CreationScreen { get; private set; }
     public RootScreen RootScreen { get; private set; }
 
     /// <summary>
@@ -165,7 +177,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     {
         Game = OnlineGame.CreateSinglePlayer(_logger);
         StartJoining(Game.JoinAsync(OnlineGame.SinglePlayerName), StartMenuScreen);
-        WaitingScreen.SetMessage("Creating the world...");
+        WaitingScreen.SetMessage("Opening character creation...");
         Show(WaitingScreen);
     }
 
@@ -242,8 +254,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     {
         _joining = joining;
         _joiningFrom = from;
-        //Joining a single-player game already starts it (OnlineGame.JoinAsync), so the waiting screen mustn't ask again.
-        _startRequested = Game.IsSinglePlayer;
+        _startRequested = false;
         _endedWorld = null;
     }
 
@@ -265,7 +276,8 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
         if (_joining is not null)
             UpdateJoining();
-        else if (Game is not null && (CurrentScreen == LobbyScreen || CurrentScreen == WaitingScreen))
+        else if (Game is not null && (CurrentScreen == LobbyScreen || CurrentScreen == WaitingScreen ||
+                                     CurrentScreen == CreationScreen || CurrentScreen == _picker))
             UpdateWaitingForGame();
     }
 
@@ -283,9 +295,8 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         JoinResult result = joining.IsCompletedSuccessfully ? joining.Result : null;
         if (result?.Joined == true)
         {
-            //In single player the game starts at once: the waiting screen stays until it arrives.
             if (!Game.IsSinglePlayer)
-                ShowLobby();
+                ShowLobby(openCharacterStep: true);
             return;
         }
 
@@ -318,29 +329,142 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         {
             StartPlaying();
         }
-        else if (CurrentScreen == LobbyScreen)
+        else
         {
-            LobbyScreen.Refresh();
-        }
-        else if (Game.IsSinglePlayer && !_startRequested && Game.Client.Lobby is { InGame: false } && Game.Client.World is null)
-        {
-            //A new single-player game, once the server is back in its lobby after the last one ended.
-            _startRequested = true;
-            _ = Game.Client.StartGameAsync();
+            UpdateCharacterChoice();
+            UpdateLobby();
         }
     }
 
-    private void ShowLobby()
+    private void UpdateLobby()
+    {
+        LobbyState lobby = Game.Client.Lobby;
+        if (lobby is null || lobby.InGame)
+            return;
+
+        LobbyPlayer me = lobby.Players.FirstOrDefault(x => x.PlayerId == Game.Client.PlayerId);
+        if (Game.IsSinglePlayer && CurrentScreen == WaitingScreen && !_startRequested && me is not null)
+        {
+            if (me.CharacterId.HasValue)
+            {
+                _startRequested = true;
+                WaitingScreen.SetMessage(Game.LoadedSave is null ? "Creating the world..." : $"Loading '{Game.LoadedSave.Name}'...");
+                _ = Game.Client.StartGameAsync();
+            }
+            else if (lobby.CatalogSeed.HasValue)
+                OpenCharacterStep();
+        }
+        else if (Game.IsSinglePlayer && CurrentScreen == WaitingScreen && Game.Client.CharacterChoice is { RequestId: 0, Error: { } error })
+        {
+            DisposeGame();
+            StartMenuScreen.SetStatus(error, Color.AnsiRedBright);
+            Show(StartMenuScreen);
+        }
+        else if (CurrentScreen == LobbyScreen)
+        {
+            LobbyScreen.Refresh();
+            if (_openCharacterStep && me is not null)
+            {
+                _openCharacterStep = false;
+                if (lobby.RequiresCharacter && me.CharacterId is null)
+                    OpenCharacterStep();
+            }
+        }
+        else if (_picker is not null && CurrentScreen == _picker && lobby.SavedParty is not null)
+            _picker.Refresh(lobby);
+    }
+
+    private void OpenCharacterStep()
+    {
+        LobbyState lobby = Game?.Client.Lobby;
+        if (CreationScreen is not null || _picker is not null)
+            return;
+        if (lobby?.CatalogSeed is { } seed)
+        {
+            if (_draft is null || _draftSeed != seed)
+            {
+                _creationProperties ??= new WorldGenerator().CreateWorldProperties();
+                string name = Game.IsSinglePlayer ? OnlineGame.SinglePlayerName : Game.PlayerName;
+                _draft = StarterCharacters.CreateDraft(_creationProperties, seed, name);
+                _draftSeed = seed;
+            }
+            if (lobby.Players.Any(x => x.PlayerId == Game.Client.PlayerId && x.CharacterId.HasValue))
+                _ = Game.Client.EditCharacterAsync(seed);
+            CreationScreen = new CharacterCreationScreen(_draft, _creationProperties.CharacterAbilities);
+            CreationScreen.Submitted += build => _choiceSending = Game.Client.SubmitCharacterAsync(++_choiceId, seed, build);
+            CreationScreen.Cancelled += () => _deferred.Enqueue(CancelDraft);
+            Children.Add(CreationScreen);
+            Show(CreationScreen);
+        }
+        else if (lobby?.SavedParty is not null && Game.Client.PlayerId is { } playerId)
+        {
+            _picker = new CharacterPickerScreen(lobby, playerId);
+            _picker.Selected += characterId =>
+            {
+                if (_choiceSending is not null)
+                    return;
+                _picker.SetStatus("Selecting character...", Color.White);
+                _choiceSending = Game.Client.SelectCharacterAsync(++_choiceId, characterId);
+            };
+            _picker.Closed += () => _deferred.Enqueue(ReturnFromCharacterStep);
+            Children.Add(_picker);
+            Show(_picker);
+        }
+    }
+
+    private void UpdateCharacterChoice()
+    {
+        if (_choiceSending?.IsCompleted != true)
+            return;
+
+        CharacterChoiceResult result = Game.Client.CharacterChoice;
+        bool sent = _choiceSending.IsCompletedSuccessfully && _choiceSending.Result;
+        if (sent && result?.RequestId != _choiceId)
+            return;
+
+        _choiceSending = null;
+        string error = sent ? result.Error : "The character choice couldn't be sent.";
+        if (error is null)
+            ReturnFromCharacterStep();
+        else if (CreationScreen is not null)
+            CreationScreen.RejectSubmission(error);
+        else
+            _picker?.SetStatus(error, Color.AnsiRedBright);
+    }
+
+    private void ReturnFromCharacterStep()
+    {
+        RemoveCharacterScreens();
+        if (Game is not null)
+            Show(Game.IsSinglePlayer ? WaitingScreen : LobbyScreen);
+    }
+
+    private void CancelDraft()
+    {
+        _draft = null;
+        _draftSeed = null;
+        if (Game.IsSinglePlayer)
+            LeaveGame(null);
+        else
+            ReturnFromCharacterStep();
+    }
+
+    private void ShowLobby(bool openCharacterStep = false)
     {
         RemoveLobby();
         LobbyScreen = new LobbyScreen(Game);
         LobbyScreen.OnLeaveSignal += () => LeaveGame(null);
+        LobbyScreen.OnCharacterSignal += () => _deferred.Enqueue(OpenCharacterStep);
+        _openCharacterStep = openCharacterStep;
         Children.Add(LobbyScreen);
         Show(LobbyScreen);
     }
 
     private void StartPlaying()
     {
+        RemoveCharacterScreens();
+        _draft = null;
+        _draftSeed = null;
         RemoveLobby();
         _endedWorld = null;
         ShowRootScreen();
@@ -399,7 +523,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         RootScreen.SaveGameScreen.SetStatus(error is SaveGameException ? error.Message : "The game couldn't be saved", Color.AnsiRedBright);
     }
 
-    //After everyone died: single player starts a new game, the others go back to the lobby with the same players.
+    //The multiplayer connection stays open for the next lobby. A local game returns to the main menu.
     private void OnGameOverContinuing()
     {
         if (Game is null)
@@ -409,11 +533,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         Game.EndSession();
         RemoveRootScreen();
         if (Game.IsSinglePlayer)
-        {
-            _startRequested = false;
-            WaitingScreen.SetMessage("Creating the world...");
-            Show(WaitingScreen);
-        }
+            LeaveGame(null);
         else
         {
             ShowLobby();
@@ -451,6 +571,9 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
     private void DisposeGame()
     {
+        RemoveCharacterScreens();
+        _draft = null;
+        _draftSeed = null;
         RemoveRootScreen();
         RemoveLobby();
         if (Game is null)
@@ -493,6 +616,20 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         Children.Remove(LobbyScreen);
         DisposeScreens(LobbyScreen);
         LobbyScreen = null;
+    }
+
+    private void RemoveCharacterScreens()
+    {
+        _choiceSending = null;
+        foreach (IScreenObject screen in new IScreenObject[] { CreationScreen, _picker })
+        {
+            if (screen is null)
+                continue;
+            Children.Remove(screen);
+            DisposeScreens(screen);
+        }
+        CreationScreen = null;
+        _picker = null;
     }
 
     //Surfaces hold the textures they are drawn on. Released here, on the game's thread, rather than by the garbage collector's

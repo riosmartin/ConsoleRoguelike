@@ -10,7 +10,7 @@ public class TestMouseState : IMouseState
     public bool IsLeftButtonDown { get; set; }
     public bool IsMiddleButtonDown => false;
     public bool IsRightButtonDown => false;
-    public int MouseWheel => 0;
+    public int MouseWheel { get; set; }
     public Point ScreenPosition { get; set; } = Point.Zero;
 
     public void Refresh()

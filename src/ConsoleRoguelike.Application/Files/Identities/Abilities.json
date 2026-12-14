@@ -7,6 +7,14 @@
       "Template": "Deals {ScaledDamage} Arcane damage"
     }
   },
+  "ApocalypseAbility": {
+    "Name": "Apocalypse",
+    "Description": "An advanced Red Magic ability with no effect yet",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "Template": "Requires Red Magic level 100"
+    }
+  },
   "BerrycraftAbility": {
     "Name": "Berrycraft",
     "Description": "Through your magical prowess you can create the most delicious berries",

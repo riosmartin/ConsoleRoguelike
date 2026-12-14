@@ -36,7 +36,9 @@ public class SkillsListScreen : ListScreen<SkillWithAbilities, CharacterAbility>
         foreach (CharacterSkill skill in Enum.GetValues(typeof(CharacterSkill)))
         {
             //TODO : This can be updated to support multi-skill requirements
-            List<CharacterAbility> skillAbilities = abilities.Where(x => x.ParentSkill == skill).ToList();
+            List<CharacterAbility> skillAbilities = abilities.Where(x => x.ParentSkill == skill)
+                                                             .OrderBy(x => x.MinimumSkillRequired)
+                                                             .ToList();
             SkillWithAbilities skillWithAbilities = new SkillWithAbilities(skill, skillAbilities);
 
             data.Add(skillWithAbilities);

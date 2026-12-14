@@ -57,8 +57,12 @@ public class WorldGenerator
         if (playerNames is null || !playerNames.Any())
             throw new ArgumentException("A world needs at least one player", nameof(playerNames));
 
+        return GenerateWithCharacters(playerNames.Select(CreateHero).ToList());
+    }
+
+    public World GenerateWithCharacters(List<PlayerCharacter> heroes)
+    {
         MapLoader mapLoader = new MapLoader();
-        List<PlayerCharacter> heroes = playerNames.Select(CreateHero).ToList();
         World world = new World(heroes, CreateWorldProperties());
         TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json", world);
         TileMap castle = AddCastle(tileMap);
@@ -66,7 +70,10 @@ public class WorldGenerator
         overworldGenerator.Surround(tileMap);
         foreach (PlayerCharacter hero in heroes)
         {
-            tileMap.AddInhabitant(hero, tileMap.GetNearestFreePosition(HeroStartingPosition));
+            Point position = tileMap.GetNearestFreePosition(HeroStartingPosition);
+            if (position == Point.None)
+                throw new InvalidOperationException("There is no room to place the starting party");
+            tileMap.AddInhabitant(hero, position);
         }
         Populate(world, tileMap, castle, overworldGenerator);
         world.SetMap(tileMap);

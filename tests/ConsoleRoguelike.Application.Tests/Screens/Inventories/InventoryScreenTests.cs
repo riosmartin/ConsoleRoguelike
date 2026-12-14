@@ -56,6 +56,25 @@ public class InventoryScreenTests
     }
 
     [Fact]
+    public void MouseWheel_ScrollsTheInventory()
+    {
+        InventoryListScreen list = _screen.ContainedScreen.Children.OfType<InventoryListScreen>().Single();
+        for (int i = 0; i < list.Height; i++)
+            _world.Players[0].AddItem(DemoItemFactory.Create(typeof(Apple)));
+        _root.OpenInventory();
+        ListSurfaces.ToggleRow(list, 0);
+        IScreenSurface contents = ListSurfaces.Contents(list);
+        string FirstRow() => contents.Surface.GetString(0, 0, contents.Surface.Width);
+        string initial = FirstRow();
+
+        MouseInput.Scroll(_root, contents, new Point(4, 1), -120);
+        Assert.NotEqual(initial, FirstRow());
+
+        MouseInput.Scroll(_root, contents, new Point(4, 1), 120);
+        Assert.Equal(initial, FirstRow());
+    }
+
+    [Fact]
     public void NoSelection_ShowsTheEmptyDetails()
     {
         Select();

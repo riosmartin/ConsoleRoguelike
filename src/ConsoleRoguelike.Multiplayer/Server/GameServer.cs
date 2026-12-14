@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Creation;
 using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
@@ -24,7 +25,7 @@ namespace ConsoleRoguelike.Multiplayer.Server;
 /// network reports becomes a piece of work on that loop.
 /// <list type="bullet">
 /// <item><b>Lobby</b>: the first player to join is the host. Names are unique and at most <see cref="GameServerSettings.MaxPlayers"/>
-/// play. The host starts the game once everyone else is ready; the world is created with the players' names, in lobby order.</item>
+/// play. The host starts the game once every player has a character and the guests are ready.</item>
 /// <item><b>Joining</b>: in the lobby, the host approves new players (<c>hostApprover</c>). Once the game started, only its players
 /// can come back, by name: from the address they last had without asking, from another one if the host approves.</item>
 /// <item><b>Turns</b>: an action is performed only on its player's turn. The turns of disconnected players are passed.
@@ -34,9 +35,7 @@ namespace ConsoleRoguelike.Multiplayer.Server;
 /// <item>When every player is dead, they go back to the lobby. When the host leaves, the server stops, unless it is a dedicated server
 /// (<see cref="GameServerSettings.EndsWhenHostLeaves"/>): then the first connected player becomes the host, and a game with nobody
 /// connected waits for someone to come back instead of passing everyone's turns.</item>
-/// <item><b>Saved games</b>: with a world loaded (<see cref="LoadGameAsync"/>), only its players' names join the lobby, the game starts with
-/// that world instead of a new one, and each player gets back the character with its name. The characters whose players didn't
-/// join pass their turns until they do. The next game after that one is a new world again.</item>
+/// <item><b>Saved games</b>: players choose characters from the original party. Unclaimed characters pass their turns.</item>
 /// </list>
 /// </summary>
 public class GameServer : JoinApprover, IAsyncDisposable
@@ -44,6 +43,10 @@ public class GameServer : JoinApprover, IAsyncDisposable
     private readonly Channel<Func<Task>> _work = Channel.CreateUnbounded<Func<Task>>(new UnboundedChannelOptions { SingleReader = true });
     private readonly GameServerSettings _settings;
     private readonly Func<List<string>, World> _createWorld;
+    private readonly Func<List<PlayerCharacter>, World> _createWorldWithCharacters;
+    private readonly Func<int, string, CharacterDraft> _createDraft;
+    private readonly Dictionary<string, Guid> _characterPreferences = new(StringComparer.OrdinalIgnoreCase);
+    private int _catalogSeed = Random.Shared.Next();
     private readonly JoinApprover _hostApprover;
     private readonly Logger _logger;
     private readonly NetworkIds _ids = new NetworkIds();
@@ -73,9 +76,22 @@ public class GameServer : JoinApprover, IAsyncDisposable
     public int Version => Volatile.Read(ref _version);
 
     public GameServer(Transport transport, GameServerSettings settings, Func<List<string>, World> createWorld, GameTypeNames typeNames, JoinApprover hostApprover = null, Logger logger = null)
+        : this(transport, settings, typeNames, hostApprover, logger)
+    {
+        _createWorld = createWorld ?? throw new ArgumentNullException(nameof(createWorld));
+    }
+
+    public GameServer(Transport transport, GameServerSettings settings, Func<List<PlayerCharacter>, World> createWorld,
+                      Func<int, string, CharacterDraft> createDraft, GameTypeNames typeNames, JoinApprover hostApprover = null, Logger logger = null)
+        : this(transport, settings, typeNames, hostApprover, logger)
+    {
+        _createWorldWithCharacters = createWorld ?? throw new ArgumentNullException(nameof(createWorld));
+        _createDraft = createDraft ?? throw new ArgumentNullException(nameof(createDraft));
+    }
+
+    private GameServer(Transport transport, GameServerSettings settings, GameTypeNames typeNames, JoinApprover hostApprover, Logger logger)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
-        _createWorld = createWorld ?? throw new ArgumentNullException(nameof(createWorld));
         _hostApprover = hostApprover ?? new AcceptEveryoneApprover();
         _logger = logger ?? new NullLogger();
         _states = new StateJsonSerializer(typeNames);
@@ -115,12 +131,20 @@ public class GameServer : JoinApprover, IAsyncDisposable
         return RunOnLoopAsync(() => _world?.CaptureState());
     }
 
+    public Task<WorldState> CaptureSaveAsync()
+    {
+        return RunOnLoopAsync(() => _world is null ? null : _world.CaptureState() with
+        {
+            PlayerCharacters = new Dictionary<string, Guid>(_characterPreferences, StringComparer.OrdinalIgnoreCase)
+        });
+    }
+
     /// <summary>
-    /// Makes the next game the saved world instead of a new one. Only in the lobby, before anyone but its players joined:
+    /// Makes the next game the saved world instead of a new one:
     /// call it before <see cref="Start"/>. It runs on the server's loop, which starts with the server, so the task completes only
     /// after <see cref="Start"/>: await it after starting.
     /// </summary>
-    public Task LoadGameAsync(World world)
+    public Task LoadGameAsync(World world, IReadOnlyDictionary<string, Guid> characterPreferences = null)
     {
         if (world is null)
             throw new ArgumentNullException(nameof(world));
@@ -130,6 +154,10 @@ public class GameServer : JoinApprover, IAsyncDisposable
             if (_world is not null)
                 throw new InvalidOperationException("A game is being played");
             _savedWorld = world;
+            _characterPreferences.Clear();
+            if (characterPreferences is not null)
+                foreach (var preference in characterPreferences)
+                    _characterPreferences[preference.Key] = preference.Value;
             return true;
         });
     }
@@ -153,9 +181,9 @@ public class GameServer : JoinApprover, IAsyncDisposable
         {
             if (_players.Any(x => SameName(x.Name, request.PlayerName)))
                 return (JoinDecision.Reject(RejectionReason.NameInUse), 0);
-            if (_savedWorld is not null && !_savedWorld.Players.Any(x => SameName(x.Name, request.PlayerName)))
+            if (_createDraft is null && _savedWorld is not null && !_savedWorld.Players.Any(x => SameName(x.Name, request.PlayerName)))
                 return (JoinDecision.Reject(RejectionReason.GameAlreadyStarted), 0);
-            if (_players.Count >= _settings.MaxPlayers)
+            if (_players.Count >= LobbyCapacity)
                 return (JoinDecision.Reject(RejectionReason.GameFull), 0);
 
             int playerId = _nextPlayerId++;
@@ -163,7 +191,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
             return (_players.Any() ? null : JoinDecision.Accept(playerId), playerId);
         }
 
-        ServerPlayer player = _players.FirstOrDefault(x => SameName(x.Name, request.PlayerName));
+        ServerPlayer player = _players.FirstOrDefault(x => x.CanReconnect && SameName(x.Name, request.PlayerName));
         if (player is null)
             return (JoinDecision.Reject(RejectionReason.GameAlreadyStarted), 0);
         if (player.Peer is not null)
@@ -178,6 +206,8 @@ public class GameServer : JoinApprover, IAsyncDisposable
     {
         return string.Equals(first.Trim(), second.Trim(), StringComparison.OrdinalIgnoreCase);
     }
+
+    private int LobbyCapacity => Math.Min(_settings.MaxPlayers, _savedWorld?.Players.Count ?? _settings.MaxPlayers);
 
     private void Post(Func<Task> work)
     {
@@ -221,13 +251,26 @@ public class GameServer : JoinApprover, IAsyncDisposable
     {
         if (_world is null)
         {
-            if (_players.Any(x => SameName(x.Name, peer.PlayerName)) || _players.Count >= _settings.MaxPlayers)
+            if (_players.Any(x => SameName(x.Name, peer.PlayerName)) || _players.Count >= LobbyCapacity)
             {
                 await peer.DisconnectAsync("Someone took the name or the last place first");
                 return;
             }
 
-            _players.Add(new ServerPlayer(peer.PlayerId, peer.PlayerName, !_players.Any(x => x.IsHost)) { Peer = peer, LastAddress = peer.RemoteAddress });
+            ServerPlayer joining = new ServerPlayer(peer.PlayerId, peer.PlayerName, !_players.Any(x => x.IsHost))
+            {
+                Peer = peer,
+                LastAddress = peer.RemoteAddress,
+            };
+            if (_createDraft is not null && _savedWorld is not null)
+            {
+                Guid preferred = _characterPreferences.GetValueOrDefault(joining.Name.Trim());
+                if (_settings.MaxPlayers == 1 && _savedWorld.Players.Count == 1)
+                    preferred = _savedWorld.Players[0].Id;
+                if (CanClaim(joining, preferred))
+                    joining.CharacterId = preferred;
+            }
+            _players.Add(joining);
             await BroadcastLobbyAsync();
             return;
         }
@@ -251,6 +294,8 @@ public class GameServer : JoinApprover, IAsyncDisposable
         TileMap previousMap = _world.CurrentMap;
         PassTurnsOfAwayPlayers(eventBag);
         await BroadcastUpdateAsync(eventBag, previousMap);
+        if (_world.AllPlayersDead)
+            await EndGameAsync();
     }
 
     private async Task OnPeerLeftAsync(NetworkPeer peer)
@@ -283,6 +328,8 @@ public class GameServer : JoinApprover, IAsyncDisposable
         TileMap previousMap = _world.CurrentMap;
         PassTurnsOfAwayPlayers(eventBag);
         await BroadcastUpdateAsync(eventBag, previousMap);
+        if (_world.AllPlayersDead)
+            await EndGameAsync();
     }
 
     private async Task OnMessageAsync(NetworkPeer peer, object message)
@@ -294,11 +341,25 @@ public class GameServer : JoinApprover, IAsyncDisposable
         switch (message)
         {
             case SetReady ready when _world is null:
-                player.Ready = ready.Ready;
+                player.Ready = ready.Ready && HasSelectedCharacter(player);
                 await BroadcastLobbyAsync();
                 break;
-            case StartGame when _world is null && player.IsHost && _players.Where(x => !x.IsHost).All(x => x.Ready):
-                await StartGameAsync();
+            case StartGame when _world is null && player.IsHost:
+                if (_players.All(x => HasSelectedCharacter(x) && (x.IsHost || x.Ready)))
+                    await StartGameAsync(player);
+                else
+                    await ReplyToChoiceAsync(player, 0, "Every player needs a character, and all guests must be ready.");
+                break;
+            case SubmitCharacter submission:
+                await SubmitCharacterAsync(player, submission);
+                break;
+            case EditCharacter edit when CanEditDraft(edit.CatalogSeed):
+                player.DraftCharacter = null;
+                player.Ready = false;
+                await BroadcastLobbyAsync();
+                break;
+            case SelectCharacter selection:
+                await SelectCharacterAsync(player, selection);
                 break;
             case SubmitAction action:
                 await PerformActionAsync(player, action);
@@ -312,18 +373,94 @@ public class GameServer : JoinApprover, IAsyncDisposable
         }
     }
 
-    private async Task StartGameAsync()
+    private bool CanEditDraft(int seed)
+    {
+        return _createDraft is not null && _world is null && _savedWorld is null && seed == _catalogSeed;
+    }
+
+    private bool HasSelectedCharacter(ServerPlayer player)
+    {
+        return _createDraft is null || (_savedWorld is null ? player.DraftCharacter is not null : player.CharacterId != Guid.Empty);
+    }
+
+    private bool CanClaim(ServerPlayer player, Guid characterId)
+    {
+        return _savedWorld is not null && _savedWorld.Players.Any(x => x.Id == characterId) &&
+               !_players.Any(x => x != player && x.CharacterId == characterId);
+    }
+
+    private async Task SubmitCharacterAsync(ServerPlayer player, SubmitCharacter submission)
+    {
+        if (!CanEditDraft(submission.CatalogSeed))
+        {
+            await ReplyToChoiceAsync(player, submission.RequestId, "A new character can only be created for a new world.");
+            return;
+        }
+
+        CharacterDraft draft = _createDraft(_catalogSeed, player.Name);
+        if (!draft.TryApplyBuild(submission.Build))
+        {
+            await ReplyToChoiceAsync(player, submission.RequestId, "Check the name, point budgets, and equipment purchases.");
+            return;
+        }
+        player.DraftCharacter = draft.Finish();
+        player.Ready = false;
+        await BroadcastLobbyAsync();
+        await ReplyToChoiceAsync(player, submission.RequestId, null);
+    }
+
+    private async Task SelectCharacterAsync(ServerPlayer player, SelectCharacter selection)
+    {
+        if (_createDraft is null || _world is not null || _savedWorld is null)
+        {
+            await ReplyToChoiceAsync(player, selection.RequestId, "Character selection is available in the saved game's lobby.");
+            return;
+        }
+        if (!CanClaim(player, selection.CharacterId))
+        {
+            await ReplyToChoiceAsync(player, selection.RequestId, "Each player needs their own character. That character is unavailable.");
+            return;
+        }
+        if (player.CharacterId != selection.CharacterId)
+        {
+            player.CharacterId = selection.CharacterId;
+            player.Ready = false;
+            await BroadcastLobbyAsync();
+        }
+        await ReplyToChoiceAsync(player, selection.RequestId, null);
+    }
+
+    private static async Task ReplyToChoiceAsync(ServerPlayer player, int requestId, string error)
+    {
+        await player.Peer.SendAsync(new CharacterChoiceResult(requestId, error));
+    }
+
+    private async Task StartGameAsync(ServerPlayer host)
     {
         World world;
         if (_savedWorld is not null)
         {
             world = _savedWorld;
             _savedWorld = null;
-            await AssignSavedCharactersAsync(world);
+            if (_createDraft is null)
+                await AssignSavedCharactersAsync(world);
+            else
+                AddAwayCharacters(world);
         }
         else
         {
-            world = _createWorld(_players.Select(x => x.Name).ToList());
+            try
+            {
+                world = _createDraft is null
+                    ? _createWorld(_players.Select(x => x.Name).ToList())
+                    : _createWorldWithCharacters(_players.Select(x => x.DraftCharacter).ToList());
+            }
+            catch (Exception exception)
+            {
+                _logger.Error($"The world could not be created: {exception}");
+                await ReplyToChoiceAsync(host, 0, "The world could not be created. Try starting again.");
+                return;
+            }
             if (world.Players.Count != _players.Count)
                 throw new InvalidOperationException($"The world has {world.Players.Count} players instead of {_players.Count}");
 
@@ -332,7 +469,13 @@ public class GameServer : JoinApprover, IAsyncDisposable
                 _players[i].CharacterId = world.Players[i].Id;
             }
         }
-        _players.ForEach(x => x.Ready = false);
+        foreach (ServerPlayer player in _players)
+        {
+            if (player.Peer is not null)
+                _characterPreferences[player.Name.Trim()] = player.CharacterId;
+            player.Ready = false;
+            player.DraftCharacter = null;
+        }
 
         _world = world;
         _engine = new GameEngine(world, _logger);
@@ -354,6 +497,20 @@ public class GameServer : JoinApprover, IAsyncDisposable
         foreach (ServerPlayer player in _players.Where(x => x.Peer is not null))
         {
             await SendSnapshotAsync(player.Peer, state);
+        }
+    }
+
+    private void AddAwayCharacters(World world)
+    {
+        foreach (PlayerCharacter character in world.Players.Where(x => !_players.Any(player => player.CharacterId == x.Id)))
+        {
+            string previousPlayer = _characterPreferences.FirstOrDefault(x => x.Value == character.Id &&
+                !_players.Any(player => player.CanReconnect && SameName(player.Name, x.Key))).Key;
+            _players.Add(new ServerPlayer(_nextPlayerId++, previousPlayer ?? character.Name, false)
+            {
+                CharacterId = character.Id,
+                CanReconnect = previousPlayer is not null,
+            });
         }
     }
 
@@ -513,6 +670,13 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _world = null;
         _engine = null;
         _players.RemoveAll(x => x.Peer is null);
+        foreach (ServerPlayer player in _players)
+        {
+            player.CharacterId = Guid.Empty;
+            player.Ready = false;
+        }
+        _characterPreferences.Clear();
+        _catalogSeed = Random.Shared.Next();
         ChooseConnectedHost();
         await BroadcastLobbyAsync();
     }
@@ -534,7 +698,16 @@ public class GameServer : JoinApprover, IAsyncDisposable
 
     private async Task BroadcastLobbyAsync()
     {
-        Lobby = new LobbyState(_players.Select(x => new LobbyPlayer(x.PlayerId, x.Name, x.Ready, x.Peer is not null, x.IsHost)).ToList(), _world is not null);
+        List<LobbyPlayer> players = _players.Select(x => new LobbyPlayer(x.PlayerId, x.Name, x.Ready, x.Peer is not null, x.IsHost)
+        {
+            CharacterId = x.DraftCharacter?.Id ?? (x.CharacterId == Guid.Empty ? null : x.CharacterId),
+            CharacterName = x.DraftCharacter?.Name ?? (_world ?? _savedWorld)?.Players.FirstOrDefault(c => c.Id == x.CharacterId)?.Name,
+        }).ToList();
+        Lobby = new LobbyState(players, _world is not null)
+        {
+            CatalogSeed = CanEditDraft(_catalogSeed) ? _catalogSeed : null,
+            SavedParty = _createDraft is null ? null : _savedWorld?.Players.Select(x => new SavedCharacter(x.Id, x.Name, x.IsDead)).ToList(),
+        };
         await BroadcastAsync(Lobby);
     }
 
