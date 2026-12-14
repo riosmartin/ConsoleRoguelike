@@ -1,22 +1,17 @@
-﻿using ConsoleRoguelike.Application.Presentation.Descriptors.Items;
-using ConsoleRoguelike.GameRules.Characters;
-
-namespace ConsoleRoguelike.Application.Presentation.Identities.Items;
+﻿namespace ConsoleRoguelike.Application.Presentation.Identities.Items;
 
 public class ItemEnchantmentIdentity
 {
-    private readonly ItemNameDescriptor _itemNameDescriptor;
+    private readonly string _itemNameTemplateKey;
 
-    public string ItemNameTemplate { get; set; }
-    
-    public ItemEnchantmentIdentity(string itemNameTemplate)
+    public ItemEnchantmentIdentity(string itemNameTemplateKey)
     {
-        ItemNameTemplate = itemNameTemplate ?? throw new ArgumentNullException(nameof(itemNameTemplate));
-        _itemNameDescriptor = new ItemNameDescriptor(ItemNameTemplate);
+        _itemNameTemplateKey = itemNameTemplateKey ?? throw new ArgumentNullException(nameof(itemNameTemplateKey));
     }
 
-    public string AppendToItemName(Character character, string itemName)
+    /// <param name="gender">The <see cref="ItemIdentity.Gender"/> of the item, for the languages where the name agrees with it.</param>
+    public string AppendToItemName(string itemName, string gender)
     {
-        return _itemNameDescriptor.GetDescription(character, itemName);
+        return GameTexts.Instance.Get(_itemNameTemplateKey, ("itemName", itemName), ("gender", gender));
     }
 }

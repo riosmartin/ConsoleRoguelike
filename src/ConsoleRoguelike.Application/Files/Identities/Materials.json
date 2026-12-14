@@ -1,14 +1,14 @@
 {
   "Wood": {
-    "Name": "Wood",
-    "ItemNameTemplate": "Wooden {itemName}"
+    "NameKey": "material-Wood",
+    "ItemNameTemplateKey": "material-Wood.item-name"
   },
   "Iron": {
-    "Name": "Iron",
-    "ItemNameTemplate": "Iron {itemName}"
+    "NameKey": "material-Iron",
+    "ItemNameTemplateKey": "material-Iron.item-name"
   },
   "Steel": {
-    "Name": "Steel",
-    "ItemNameTemplate": "Steel {itemName}"
+    "NameKey": "material-Steel",
+    "ItemNameTemplateKey": "material-Steel.item-name"
   }
 }

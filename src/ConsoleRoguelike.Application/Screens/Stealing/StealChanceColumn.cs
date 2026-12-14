@@ -28,7 +28,7 @@ public class StealChanceColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetHeader()
     {
-        return StringParsing.Parse(StringAlignment.Center("Steal%", Width));
+        return StringParsing.Parse(StringAlignment.Center(GameTexts.Instance.Get("ui-column-steal"), Width));
     }
 
     public ColoredString GetParentContent(ItemStack parent)

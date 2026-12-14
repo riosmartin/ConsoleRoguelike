@@ -2,6 +2,7 @@ using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Engine;
+using ConsoleRoguelike.Networking.Connections;
 using ConsoleRoguelike.Shared.Logging;
 
 namespace ConsoleRoguelike.Application.Tests.Fixtures;
@@ -77,9 +78,9 @@ public class TestGameSession : GameSession
         OnPlayerConnectionChanged?.Invoke(player, connected);
     }
 
-    public void RaiseDisconnected(string reason)
+    public void RaiseDisconnected(ConnectionClosure closure)
     {
-        OnDisconnected?.Invoke(reason);
+        OnDisconnected?.Invoke(closure);
     }
 
     public void RaiseWorldReplaced()

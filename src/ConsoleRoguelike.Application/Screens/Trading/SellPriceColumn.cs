@@ -27,7 +27,7 @@ public class SellPriceColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetHeader()
     {
-        return StringParsing.Parse(StringAlignment.Center("Sell Price", Width));
+        return StringParsing.Parse(StringAlignment.Center(GameTexts.Instance.Get("ui-column-sell-price"), Width));
     }
 
     public ColoredString GetParentContent(ItemStack parent)

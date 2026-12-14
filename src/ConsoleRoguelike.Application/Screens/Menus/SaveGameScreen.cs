@@ -25,14 +25,14 @@ public class SaveGameScreen : MarginContainer, TopLevelScreen
     public TextBox NameField { get; }
     public string Status => _statusLabel.DisplayText;
 
-    public SaveGameScreen() : base("SAVE THE GAME", new ScreenSurface(MenuWidth - 4, MenuHeight - 2))
+    public SaveGameScreen() : base(GameTexts.Instance.Get("menu-save-title"), new ScreenSurface(MenuWidth - 4, MenuHeight - 2))
     {
         Position = new Point(RootScreen.ScreenSize.X / 2 - MenuWidth / 2, RootScreen.ScreenSize.Y / 2 - MenuHeight / 2);
         _controls = new ControlHost();
         ContainedScreen.SadComponents.Add(_controls);
 
         Label nameLabel = new Label(6);
-        nameLabel.DisplayText = "Name";
+        nameLabel.DisplayText = GameTexts.Instance.Get("menu-name");
         nameLabel.Position = new Point(2, 1);
         _controls.Add(nameLabel);
 
@@ -47,7 +47,7 @@ public class SaveGameScreen : MarginContainer, TopLevelScreen
         _statusLabel.DisplayText = string.Empty;
         _controls.Add(_statusLabel);
 
-        string keys = "[Enter] Save    [Esc] Back";
+        string keys = GameTexts.Instance.Get("menu-save-keys");
         ContainedScreen.Print(ContainedScreen.Width / 2 - keys.Length / 2, 6, keys, Color.White);
         Reset();
     }
@@ -72,9 +72,9 @@ public class SaveGameScreen : MarginContainer, TopLevelScreen
 
     private void Save()
     {
-        if (!SaveGameFolder.IsValidName(NameField.Text, out string error))
+        if (!SaveGameFolder.IsValidName(NameField.Text, out SaveGameError? error))
         {
-            SetStatus(error, Color.AnsiRedBright);
+            SetStatus(ErrorTexts.Get(error.Value), Color.AnsiRedBright);
             return;
         }
 

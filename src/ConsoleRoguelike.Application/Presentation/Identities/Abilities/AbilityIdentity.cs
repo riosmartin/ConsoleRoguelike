@@ -5,15 +5,18 @@ namespace ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 
 public class AbilityIdentity
 {
-    public string Name { get; private set; }
-    public string Description { get; private set; }
+    private readonly string _nameKey;
+    private readonly string _descriptionKey;
+
+    public string Name => GameTexts.Instance.Get(_nameKey);
+    public string Description => GameTexts.Instance.Get(_descriptionKey);
     [JsonConverter(typeof(DescriptorJsonConverter))]
     public Descriptor CastDescriptor { get; set; }
 
-    public AbilityIdentity(string name, string description, Descriptor castDescriptor)
+    public AbilityIdentity(string nameKey, string descriptionKey, Descriptor castDescriptor)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
-        Description = description ?? throw new ArgumentNullException(nameof(description));
+        _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
+        _descriptionKey = descriptionKey ?? throw new ArgumentNullException(nameof(descriptionKey));
         CastDescriptor = castDescriptor ?? throw new ArgumentNullException(nameof(castDescriptor));
     }
 }

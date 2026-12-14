@@ -38,7 +38,7 @@ public class PotionConsumedEventPresenter : EventPresenter<PotionConsumedEvent>
                 resourceString += $"{manaTypeIdentity.GetColoredSymbolString()}";
             }
 
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You drank a {potionIdentity.Name} and restored {_evt.ManaRestored}{resourceString}");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-potion-drunk", ("item", potionIdentity.GetLocalizedName()), ("mana", _evt.ManaRestored), ("manaSymbols", resourceString)));
         }
             
     }

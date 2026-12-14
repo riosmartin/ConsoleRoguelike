@@ -157,7 +157,7 @@ public class OnlineGame : IAsyncDisposable
     {
         LobbyState lobby = Server.Lobby;
         int capacity = Math.Min(MaxPlayers, lobby.SavedParty?.Count ?? MaxPlayers);
-        return new GameAnnouncement(_gameId, $"{PlayerName ?? "Someone"}'s game", GameProtocol.Version, BuildFingerprint, lobby.Players.Count, capacity, Port, !lobby.InGame);
+        return new GameAnnouncement(_gameId, PlayerName ?? string.Empty, GameProtocol.Version, BuildFingerprint, lobby.Players.Count, capacity, Port, !lobby.InGame, true);
     }
 
     /// <summary>
@@ -184,7 +184,7 @@ public class OnlineGame : IAsyncDisposable
         catch (Exception exception)
         {
             logger?.Error($"The save '{save.Info.Name}' couldn't be restored: {exception}");
-            throw new SaveGameException("This save can't be loaded by this version of the game", exception);
+            throw new SaveGameException(SaveGameError.WorldNotRestorable, "This save can't be loaded by this version of the game", exception);
         }
         OnlineGame game = save.Info.SinglePlayer
             ? CreateSinglePlayer(logger, world, save.World.PlayerCharacters)
@@ -209,11 +209,11 @@ public class OnlineGame : IAsyncDisposable
     public async Task<SaveGameInfo> SaveAsync(string name, SaveGameFolder folder)
     {
         if (Server is null)
-            throw new SaveGameException("Only the host can save the game");
+            throw new SaveGameException(SaveGameError.NotTheHost, "Only the host can save the game");
 
         //Read on the caller's thread (the game's), which is the one that changes the client's world.
-        List<string> players = Client.World?.Players.Select(x => x.Name).ToList() ?? throw new SaveGameException("There is no game to save");
-        WorldState world = await Server.CaptureSaveAsync() ?? throw new SaveGameException("There is no game to save");
+        List<string> players = Client.World?.Players.Select(x => x.Name).ToList() ?? throw new SaveGameException(SaveGameError.NoGame, "There is no game to save");
+        WorldState world = await Server.CaptureSaveAsync() ?? throw new SaveGameException(SaveGameError.NoGame, "There is no game to save");
         return await Task.Run(() => folder.Save(name, IsSinglePlayer, PlayerName, players, world));
     }
 
@@ -265,7 +265,7 @@ public class OnlineGame : IAsyncDisposable
             await Discovery.DisposeAsync();
         await Client.DisposeAsync();
         if (Server is not null)
-            await Server.StopAsync("The host left");
+            await Server.StopAsync(DisconnectReasons.HostLeft);
         GC.SuppressFinalize(this);
     }
 

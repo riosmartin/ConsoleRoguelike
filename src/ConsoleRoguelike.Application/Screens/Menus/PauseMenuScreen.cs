@@ -27,7 +27,7 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
     /// </summary>
     public bool CanSave => _role != PlayerRole.Guest;
 
-    public PauseMenuScreen(PlayerRole role) : base("MENU", new ScreenSurface(MenuWidth - 4, MenuHeight - 2))
+    public PauseMenuScreen(PlayerRole role) : base(GameTexts.Instance.Get("menu-pause-title"), new ScreenSurface(MenuWidth - 4, MenuHeight - 2))
     {
         _role = role;
         Position = new Point(RootScreen.ScreenSize.X / 2 - MenuWidth / 2, RootScreen.ScreenSize.Y / 2 - MenuHeight / 2);
@@ -36,14 +36,12 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
 
     private string LeaveText => _role switch
     {
-        PlayerRole.Host => "[L] End the game for everyone",
-        PlayerRole.Guest => "[L] Leave the game",
-        _ => "[L] Back to the main menu",
+        PlayerRole.Host => GameTexts.Instance.Get("menu-pause-end"),
+        PlayerRole.Guest => GameTexts.Instance.Get("menu-pause-leave"),
+        _ => GameTexts.Instance.Get("menu-pause-main-menu"),
     };
 
-    private string ConfirmationText => _role == PlayerRole.Host
-        ? "Everyone will be sent back to the main menu."
-        : "This game will be lost.";
+    private string ConfirmationText => GameTexts.Instance.Get(_role == PlayerRole.Host ? "menu-pause-end-warning" : "menu-pause-lost-warning");
 
     /// <summary>
     /// Opens the menu with its options, not the confirmation.
@@ -60,14 +58,14 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
         if (IsConfirming)
         {
             PrintCentered(1, ConfirmationText, Color.AnsiYellowBright);
-            PrintCentered(3, "Are you sure?", Color.White);
-            PrintCentered(5, "[Y] Yes    [N] No", Color.White);
+            PrintCentered(3, GameTexts.Instance.Get("menu-pause-confirm"), Color.White);
+            PrintCentered(5, GameTexts.Instance.Get("menu-pause-confirm-keys"), Color.White);
         }
         else
         {
-            PrintCentered(1, "[Esc] Resume", Color.White);
+            PrintCentered(1, GameTexts.Instance.Get("menu-pause-resume"), Color.White);
             if (CanSave)
-                PrintCentered(3, "[S] Save the game", Color.White);
+                PrintCentered(3, GameTexts.Instance.Get("menu-pause-save"), Color.White);
             PrintCentered(CanSave ? 5 : 3, LeaveText, Color.White);
         }
     }

@@ -24,7 +24,7 @@ public class TradeFooter : ListFooter<ItemStack>
     private ColoredString CreateFooterString(List<ItemStack> data)
     {
         float totalWeight = data.Sum(x => x.Weight);
-        string text = $"< Your Gold : [c:r f:AnsiYellowBright]${_hero.Gold}[c:u] - Trader's Gold : [c:r f:AnsiYellowBright]${_trader.Gold}[c:u] >";
+        string text = GameTexts.Instance.Get("ui-trade-footer", ("heroGold", _hero.Gold), ("traderGold", _trader.Gold));
 
         return StringParsing.Parse($"{text}");
     }

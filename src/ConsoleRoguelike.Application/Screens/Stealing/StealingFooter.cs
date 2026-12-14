@@ -19,7 +19,7 @@ public class StealingFooter : ListFooter<ItemStack>
 
     private ColoredString CreateFooterString(List<ItemStack> data)
     {
-        string text = $"< Your {_stealer.GetStat(CharacterStat.Stealing)} Stealing vs their {_target.StealthDetection} Detection >";
+        string text = GameTexts.Instance.Get("ui-steal-footer", ("stealing", GameTexts.Instance.FormatDecimal(_stealer.GetStat(CharacterStat.Stealing), "0.##")), ("detection", _target.StealthDetection));
         return StringParsing.Parse($"{text}");
     }
 

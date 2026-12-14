@@ -1,14 +1,14 @@
 {
   "Physical": {
-    "Name": "Physical",
-    "FullName": "Physical Resistance"
+    "NameKey": "resistance-Physical",
+    "FullNameKey": "resistance-Physical.full-name"
   },
   "Magical": {
-    "Name": "Magical",
-    "FullName": "Magical Resistance"
+    "NameKey": "resistance-Magical",
+    "FullNameKey": "resistance-Magical.full-name"
   },
   "Phantasmal": {
-    "Name": "Phantasmal",
-    "FullName": "Phantasmal Resistance"
+    "NameKey": "resistance-Phantasmal",
+    "FullNameKey": "resistance-Phantasmal.full-name"
   },
 }

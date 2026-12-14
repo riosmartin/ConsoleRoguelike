@@ -54,6 +54,26 @@ public class JoinScreenTests
     }
 
     [Fact]
+    public void Games_OfAPlayer_AreNamedAfterThePlayer()
+    {
+        DiscoveredGame ana = Game("Ana", "192.168.1.5", 47700);
+        DiscoveredGame unnamed = Game(string.Empty, "192.168.1.6", 47700);
+        DiscoveredGame dedicated = Game("Friday games", "192.168.1.7", 47700);
+
+        _screen.SetLanGames(new List<DiscoveredGame>
+        {
+            ana with { Announcement = ana.Announcement with { IsPlayerName = true } },
+            unnamed with { Announcement = unnamed.Announcement with { IsPlayerName = true } },
+            dedicated
+        });
+
+        string text = ScreenText.All(_screen);
+        Assert.Contains("Ana's game", text);
+        Assert.Contains("Someone's game", text);
+        Assert.Contains("Friday games ", text);
+    }
+
+    [Fact]
     public void Arrows_ChooseAGame_AndFillItsAddressAndPort()
     {
         _screen.SetLanGames(new List<DiscoveredGame> { Game("Ana's game", "192.168.1.5", 47700), Game("Bo's game", "192.168.1.6", 47800) });

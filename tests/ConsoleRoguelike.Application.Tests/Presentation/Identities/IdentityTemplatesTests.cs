@@ -15,11 +15,11 @@ using ConsoleRoguelike.Demo.Items.Materials;
 namespace ConsoleRoguelike.Application.Tests.Presentation.Identities;
 
 /// <summary>
-/// Every text template in the real identity data renders with a real game element, leaving no "{token}" unreplaced.
+/// Every text template in the real identity data renders with a real game element, leaving no "{$argument}" unreplaced.
 /// </summary>
 public class IdentityTemplatesTests
 {
-    private static readonly Regex UnreplacedToken = new Regex(@"\{[A-Za-z]+\}");
+    private static readonly Regex UnreplacedToken = new Regex(@"\{.*?\}");
     private static readonly GameIdentities Identities = GameIdentities.Instance;
 
     private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
@@ -93,7 +93,7 @@ public class IdentityTemplatesTests
     [MemberData(nameof(Materials))]
     public void MaterialItemNameTemplates_IncludeTheItemName(Material material)
     {
-        string name = Identities.MaterialIdentityProvider.Get(material).AppendToItemName(null, "Sword");
+        string name = Identities.MaterialIdentityProvider.Get(material).AppendToItemName("Sword", "none");
 
         AssertFullyRendered(name);
         Assert.Contains("Sword", name);
@@ -106,7 +106,7 @@ public class IdentityTemplatesTests
     [MemberData(nameof(Fabrics))]
     public void FabricItemNameTemplates_IncludeTheItemName(Fabric fabric)
     {
-        string name = Identities.FabricIdentityProvider.Get(fabric).AppendToItemName(null, "Vest");
+        string name = Identities.FabricIdentityProvider.Get(fabric).AppendToItemName("Vest", "none");
 
         AssertFullyRendered(name);
         Assert.Contains("Vest", name);
@@ -119,7 +119,7 @@ public class IdentityTemplatesTests
     [MemberData(nameof(EnchantmentTypes))]
     public void EnchantmentItemNameTemplates_IncludeTheItemName(Type enchantmentType)
     {
-        string name = Identities.ItemEnchantmentIdentityProvider.Get((ItemEnchantment)Activator.CreateInstance(enchantmentType)).AppendToItemName(null, "Sword");
+        string name = Identities.ItemEnchantmentIdentityProvider.Get((ItemEnchantment)Activator.CreateInstance(enchantmentType)).AppendToItemName("Sword", "none");
 
         AssertFullyRendered(name);
         Assert.Contains("Sword", name);

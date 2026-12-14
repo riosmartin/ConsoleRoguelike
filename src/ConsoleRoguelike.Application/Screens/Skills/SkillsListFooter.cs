@@ -21,7 +21,7 @@ public class SkillsListFooter : ListFooter<SkillWithAbilities>
             totalSkillLevel += _character.GetSkill(skill);
         }
         
-        ColoredString footerText = StringParsing.Parse($"Total Skill lvl : {totalSkillLevel}");
+        ColoredString footerText = StringParsing.Parse(GameTexts.Instance.Get("ui-skills-footer", ("level", totalSkillLevel)));
         contents.Print(contents.Width / 2 - footerText.Length / 2, contents.Height - 1, footerText);
     }
 }

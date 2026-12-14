@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Bodies;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Conversations;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
@@ -13,6 +14,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Characters;
@@ -40,6 +42,7 @@ public class GameIdentities
     public CharacterResourceIdentityProvider CharacterResourceIdentityProvider { get; }
     public CharacterAttributeIdentityProvider CharacterAttributeIdentityProvider { get; }
     public FactionIdentityProvider FactionIdentityProvider { get; }
+    public BodyPartIdentityProvider BodyPartIdentityProvider { get; }
     public StatIdentityProvider StatIdentityProvider { get; }
     public DamageTypeIdentityProvider DamageTypeIdentityProvider { get; }
     public ResistanceIdentityProvider ResistanceIdentityProvider { get; }
@@ -60,6 +63,7 @@ public class GameIdentities
         CharacterResourceIdentityProvider = CreateCharacterResourceIdentityProvider();
         CharacterAttributeIdentityProvider = CreateCharacterAttributeIdentityProvider();
         FactionIdentityProvider = CreateFactionIdentityProvider();
+        BodyPartIdentityProvider = CreateBodyPartIdentityProvider();
         ItemCategoryIdentityProvider = CreateItemCategoryIdentityProvider();
         MaterialIdentityProvider = CreateMaterialIdentityProvider();
         FabricIdentityProvider = CreateFabricIdentityProvider();
@@ -160,6 +164,19 @@ public class GameIdentities
 
         Dictionary<CharacterFaction, FactionIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CharacterFaction, FactionIdentity>>(identitiesString);
         return new FactionIdentityProvider(identities);
+    }
+
+    private BodyPartIdentityProvider CreateBodyPartIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.BodyParts.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<BodyPart, BodyPartIdentity> identities = JsonConvert.DeserializeObject<Dictionary<BodyPart, BodyPartIdentity>>(identitiesString);
+        return new BodyPartIdentityProvider(identities);
     }
 
     private StatIdentityProvider CreateCharacterStatIdentityProvider()

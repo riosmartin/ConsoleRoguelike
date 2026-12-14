@@ -1,143 +1,108 @@
 {
   "RedSpellpower": {
-    "Name": "Red Spellpower",
-    "Description": ""
+    "NameKey": "stat-RedSpellpower"
   },
   "BlueSpellpower": {
-    "Name": "Blue Spellpower",
-    "Description": ""
+    "NameKey": "stat-BlueSpellpower"
   },
   "BlackSpellpower": {
-    "Name": "Black Spellpower",
-    "Description": ""
+    "NameKey": "stat-BlackSpellpower"
   },
   "GreenSpellpower": {
-    "Name": "Green Spellpower",
-    "Description": ""
+    "NameKey": "stat-GreenSpellpower"
   },
   "Dodge": {
-    "Name": "Dodge Chance",
-    "Description": ""
+    "NameKey": "stat-Dodge"
   },
   "PhysicalResistance": {
-    "Name": "Physical Resistance",
-    "Description": ""
+    "NameKey": "stat-PhysicalResistance"
   },
   "MagicalResistance": {
-    "Name": "Magical Resistance",
-    "Description": ""
+    "NameKey": "stat-MagicalResistance"
   },
   "PhantasmalResistance": {
-    "Name": "Phantasmal Resistance",
-    "Description": ""
+    "NameKey": "stat-PhantasmalResistance"
   },
   "PoisonResistance": {
-    "Name": "Poison Resistance",
-    "Description": ""
+    "NameKey": "stat-PoisonResistance"
   },
   "BleedingResistance": {
-    "Name": "Bleeding Resistance",
-    "Description": ""
+    "NameKey": "stat-BleedingResistance"
   },
   "DiseaseResistance": {
-    "Name": "Disease Resistance",
-    "Description": ""
+    "NameKey": "stat-DiseaseResistance"
   },
   "MeleeHit": {
-    "Name": "Melee Hit chance",
-    "Description": ""
+    "NameKey": "stat-MeleeHit"
   },
   "MeleeCrit": {
-    "Name": "Melee Crit chance",
-    "Description": ""
+    "NameKey": "stat-MeleeCrit"
   },
   "MeleeAS": {
-    "Name": "Melee Attack speed",
-    "Description": ""
+    "NameKey": "stat-MeleeAS"
   },
   "RangedHit": {
-    "Name": "Ranged Hit chance",
-    "Description": ""
+    "NameKey": "stat-RangedHit"
   },
   "RangedAS": {
-    "Name": "Ranged Attack speed",
-    "Description": ""
+    "NameKey": "stat-RangedAS"
   },
   "RangedCrit": {
-    "Name": "Ranged Crit chance",
-    "Description": ""
+    "NameKey": "stat-RangedCrit"
   },
   "ThrowingPower": {
-    "Name": "Throwing Power",
-    "Description": ""
+    "NameKey": "stat-ThrowingPower"
   },
   "ThrowingPrecision": {
-    "Name": "Throwing precision",
-    "Description": ""
+    "NameKey": "stat-ThrowingPrecision"
   },
   "StealthDetection": {
-    "Name": "Stealth Detection",
-    "Description": ""
+    "NameKey": "stat-StealthDetection"
   },
   "TrapDetection": {
-    "Name": "Trap Detection",
-    "Description": ""
+    "NameKey": "stat-TrapDetection"
   },
   "Stealth": {
-    "Name": "Stealth",
-    "Description": ""
+    "NameKey": "stat-Stealth"
   },
   "BackstabPower": {
-    "Name": "Backstab Power",
-    "Description": ""
+    "NameKey": "stat-BackstabPower"
   },
   "Lockpicking": {
-    "Name": "Lockpicking",
-    "Description": ""
+    "NameKey": "stat-Lockpicking"
   },
   "Bartering": {
-    "Name": "Bartering",
-    "Description": ""
+    "NameKey": "stat-Bartering"
   },
   "Stealing": {
-    "Name": "Stealing",
-    "Description": ""
+    "NameKey": "stat-Stealing"
   },
   "ShieldBlock": {
-    "Name": "Shield Block",
-    "Description": ""
+    "NameKey": "stat-ShieldBlock"
   },
   "DualWeapons": {
-    "Name": "Dual Weapons",
-    "Description": ""
+    "NameKey": "stat-DualWeapons"
   },
   "TrapDisarming": {
-    "Name": "Trap Disarming",
-    "Description": ""
+    "NameKey": "stat-TrapDisarming"
   },
   "CraftingPower": {
-    "Name": "Crafting Power",
-    "Description": ""
+    "NameKey": "stat-CraftingPower"
   },
   "RepairPower": {
-    "Name": "Repair Power",
-    "Description": ""
+    "NameKey": "stat-RepairPower"
   },
   "TrapAvoiding": {
-    "Name": "Trap Avoiding",
-    "Description": ""
+    "NameKey": "stat-TrapAvoiding"
   },
   "VisionRange": {
-    "Name": "Vision Range",
-    "Description": ""
+    "NameKey": "stat-VisionRange"
   },
   "SkillLearning": {
-    "Name": "Skill learning",
-    "Description": ""
+    "NameKey": "stat-SkillLearning"
   },
   "CarryingCapacity": {
-    "Name": "Carrying capacity",
-    "Description": ""
+    "NameKey": "stat-CarryingCapacity"
   }
 
 }

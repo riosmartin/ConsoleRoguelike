@@ -29,12 +29,12 @@ public class CharacterBoughtItemsEventPresenter : EventPresenter<CharacterBought
         {
             if (_evt.Items.Count > 1)
             {
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You bought {_evt.Items.Count} items for ${_evt.TotalBuyPrice}");
+                _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-items-bought", ("count", _evt.Items.Count), ("price", _evt.TotalBuyPrice)));
             }
             else
             {
                 ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You bought a {itemIdentity.GetFullNameWithSymbol(_evt.Items.First())} for ${_evt.TotalBuyPrice}");
+                _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-item-bought", ("item", itemIdentity.GetLocalizedFullName(_evt.Items.First())), ("price", _evt.TotalBuyPrice)));
             }
                 
         }

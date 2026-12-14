@@ -1,18 +1,18 @@
 {
   "ByeConversationChoice": {
-    "Text": "Bye bye!"
+    "TextKey": "conversation-choice-ByeConversationChoice"
   },
   "LeaveConversationChoice": {
-    "Text": "[Leave]"
+    "TextKey": "conversation-choice-LeaveConversationChoice"
   },
   "TradeConversationChoice": {
-    "Text": "Let's trade!"
+    "TextKey": "conversation-choice-TradeConversationChoice"
   },
   "GoToHomeConversationChoice": {
-    "Text": "[Go Back]"
+    "TextKey": "conversation-choice-GoToHomeConversationChoice"
   },
   "BlacksmithStoryChoice": {
-    "Text": "Tell me your story"
+    "TextKey": "conversation-choice-BlacksmithStoryChoice"
   }
 }
 

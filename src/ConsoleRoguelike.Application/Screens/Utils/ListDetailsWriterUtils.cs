@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
+﻿using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
@@ -8,6 +8,8 @@ namespace ConsoleRoguelike.Application.Screens.Utils;
 
 public static class ListDetailsWriterUtils
 {
+    public const int DefaultLabelWidth = 46;
+
     public static Label CreateLabel(string displayText,
                                     int length,
                                     int height,
@@ -63,22 +65,22 @@ public static class ListDetailsWriterUtils
 
     public static ColoredLabel CreateDefaultLabel(string displayText, Point position, Color color, ControlHost controls)
     {
-        return CreateLabel(new ColoredString(displayText, color, Color.Transparent), 46, 1, position, HorizontalAlignment.Center, controls);
+        return CreateLabel(new ColoredString(displayText, color, Color.Transparent), DefaultLabelWidth, 1, position, HorizontalAlignment.Center, controls);
     }
 
     public static ColoredLabel CreateDefaultColoredLabel(ColoredString displayText, Point position, HorizontalAlignment alignment, ControlHost controls)
     {
-        return CreateLabel(displayText, 46, 1, position, alignment, controls);
+        return CreateLabel(displayText, DefaultLabelWidth, 1, position, alignment, controls);
     }
 
     public static Label CreateDefaultLabel(string displayText, int height, Point position, Color color, ControlHost controls)
     {
-        return CreateLabel(displayText, 46, height, position, color, HorizontalAlignment.Center, controls);
+        return CreateLabel(displayText, DefaultLabelWidth, height, position, color, HorizontalAlignment.Center, controls);
     }
 
     public static Panel CreatePanel(int height, Point position, ControlHost controls)
     {
-        Panel panel = new Panel(46, height);
+        Panel panel = new Panel(DefaultLabelWidth, height);
         panel.UseMouse = false;
         panel.Position = position;
         panel.IsVisible = true;
@@ -90,24 +92,9 @@ public static class ListDetailsWriterUtils
 
     public static ColoredString CreateResourceCostString(Dictionary<CharacterResource, int> useCost)
     {
-        string payTitle = "Pay ";
-        ColoredString costMessage = new ColoredString(payTitle, Color.AnsiWhite, Color.Transparent);
-        foreach (KeyValuePair<CharacterResource, int> resourceCost in useCost)
-        {
-            CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(resourceCost.Key);
-            ColoredString symbolColoredString = new ColoredString(new ColoredGlyphAndEffect
-            {
-                Glyph = resourceIdentity.Symbol,
-                Foreground = resourceIdentity.Color,
-                Background = Color.Transparent
-            });
+        string costs = string.Join(StringParsing.SetColor(Color.AnsiWhiteBright, "+"), useCost.Select(x =>
+            $"{x.Value}{GameIdentities.Instance.CharacterResourceIdentityProvider.Get(x.Key).GetColoredSymbolString()}"));
 
-            if (costMessage.Length > payTitle.Length)
-                costMessage += new ColoredString("+", Color.AnsiWhiteBright, Color.Transparent);
-
-            costMessage += new ColoredString($"{resourceCost.Value}", Color.AnsiWhite, Color.Transparent) + symbolColoredString;
-        }
-
-        return costMessage;
+        return StringParsing.Parse(StringParsing.SetColor(Color.AnsiWhite, GameTexts.Instance.Get("ui-cost", ("cost", costs))));
     }
 }

@@ -1,0 +1,81 @@
+### The messages of the log. They have no maximum length besides the width of the screen.
+###
+### Names come with what the sentence may need to agree with them. $item, for example, also gives:
+###   $itemGender: the gender written next to the name of the item (.gender), or "none".
+###   $itemInitial: "vowel" or "consonant".
+
+# An item with its article, included in other messages: "an Apple", "a Steel Long Sword", "Gloves"
+log-item-with-article = { $itemGender ->
+    [plural] { $item }
+   *[other] { $itemInitial ->
+        [vowel] an { $item }
+       *[other] a { $item }
+    }
+}
+
+## Items. The messages about several items are only used for two or more.
+
+log-item-bought = You bought { log-item-with-article } for ${ $price }
+log-items-bought = You bought { $count } items for ${ $price }
+log-item-sold = You sold { log-item-with-article } for ${ $price }
+log-items-sold = You sold { $count } items for ${ $price }
+log-item-dropped = You dropped { log-item-with-article }
+log-items-dropped = You dropped { $count } items
+log-item-picked-up = You picked up { log-item-with-article }
+log-items-picked-up = You picked up { $count } items
+log-item-stolen = You stole { log-item-with-article } from { $target }
+log-items-stolen = You stole { $count } items from { $target }
+log-item-steal-failed = You [c:r f:AnsiRedBright]failed[c:u] to steal { log-item-with-article } from { $target }!
+log-items-steal-failed = You [c:r f:AnsiRedBright]failed[c:u] to steal { $count } items from { $target }!
+log-item-equipped = You equipped { $item } on { $bodyPart }
+log-item-unequipped = You unequipped { $item } off { $bodyPart }
+log-berry-eaten = You ate { log-item-with-article } and restored { $mana }{ $manaSymbol } and { $food }{ RESOURCE("Food") }
+log-potion-drunk = You drank { log-item-with-article } and restored { $mana }{ $manaSymbols }
+
+## Combat
+
+log-attack-by-hero = You attacked { $target } for { $damage } Damage
+log-attack-on-hero = { $attacker } attacked you for { $damage } Damage
+log-on-hit = On Hit : { $effect }
+log-character-died = { $character } died!
+log-character-hostile = { $character } is now hostile to you!
+log-guards-hostile = The guards are now hostile to you!
+log-nothing-to-attack = Nothing to attack in that position
+log-too-far-to-attack = You are too far away to attack that
+log-nothing-to-steal = Nothing to steal in that position
+log-too-far-to-steal = You are too far away to steal from that
+
+## Abilities
+
+log-spark = You cast { ability-SparkAbility } on { $target } dealing { $damage } dmg
+log-berrycraft = You created { log-item-with-article }!
+log-mystic-augment = You improve your { $item }'s quality by { $quality }!
+log-rotting-feast = You withered { log-item-with-article } and regained { $healing }{ RESOURCE("Hp") }!
+
+## Other characters and things
+
+log-signpost-read = The signpost reads : '{ $message }'
+log-trade-refused = { $character } doesn't want to trade with you
+log-character-in-the-way = { $character } is in your way
+
+## Why an action can't be performed
+
+log-action-invalid = You can't do that
+log-action-insufficient-gold = There isn't enough gold
+log-action-invalid-movement = You can't go there
+log-action-invalid-target = That isn't a valid target
+log-action-item-not-found = That item isn't there anymore
+log-action-nothing-equipped = There is nothing equipped there
+log-action-not-enough-resources = You don't have enough resources
+log-action-out-of-sight = You can't see that position
+log-action-out-of-range = That is too far away
+log-action-resource-full = { $resource } is already full
+log-action-unable-to-equip = That item can't be equipped there
+
+## Players
+
+log-hero-died = You are dead. Another player can resurrect you at your headstone.
+log-player-resurrected = { $performer } resurrected { $resurrected }!
+log-not-your-turn = It's not your turn
+log-player-back = { $player } is back
+log-player-left = { $player } left the game. Their character passes its turns until they come back

@@ -28,11 +28,12 @@ using System.Reflection;
 string logsDirectory = LogSystem.FindLogsDirectory(AppContext.BaseDirectory);
 LogSystem logSystem = LogSystem.StartSession(logsDirectory);
 
-// The saves folder sits next to the logs one. The addresses banned when hosting are kept there too.
+// The saves folder sits next to the logs one, as the settings. The addresses banned when hosting are kept with the saves.
 string savesDirectory = Path.Combine(Path.GetDirectoryName(logsDirectory), "saves");
+string settingsPath = Path.Combine(Path.GetDirectoryName(logsDirectory), "settings.json");
 ApplicationScreen applicationScreen = null;
 
-Settings.WindowTitle = "SadConsole Game";
+Settings.WindowTitle = "ConsoleRoguelike";
 Settings.ResizeMode = Settings.WindowResizeOptions.Stretch;
 
 // Configure how SadConsole starts up
@@ -58,8 +59,11 @@ IScreenObject CreateStartingScreen(GameHost host)
     //The identities look for the Demo's types among the assemblies already loaded, so the Demo is loaded first.
     _ = typeof(WorldGenerator).Assembly;
     GameIdentities gameIdentities = GameIdentities.Instance;
+    GameTexts.Instance.Logger = logSystem.Logger;
+    GameSettings settings = new GameSettings(settingsPath, logSystem.Logger);
+    GameTexts.Instance.SetLanguage(settings.Language);
 
-    applicationScreen = new ApplicationScreen(logSystem.Logger, savesDirectory);
+    applicationScreen = new ApplicationScreen(logSystem.Logger, savesDirectory, settings: settings);
     applicationScreen.OnExitSignal += () => Game.Instance.MonoGameInstance.Exit();
     return applicationScreen;
 }

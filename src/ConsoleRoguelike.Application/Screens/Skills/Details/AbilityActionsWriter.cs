@@ -12,22 +12,22 @@ public class AbilityActionsWriter : ElementDetailsWriter<CharacterAbility>
     {
         if (!context.Hero.HasEnoughSkill(element))
         {
-            ListDetailsWriterUtils.CreateDefaultLabel($"Skill level {element.MinimumSkillRequired} required", new Point(1, row++), Color.AnsiRedBright, controls);
+            ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-ability-level-required", ("level", element.MinimumSkillRequired)), new Point(1, row++), Color.AnsiRedBright, controls);
             return;
         } 
         
         if (element is ActiveAbility activeAbility)
         {
             if (!context.Hero.HasEnoughResources(activeAbility.AbilityCosts))
-                ListDetailsWriterUtils.CreateDefaultLabel($"Not enough resources to cast", new Point(1, row++), Color.AnsiRedBright, controls);
+                ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-ability-not-enough-resources"), new Point(1, row++), Color.AnsiRedBright, controls);
             else
             {
                 if (activeAbility is SelfTargetAbility)
-                    ListDetailsWriterUtils.CreateDefaultLabel($"[F] Cast on self", new Point(1, row++), ColorExtensions.DetailsActionColor, controls);
+                    ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-cast-on-self"), new Point(1, row++), ColorExtensions.DetailsActionColor, controls);
                 else if (activeAbility is TileTargetAbility)
-                    ListDetailsWriterUtils.CreateDefaultLabel($"[F] Cast on tile", new Point(1, row++), ColorExtensions.DetailsActionColor, controls);
+                    ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-cast-on-tile"), new Point(1, row++), ColorExtensions.DetailsActionColor, controls);
                 else if (activeAbility is ItemTargetAbility)
-                    ListDetailsWriterUtils.CreateDefaultLabel($"[F] Cast on item", new Point(1, row++), ColorExtensions.DetailsActionColor, controls);
+                    ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-cast-on-item"), new Point(1, row++), ColorExtensions.DetailsActionColor, controls);
             }
                 
         }

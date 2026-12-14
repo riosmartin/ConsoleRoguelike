@@ -1,7 +1,5 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
-using ConsoleRoguelike.Application.Presentation.Identities.Items;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Demo.Skills.Abilities.Events;
-using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.Application.EventPresentation.Presenters;
@@ -30,8 +28,7 @@ public class RottingFeastAbilityEventPresenter : EventPresenter<RottingFeastAbil
         if (_evt.Caster == _rootScreen.Session.Hero)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.TargetItem);
-            CharacterResourceIdentity hpIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Hp);
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You withered a {itemIdentity.Name} and regained {_evt.TotalHealing}{hpIdentity.GetColoredSymbolString()}!");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-rotting-feast", ("item", itemIdentity.GetLocalizedName()), ("healing", _evt.TotalHealing)));
         }
     }
 }

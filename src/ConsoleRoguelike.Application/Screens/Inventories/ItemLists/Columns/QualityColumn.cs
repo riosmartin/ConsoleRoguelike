@@ -16,14 +16,14 @@ public class QualityColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetHeader()
     {
-        return StringParsing.Parse(StringAlignment.Center("Quality", Width));
+        return StringParsing.Parse(StringAlignment.Center(GameTexts.Instance.Get("ui-column-quality"), Width));
     }
 
     public ColoredString GetParentContent(ItemStack parent)
     {
         if (parent.AverageQuality == 0)
         {
-            return StringParsing.Parse($"{StringAlignment.Center("N/A", Width)}");
+            return StringParsing.Parse($"{StringAlignment.Center(GameTexts.Instance.Get("ui-not-applicable"), Width)}");
         }
 
 
@@ -35,7 +35,7 @@ public class QualityColumn : ListColumn<ItemStack, Item>
     {
         if (child.Condition.MaxValue == 0)
         {
-            return StringParsing.Parse($"{StringAlignment.Center("N/A", Width)}");
+            return StringParsing.Parse($"{StringAlignment.Center(GameTexts.Instance.Get("ui-not-applicable"), Width)}");
         }
 
         string qualityValue = $"{(child.Quality.CurrentValue < 10 ? $" {StringAlignment.Center(child.Quality.CurrentValue.ToString(), Width - 1)}" : StringAlignment.Center(child.Quality.CurrentValue.ToString(), Width))}";

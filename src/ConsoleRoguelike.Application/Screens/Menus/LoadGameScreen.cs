@@ -27,7 +27,7 @@ public class LoadGameScreen : BaseMenuScreen
     public IReadOnlyList<SaveGameInfo> Saves => _saves;
     public SaveGameInfo SelectedSave => _saves.Count == 0 ? null : _saves[_selected];
 
-    public LoadGameScreen() : base("LOAD GAME")
+    public LoadGameScreen() : base(GameTexts.Instance.Get("menu-load-title"))
     {
         _listSurface = new ScreenSurface(ContainedScreen.Width - 8, ShownSaves + 2);
         _listSurface.Position = new Point(4, ListTop);
@@ -35,10 +35,10 @@ public class LoadGameScreen : BaseMenuScreen
         ContainedScreen.Children.Add(_listSurface);
 
         int y = ListTop + ShownSaves + 4;
-        PortField = AddTextField("Port", y, OnlineGame.DefaultPort.ToString(), 5);
-        AddLabel("Saves with other players are hosted on this port", y + 1, Color.Gray);
-        AddButton("[Enter] Load", y + 3, Load);
-        AddButton("[Esc] Back", y + 7, Back);
+        PortField = AddTextField(GameTexts.Instance.Get("menu-port"), y, OnlineGame.DefaultPort.ToString(), 5);
+        AddLabel(GameTexts.Instance.Get("menu-load-port-note"), y + 1, Color.Gray);
+        AddButton(GameTexts.Instance.Get("menu-load-confirm"), y + 3, Load);
+        AddButton(GameTexts.Instance.Get("menu-back"), y + 7, Back);
         Draw();
     }
 
@@ -58,7 +58,7 @@ public class LoadGameScreen : BaseMenuScreen
         _listSurface.Clear();
         if (_saves.Count == 0)
         {
-            _listSurface.Print(0, 0, "There are no saved games", Color.Gray);
+            _listSurface.Print(0, 0, GameTexts.Instance.Get("menu-load-no-saves"), Color.Gray);
             return;
         }
 
@@ -68,16 +68,16 @@ public class LoadGameScreen : BaseMenuScreen
             SaveGameInfo save = _saves[first + i];
             bool selected = first + i == _selected;
             Color color = selected ? Color.White : Color.Gray;
-            string players = save.SinglePlayer ? "Single player" : string.Join(", ", save.Players);
+            string players = save.SinglePlayer ? GameTexts.Instance.Get("menu-load-single-player") : string.Join(", ", save.Players);
             _listSurface.Print(0, i, selected ? ">" : " ", color);
             _listSurface.Print(2, i, Fit(save.Name, 42), color);
             _listSurface.Print(45, i, save.SavedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm"), color);
             _listSurface.Print(63, i, Fit(players, _listSurface.Width - 63), color);
         }
         if (_saves.Count > ShownSaves)
-            _listSurface.Print(0, ShownSaves + 1, $"{_selected + 1}/{_saves.Count}  [Up/Down] Select", Color.Yellow);
+            _listSurface.Print(0, ShownSaves + 1, $"{_selected + 1}/{_saves.Count}  {GameTexts.Instance.Get("menu-load-keys")}", Color.Yellow);
         else
-            _listSurface.Print(0, ShownSaves + 1, "[Up/Down] Select", Color.Yellow);
+            _listSurface.Print(0, ShownSaves + 1, GameTexts.Instance.Get("menu-load-keys"), Color.Yellow);
     }
 
     private static string Fit(string text, int width)
@@ -89,7 +89,7 @@ public class LoadGameScreen : BaseMenuScreen
     {
         if (SelectedSave is null)
         {
-            SetStatus("There is no save to load", Color.AnsiRedBright);
+            SetStatus(GameTexts.Instance.Get("menu-load-nothing-selected"), Color.AnsiRedBright);
             return;
         }
         if (!MenuInput.TryGetPort(PortField.Text, out int port, out string error))

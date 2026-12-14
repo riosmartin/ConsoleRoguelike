@@ -27,7 +27,7 @@ public class InhabitantInfoScreen : MarginContainer
     private TileInhabitant _currentInhabitant;
 
     /// <param name="isAway">Whether a player's connection is lost. Nobody is away when it isn't given.</param>
-    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant, PlayerCharacter hero, World world, Func<PlayerCharacter, bool> isAway = null) : base("CHARACTER", new ScreenSurface(width - 2, height - 2))
+    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant, PlayerCharacter hero, World world, Func<PlayerCharacter, bool> isAway = null) : base(GameTexts.Instance.Get("ui-character-title"), new ScreenSurface(width - 2, height - 2))
     {
         _currentInhabitant = currentInhabitant ?? throw new ArgumentException($"{nameof(currentInhabitant)} cannot be null");
         _world = world ?? throw new ArgumentNullException(nameof(world));
@@ -56,9 +56,9 @@ public class InhabitantInfoScreen : MarginContainer
             _factionLabels[faction] = CreateLabel(controls, factionIdentity.Color, factionIdentity.Name);
         }
 
-        _hostileLabel = CreateLabel(controls, Color.Red, "Hostile");
-        _awayLabel = CreateLabel(controls, GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker().Color, "Away");
-        _deadLabel = CreateLabel(controls, Color.Gray, "Dead");
+        _hostileLabel = CreateLabel(controls, Color.Red, GameTexts.Instance.Get("ui-character-hostile"));
+        _awayLabel = CreateLabel(controls, GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker().Color, GameTexts.Instance.Get("ui-character-away"));
+        _deadLabel = CreateLabel(controls, Color.Gray, GameTexts.Instance.Get("ui-character-dead"));
         _turnLabel = CreateLabel(controls, Color.White, string.Empty);
         _turnLabel.Position = new Point(1, ContainedScreen.Height - 2);
     }
@@ -163,7 +163,7 @@ public class InhabitantInfoScreen : MarginContainer
         if (_world.Players.Count < 2 || _world.CurrentCharacter() is not PlayerCharacter player)
             return;
 
-        _turnLabel.DisplayText = player == _hero ? "Your turn" : $"{player.Name}'s turn";
+        _turnLabel.DisplayText = player == _hero ? GameTexts.Instance.Get("ui-turn-hero") : GameTexts.Instance.Get("ui-turn-player", ("player", player.Name));
         _turnLabel.TextColor = GameIdentities.Instance.PlayerIdentityProvider.GetColor(PlayerIdentityProvider.GetSlot(_world, player));
         _turnLabel.IsVisible = true;
     }
@@ -171,7 +171,7 @@ public class InhabitantInfoScreen : MarginContainer
     private void UpdateViewWithNullInhabitant()
     {
         _nameLabel.Position = new Point(1, 1);
-        _nameLabel.DisplayText = "No target selected";
+        _nameLabel.DisplayText = GameTexts.Instance.Get("ui-character-none");
     }
 
     private void UpdateViewWithInhabitant(TileInhabitant inhabitant)

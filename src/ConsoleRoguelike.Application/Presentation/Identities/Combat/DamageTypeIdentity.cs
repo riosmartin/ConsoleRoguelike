@@ -2,10 +2,12 @@
 
 public class DamageTypeIdentity
 {
-    public string Name { get; private set; }
+    private readonly string _nameKey;
 
-    public DamageTypeIdentity(string name)
+    public string Name => GameTexts.Instance.Get(_nameKey);
+
+    public DamageTypeIdentity(string nameKey)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
     }
 }

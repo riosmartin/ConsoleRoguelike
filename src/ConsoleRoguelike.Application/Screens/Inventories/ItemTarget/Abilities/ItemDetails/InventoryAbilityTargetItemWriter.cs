@@ -13,7 +13,7 @@ public class InventoryAbilityTargetItemWriter : ElementDetailsWriter<Item>
     {
         int currentRow = 0;
         List<ControlBase> actionLabels = new List<ControlBase>();
-        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Cast on Item", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-cast-on-item"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 

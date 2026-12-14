@@ -27,7 +27,7 @@ public class CharacterReadSignpostEventPresenter : EventPresenter<CharacterReadS
         if (_evt.Character == _rootScreen.Session.Hero)
         {
             SignpostMessageIdentity signpostMessageIdentity = GameIdentities.Instance.SignpostMessageIdentityProvider.Get(_evt.Signpost);
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"The signpost reads : '{signpostMessageIdentity.Text}'");       
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-signpost-read", ("message", signpostMessageIdentity.Text)));       
         }
     }
 }

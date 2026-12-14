@@ -9,61 +9,84 @@ namespace ConsoleRoguelike.Application.Presentation.Identities.Items;
 
 public class ItemIdentity
 {
-    public string Name { get; set; }
-    public string Description { get; set; }
+    public string NameKey { get; set; }
+    public string DescriptionKey { get; set; }
     [JsonConverter(typeof(DescriptorJsonConverter))]
     public Descriptor UseOnSelfDescriptor { get; set; }
     [JsonConverter(typeof(DescriptorJsonConverter))]
     public Descriptor UseOnTileDescriptor { get; set; }
 
+    [JsonIgnore]
+    public string Name => GetName(1);
+    [JsonIgnore]
+    public string Description => GameTexts.Instance.Get(DescriptionKey);
+
+    /// <summary>
+    /// See <see cref="GameTexts.GetGender"/>.
+    /// </summary>
+    [JsonIgnore]
+    public string Gender => GameTexts.Instance.GetGender(NameKey);
+
+    /// <summary>
+    /// The name as it is written for an amount of items: "Apple", "Apples".
+    /// </summary>
+    public string GetName(int count)
+    {
+        return GameTexts.Instance.Get(NameKey, ("count", count));
+    }
+
+    /// <summary>
+    /// The name alone, to be used in a sentence.
+    /// </summary>
+    public LocalizedName GetLocalizedName()
+    {
+        return new LocalizedName(Name, Gender, Name[0]);
+    }
+
+    /// <summary>
+    /// The <see cref="GetFullNameWithSymbol"/> of an item, to be used in a sentence.
+    /// </summary>
+    public LocalizedName GetLocalizedFullName(Item item)
+    {
+        return new LocalizedName(GetFullNameWithSymbol(item), Gender, ComposeName(item)[0]);
+    }
+
     public string GetFullName(Item item)
     {
-        string itemName = Name;
-        if (item.Enchantment is not null)
-        {
-            ItemEnchantmentIdentity enchantmentIdentity = GameIdentities.Instance.ItemEnchantmentIdentityProvider.Get(item.Enchantment);
-            itemName = enchantmentIdentity.AppendToItemName(null, itemName);
-        }
-
-        if (item is MadeOfMaterial madeOfMaterial)
-        {
-            MaterialIdentity materialIdentity = GameIdentities.Instance.MaterialIdentityProvider.Get(madeOfMaterial.Material);
-            itemName = materialIdentity.AppendToItemName(null, itemName);
-        }
-
-        if (item is MadeOfFabric madeOfFabric)
-        {
-            FabricIdentity fabricIdentity = GameIdentities.Instance.FabricIdentityProvider.Get(madeOfFabric.Fabric);
-            itemName = fabricIdentity.AppendToItemName(null, itemName);
-        }
-
-        return StringParsing.SetColor(ColorExtensions.GetItemRarityColor(item.Rarity), itemName);
+        return StringParsing.SetColor(ColorExtensions.GetItemRarityColor(item.Rarity), ComposeName(item));
     }
 
     public string GetFullNameWithSymbol(Item item)
     {
-        string itemName = Name;
+        ItemCategoryIdentity categoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(item.Category);
+        return StringParsing.SetColor(ColorExtensions.GetItemRarityColor(item.Rarity), $"{categoryIdentity.Symbol} {ComposeName(item)}");
+    }
 
-        if (item.Enchantment is not null)
-        {
-            ItemEnchantmentIdentity enchantmentIdentity = GameIdentities.Instance.ItemEnchantmentIdentityProvider.Get(item.Enchantment);
-            itemName = enchantmentIdentity.AppendToItemName(null, itemName);
-        }
+    //The enchantment goes after the material or fabric, which reads well in every language: "Steel Long Sword of the Arcanist",
+    //"Yelmo de acero del Archimago".
+    private string ComposeName(Item item)
+    {
+        string itemName = Name;
+        string gender = Gender;
 
         if (item is MadeOfMaterial madeOfMaterial)
         {
             MaterialIdentity materialIdentity = GameIdentities.Instance.MaterialIdentityProvider.Get(madeOfMaterial.Material);
-            itemName = materialIdentity.AppendToItemName(null, itemName);
+            itemName = materialIdentity.AppendToItemName(itemName, gender);
         }
 
         if (item is MadeOfFabric madeOfFabric)
         {
             FabricIdentity fabricIdentity = GameIdentities.Instance.FabricIdentityProvider.Get(madeOfFabric.Fabric);
-            itemName = fabricIdentity.AppendToItemName(null, itemName);
+            itemName = fabricIdentity.AppendToItemName(itemName, gender);
         }
 
-        ItemCategoryIdentity categoryIdentity = GameIdentities.Instance.ItemCategoryIdentityProvider.Get(item.Category);
+        if (item.Enchantment is not null)
+        {
+            ItemEnchantmentIdentity enchantmentIdentity = GameIdentities.Instance.ItemEnchantmentIdentityProvider.Get(item.Enchantment);
+            itemName = enchantmentIdentity.AppendToItemName(itemName, gender);
+        }
 
-        return StringParsing.SetColor(ColorExtensions.GetItemRarityColor(item.Rarity), $"{categoryIdentity.Symbol} {itemName}");
+        return itemName;
     }
 }

@@ -29,17 +29,9 @@ public class AbilityCastDescriptorsTests
     {
         SparkAbility spark = new SparkAbility();
 
-        string description = new SparkAbilityCastDescriptor("Deals {ScaledDamage} damage").GetDescription(_hero, spark);
+        string description = new SparkAbilityCastDescriptor("ability-SparkAbility.cast").GetDescription(_hero, spark);
 
-        Assert.Equal($"Deals {spark.GetScaledDamage(_hero)} damage", description);
-    }
-
-    [Fact]
-    public void Spark_TokenIsCaseInsensitive()
-    {
-        SparkAbility spark = new SparkAbility();
-
-        Assert.Equal($"{spark.GetScaledDamage(_hero)}", new SparkAbilityCastDescriptor("{scaleddamage}").GetDescription(_hero, spark));
+        Assert.Equal($"Deals {spark.GetScaledDamage(_hero)} Magical damage", description);
     }
 
     [Fact]
@@ -47,12 +39,11 @@ public class AbilityCastDescriptorsTests
     {
         SparkAbility spark = new SparkAbility();
         Hero weakHero = new Hero(Guid.NewGuid(), "Weak", 100, 100);
-        SparkAbilityCastDescriptor descriptor = new SparkAbilityCastDescriptor("{ScaledDamage}");
+        SparkAbilityCastDescriptor descriptor = new SparkAbilityCastDescriptor("ability-SparkAbility.cast");
 
-        int strongDamage = int.Parse(descriptor.GetDescription(_hero, spark));
-        int weakDamage = int.Parse(descriptor.GetDescription(weakHero, spark));
-
-        Assert.True(strongDamage > weakDamage);
+        Assert.True(spark.GetScaledDamage(_hero) > spark.GetScaledDamage(weakHero));
+        Assert.Contains($" {spark.GetScaledDamage(_hero)} ", descriptor.GetDescription(_hero, spark));
+        Assert.Contains($" {spark.GetScaledDamage(weakHero)} ", descriptor.GetDescription(weakHero, spark));
     }
 
     [Fact]
@@ -60,9 +51,9 @@ public class AbilityCastDescriptorsTests
     {
         MysticAugmentAbility mysticAugment = new MysticAugmentAbility();
 
-        string description = new MysticAugmentAbilityCastDescriptor("Improve by {QUALITYIMPROVEMENT}").GetDescription(_hero, mysticAugment);
+        string description = new MysticAugmentAbilityCastDescriptor("ability-MysticAugmentAbility.cast").GetDescription(_hero, mysticAugment);
 
-        Assert.Equal($"Improve by {mysticAugment.GetAdjustedQualityImprovement(_hero)}", description);
+        Assert.Equal($"Improve a potion or wand's quality by {mysticAugment.GetAdjustedQualityImprovement(_hero)}", description);
     }
 
     [Fact]
@@ -70,17 +61,17 @@ public class AbilityCastDescriptorsTests
     {
         RottingFeastAbility rottingFeast = new RottingFeastAbility();
 
-        string description = new RottingFeastAbilityCastDescriptor("Restore {MinHealing}-{maxhealing}").GetDescription(_hero, rottingFeast);
+        string description = new RottingFeastAbilityCastDescriptor("ability-RottingFeastAbility.cast").GetDescription(_hero, rottingFeast);
 
-        Assert.Equal($"Restore {rottingFeast.GetMinHealing(_hero)}-{rottingFeast.GetMaxHealing(_hero)}", description);
+        string hp = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Hp).GetColoredSymbolString();
+        Assert.Equal($"Restore {rottingFeast.GetMinHealing(_hero)}-{rottingFeast.GetMaxHealing(_hero)}{hp} (depending on item condition & quality)", description);
     }
 
     [Fact]
-    public void Berrycraft_KeepsTheTemplateAndReplacesCommonTokens()
+    public void Berrycraft_IsTheTextAlone()
     {
-        string description = new BerrycraftAbilityCastDescriptor("Create a berry {greenMana}").GetDescription(_hero, new BerrycraftAbility());
+        string description = new BerrycraftAbilityCastDescriptor("ability-BerrycraftAbility.cast").GetDescription(_hero, new BerrycraftAbility());
 
-        string greenMana = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.GreenMana).GetColoredSymbolString();
-        Assert.Equal($"Create a berry {greenMana}", description);
+        Assert.Equal("Create a random magical berry", description);
     }
 }

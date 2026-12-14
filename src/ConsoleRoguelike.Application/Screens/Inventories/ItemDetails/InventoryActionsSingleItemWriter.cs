@@ -23,23 +23,23 @@ public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
     {
         int currentRow = 0;
         List<ControlBase> actionLabels = new List<ControlBase>();
-        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[G] Drop", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-drop"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         
         if (element is UsableOnSelfItem )
-            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Use on self", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-use-on-self"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         else if (element is UsableOnTileItem)
-            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Use on tile", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-use-on-tile"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         else if (element is UsableOnItemItem)
-            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[F] Use on item", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-use-on-item"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         if (element is Equipment equipment)
         {
 
             BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
             if (equippedBodyPart is null)
-                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[E] Equip", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-equip"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
             else
-                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[E] Unequip", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-unequip"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
         }
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);

@@ -4,13 +4,15 @@ namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Factio
 
 public class FactionIdentity
 {
-    public string Name { get; private set; }
+    private readonly string _nameKey;
+
+    public string Name => GameTexts.Instance.Get(_nameKey);
     [JsonConverter(typeof(ColorJsonConverter))]
     public Color Color { get; private set; }
 
-    public FactionIdentity(string name, Color color)
+    public FactionIdentity(string nameKey, Color color)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
         Color = color;
     }
 }

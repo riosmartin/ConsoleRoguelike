@@ -12,7 +12,7 @@ namespace ConsoleRoguelike.Application.Screens.Creation;
 
 public class CharacterCreationScreen : BaseMenuScreen
 {
-    private static readonly string[] TabNames = { "Overview", "Skills", "Equipment", "Create!" };
+    private static readonly string[] TabNameKeys = { "creation-tab-overview", "creation-tab-skills", "creation-tab-equipment", "creation-tab-create" };
     private const int ContentTop = 3;
     private const int ListHeight = 32;
     private const int ActionsTop = 37;
@@ -40,19 +40,19 @@ public class CharacterCreationScreen : BaseMenuScreen
     public event Action Cancelled;
     public bool IsSubmitting { get; private set; }
 
-    public CharacterCreationScreen(CharacterDraft draft, CharacterAbilities abilities) : base("CREATE CHARACTER")
+    public CharacterCreationScreen(CharacterDraft draft, CharacterAbilities abilities) : base(GameTexts.Instance.Get("creation-title"))
     {
         _draft = draft;
-        int tabWidth = ContainedScreen.Width / TabNames.Length;
-        _tabs = TabNames.Select((name, index) =>
+        int tabWidth = ContainedScreen.Width / TabNameKeys.Length;
+        _tabs = TabNameKeys.Select((nameKey, index) =>
         {
-            ButtonBox button = new ButtonBox(tabWidth, 3) { Text = name, Position = new Point(index * tabWidth, 0) };
+            ButtonBox button = new ButtonBox(tabWidth, 3) { Text = GameTexts.Instance.Get(nameKey), Position = new Point(index * tabWidth, 0) };
             button.Click += (_, _) => ShowTab(index);
             _controls.Add(button);
             return button;
         }).ToArray();
 
-        _nameTitle = AddLabel("Name", 16, Color.White);
+        _nameTitle = AddLabel(GameTexts.Instance.Get("creation-name"), 16, Color.White);
         _name = new TextBox(ButtonWidth)
         {
             MaxLength = CharacterDraft.MaxNameLength,
@@ -61,7 +61,7 @@ public class CharacterCreationScreen : BaseMenuScreen
         };
         _name.CaretPosition = _name.Text.Length;
         _controls.Add(_name);
-        _create = AddButton("Create!", 21, Submit);
+        _create = AddButton(GameTexts.Instance.Get("creation-create"), 21, Submit);
         _actions.Add(_create, Submit);
         _name.TextChanged += (_, _) => _draft.TrySetName(_name.Text);
 
@@ -94,8 +94,8 @@ public class CharacterCreationScreen : BaseMenuScreen
 
         _less = AddAction(3, 7, "[-]", () => Adjust(-1));
         _more = AddAction(11, 7, "[+]", () => Adjust(1));
-        _trade = AddAction(20, 14, "[B] Buy", Trade);
-        _back = AddAction(ContainedScreen.Width - 22, 20, "[Esc] Back", Back);
+        _trade = AddAction(20, 14, GameTexts.Instance.Get("ui-buy"), Trade);
+        _back = AddAction(ContainedScreen.Width - 22, 20, GameTexts.Instance.Get("menu-back"), Back);
         _summary = new Label(ContainedScreen.Width - 60) { Position = new Point(36, ActionsTop), TextColor = Color.AnsiYellowBright };
         _controls.Add(_summary);
         _equipment.ModeChanged += () =>
@@ -120,9 +120,12 @@ public class CharacterCreationScreen : BaseMenuScreen
         if (IsSubmitting)
             return;
 
-        _tab = Math.Clamp(tab, 0, TabNames.Length - 1);
+        _tab = Math.Clamp(tab, 0, TabNameKeys.Length - 1);
         for (int i = 0; i < _tabs.Length; i++)
-            _tabs[i].Text = i == _tab ? $"[ {TabNames[i]} ]" : TabNames[i];
+        {
+            string name = GameTexts.Instance.Get(TabNameKeys[i]);
+            _tabs[i].Text = i == _tab ? $"[ {name} ]" : name;
+        }
 
         _overview.IsVisible = _tab == 0;
         _skillsPanel.IsVisible = _tab == 1;
@@ -150,9 +153,10 @@ public class CharacterCreationScreen : BaseMenuScreen
     {
         _summary.DisplayText = _tab switch
         {
-            0 => $"Attribute points remaining   {_draft.AttributePoints}/{CharacterDraft.AttributeBudget}",
-            1 => $"Skill points remaining   {_draft.SkillPoints}/{CharacterDraft.SkillBudget}",
-            2 => $"Gold   ${_draft.Hero.Gold}     Quantity   {_equipment.Quantity}/{_equipment.Available}     Total   ${_equipment.Total}",
+            0 => GameTexts.Instance.Get("creation-attribute-points", ("points", _draft.AttributePoints), ("total", CharacterDraft.AttributeBudget)),
+            1 => GameTexts.Instance.Get("creation-skill-points", ("points", _draft.SkillPoints), ("total", CharacterDraft.SkillBudget)),
+            2 => GameTexts.Instance.Get("creation-trade-summary", ("gold", _draft.Hero.Gold), ("quantity", _equipment.Quantity),
+                                        ("available", _equipment.Available), ("total", _equipment.Total)),
             _ => string.Empty,
         };
         _less.IsEnabled = _tab == 0 && _overview.SelectedAttribute.HasValue ||
@@ -160,7 +164,7 @@ public class CharacterCreationScreen : BaseMenuScreen
         _more.IsEnabled = _tab == 0 && _overview.SelectedAttribute.HasValue ||
                           _tab == 1 && _selectedSkill is not null || _tab == 2 && _equipment.Quantity < _equipment.Available;
         _trade.IsEnabled = _equipment.Quantity > 0;
-        _trade.Text = _equipment.Buying ? "[B] Buy" : "[B] Sell";
+        _trade.Text = GameTexts.Instance.Get(_equipment.Buying ? "ui-buy" : "ui-sell");
     }
 
     private void Adjust(int delta)
@@ -197,13 +201,13 @@ public class CharacterCreationScreen : BaseMenuScreen
         if (!_draft.TrySetName(_name.Text))
         {
             _controls.FocusedControl = _name;
-            SetStatus($"Enter a name of up to {CharacterDraft.MaxNameLength} characters.", Color.AnsiRedBright);
+            SetStatus(GameTexts.Instance.Get("creation-name-invalid", ("max", CharacterDraft.MaxNameLength)), Color.AnsiRedBright);
             return;
         }
         IsSubmitting = true;
         _create.IsEnabled = false;
         _back.IsEnabled = false;
-        SetStatus("Creating character...", Color.White);
+        SetStatus(GameTexts.Instance.Get("creation-creating"), Color.White);
         Submitted?.Invoke(_draft.CaptureBuild());
     }
 
@@ -225,20 +229,20 @@ public class CharacterCreationScreen : BaseMenuScreen
             return;
         }
         _confirmingCancel = true;
-        _back.Text = "[Y] Discard";
-        SetStatus("Discard this character draft? Press Y or click Discard. Esc keeps editing.", Color.Yellow);
+        _back.Text = GameTexts.Instance.Get("creation-discard");
+        SetStatus(GameTexts.Instance.Get("creation-discard-question"), Color.Yellow);
     }
 
     private void ResetStatus()
     {
         _confirmingCancel = false;
-        _back.Text = "[Esc] Back";
+        _back.Text = GameTexts.Instance.Get("menu-back");
         string controls = _tab switch
         {
-            0 => "[W/S] Select row   [A/D] Adjust attribute   [Tab] Switch table   [Q/E] Tabs",
-            2 => "[W/S] Select row   [A/D] Quantity   [Space] Expand/collapse   [Q] Switch trade mode   [Shift+Q/E] Tabs",
-            1 => "[W/S] Select row   [A/D] Adjust skill   [Space] Expand/collapse   [Q/E] Tabs",
-            _ => "[Tab] Move focus   [Q/E] Tabs",
+            0 => GameTexts.Instance.Get("creation-keys-overview"),
+            2 => GameTexts.Instance.Get("creation-keys-equipment"),
+            1 => GameTexts.Instance.Get("creation-keys-skills"),
+            _ => GameTexts.Instance.Get("creation-keys-create"),
         };
         SetStatus(controls, Color.Gray);
     }
@@ -314,7 +318,7 @@ public class CharacterCreationScreen : BaseMenuScreen
         if (previousTab || keyboard.IsKeyPressed(Keys.E))
         {
             int target = _tab + (previousTab ? -1 : 1);
-            if (target >= 0 && target < TabNames.Length)
+            if (target >= 0 && target < TabNameKeys.Length)
                 ShowTab(target);
             return true;
         }

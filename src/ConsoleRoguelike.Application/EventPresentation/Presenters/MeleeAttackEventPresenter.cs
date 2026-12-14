@@ -64,9 +64,9 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
         
 
         if (_evt.Attacker == _rootScreen.Session.Hero)
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You attacked {GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(_evt.Target)} for {_evt.AttackResult.DamageDealt} Damage");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-attack-by-hero", ("target", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Target)), ("damage", _evt.AttackResult.DamageDealt)));
         else if (_evt.Target == _rootScreen.Session.Hero)
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(_evt.Attacker)} attacked you for {_evt.AttackResult.DamageDealt} Damage");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-attack-on-hero", ("attacker", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Attacker)), ("damage", _evt.AttackResult.DamageDealt)));
 
         _ended = true;
     }

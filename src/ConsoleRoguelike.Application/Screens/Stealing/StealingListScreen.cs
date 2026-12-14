@@ -12,7 +12,7 @@ public class StealingListScreen : ListScreen<ItemStack, Item>
     private readonly StealChanceColumn _stealChanceColumn;
     public StealingListScreen(int width,
                               int height,
-                              PlayerCharacter hero) : base("STEAL", width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
+                              PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-steal-title"), width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
     {
         _stealChanceColumn = (StealChanceColumn)_columns.First(x => x is StealChanceColumn);
     }

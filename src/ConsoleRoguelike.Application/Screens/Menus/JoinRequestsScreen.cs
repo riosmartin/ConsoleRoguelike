@@ -17,7 +17,7 @@ public class JoinRequestsScreen : MarginContainer
 
     public bool HasRequests => _shown?.Count > 0;
 
-    public JoinRequestsScreen(HostJoinRequests joinRequests) : base("JOIN REQUESTS", new ScreenSurface(PanelWidth - 4, ShownRequests + 3))
+    public JoinRequestsScreen(HostJoinRequests joinRequests) : base(GameTexts.Instance.Get("menu-requests-title"), new ScreenSurface(PanelWidth - 4, ShownRequests + 3))
     {
         _joinRequests = joinRequests ?? throw new ArgumentNullException(nameof(joinRequests));
         UseKeyboard = false;
@@ -38,7 +38,7 @@ public class JoinRequestsScreen : MarginContainer
         ContainedScreen.Clear();
         if (pending.Count == 0)
         {
-            ContainedScreen.Print(0, 0, "Nobody is asking to join", Color.Gray);
+            ContainedScreen.Print(0, 0, GameTexts.Instance.Get("menu-requests-none"), Color.Gray);
             return;
         }
 
@@ -48,9 +48,9 @@ public class JoinRequestsScreen : MarginContainer
             ContainedScreen.Print(0, i, Fit($"{pending[i].Request.PlayerName} ({pending[i].Request.RemoteAddress})"), color);
         }
         if (pending.Count > ShownRequests)
-            ContainedScreen.Print(0, ShownRequests - 1, Fit($"...and {pending.Count - ShownRequests + 1} more"), Color.Gray);
+            ContainedScreen.Print(0, ShownRequests - 1, Fit(GameTexts.Instance.Get("menu-requests-more", ("count", pending.Count - ShownRequests + 1))), Color.Gray);
 
-        ContainedScreen.Print(0, ShownRequests + 1, "[F1] Accept [F2] Reject [F3] Ban", Color.Yellow);
+        ContainedScreen.Print(0, ShownRequests + 1, GameTexts.Instance.Get("menu-requests-keys"), Color.Yellow);
     }
 
     private string Fit(string text)

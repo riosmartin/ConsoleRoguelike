@@ -26,7 +26,7 @@ public class ConversationChoiceIdentityProvider
 
     public string GetText(Character character, Character interlocutor, ConversationChoice choice)
     {
-        ConversationDescriptor descriptor = new ConversationDescriptor(GetIdentity(choice).Text);
+        ConversationDescriptor descriptor = new ConversationDescriptor(GetIdentity(choice).TextKey);
         return descriptor.GetDescription(character, interlocutor);
     }
 }

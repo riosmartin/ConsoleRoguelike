@@ -1,0 +1,32 @@
+{
+  "Head": {
+    "NameKey": "body-part-Head"
+  },
+  "Chest": {
+    "NameKey": "body-part-Chest"
+  },
+  "MainHand": {
+    "NameKey": "body-part-MainHand"
+  },
+  "OffHand": {
+    "NameKey": "body-part-OffHand"
+  },
+  "Legs": {
+    "NameKey": "body-part-Legs"
+  },
+  "Feet": {
+    "NameKey": "body-part-Feet"
+  },
+  "Hands": {
+    "NameKey": "body-part-Hands"
+  },
+  "LeftFinger": {
+    "NameKey": "body-part-LeftFinger"
+  },
+  "RightFinger": {
+    "NameKey": "body-part-RightFinger"
+  },
+  "Neck": {
+    "NameKey": "body-part-Neck"
+  }
+}

@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Bodies;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
@@ -7,6 +8,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Items.Fabrics;
 using ConsoleRoguelike.Demo.Items.Materials;
@@ -25,7 +27,7 @@ public class EnumIdentityProvidersTests
 
     private static SkillIdentity CreateSkillIdentity(CharacterSkill skill)
     {
-        return new SkillIdentity(skill.ToString(), "description", new List<string>(), new List<string>(), Color.White, Color.Gray, 's');
+        return new SkillIdentity($"skill-{skill}", $"skill-{skill}.description", $"skill-{skill}.leveling-benefits", $"skill-{skill}.trained-by", Color.White, Color.Gray, 's');
     }
 
     [Fact]
@@ -36,6 +38,7 @@ public class EnumIdentityProvidersTests
         Assert.Throws<ArgumentNullException>(() => new SkillIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new StatIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new FactionIdentityProvider(null));
+        Assert.Throws<ArgumentNullException>(() => new BodyPartIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new DamageTypeIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new ResistanceIdentityProvider(null));
         Assert.Throws<ArgumentNullException>(() => new FabricIdentityProvider(null));
@@ -53,6 +56,7 @@ public class EnumIdentityProvidersTests
         Assert.Throws<ArgumentException>(() => new StatIdentityProvider(new Dictionary<CharacterStat, StatIdentity> { { CharacterStat.Dodge, new StatIdentity("Dodge", "") } }));
         Assert.Throws<ArgumentException>(() => new DamageTypeIdentityProvider(new Dictionary<DamageType, DamageTypeIdentity> { { DamageType.True, new DamageTypeIdentity("True") } }));
         Assert.Throws<ArgumentException>(() => new ResistanceIdentityProvider(new Dictionary<Resistance, ResistanceIdentity> { { Resistance.Physical, new ResistanceIdentity("Phys", "Physical") } }));
+        Assert.Throws<ArgumentException>(() => new BodyPartIdentityProvider(new Dictionary<BodyPart, BodyPartIdentity> { { BodyPart.Head, new BodyPartIdentity("body-part-Head") } }));
         Assert.Throws<ArgumentException>(() => new FactionIdentityProvider(new Dictionary<CharacterFaction, FactionIdentity> { { CharacterFaction.Prey, new FactionIdentity("Prey", Color.Red) } }));
         Assert.Throws<ArgumentException>(() => new MapBorderIdentityProvider(new Dictionary<MapBorder, TileIdentity> { { MapBorder.North, new TileIdentity("North", Color.Red, 'n') } }));
     }
@@ -62,7 +66,7 @@ public class EnumIdentityProvidersTests
     {
         CharacterAttributeIdentityProvider provider = new CharacterAttributeIdentityProvider(new Dictionary<CharacterAttribute, CharacterAttributeIdentity>
         {
-            { CharacterAttribute.Strength, new CharacterAttributeIdentity("Strength") },
+            { CharacterAttribute.Strength, new CharacterAttributeIdentity("attribute-Strength", "attribute-Strength.description") },
         });
 
         Assert.Equal("Strength", provider.Get(CharacterAttribute.Strength).Name);
@@ -72,17 +76,17 @@ public class EnumIdentityProvidersTests
     [Fact]
     public void Get_ReturnsTheIdentityOfEachKey()
     {
-        CharacterAttributeIdentityProvider attributes = new CharacterAttributeIdentityProvider(CreateIdentities<CharacterAttribute, CharacterAttributeIdentity>(x => new CharacterAttributeIdentity(x.ToString())));
-        CharacterResourceIdentityProvider resources = new CharacterResourceIdentityProvider(CreateIdentities<CharacterResource, CharacterResourceIdentity>(x => new CharacterResourceIdentity(x.ToString(), 'r', Color.Red)));
+        CharacterAttributeIdentityProvider attributes = new CharacterAttributeIdentityProvider(CreateIdentities<CharacterAttribute, CharacterAttributeIdentity>(x => new CharacterAttributeIdentity($"attribute-{x}", $"attribute-{x}.description")));
+        CharacterResourceIdentityProvider resources = new CharacterResourceIdentityProvider(CreateIdentities<CharacterResource, CharacterResourceIdentity>(x => new CharacterResourceIdentity($"resource-{x}", 'r', Color.Red)));
         SkillIdentityProvider skills = new SkillIdentityProvider(CreateIdentities<CharacterSkill, SkillIdentity>(CreateSkillIdentity));
-        StatIdentityProvider stats = new StatIdentityProvider(CreateIdentities<CharacterStat, StatIdentity>(x => new StatIdentity(x.ToString(), "description")));
-        FactionIdentityProvider factions = new FactionIdentityProvider(CreateIdentities<CharacterFaction, FactionIdentity>(x => new FactionIdentity(x.ToString(), Color.Red)));
-        DamageTypeIdentityProvider damageTypes = new DamageTypeIdentityProvider(CreateIdentities<DamageType, DamageTypeIdentity>(x => new DamageTypeIdentity(x.ToString())));
-        ResistanceIdentityProvider resistances = new ResistanceIdentityProvider(CreateIdentities<Resistance, ResistanceIdentity>(x => new ResistanceIdentity(x.ToString(), "full")));
-        FabricIdentityProvider fabrics = new FabricIdentityProvider(CreateIdentities<Fabric, FabricIdentity>(x => new FabricIdentity(x.ToString(), "{ItemName}")));
-        MaterialIdentityProvider materials = new MaterialIdentityProvider(CreateIdentities<Material, MaterialIdentity>(x => new MaterialIdentity(x.ToString(), "{ItemName}")));
-        ItemCategoryIdentityProvider categories = new ItemCategoryIdentityProvider(CreateIdentities<ItemCategory, ItemCategoryIdentity>(x => new ItemCategoryIdentity(x.ToString(), 'c')));
-        TileIdentityProvider tiles = new TileIdentityProvider(CreateIdentities<Tile, TileIdentity>(x => new TileIdentity(x.ToString(), Color.Green, 't')));
+        StatIdentityProvider stats = new StatIdentityProvider(CreateIdentities<CharacterStat, StatIdentity>(x => new StatIdentity($"stat-{x}")));
+        FactionIdentityProvider factions = new FactionIdentityProvider(CreateIdentities<CharacterFaction, FactionIdentity>(x => new FactionIdentity($"faction-{x}", Color.Red)));
+        DamageTypeIdentityProvider damageTypes = new DamageTypeIdentityProvider(CreateIdentities<DamageType, DamageTypeIdentity>(x => new DamageTypeIdentity($"damage-type-{x}")));
+        ResistanceIdentityProvider resistances = new ResistanceIdentityProvider(CreateIdentities<Resistance, ResistanceIdentity>(x => new ResistanceIdentity($"resistance-{x}", $"resistance-{x}.full-name")));
+        FabricIdentityProvider fabrics = new FabricIdentityProvider(CreateIdentities<Fabric, FabricIdentity>(x => new FabricIdentity($"fabric-{x}", $"fabric-{x}.item-name")));
+        MaterialIdentityProvider materials = new MaterialIdentityProvider(CreateIdentities<Material, MaterialIdentity>(x => new MaterialIdentity($"material-{x}", $"material-{x}.item-name")));
+        ItemCategoryIdentityProvider categories = new ItemCategoryIdentityProvider(CreateIdentities<ItemCategory, ItemCategoryIdentity>(x => new ItemCategoryIdentity($"item-category-{x}", 'c')));
+        TileIdentityProvider tiles = new TileIdentityProvider(CreateIdentities<Tile, TileIdentity>(x => new TileIdentity($"tile-{x}", Color.Green, 't')));
 
         Assert.Equal("Vitality", attributes.Get(CharacterAttribute.Vitality).Name);
         Assert.Equal("Food", resources.Get(CharacterResource.Food).Name);
@@ -100,7 +104,7 @@ public class EnumIdentityProvidersTests
     [Fact]
     public void SignpostMessageProvider_Get_UsesTheSignpostMessage()
     {
-        SignpostMessageIdentity identity = new SignpostMessageIdentity("Welcome!");
+        SignpostMessageIdentity identity = new SignpostMessageIdentity("signpost-RickardsArmory");
         SignpostMessageIdentityProvider provider = new SignpostMessageIdentityProvider(new Dictionary<SignpostMessage, SignpostMessageIdentity>
         {
             { SignpostMessage.RickardsArmory, identity },

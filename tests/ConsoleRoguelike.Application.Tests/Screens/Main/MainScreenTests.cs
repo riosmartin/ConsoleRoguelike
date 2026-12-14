@@ -76,13 +76,13 @@ public class MainScreenTests
     }
 
     [Fact]
-    public void PresentInvalidActionResult_LogsTheActionAndTheResult()
+    public void PresentInvalidActionResult_LogsWhyItCantBeDone()
     {
         RootScreen root = GameScreens.Create(_builder.Build());
 
         root.MainScreen.PresentInvalidActionResult(new PassAction(), new OutOfRangeResult());
 
-        Assert.Contains("PassAction failed with result OutOfRangeResult", GameScreens.LogText(root));
+        Assert.Contains("That is too far away", GameScreens.LogText(root));
     }
 
     [Fact]

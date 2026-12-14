@@ -27,7 +27,7 @@ public class BuyPriceItemStackDetailsWriter : ElementDetailsWriter<ItemStack>
     {
         int totalBuyPrice = element.Children.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _hero, _seller));
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"Buy price : ${totalBuyPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-buy-price", ("price", totalBuyPrice)), new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;
     }
 }

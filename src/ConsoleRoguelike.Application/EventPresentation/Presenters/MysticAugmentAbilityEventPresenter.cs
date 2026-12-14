@@ -29,7 +29,7 @@ public class MysticAugmentAbilityEventPresenter : EventPresenter<MysticAugmentAb
         if (_evt.Caster == _rootScreen.Session.Hero)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.TargetItem);
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You improve your {itemIdentity.Name}'s quality by {_evt.QualityDelta}!");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-mystic-augment", ("item", itemIdentity.GetLocalizedName()), ("quality", _evt.QualityDelta)));
         }
     }
 }

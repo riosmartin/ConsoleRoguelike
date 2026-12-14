@@ -18,6 +18,7 @@ using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer.Server;
+using ConsoleRoguelike.Networking.Connections;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens;
@@ -28,7 +29,7 @@ public class RootScreen : ScreenObject
 
     public delegate void OnRestartSignalEvent();
     public delegate void OnLeaveSignalEvent();
-    public delegate void OnDisconnectedSignalEvent(string reason);
+    public delegate void OnDisconnectedSignalEvent(ConnectionClosure closure);
     public delegate void OnWorldReplacedSignalEvent();
     public delegate void OnSaveSignalEvent(string name);
 
@@ -247,24 +248,24 @@ public class RootScreen : ScreenObject
 
     private void OnSaveGameScreenSaving(string name)
     {
-        SaveGameScreen.SetStatus("Saving...", Color.White);
+        SaveGameScreen.SetStatus(GameTexts.Instance.Get("menu-saving"), Color.White);
         OnSaveSignal?.Invoke(name);
     }
 
     private void OnSessionActionRefused()
     {
-        MainScreen.LogScreen.PrintMessage("It's not your turn");
+        MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-not-your-turn"));
     }
 
     private void OnSessionPlayerConnectionChanged(PlayerCharacter player, bool connected)
     {
-        MainScreen.LogScreen.PrintMessage(connected ? $"{player.Name} is back" : $"{player.Name} left the game. Their character passes its turns until they come back");
+        MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get(connected ? "log-player-back" : "log-player-left", ("player", player.Name)));
         MainScreen.UpdateUI();
     }
 
-    private void OnSessionDisconnected(string reason)
+    private void OnSessionDisconnected(ConnectionClosure closure)
     {
-        OnDisconnectedSignal?.Invoke(reason);
+        OnDisconnectedSignal?.Invoke(closure);
     }
 
     private void OnSessionWorldReplaced()

@@ -1,56 +1,56 @@
 {
   "Bandit": {
-    "Name": "Bandit",
+    "NameKey": "inhabitant-Bandit",
     "Symbol": 288,
     "Color": [ 255, 25, 25 ]
   },
   "Citizen": {
-    "Name": "Citizen",
+    "NameKey": "inhabitant-Citizen",
     "Symbol": 288,
     "Color": [ 25, 25, 255 ]
   },
   "Blacksmith": {
-    "Name": "Blacksmith",
+    "NameKey": "inhabitant-Blacksmith",
     "Symbol": 288,
     "Color": [ 255, 85, 255 ]
   },
   "Guard": {
-    "Name": "Guard",
+    "NameKey": "inhabitant-Guard",
     "Symbol": 288,
     "Color": [ 80, 220, 255 ]
   },
   "Wolf": {
-    "Name": "Wolf",
+    "NameKey": "inhabitant-Wolf",
     "Symbol": 119,
     "Color": [ 125, 125, 125 ]
   },
   "Bunny": {
-    "Name": "Bunny",
+    "NameKey": "inhabitant-Bunny",
     "Symbol": 98,
     "Color": [ 235, 225, 205 ]
   },
   "GiantRat": {
-    "Name": "Giant Rat",
+    "NameKey": "inhabitant-GiantRat",
     "Symbol": 114,
     "Color": [ 150, 105, 70 ]
   },
   "Hero": {
-    "Name": "Hero",
+    "NameKey": "inhabitant-Hero",
     "Symbol": 288,
     "Color": [ 255, 255, 255 ]
   },
   "WeaponRack": {
-    "Name": "Weapon Rack",
+    "NameKey": "inhabitant-WeaponRack",
     "Symbol": 289,
     "Color": [ 255, 85, 255 ]
   },
   "Signpost": {
-    "Name": "Signpost",
+    "NameKey": "inhabitant-Signpost",
     "Symbol": 294,
     "Color": [ 226, 154, 0 ]
   },
   "Headstone": {
-    "Name": "Headstone",
+    "NameKey": "inhabitant-Headstone",
     "Symbol": 158,
     "Color": [ 180, 70, 255 ]
   }

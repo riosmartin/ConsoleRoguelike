@@ -18,7 +18,6 @@ public class LobbyScreen : BaseMenuScreen
 {
     private const int PlayersTop = 2;
     private const char PlayerSymbol = (char)288;
-    private const string FirewallNote = "If the firewall asks, allow the game on private networks, or nobody will reach it.";
 
     public delegate void OnLeaveSignalEvent();
     public event OnLeaveSignalEvent OnLeaveSignal;
@@ -40,7 +39,7 @@ public class LobbyScreen : BaseMenuScreen
     /// </summary>
     public bool IsLobbyHost => _game.IsHost || Me(_game.Client.Lobby?.Players)?.IsHost == true;
 
-    public LobbyScreen(OnlineGame game) : base("LOBBY")
+    public LobbyScreen(OnlineGame game) : base(GameTexts.Instance.Get("menu-lobby-title"))
     {
         _game = game ?? throw new ArgumentNullException(nameof(game));
 
@@ -70,31 +69,31 @@ public class LobbyScreen : BaseMenuScreen
             PrintHostInfo(infoTop);
         }
         //Both, since on a dedicated server this player can become the host: only the one that applies is shown.
-        _startButton = AddButton("[Enter] Start the game", buttonsTop, Start);
-        _readyButton = AddButton("[R] Ready", buttonsTop, ToggleReady);
-        _characterButton = AddButton("[C] Create character", buttonsTop - 4, () => OnCharacterSignal?.Invoke());
-        AddButton("[Esc] Leave", buttonsTop + 4, Leave);
+        _startButton = AddButton(GameTexts.Instance.Get("menu-lobby-start"), buttonsTop, Start);
+        _readyButton = AddButton(GameTexts.Instance.Get("menu-lobby-ready"), buttonsTop, ToggleReady);
+        _characterButton = AddButton(GameTexts.Instance.Get("menu-lobby-create-character"), buttonsTop - 4, () => OnCharacterSignal?.Invoke());
+        AddButton(GameTexts.Instance.Get("menu-lobby-leave"), buttonsTop + 4, Leave);
 
         Refresh();
     }
 
     private void PrintLoadedSave(int y)
     {
-        ContainedScreen.Print(2, y, $"Loaded game '{_game.LoadedSave.Name}'. Choose from its original party:", Color.White);
+        ContainedScreen.Print(2, y, GameTexts.Instance.Get("menu-lobby-loaded", ("save", _game.LoadedSave.Name)), Color.White);
         ContainedScreen.Print(4, y + 1, string.Join(", ", _game.LoadedSave.Players), Color.AnsiCyanBright);
-        ContainedScreen.Print(2, y + 2, "The characters of those who don't join pass their turns until they do.", Color.Gray);
+        ContainedScreen.Print(2, y + 2, GameTexts.Instance.Get("menu-lobby-loaded-note"), Color.Gray);
     }
 
     //The addresses of this computer others can use, with the port: on a local network, one of these.
     private void PrintHostInfo(int y)
     {
-        ContainedScreen.Print(2, y, "Others join with one of these addresses:", Color.White);
+        ContainedScreen.Print(2, y, GameTexts.Instance.Get("menu-lobby-addresses"), Color.White);
         List<string> addresses = GetLocalAddresses();
         for (int i = 0; i < addresses.Count; i++)
         {
-            ContainedScreen.Print(4, y + 1 + i, $"{addresses[i]}  port {_game.Port}", Color.AnsiCyanBright);
+            ContainedScreen.Print(4, y + 1 + i, GameTexts.Instance.Get("menu-lobby-address", ("address", addresses[i]), ("port", _game.Port)), Color.AnsiCyanBright);
         }
-        ContainedScreen.Print(2, y + 2 + addresses.Count, FirewallNote, Color.Gray);
+        ContainedScreen.Print(2, y + 2 + addresses.Count, GameTexts.Instance.Get("menu-lobby-firewall"), Color.Gray);
     }
 
     private static List<string> GetLocalAddresses()
@@ -134,8 +133,8 @@ public class LobbyScreen : BaseMenuScreen
         LobbyPlayer me = Me(players);
         bool hasCharacter = lobby?.RequiresCharacter != true || me?.CharacterId is not null;
         _characterButton.IsVisible = lobby?.RequiresCharacter == true && !lobby.InGame;
-        _characterButton.Text = lobby?.SavedParty is not null ? "[C] Choose character"
-            : me?.CharacterId is null ? "[C] Create character" : "[C] Edit character";
+        _characterButton.Text = GameTexts.Instance.Get(lobby?.SavedParty is not null ? "menu-lobby-choose-character"
+            : me?.CharacterId is null ? "menu-lobby-create-character" : "menu-lobby-edit-character");
         _readyButton.IsEnabled = hasCharacter;
         _startButton.IsVisible = leads;
         _readyButton.IsVisible = !leads;
@@ -144,16 +143,16 @@ public class LobbyScreen : BaseMenuScreen
             bool everyoneReady = lobby is { InGame: false } &&
                                  players.All(x => (!lobby.RequiresCharacter || x.CharacterId is not null) && (x.IsHost || x.Ready));
             _startButton.IsEnabled = everyoneReady;
-            SetStatus(everyoneReady ? "Everyone is ready" : "Waiting for everyone to be ready", everyoneReady ? Color.AnsiGreenBright : Color.White);
+            SetStatus(GameTexts.Instance.Get(everyoneReady ? "menu-lobby-everyone-ready" : "menu-lobby-waiting-players"), everyoneReady ? Color.AnsiGreenBright : Color.White);
         }
         else
         {
             IsReady = me?.Ready ?? IsReady;
-            _readyButton.Text = IsReady ? "[R] Not ready" : "[R] Ready";
-            SetStatus(hasCharacter ? "Waiting for the host to start the game" : "Choose a character to get ready", Color.White);
+            _readyButton.Text = GameTexts.Instance.Get(IsReady ? "menu-lobby-not-ready" : "menu-lobby-ready");
+            SetStatus(GameTexts.Instance.Get(hasCharacter ? "menu-lobby-waiting-host" : "menu-lobby-character-needed"), Color.White);
         }
         if (_game.Client.CharacterChoice is { RequestId: 0, Error: { } error })
-            SetStatus(error, Color.AnsiRedBright);
+            SetStatus(ErrorTexts.Get(error), Color.AnsiRedBright);
     }
 
     private LobbyPlayer Me(List<LobbyPlayer> players)
@@ -164,7 +163,7 @@ public class LobbyScreen : BaseMenuScreen
     private void DrawPlayers(List<LobbyPlayer> players, int capacity)
     {
         _playersSurface.Clear();
-        _playersSurface.Print(0, 0, $"Players ({players.Count}/{capacity})", Color.White);
+        _playersSurface.Print(0, 0, GameTexts.Instance.Get("menu-lobby-players", ("count", players.Count), ("capacity", capacity)), Color.White);
         for (int i = 0; i < players.Count; i++)
         {
             LobbyPlayer player = players[i];
@@ -173,12 +172,12 @@ public class LobbyScreen : BaseMenuScreen
             _playersSurface.SetGlyph(0, y, PlayerSymbol, color);
             _playersSurface.Print(2, y, player.Name, color);
 
-            string state = player.IsHost ? "Host" : player.Ready ? "Ready" : "Not ready";
+            string state = GameTexts.Instance.Get(player.IsHost ? "menu-lobby-state-host" : player.Ready ? "menu-lobby-state-ready" : "menu-lobby-state-not-ready");
             Color stateColor = player.IsHost || player.Ready ? Color.AnsiGreenBright : Color.Gray;
             _playersSurface.Print(25, y, state, stateColor);
-            _playersSurface.Print(36, y, player.CharacterName ?? (player.Connected ? "Choosing..." : "Away"), Color.Gray);
+            _playersSurface.Print(36, y, player.CharacterName ?? GameTexts.Instance.Get(player.Connected ? "menu-lobby-choosing" : "menu-lobby-away"), Color.Gray);
             if (player.PlayerId == _game.Client.PlayerId)
-                _playersSurface.Print(61, y, "(you)", Color.Gray);
+                _playersSurface.Print(61, y, GameTexts.Instance.Get("menu-lobby-you"), Color.Gray);
         }
     }
 
@@ -188,10 +187,10 @@ public class LobbyScreen : BaseMenuScreen
         _selectedBan = Math.Clamp(_selectedBan, 0, Math.Max(bans.Count - 1, 0));
 
         _bansSurface.Clear();
-        _bansSurface.Print(0, 0, "Banned addresses", Color.White);
+        _bansSurface.Print(0, 0, GameTexts.Instance.Get("menu-lobby-bans"), Color.White);
         if (bans.Count == 0)
         {
-            _bansSurface.Print(0, 2, "Nobody is banned", Color.Gray);
+            _bansSurface.Print(0, 2, GameTexts.Instance.Get("menu-lobby-no-bans"), Color.Gray);
             return;
         }
 
@@ -203,7 +202,7 @@ public class LobbyScreen : BaseMenuScreen
             bool selected = index == _selectedBan;
             _bansSurface.Print(0, i + 2, $"{(selected ? '>' : ' ')} {bans[index]}", selected ? Color.White : Color.Gray);
         }
-        _bansSurface.Print(0, _bansSurface.Height - 1, "[Up/Down] Select [Del] Unban", Color.Yellow);
+        _bansSurface.Print(0, _bansSurface.Height - 1, GameTexts.Instance.Get("menu-lobby-bans-keys"), Color.Yellow);
     }
 
     public string SelectedBan

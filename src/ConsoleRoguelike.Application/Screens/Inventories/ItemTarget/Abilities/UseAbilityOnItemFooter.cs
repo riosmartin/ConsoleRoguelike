@@ -30,10 +30,10 @@ public class UseAbilityOnItemFooter : ListFooter<ItemStack>
         if (_ability is CharacterAbility characterAbility)
         {   
             SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(characterAbility.ParentSkill);
-            text = $"< Casting {StringParsing.SetColor(skillIdentity.BrightColor, abilityIdentity.Name)} >";
+            text = GameTexts.Instance.Get("ui-casting-footer", ("ability", StringParsing.SetColor(skillIdentity.BrightColor, abilityIdentity.Name)));
         } else
         {
-            text = $"< Casting {abilityIdentity.Name} >";
+            text = GameTexts.Instance.Get("ui-casting-footer", ("ability", abilityIdentity.Name));
         }
 
         return StringParsing.Parse($"{text}");

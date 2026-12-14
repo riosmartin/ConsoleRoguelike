@@ -4,9 +4,12 @@ using ConsoleRoguelike.GameRules.Characters;
 
 namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
+/// <summary>
+/// A wand is described as the ability it casts, so its own template isn't used.
+/// </summary>
 public class WandDescriptor : Descriptor
 {
-    public WandDescriptor(string template) : base(template, typeof(BaseMagicWand))
+    public WandDescriptor(string templateKey) : base(templateKey, typeof(BaseMagicWand))
     {
 
     }

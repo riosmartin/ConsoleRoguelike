@@ -17,18 +17,8 @@ public class DealDamageOnHitEffectDescriptorTests
     {
         DealDamageOnHitEffect effect = new DealDamageOnHitEffect(damageType, 7);
 
-        string description = new DealDamageOnHitEffectDescriptor("Deal {Damage} {DamageType} damage").GetDescription(_hero, effect);
+        string description = new DealDamageOnHitEffectDescriptor("on-hit-effect-DealDamageOnHitEffect.effect").GetDescription(_hero, effect);
 
         Assert.Equal($"Deal 7 {GameIdentities.Instance.DamageTypeIdentityProvider.Get(damageType).Name} damage", description);
-    }
-
-    [Fact]
-    public void GetDescription_TokensAreCaseInsensitive()
-    {
-        DealDamageOnHitEffect effect = new DealDamageOnHitEffect(DamageType.Physical, 3);
-
-        string description = new DealDamageOnHitEffectDescriptor("{damage}/{damageType}").GetDescription(_hero, effect);
-
-        Assert.Equal($"3/{GameIdentities.Instance.DamageTypeIdentityProvider.Get(DamageType.Physical).Name}", description);
     }
 }

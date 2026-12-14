@@ -42,7 +42,7 @@ public class OtherPlayersEventPresentersTests
     [Fact]
     public void TheHerosOwnItems_AreStillTold()
     {
-        Assert.Contains("You bought a", Present(new CharacterBoughtItemsEvent(_root.Session.Hero, new List<Item> { _apple }, 20)));
+        Assert.Contains("You bought an", Present(new CharacterBoughtItemsEvent(_root.Session.Hero, new List<Item> { _apple }, 20)));
     }
 
     [Fact]

@@ -1,116 +1,116 @@
 {
   "ConsumablePotion": {
-    "Name": "Consumable - Potion",
+    "NameKey": "item-category-ConsumablePotion",
     "Symbol": 257,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ConsumableFood": {
-    "Name": "Consumable - Food",
+    "NameKey": "item-category-ConsumableFood",
     "Symbol": 258,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollRed": {
-    "Name": "Scroll - Red",
+    "NameKey": "item-category-ScrollRed",
     "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollGreen": {
-    "Name": "Scroll - Green",
+    "NameKey": "item-category-ScrollGreen",
     "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollBlue": {
-    "Name": "Scroll - Blue",
+    "NameKey": "item-category-ScrollBlue",
     "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollBlack": {
-    "Name": "Scroll - Black",
+    "NameKey": "item-category-ScrollBlack",
     "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponSword": {
-    "Name": "Weapon - Sword",
+    "NameKey": "item-category-WeaponSword",
     "Symbol": 261,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponAxe": {
-    "Name": "Weapon - Axe",
+    "NameKey": "item-category-WeaponAxe",
     "Symbol": 262,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponBlunt": {
-    "Name": "Weapon - Blunt",
+    "NameKey": "item-category-WeaponBlunt",
     "Symbol": 263,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponDagger": {
-    "Name": "Weapon - Dagger",
+    "NameKey": "item-category-WeaponDagger",
     "Symbol": 266,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponBow": {
-    "Name": "Weapon - Bow",
+    "NameKey": "item-category-WeaponBow",
     "Symbol": 267,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponCrossbow": {
-    "Name": "Weapon - Crossbow",
+    "NameKey": "item-category-WeaponCrossbow",
     "Symbol": 267,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Shield": {
-    "Name": "Shield",
+    "NameKey": "item-category-Shield",
     "Symbol": 260,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ArmorHeavy": {
-    "Name": "Armor - Heavy",
+    "NameKey": "item-category-ArmorHeavy",
     "Symbol": 284,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ArmorLight": {
-    "Name": "Armor - Light",
+    "NameKey": "item-category-ArmorLight",
     "Symbol": 283,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Ring": {
-    "Name": "Ring",
+    "NameKey": "item-category-Ring",
     "Symbol": 268,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Necklace": {
-    "Name": "Necklace",
+    "NameKey": "item-category-Necklace",
     "Symbol": 270,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Tool": {
-    "Name": "Tool",
+    "NameKey": "item-category-Tool",
     "Symbol": 226,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Wand": {
-    "Name": "Wand",
+    "NameKey": "item-category-Wand",
     "Symbol": 265,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Rotten": {
-    "Name": "Rotten Matter",
+    "NameKey": "item-category-Rotten",
     "Symbol": 258,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Valuable": {
-    "Name": "Valuable",
+    "NameKey": "item-category-Valuable",
     "Symbol": 21,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ValuableGold": {
-    "Name": "Valuable - Gold",
+    "NameKey": "item-category-ValuableGold",
     "Symbol": 21,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "Misc": {
-    "Name": "Misc.",
+    "NameKey": "item-category-Misc",
     "Symbol": 5,
     "SymbolColor": [ 255, 255, 255 ]
   }

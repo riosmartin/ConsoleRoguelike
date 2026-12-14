@@ -1,14 +1,16 @@
-﻿
-namespace ConsoleRoguelike.Application.Presentation.Identities.Combat;
+﻿namespace ConsoleRoguelike.Application.Presentation.Identities.Combat;
 
 public class ResistanceIdentity
 {
-    public string Name { get; private set; }
-    public string FullName { get; private set; }
+    private readonly string _nameKey;
+    private readonly string _fullNameKey;
 
-    public ResistanceIdentity(string name, string fullName)
+    public string Name => GameTexts.Instance.Get(_nameKey);
+    public string FullName => GameTexts.Instance.Get(_fullNameKey);
+
+    public ResistanceIdentity(string nameKey, string fullNameKey)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
-        FullName = fullName ?? throw new ArgumentNullException(nameof(fullName));
+        _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
+        _fullNameKey = fullNameKey ?? throw new ArgumentNullException(nameof(fullNameKey));
     }
 }

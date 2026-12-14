@@ -5,17 +5,14 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
 public class BerryDescriptor : Descriptor
 {
-    private static readonly string FoodRestorationToken = "{FoodRestoration}";
-    private static readonly string ManaRestorationToken = "{ManaRestoration}";
-    public BerryDescriptor(string template) : base(template, typeof(BaseBerry))
+    public BerryDescriptor(string templateKey) : base(templateKey, typeof(BaseBerry))
     {
 
     }
 
-    protected override string BuildDescription(Character character, object element)
+    protected override (string Name, object Value)[] GetArguments(Character character, object element)
     {
         BaseBerry berry = (BaseBerry)element;
-        return _template.Replace(ManaRestorationToken, $"{berry.GetManaRestoration()}", StringComparison.CurrentCultureIgnoreCase)
-                        .Replace(FoodRestorationToken, $"{berry.GetFoodRestoration()}", StringComparison.CurrentCultureIgnoreCase);
+        return new (string, object)[] { ("manaRestoration", berry.GetManaRestoration()), ("foodRestoration", berry.GetFoodRestoration()) };
     }
 }

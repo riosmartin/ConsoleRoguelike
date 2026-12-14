@@ -27,32 +27,32 @@ internal class CreationOverview : ScreenObject
         List<OverviewRow> attributes = new();
         foreach (CharacterAttribute attribute in Enum.GetValues<CharacterAttribute>())
         {
-            string name = GameIdentities.Instance.CharacterAttributeIdentityProvider.Get(attribute).Name;
-            attributes.Add(new OverviewRow(name, () => draft.Hero.GetAttribute(attribute).ToString(), AttributeDescription(attribute), attribute));
+            var identity = GameIdentities.Instance.CharacterAttributeIdentityProvider.Get(attribute);
+            attributes.Add(new OverviewRow(identity.Name, () => draft.Hero.GetAttribute(attribute).ToString(), identity.Description, attribute));
         }
         List<OverviewRow> resources = new();
         foreach (CharacterResource resource in Enum.GetValues<CharacterResource>())
         {
             string name = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(resource).Name;
             resources.Add(new OverviewRow(name, () => draft.Hero.GetResourceMaxValue(resource).ToString(),
-                                          "Your character starts with this resource full."));
+                                          GameTexts.Instance.Get("creation-resource-description")));
         }
         List<OverviewRow> stats = new();
         foreach (CharacterStat stat in Enum.GetValues<CharacterStat>())
         {
             var identity = GameIdentities.Instance.StatIdentityProvider.Get(stat);
-            stats.Add(new OverviewRow(identity.Name, () => draft.Hero.GetStat(stat).ToString("0.##"), identity.Description));
+            stats.Add(new OverviewRow(identity.Name, () => GameTexts.Instance.FormatDecimal(draft.Hero.GetStat(stat), "0.##"), identity.Description));
         }
 
         const int gap = 1;
         int topTableHeight = Math.Max(attributes.Count, resources.Count) + ListChromeHeight;
-        ListScreen<OverviewRow, OverviewRow> attributesTable = CreateTable("ATTRIBUTES", HalfTableWidth,
-            topTableHeight, "Attribute", "Value", attributes);
-        ListScreen<OverviewRow, OverviewRow> resourcesTable = CreateTable("RESOURCES", TableWidth - HalfTableWidth - 4 - gap,
-            topTableHeight, "Resource", "Maximum", resources);
+        ListScreen<OverviewRow, OverviewRow> attributesTable = CreateTable(GameTexts.Instance.Get("creation-attributes-title"), HalfTableWidth,
+            topTableHeight, GameTexts.Instance.Get("creation-attribute"), GameTexts.Instance.Get("creation-value"), attributes);
+        ListScreen<OverviewRow, OverviewRow> resourcesTable = CreateTable(GameTexts.Instance.Get("creation-resources-title"), TableWidth - HalfTableWidth - 4 - gap,
+            topTableHeight, GameTexts.Instance.Get("creation-resource"), GameTexts.Instance.Get("creation-maximum"), resources);
         resourcesTable.Position = new Point(attributesTable.Width + gap, 0);
         int statsTop = resourcesTable.Height;
-        ListScreen<OverviewRow, OverviewRow> statsTable = CreateTable("STATS", TableWidth, height - statsTop, "Stat", "Value", stats);
+        ListScreen<OverviewRow, OverviewRow> statsTable = CreateTable(GameTexts.Instance.Get("creation-stats-title"), TableWidth, height - statsTop, GameTexts.Instance.Get("creation-stat"), GameTexts.Instance.Get("creation-value"), stats);
         statsTable.Position = new Point(0, statsTop);
 
         _details = new(49, height, new() { new OverviewDetails() }, new(), null, null, draft.Hero, null);
@@ -108,19 +108,6 @@ internal class CreationOverview : ScreenObject
     {
         foreach (var table in _tables)
             table.RefreshSelection();
-    }
-
-    private static string AttributeDescription(CharacterAttribute attribute)
-    {
-        return attribute switch
-        {
-            CharacterAttribute.Strength => "Increases throwing power and carrying capacity.",
-            CharacterAttribute.Dexterity => "Improves melee and ranged accuracy and throwing precision.",
-            CharacterAttribute.Agility => "Increases maximum SP, dodge, and trap avoidance.",
-            CharacterAttribute.Vitality => "Increases maximum HP and resistance to poison, disease, and bleeding.",
-            CharacterAttribute.Intelligence => "Improves skill learning, stealth detection, and trap detection.",
-            _ => string.Empty,
-        };
     }
 
     private record OverviewRow(string Name, Func<string> Value, string Description, CharacterAttribute? Attribute = null) : Parent<OverviewRow>

@@ -1,17 +1,22 @@
 {
   "Strength": {
-    "Name": "Strength"
+    "NameKey": "attribute-Strength",
+    "DescriptionKey": "attribute-Strength.description"
   },
   "Dexterity": {
-    "Name": "Dexterity"
+    "NameKey": "attribute-Dexterity",
+    "DescriptionKey": "attribute-Dexterity.description"
   },
   "Agility": {
-    "Name": "Agility"
+    "NameKey": "attribute-Agility",
+    "DescriptionKey": "attribute-Agility.description"
   },
   "Vitality": {
-    "Name": "Vitality"
+    "NameKey": "attribute-Vitality",
+    "DescriptionKey": "attribute-Vitality.description"
   },
   "Intelligence": {
-    "Name": "Intelligence"
+    "NameKey": "attribute-Intelligence",
+    "DescriptionKey": "attribute-Intelligence.description"
   }
 }

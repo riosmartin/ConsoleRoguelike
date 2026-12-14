@@ -24,7 +24,7 @@ public class UseItemOnItemFooter : ListFooter<ItemStack>
     private ColoredString CreateFooterString(List<ItemStack> items)
     {
         ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get((Item)_item);
-        string text = $"< Using {itemIdentity.Name} >";
+        string text = GameTexts.Instance.Get("ui-using-footer", ("item", itemIdentity.GetLocalizedName()));
 
         return StringParsing.Parse($"{text}");
     }

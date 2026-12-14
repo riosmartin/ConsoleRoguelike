@@ -20,7 +20,7 @@ public class WaitingScreen : BaseMenuScreen
         _messageLabel.Alignment = SadConsole.HorizontalAlignment.Center;
         _messageLabel.Position = new Point(1, ContainedScreen.Height / 2 - 2);
         _controls.Add(_messageLabel);
-        AddButton("[Esc] Cancel", ContainedScreen.Height / 2 + 1, Cancel);
+        AddButton(GameTexts.Instance.Get("menu-waiting-cancel"), ContainedScreen.Height / 2 + 1, Cancel);
     }
 
     public void SetMessage(string message)

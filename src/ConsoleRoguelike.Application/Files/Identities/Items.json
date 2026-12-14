@@ -1,322 +1,322 @@
 {
   "RawMeat": {
-    "Name": "Raw Meat",
-    "Description": "A slab of freshly cut meat, still dripping with blood and exuding a strong iron-rich scent. Best cooked before consumption",
+    "NameKey": "item-RawMeat",
+    "DescriptionKey": "item-RawMeat.description",
     "UseOnSelfDescriptor": {
       "Type": "FoodDescriptor",
-      "Template": "Restores {FoodRestoration}{food} and has 10% chance to apply a disease"
+      "TemplateKey": "item-RawMeat.use"
     }
   },
   "RottenMatter": {
-    "Name": "Rotten Matter",
-    "Description": "A mass of rotting organic remains, from decayed meat to spoiled fruits and vegetables",
+    "NameKey": "item-RottenMatter",
+    "DescriptionKey": "item-RottenMatter.description",
     "UseOnSelfDescriptor": {
       "Type": "FoodDescriptor",
-      "Template": "Restores {FoodRestoration}{food} & has 75% of applying a disease"
+      "TemplateKey": "item-RottenMatter.use"
     }
   },
   "BlackPotion": {
-    "Name": "Black Potion",
-    "Description": "A flask with a bubbling dense black-tinted syrup inside",
+    "NameKey": "item-BlackPotion",
+    "DescriptionKey": "item-BlackPotion.description",
     "UseOnSelfDescriptor": {
       "Type": "ManaPotionDescriptor",
-      "Template": "Restores {manaRestoration}{manaSymbols}"
+      "TemplateKey": "item-BlackPotion.use"
     }
   },
   "RedPotion": {
-    "Name": "Red Potion",
-    "Description": "A flask with a red liquid",
+    "NameKey": "item-RedPotion",
+    "DescriptionKey": "item-RedPotion.description",
     "UseOnSelfDescriptor": {
       "Type": "ManaPotionDescriptor",
-      "Template": "Restores {manaRestoration}{manaSymbols}"
+      "TemplateKey": "item-RedPotion.use"
     }
   },
   "BluePotion": {
-    "Name": "Blue Potion",
-    "Description": "A flask with a shining blue substance. Inside you can see shapes forming and dissolving sporadically",
+    "NameKey": "item-BluePotion",
+    "DescriptionKey": "item-BluePotion.description",
     "UseOnSelfDescriptor": {
       "Type": "ManaPotionDescriptor",
-      "Template": "Restores {manaRestoration}{manaSymbols}"
+      "TemplateKey": "item-BluePotion.use"
     }
   },
   "GreenPotion": {
-    "Name": "Green Potion",
-    "Description": "A flask with swirling green lights flowing in a green foamy mixture",
+    "NameKey": "item-GreenPotion",
+    "DescriptionKey": "item-GreenPotion.description",
     "UseOnSelfDescriptor": {
       "Type": "ManaPotionDescriptor",
-      "Template": "Restores {manaRestoration}{manaSymbols}"
+      "TemplateKey": "item-GreenPotion.use"
     }
   },
   "MulticolorPotion": {
-    "Name": "Multicolor potion",
-    "Description": "A flask with an ever color-changing substance inside. Its contents also seem to randomly shift between liquid and gaseous",
+    "NameKey": "item-MulticolorPotion",
+    "DescriptionKey": "item-MulticolorPotion.description",
     "UseOnSelfDescriptor": {
       "Type": "ManaPotionDescriptor",
-      "Template": "Restores {manaRestoration}{manaSymbols}"
+      "TemplateKey": "item-MulticolorPotion.use"
     }
   },
   "EmptyFlask": {
-    "Name": "Empty Flask",
-    "Description": "A small glass flask, empty after its potion was drunk. A faint smell of its former contents still lingers inside"
+    "NameKey": "item-EmptyFlask",
+    "DescriptionKey": "item-EmptyFlask.description"
   },
   "BlackBerry": {
-    "Name": "Black Berry",
-    "Description": "A little black fruit",
+    "NameKey": "item-BlackBerry",
+    "DescriptionKey": "item-BlackBerry.description",
     "UseOnSelfDescriptor": {
       "Type": "BerryDescriptor",
-      "Template": "Restores {manaRestoration}{blackMana} & {foodRestoration}{food}"
+      "TemplateKey": "item-BlackBerry.use"
     }
   },
   "RedBerry": {
-    "Name": "Red Berry",
-    "Description": "A little red fruit",
+    "NameKey": "item-RedBerry",
+    "DescriptionKey": "item-RedBerry.description",
     "UseOnSelfDescriptor": {
       "Type": "BerryDescriptor",
-      "Template": "Restores {manaRestoration}{redMana} & {foodRestoration}{food}"
+      "TemplateKey": "item-RedBerry.use"
     }
   },
   "BlueBerry": {
-    "Name": "Blue Berry",
-    "Description": "A little blue fruit",
+    "NameKey": "item-BlueBerry",
+    "DescriptionKey": "item-BlueBerry.description",
     "UseOnSelfDescriptor": {
       "Type": "BerryDescriptor",
-      "Template": "Restores {manaRestoration}{blueMana} & {foodRestoration}{food}"
+      "TemplateKey": "item-BlueBerry.use"
     }
   },
   "GreenBerry": {
-    "Name": "Green Berry",
-    "Description": "A little green fruit",
+    "NameKey": "item-GreenBerry",
+    "DescriptionKey": "item-GreenBerry.description",
     "UseOnSelfDescriptor": {
       "Type": "BerryDescriptor",
-      "Template": "Restores {manaRestoration}{greenMana} & {foodRestoration}{food}"
+      "TemplateKey": "item-GreenBerry.use"
     }
   },
   "PurpleBerry": {
-    "Name": "Purple Berry",
-    "Description": "A small, coal-smelling purple berry",
+    "NameKey": "item-PurpleBerry",
+    "DescriptionKey": "item-PurpleBerry.description",
     "UseOnSelfDescriptor": {
       "Type": "GenericDescriptor",
-      "Template": "Cures Poison"
+      "TemplateKey": "item-PurpleBerry.use"
     }
   },
   "Apple": {
-    "Name": "Apple",
-    "Description": "A small and delicious apple",
+    "NameKey": "item-Apple",
+    "DescriptionKey": "item-Apple.description",
     "UseOnSelfDescriptor": {
       "Type": "FoodDescriptor",
-      "Template": "Restores {FoodRestoration}{food}"
+      "TemplateKey": "item-Apple.use"
     }
   },
   "BroadSword": {
-    "Name": "Broad Sword",
-    "Description": "A sturdy, wide-bladed sword, forged for brute force and battlefield endurance"
+    "NameKey": "item-BroadSword",
+    "DescriptionKey": "item-BroadSword.description"
   },
   "Claymore": {
-    "Name": "Claymore",
-    "Description": "A massive two-handed sword born from the highlands and battlefields of rugged warriors, the claymore is a weapon of dominance stretching nearly five feet in total length"
+    "NameKey": "item-Claymore",
+    "DescriptionKey": "item-Claymore.description"
   },
   "Gladius": {
-    "Name": "Gladius",
-    "Description": "Short, brutal and efficient, the gladius is a sword built for tight ranks and quick kills"
+    "NameKey": "item-Gladius",
+    "DescriptionKey": "item-Gladius.description"
   },
   "GreatSword": {
-    "Name": "Great Sword",
-    "Description": "A towering weapon forged for war, the greatsword is a massive, two-handed blade designed to demolish armor, shields, and bones in a single brutal strike"
+    "NameKey": "item-GreatSword",
+    "DescriptionKey": "item-GreatSword.description"
   },
   "LongSword": {
-    "Name": "Long Sword",
-    "Description": "A finely balanced weapon favored by knights, mercenaries, and battle-hardened adventurers across the realms"
+    "NameKey": "item-LongSword",
+    "DescriptionKey": "item-LongSword.description"
   },
   "Scimitar": {
-    "Name": "Scimitar",
-    "Description": "Graceful and deadly, the scimitar features a slightly curved, single-edged blade designed for lightning-fast slashes and sweeping arcs"
+    "NameKey": "item-Scimitar",
+    "DescriptionKey": "item-Scimitar.description"
   },
   "ShortSword": {
-    "Name": "Short Sword",
-    "Description": "Blurring the line between a dagger and a sword, it's designed for quick slashing and thrusting"
+    "NameKey": "item-ShortSword",
+    "DescriptionKey": "item-ShortSword.description"
   },
   "Cinquedea": {
-    "Name": "Cinquedea",
-    "Description": "A wide-bladed dagger with a blade that flares dramatically near the base. Its name meaning 'five fingers' for the width of its root"
+    "NameKey": "item-Cinquedea",
+    "DescriptionKey": "item-Cinquedea.description"
   },
   "MainGauche": {
-    "Name": "Main Gauche",
-    "Description": "A parrying dagger usually used in conjunction with a rapier or other dueling blade. Crafted to catch, trap, or deflect enemy blades"
+    "NameKey": "item-MainGauche",
+    "DescriptionKey": "item-MainGauche.description"
   },
   "Pugio": {
-    "Name": "Pugio",
-    "Description": "A short weapon featuring a leaf-shaped blade with wide shoulders and a sharp tapering point"
+    "NameKey": "item-Pugio",
+    "DescriptionKey": "item-Pugio.description"
   },
   "Rondel": {
-    "Name": "Rondel",
-    "Description": "A weapon of cold, surgical precision. Its long, needle-like blade is reinforced for thrusting through armor and flesh"
+    "NameKey": "item-Rondel",
+    "DescriptionKey": "item-Rondel.description"
   },
   "Stiletto": {
-    "Name": "Stiletto",
-    "Description": "A sleek, slender blade made almost exclusively for one thing: Piercing"
+    "NameKey": "item-Stiletto",
+    "DescriptionKey": "item-Stiletto.description"
   },
   "Tomahawk": {
-    "Name": "Tomahawk",
-    "Description": "Lightweight and wickedly fast, the tomahawk is a single-handed axe born of survival and ambush"
+    "NameKey": "item-Tomahawk",
+    "DescriptionKey": "item-Tomahawk.description"
   },
   "HandAxe": {
-    "Name": "Hand Axe",
-    "Description": "The hand axe is a no-nonsense weapon. With a single-edged blade and compact haft, it's easy to carry and quick to draw"
+    "NameKey": "item-HandAxe",
+    "DescriptionKey": "item-HandAxe.description"
   },
   "BeardedAxe": {
-    "Name": "Bearded Axe",
-    "Description": "The bearded axe features a distinctive hook-like 'beard' at the base of its blade, giving it both a deadly edge and unexpected utility"
+    "NameKey": "item-BeardedAxe",
+    "DescriptionKey": "item-BeardedAxe.description"
   },
   "Hatchet": {
-    "Name": "Hatchet",
-    "Description": "The hatchet is a smaller cousin to the hand axe, compact enough to hang from a belt or be hidden under a cloak"
+    "NameKey": "item-Hatchet",
+    "DescriptionKey": "item-Hatchet.description"
   },
   "BattleAxe": {
-    "Name": "Battle Axe",
-    "Description": "An iconic weapon, heavy-headed and made to shatter armor and bone with a single blow"
+    "NameKey": "item-BattleAxe",
+    "DescriptionKey": "item-BattleAxe.description"
   },
   "LochaberAxe": {
-    "Name": "Lochaber Axe",
-    "Description": "A massive poleaxe, forged for breaking ranks and dragging horsemen from their saddles"
+    "NameKey": "item-LochaberAxe",
+    "DescriptionKey": "item-LochaberAxe.description"
   },
   "Labrys": {
-    "Name": "Labrys",
-    "Description": "An axe with massive mirrored blades on each side of the haft, allowing for continuous whirling strikes in the hands of a skilled warrior"
+    "NameKey": "item-Labrys",
+    "DescriptionKey": "item-Labrys.description"
   },
   "MorningStar": {
-    "Name": "Morning Star",
-    "Description": "A solid metal ball bristling with spikes, mounted on a short haft. It's a weapon of savage elegance"
+    "NameKey": "item-MorningStar",
+    "DescriptionKey": "item-MorningStar.description"
   },
   "Mace": {
-    "Name": "Mace",
-    "Description": "Simple, solid, and absolutely unforgiving, the mace is a weapon built to crush"
+    "NameKey": "item-Mace",
+    "DescriptionKey": "item-Mace.description"
   },
   "SpikedMace": {
-    "Name": "Spiked Mace",
-    "Description": "Blending the crushing force of a mace with the rending bite of a blade, the spiked mace is a cruel hybrid"
+    "NameKey": "item-SpikedMace",
+    "DescriptionKey": "item-SpikedMace.description"
   },
   "WarHammer": {
-    "Name": "War Hammer",
-    "Description": "The War Hammer is a tool of precise brutality - a weapon forged to break bones and breach armor with brutal strikes"
+    "NameKey": "item-WarHammer",
+    "DescriptionKey": "item-WarHammer.description"
   },
   "GreatHammer": {
-    "Name": "Great Hammer",
-    "Description": "A towering two-handed weapon, the great hammer is pure destructive force given form"
+    "NameKey": "item-GreatHammer",
+    "DescriptionKey": "item-GreatHammer.description"
   },
   "GreatFlail": {
-    "Name": "Great Flail",
-    "Description": "The Great Flail is a chaotic juggernaut of a weapon — a long-handled polearm with mutliple heavy spiked heads dangling on chains"
+    "NameKey": "item-GreatFlail",
+    "DescriptionKey": "item-GreatFlail.description"
   },
   "ShortBow": {
-    "Name": "Short Bow",
-    "Description": "Compact, quick, and easy to handle, the short bow is the weapon of choice for skirmishers, scouts, and agile rangers"
+    "NameKey": "item-ShortBow",
+    "DescriptionKey": "item-ShortBow.description"
   },
   "RecurveBow": {
-    "Name": "Recurve Bow",
-    "Description": "The recurve bow features elegant, outward-curving limbs that store more energy and deliver greater force in a compact frame"
+    "NameKey": "item-RecurveBow",
+    "DescriptionKey": "item-RecurveBow.description"
   },
   "LongBow": {
-    "Name": "Long Bow",
-    "Description": "The long bow is a towering weapon of war, standing nearly as tall as its wielder."
+    "NameKey": "item-LongBow",
+    "DescriptionKey": "item-LongBow.description"
   },
   "CrabBow": {
-    "Name": "Crab Bow",
-    "Description": "The crab bow is a rare and exotic weapon, known for its short, thick limbs and heavily recurved shape, resembling the claws of its namesake"
+    "NameKey": "item-CrabBow",
+    "DescriptionKey": "item-CrabBow.description"
   },
   "CompoundBow": {
-    "Name": "Compound Bow",
-    "Description": "The compound bow uses a system of pulleys, cams, and tension cables to deliver extraordinary power with minimal draw effort"
+    "NameKey": "item-CompoundBow",
+    "DescriptionKey": "item-CompoundBow.description"
   },
   "HandCrossbow": {
-    "Name": "Hand Crossbow",
-    "Description": "The hand crossbow is a small, concealable weapon favored by spies, rogues, and assassins"
+    "NameKey": "item-HandCrossbow",
+    "DescriptionKey": "item-HandCrossbow.description"
   },
   "Arbalest": {
-    "Name": "Arbalest",
-    "Description": "The arbalest is the titan of crossbows. Massive, reinforced, and built to launch thick, armor-shredding bolts over long distances"
+    "NameKey": "item-Arbalest",
+    "DescriptionKey": "item-Arbalest.description"
   },
   "LightCrossbow": {
-    "Name": "Light Crossbow",
-    "Description": "The light crossbow is the go-to weapon for militias, travelers, and adventurers, offering a balance of ease and reliability"
+    "NameKey": "item-LightCrossbow",
+    "DescriptionKey": "item-LightCrossbow.description"
   },
   "LeverCrossbow": {
-    "Name": "Lever Crossbow",
-    "Description": "The lever crossbow is a clever and efficient weapon, using a lever action system for quick reloading without compromising power"
+    "NameKey": "item-LeverCrossbow",
+    "DescriptionKey": "item-LeverCrossbow.description"
   },
   "WindlassCrossbow": {
-    "Name": "Windlass Crossbow",
-    "Description": "This crossbow has a slower, more deliberate process to reload which provides an immense power and armor-piercing capabilities"
+    "NameKey": "item-WindlassCrossbow",
+    "DescriptionKey": "item-WindlassCrossbow.description"
   },
   "Quarterstaff": {
-    "Name": "Quarterstaff",
-    "Description": "A long, smooth shaft of hardwood around seven feet in length"
+    "NameKey": "item-Quarterstaff",
+    "DescriptionKey": "item-Quarterstaff.description"
   },
   "GnarledStaff": {
-    "Name": "Gnarled Staff",
-    "Description": "Twisted, weathered, and brimming with character, the gnarled staff looks more like a branch torn from an ancient tree than a crafted weapon"
+    "NameKey": "item-GnarledStaff",
+    "DescriptionKey": "item-GnarledStaff.description"
   },
   "GreatStaff": {
-    "Name": "Great Staff",
-    "Description": "The great staff is a massive, imposing implement—longer, thicker, and heavier than a standard staff, forged for power and presence"
+    "NameKey": "item-GreatStaff",
+    "DescriptionKey": "item-GreatStaff.description"
   },
   "Vest": {
-    "Name": "Vest",
-    "Description": "A light armor for protecting the chest area"
+    "NameKey": "item-Vest",
+    "DescriptionKey": "item-Vest.description"
   },
   "Gloves": {
-    "Name": "Gloves",
-    "Description": "Soft, warm gloves"
+    "NameKey": "item-Gloves",
+    "DescriptionKey": "item-Gloves.description"
   },
   "Boots": {
-    "Name": "Boots",
-    "Description": "Comfortable boots for travelling"
+    "NameKey": "item-Boots",
+    "DescriptionKey": "item-Boots.description"
   },
   "Coif": {
-    "Name": "Coif",
-    "Description": "A hood-like headpiece, both protective and fashionable"
+    "NameKey": "item-Coif",
+    "DescriptionKey": "item-Coif.description"
   },
   "Pants": {
-    "Name": "Pants",
-    "Description": "A light armor for protecting the chest area"
+    "NameKey": "item-Pants",
+    "DescriptionKey": "item-Pants.description"
   },
   "Platemail": {
-    "Name": "Plate Mail",
-    "Description": "A heavy breastplate and backplate set, forged to deflect blades and absorb blows to the torso."
+    "NameKey": "item-Platemail",
+    "DescriptionKey": "item-Platemail.description"
   },
   "Gauntlets": {
-    "Name": "Gauntlets",
-    "Description": "Hard gloves articulated at the joints, protecting the hands while allowing grip and weapon control"
+    "NameKey": "item-Gauntlets",
+    "DescriptionKey": "item-Gauntlets.description"
   },
   "Greaves": {
-    "Name": "Greaves",
-    "Description": "Shin guards that protect the lower legs and feet from strikes"
+    "NameKey": "item-Greaves",
+    "DescriptionKey": "item-Greaves.description"
   },
   "Helmet": {
-    "Name": "Helmet",
-    "Description": "A solid steel helm designed to protect the skull and face, often with a visor or nose guard"
+    "NameKey": "item-Helmet",
+    "DescriptionKey": "item-Helmet.description"
   },
   "Legguards": {
-    "Name": "Legguards",
-    "Description": "Plated armor for the thighs and knees, offering strong defense without completely restricting leg movement."
+    "NameKey": "item-Legguards",
+    "DescriptionKey": "item-Legguards.description"
   },
   "Ring": {
-    "Name": "Ring",
-    "Description": "A circular band worn on the finger. It may serve as a token of status or for protection"
+    "NameKey": "item-Ring",
+    "DescriptionKey": "item-Ring.description"
   },
   "Necklace": {
-    "Name": "Necklace",
-    "Description": "A cord, chain, or band worn around the neck, often adorned with a pendant or charm."
+    "NameKey": "item-Necklace",
+    "DescriptionKey": "item-Necklace.description"
   },
   "SparkWand": {
-    "Name": "Wand of Sparks",
-    "Description": "A magic wand which emits small energy arcs every once in a while",
+    "NameKey": "item-SparkWand",
+    "DescriptionKey": "item-SparkWand.description",
     "UseOnTileDescriptor": {
       "Type": "WandDescriptor",
-      "Template": "{placeholder}, this takes the description from the WandDescriptor"
+      "TemplateKey": "ability-SparkAbility.cast"
     }
   },
   "InertWand": {
-    "Name": "Inert Wand",
-    "Description": "A wand whose magic has been completely drained. It no longer reacts to any command, though its craftsmanship still holds some value"
+    "NameKey": "item-InertWand",
+    "DescriptionKey": "item-InertWand.description"
   }
 }

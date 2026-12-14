@@ -1,8 +1,8 @@
 # Plan – Localization
 
-**Status: ready to implement.** Every decision is in [§9](#9-decisions). Nothing is implemented yet.
+**Status: finished.** Every step is implemented, reviewed and tested ([§8](#8-implementation-steps)). The result is described in [Architecture.md](../../Architecture.md) (§6.8), the [guide](../../Localization/Guide.md) and the [glossary](../../Localization/Glossary.md). Every decision is in [§9](#9-decisions).
 
-Paths are relative to `src/`. See [Architecture.md](../Architecture.md) for the existing systems.
+Paths are relative to `src/`. See [Architecture.md](../../Architecture.md) for the existing systems.
 
 ## 1. Summary
 
@@ -64,20 +64,20 @@ New types, in `ConsoleRoguelike.Application/Localization`:
 
 | # | Type | Responsibility |
 |---|---|---|
-| 1 | `GameTexts` | The only entry point: `Get(key, args)`, `GetAttribute(key, attribute)`, `FormatDecimal(value, format)`, `Languages`, `CurrentLanguage`, `SetLanguage(code)`. Does the fallback to English and logs each missing key once. |
+| 1 | `GameTexts` | The only entry point: `Get(key, args)`, `GetGender(key)`, `FormatDecimal(value, format)`, `Languages`, `CurrentLanguage`, `SetLanguage(code)`. An attribute's text is also a key (`item-Apple.description`); `GetGender` gives the gender of a name, which has no fallback. Does the fallback to English and logs each missing key once, or throws in the tests (`ThrowOnProblems`). |
 | 2 | `LanguageTexts` | Loads one language's files into a Fluent bundle. The only class that knows Linguini. |
 | 3 | `GlyphEncoder` | Converts accented letters to the font's glyph indexes. |
 | 4 | `GameSettings` | Reads and writes `settings.json`, next to the `saves` and `logs` folders. It only holds the language for now. |
 
 The unused `StringProvider` is removed, since `GameTexts` does its job.
 
-**Files.** The same names in each language, split by subject: `ui.ftl`, `log.ftl`, `items.ftl`, `skills.ftl`, `characters.ftl`, `world.ftl`, `conversations.ftl`, `errors.ftl`.
+**Files.** The same names in each language, split by subject: `ui.ftl` (the screens of a game), `menus.ftl`, `creation.ftl`, `log.ftl`, `items.ftl`, `skills.ftl`, `characters.ftl`, `combat.ftl`, `world.ftl`, `conversations.ftl`, and `errors.ftl` (step 5).
 
 **Keys.** A subject prefix, then the name of the C# type or enum value if there is one: `item-BroadSword`, `skill-RedMagic`, `conversation-page-GuardConversationHomePage`, `ui-menu-new-game`, `log-item-bought`.
 
 **Adding a language** means adding a folder and any letters missing from the font. The available languages are found from the folders, and each one gives its own name (`language-name = Español`), so no code changes.
 
-**Choosing the language.** A button in the start menu, saved in `settings.json`. Without a saved choice the game is in Spanish, whatever the language of Windows. It can't be changed during a game. The menu screens put their texts in their constructors and live as long as the application, so `ApplicationScreen` creates them again when the language changes. The screens of a game are created when it starts, so they need nothing, and no screen updates its texts while it is open.
+**Choosing the language.** A button in the start menu (`[I]`), which changes to the next language and is only there with more than one. The choice is saved in `settings.json`. Without a saved choice the game is in Spanish, whatever the language of Windows. It can't be changed during a game. The menu screens put their texts in their constructors and live as long as the application, so `ApplicationScreen` creates them again when the language changes. The screens of a game are created when it starts, so they need nothing, and no screen updates its texts while it is open.
 
 ## 4. Replacing the existing texts
 
@@ -105,6 +105,8 @@ item-RawMeat = { $count ->
 
 `Name` and `Description` stay as properties of the identities, but ask `GameTexts` each time instead of storing the text. The code that reads `identity.Name` doesn't change, and changing the language doesn't need the identities to be loaded again.
 
+Lists, such as what each skill level grants, are one text with a line for each element. Stats have no description yet, so their `DescriptionKey` is optional.
+
 Some texts have no identity today and get one, following the project's convention:
 
 1. `BodyPart`: the enum's name is printed today ("You equipped ... on MainHand"). New `BodyParts.json` and `BodyPartIdentity`.
@@ -123,7 +125,7 @@ Today each `Descriptor` replaces its own tokens with `string.Replace`, and the c
 | 5 | Another localized name (item, character, damage type) | Interpolated | An argument, plus its gender when the sentence needs it |
 | 6 | Amounts ("5 items", "3 Apples") | `{count} {Name}s` | A plural in the text |
 
-`Descriptor` keeps its role and its type check. `BuildDescription` changes from replacing tokens to returning the arguments:
+`Descriptor` keeps its role and its type check. Instead of replacing tokens, each one returns its arguments:
 
 ```csharp
 protected override (string, object)[] GetArguments(Character character, object element)
@@ -142,41 +144,43 @@ PrintMessage($"You bought a {itemName} for ${_evt.TotalBuyPrice}");
 to
 
 ```csharp
-PrintMessage(GameTexts.Instance.Get("log-item-bought", ("item", itemName), ("gender", itemIdentity.Gender), ("initial", initial), ("price", _evt.TotalBuyPrice)));
+PrintMessage(GameTexts.Instance.Get("log-item-bought", ("item", itemIdentity.GetLocalizedFullName(item)), ("price", _evt.TotalBuyPrice)));
 ```
 
 ```ftl
 # en
-log-item-bought = You bought { $gender ->
+log-item-bought = You bought { log-item-with-article } for ${ $price }
+log-item-with-article = { $itemGender ->
     [plural] { $item }
-   *[other] { $initial ->
+   *[other] { $itemInitial ->
         [vowel] an { $item }
        *[other] a { $item }
     }
-} for ${ $price }
+}
 # es
-log-item-bought = Compraste { $gender ->
+log-item-bought = Compraste { log-item-with-article } por ${ $price }
+log-item-with-article = { $itemGender ->
     [feminine] una
     [masculine-plural] unos
     [feminine-plural] unas
    *[masculine] un
-} { $item } por ${ $price }
+} { $item }
 ```
 
-`$gender` and `$initial` are **grammar arguments**: every message naming an item receives both, from one shared helper, and each language uses the ones it needs. `$initial` tells whether the full name starts with a vowel ("an Iron Sword", "a Steel Sword"). In English, `.gender = plural` is only set on items such as Gloves and Boots, so they get no article.
+Names of items, characters and body parts are passed as a `LocalizedName`, which gives the text three arguments: the name (`$item`), its gender (`$itemGender`) and whether it starts with a vowel (`$itemInitial`). The last two are **grammar arguments**: each language uses the ones it needs. In English, `.gender = plural` is only set on items such as Gloves and Boots, so they get no article. A text can include another, so the rule for the article is written once per language.
 
 **Rule: a sentence is always one whole text.** Joining translated pieces is what breaks in other languages. Colours inside a sentence stay in the text, as in `You [c:r f:AnsiRedBright]failed[c:u] to steal...`.
 
 ### 4.3 Item names
 
-The full name is built by applying the enchantment first and the material or fabric second. In Spanish that gives "Espada larga del Arcanista de acero". Applying the **material first and the enchantment second** works in both languages:
+The full name is built by applying the enchantment first and the material or fabric second. In Spanish that gives "Yelmo del Archimago de acero". Applying the **material first and the enchantment second** works in both languages:
 
 | # | Item | English today | English after | Spanish |
 |---|---|---|---|---|
-| 1 | Steel, Arcanist | Steel Long Sword of the Arcanist | *(same)* | Espada larga de acero del Arcanista |
-| 2 | Wood, Gilded | Wooden Gilded Long Sword | Gilded Wooden Long Sword | Espada larga de madera dorada |
+| 1 | Steel, Archmage | Steel Helmet of the Archmage | *(same)* | Yelmo de acero del Archimago |
+| 2 | Wood, Gilded | Wooden Gilded Long Sword | Gilded Wooden Long Sword | Espada larga de madera adornada |
 
-The enchantment receives the item's gender ("dorado", "dorada", "dorados", "doradas"). The same order is used in every language, so the English names in row 2 change, and the test that checks them is updated.
+The enchantment receives the item's gender ("adornado", "adornada", "adornados", "adornadas"). The same order is used in every language, so the English names in row 2 change, and the test that checks them is updated.
 
 ### 4.4 Texts from below the Application
 
@@ -189,6 +193,8 @@ Some messages the player sees are written in English by other projects, and some
 | 3 | `SaveGameFolder.IsValidName`, `SaveGameException` | A `SaveGameError` enum. The English message stays for the logs and the dedicated server. |
 | 4 | The announced name of a hosted game ("Ana's game") | The host's name alone is sent, and the join screen writes the rest. A dedicated server's own name is shown as it is. |
 | 5 | `MainScreen.PresentInvalidActionResult` | Shows class names today ("WalkAction failed with result OutOfRangeResult"). Each result gets a text, with a general one for the rest. The class names go to the log file. |
+
+`ErrorTexts` turns all of these into texts. The details that come from Windows or .NET (why a connection failed, why a file can't be written) aren't shown any more, because their language can't be chosen: the player reads a translated reason, and the details go to the log file.
 
 Logs, exceptions for developers, and saved data stay in English. Localized text must never be saved or sent, since it depends on the language and is already converted to glyphs.
 
@@ -209,6 +215,16 @@ Corrected while the texts are moved, before translating them:
 | 3 | Names of the road, tiled floor, signpost, door and fence tiles | "Water" | "Slight Road", "Tiled Floor", "Signpost", "Door", "Fence" |
 | 4 | Spark's log message | "You casted Spark" | "You cast Spark" |
 | 5 | Articles in the log | "a Apple", "a Gloves" | "an Apple", "Gloves" (§4.2) |
+| 6 | Pants' description | "...protecting the chest area", from Vest | "A light armor for protecting the legs" |
+| 7 | Great Flail and Great Staff's descriptions | A long dash, which the font doesn't have | " - " |
+| 8 | Typos | "mutliple", "supress", "need to to strike" (Bows and Crossbows) | "multiple", "suppress", "need to strike" |
+| 9 | Plurals in the item lists (step 4) | "3 Wand of Sparkss", "5 Raw Meats" | "3 Wands of Sparks", "5 Raw Meat" |
+| 10 | Amounts of one item | "1 Items selected", "Carrying 1 Items" | "1 Item selected", "Carrying 1 Item" |
+| 11 | Using or casting on an item | "[F] Cast on Item" in a screen, "[F] Cast on item" in another | "[F] Cast on item" in both |
+| 12 | Spark's description | "Arcane damage", a type that doesn't exist | "Magical damage" |
+| 13 | Morning Star | "Morning Star" | "Morgenstern", in both languages |
+| 14 | The firewall note of the lobby | Its end went under the panel of the bans | A shorter text |
+| 15 | Training of Heavy and Light Armor | "Slightly by avoiding attacks while wearing heavy armor", cut by its panel | "Slightly by avoiding attacks in heavy armor" |
 
 ## 5. Accents and the font
 
@@ -247,6 +263,8 @@ The limit is the space of the container, not the length of the English word: "Ca
 
 The text files note the limit in a comment where there is one.
 
+Item names are made of several texts, so their length can't be limited. In any item list, a name longer than its cell ends in "...", and the details panel shows it whole.
+
 ## 7. Tests
 
 The existing UI tests check English texts in about 450 assertions, so they always choose English explicitly, since the game's default is Spanish. English is moved **word for word**, so those tests show whether the move broke anything. The only expected changes are the order of item names (§4.3), the fixed mistakes (§4.6), and the new texts of §4.1 and §4.4.
@@ -254,7 +272,7 @@ The existing UI tests check English texts in about 450 assertions, so they alway
 New tests:
 
 1. Every language has exactly the same keys and attributes as English, except `.gender`, and no file has errors or duplicates.
-2. Each text uses the same arguments and functions in every language, except the grammar arguments (`$gender`, `$initial`, `$count`).
+2. Each text uses the same arguments and functions in every language, except the grammar arguments (`$...Gender`, `$...Initial`, `$count`).
 3. Every key written in the code or in an identity file exists, and no key is unused.
 4. Every enum value and Demo type with a text has it in every language. This extends `GameIdentitiesTests`.
 5. `IdentityTemplatesTests` runs for every language, with no missing argument.
@@ -270,15 +288,15 @@ Each step ends with every test passing and the game playable.
 
 | # | Step | Content | Visible change |
 |---|---|---|---|
-| 1 | The system | The Linguini package, `GameTexts`, `LanguageTexts`, `GlyphEncoder`, the `RESOURCE` and `SKILL` functions, and their tests. The four new glyphs. | None |
-| 2 | Identities | Texts move to `en/*.ftl`, identities and descriptors use keys, `BodyParts.json`, attribute descriptions, the order of item names, the mistakes of §4.6. | Body part names, item names, fixed texts |
-| 3 | Log messages | Event presenters, commands and targeting states. | Articles and "You cast Spark" |
-| 4 | Screens | Menus, lobby, character creation, inventory, trading, stealing, looting, skills, dialogs, game over. The window title. | The window title |
-| 5 | Lower layers | Codes instead of texts (§4.4), keeping `GameProtocol.Version` at 2. | Clearer messages for invalid actions |
-| 6 | Language setting | `GameSettings`, the start menu button. English stays the default until step 7. | The button, once there are two languages |
-| 7 | Spanish | A short glossary first, `docs/Localization/Glossary.md` (skills, stats, materials, weapon names), for you to review. Then `es/*.ftl`, and `PendingTranslations.md` with the texts that don't fit (§6), for you to propose. Spanish becomes the default. | The game in Spanish |
-| 8 | Final check | The game in a visible window, in Spanish, screen by screen, since accents and widths have to be seen. A multiplayer game with one player in each language, with hidden windows. | – |
-| 9 | Documentation | Architecture.md (new section), Testing.md, and `docs/Localization/Guide.md`: how to add a text and a language. | – |
+| 1 | The system | The Linguini package, `GameTexts`, `LanguageTexts`, `GlyphEncoder`, the `RESOURCE` and `SKILL` functions, and their tests. The four new glyphs. **Complete.** | None |
+| 2 | Identities | Texts move to `en/*.ftl`, identities and descriptors use keys, `BodyParts.json`, attribute descriptions, the order of item names, the mistakes of §4.6. **Complete.** | Body part names, item names, fixed texts |
+| 3 | Log messages | Event presenters, commands, targeting states and the messages about players. **Complete.** | Articles and "You cast Spark" |
+| 4 | Screens | Menus, lobby, character creation, inventory, trading, stealing, looting, skills, dialogs, game over. The window title. **Complete.** | The window title, the plurals in the lists, decimals written as the language does |
+| 5 | Lower layers | Codes instead of texts (§4.4), keeping `GameProtocol.Version` at 2. **Complete.** | Clearer messages for invalid actions, connections and ports |
+| 6 | Language setting | `GameSettings`, the start menu button. English stays the default until step 7. **Complete.** | The button, once there are two languages |
+| 7 | Spanish | A short glossary first, `docs/Localization/Glossary.md` (skills, stats, materials, weapon names), for you to review. Then `es/*.ftl`, and `PendingTranslations.md` with the texts that don't fit (§6), for you to propose. Spanish becomes the default. **Complete.** | The game in Spanish |
+| 8 | Final check | The game in a visible window, in Spanish, screen by screen, since accents and widths have to be seen. A multiplayer game with one player in each language, with hidden windows. **Complete**: the user reviewed the game, and the multiplayer game worked. | – |
+| 9 | Documentation | Architecture.md (new section), Testing.md, and `docs/Localization/Guide.md`: how to add a text and a language. **Complete.** | – |
 
 ### Risks
 
@@ -310,6 +328,8 @@ Each step ends with every test passing and the game playable.
 | 14 | Translations that don't fit | The UI isn't changed. The text is shortened, or documented for the user to propose the translation (§6). |
 | 15 | New English texts and articles | Approved as written in §4.6. |
 | 16 | Default language during the work | English until the Spanish texts are finished (step 7). |
+| 17 | Long item names | Shortened with "..." in every item list. Shorter words for Scouting, Arcanist and Hardleather. |
+| 18 | Gender of "skill" | Masculine: "el skill". |
 
 During the implementation, the user reviews:
 

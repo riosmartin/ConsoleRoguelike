@@ -46,7 +46,7 @@ public class TypeIdentityProvidersTests
     [Fact]
     public void ItemEnchantmentProvider_Get_UsesTheEnchantmentType()
     {
-        ItemEnchantmentIdentity identity = new ItemEnchantmentIdentity("Shiny {ItemName}");
+        ItemEnchantmentIdentity identity = new ItemEnchantmentIdentity("shiny");
         ItemEnchantmentIdentityProvider provider = new ItemEnchantmentIdentityProvider(new Dictionary<Type, ItemEnchantmentIdentity> { { typeof(TestItemEnchantment), identity } });
 
         Assert.Same(identity, provider.Get(new TestItemEnchantment()));
@@ -55,8 +55,8 @@ public class TypeIdentityProvidersTests
     [Fact]
     public void ItemProvider_Get_UsesTheExactItemType()
     {
-        ItemIdentity baseIdentity = new ItemIdentity { Name = "Base" };
-        ItemIdentity otherIdentity = new ItemIdentity { Name = "Other" };
+        ItemIdentity baseIdentity = new ItemIdentity { NameKey = "base" };
+        ItemIdentity otherIdentity = new ItemIdentity { NameKey = "other" };
         ItemIdentityProvider provider = new ItemIdentityProvider(new Dictionary<Type, ItemIdentity>
         {
             { typeof(BaseItem), baseIdentity },

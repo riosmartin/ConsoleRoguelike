@@ -52,9 +52,9 @@ public class JsonConvertersTests
     }
 
     [Fact]
-    public void DescriptorJsonConverter_CreatesTheNamedDescriptorWithItsTemplate()
+    public void DescriptorJsonConverter_CreatesTheNamedDescriptorWithItsTemplateKey()
     {
-        DescriptorHolder holder = JsonConvert.DeserializeObject<DescriptorHolder>("{ \"Descriptor\": { \"Type\": \"GenericDescriptor\", \"Template\": \"Hello\" } }");
+        DescriptorHolder holder = JsonConvert.DeserializeObject<DescriptorHolder>("{ \"Descriptor\": { \"Type\": \"GenericDescriptor\", \"TemplateKey\": \"Hello\" } }");
 
         Assert.IsType<GenericDescriptor>(holder.Descriptor);
     }
@@ -62,13 +62,13 @@ public class JsonConvertersTests
     [Fact]
     public void DescriptorJsonConverter_UnknownType_ThrowsJsonSerializationException()
     {
-        Assert.Throws<JsonSerializationException>(() => JsonConvert.DeserializeObject<DescriptorHolder>("{ \"Descriptor\": { \"Type\": \"MissingDescriptor\", \"Template\": \"Hello\" } }"));
+        Assert.Throws<JsonSerializationException>(() => JsonConvert.DeserializeObject<DescriptorHolder>("{ \"Descriptor\": { \"Type\": \"MissingDescriptor\", \"TemplateKey\": \"Hello\" } }"));
     }
 
     [Theory]
-    [InlineData("{ \"Type\": \"\", \"Template\": \"Hello\" }")]
-    [InlineData("{ \"Type\": \"GenericDescriptor\", \"Template\": \"\" }")]
-    public void DescriptorJsonConverter_EmptyTypeOrTemplate_ThrowsJsonSerializationException(string descriptorJson)
+    [InlineData("{ \"Type\": \"\", \"TemplateKey\": \"Hello\" }")]
+    [InlineData("{ \"Type\": \"GenericDescriptor\", \"TemplateKey\": \"\" }")]
+    public void DescriptorJsonConverter_EmptyTypeOrTemplateKey_ThrowsJsonSerializationException(string descriptorJson)
     {
         Assert.Throws<JsonSerializationException>(() => JsonConvert.DeserializeObject<DescriptorHolder>($"{{ \"Descriptor\": {descriptorJson} }}"));
     }

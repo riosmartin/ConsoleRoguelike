@@ -26,6 +26,6 @@ public class FactionBecameHostileEventPresenter : EventPresenter<FactionBecameHo
     {
         //The guards are the ones who defend the citizens.
         if (_evt.Faction is CharacterFaction.Citizen && _evt.TargetFaction is CharacterFaction.Player)
-            _rootScreen.MainScreen.LogScreen.PrintMessage("The guards are now hostile to you!");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-guards-hostile"));
     }
 }

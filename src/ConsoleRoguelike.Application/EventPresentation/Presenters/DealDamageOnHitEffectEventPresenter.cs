@@ -29,10 +29,10 @@ public class DealDamageOnHitEffectEventPresenter : EventPresenter<DealDamageOnHi
         OnHitEffectIdentity identity = GameIdentities.Instance.OnHitEffectIdentityProvider.Get(_evt.OnHitEffect);
         if (_evt.Attacker == _rootScreen.Session.Hero)
         {
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"On Hit : {identity.OnEnemyDescriptor.GetDescription(_evt.Attacker, _evt.OnHitEffect)}");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-on-hit", ("effect", identity.OnEnemyDescriptor.GetDescription(_evt.Attacker, _evt.OnHitEffect))));
         } else if (_evt.Defender == _rootScreen.Session.Hero)
         {
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"On Hit : {identity.OnSelfDescriptor.GetDescription(_evt.Attacker, _evt.OnHitEffect)}");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-on-hit", ("effect", identity.OnSelfDescriptor.GetDescription(_evt.Attacker, _evt.OnHitEffect))));
         }
     }
 }

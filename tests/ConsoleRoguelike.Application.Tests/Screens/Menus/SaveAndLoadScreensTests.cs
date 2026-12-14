@@ -44,7 +44,7 @@ public class SaveAndLoadScreensTests
         screen.ProcessKeyboard(KeyboardInput.Press(Keys.Enter));
 
         Assert.Equal(0, saves);
-        Assert.Equal("The name can only have letters, digits, spaces, '-' and '_'", screen.Status);
+        Assert.Equal("Only letters, digits, spaces, '-' and '_' can be used", screen.Status);
     }
 
     [Fact]

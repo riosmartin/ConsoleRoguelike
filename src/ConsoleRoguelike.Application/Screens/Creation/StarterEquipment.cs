@@ -28,7 +28,7 @@ internal class StarterEquipment : ScreenObject
     public StarterEquipment(CharacterDraft draft, int height)
     {
         _draft = draft;
-        _list = new ListScreen<ItemStack, Item>("BUY STARTER EQUIPMENT", 98, height,
+        _list = new ListScreen<ItemStack, Item>(GameTexts.Instance.Get("creation-buy-title"), 98, height,
             new() { new InventoryItemNameColumn(60, draft.Hero), new ConditionColumn(10), new QualityColumn(10), new ValueColumn(10) },
             new ListOptions(false));
         _mode = new TradeModeScreen(Buying);
@@ -50,7 +50,7 @@ internal class StarterEquipment : ScreenObject
     {
         Buying = !Buying;
         _mode.SetBuying(Buying);
-        _list.SetTitle(Buying ? "BUY STARTER EQUIPMENT" : "SELL STARTER EQUIPMENT");
+        _list.SetTitle(GameTexts.Instance.Get(Buying ? "creation-buy-title" : "creation-sell-title"));
         Reload();
         ModeChanged?.Invoke();
     }
@@ -67,9 +67,9 @@ internal class StarterEquipment : ScreenObject
     public string Trade()
     {
         if (_quantity == 0)
-            return "Select an item first.";
+            return GameTexts.Instance.Get("creation-no-item");
         if (!_draft.TryTrade(_selection.Take(_quantity).Select(x => x.Id), Buying))
-            return "You don't have enough gold for those items.";
+            return GameTexts.Instance.Get("creation-not-enough-gold");
 
         Reload(keepSelection: true);
         return null;

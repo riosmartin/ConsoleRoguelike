@@ -40,3 +40,8 @@
 294 : Signpost
 295 : Door
 296 : Tiled Floor
+297 : Away Marker
+298 : Capital A with acute accent
+299 : Capital I with acute accent
+300 : Capital O with acute accent
+301 : Capital U with acute accent

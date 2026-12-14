@@ -29,7 +29,7 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
 
         if (element is ActiveAbility activeAbility)
         {
-            ListDetailsWriterUtils.CreateDefaultLabel($"[Cast]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+            ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-ability-cast"), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
             row++;
             ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(activeAbility.AbilityCosts);
             screenSurface.Print(screenSurface.Width / 2 - costMessage.Length / 2, row++, costMessage);

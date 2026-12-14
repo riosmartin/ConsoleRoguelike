@@ -15,7 +15,7 @@ public class ValueColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetHeader()
     {
-        return StringParsing.Parse(StringAlignment.Center("Value", Width));
+        return StringParsing.Parse(StringAlignment.Center(GameTexts.Instance.Get("ui-column-value"), Width));
     }
 
     public ColoredString GetParentContent(ItemStack parent)

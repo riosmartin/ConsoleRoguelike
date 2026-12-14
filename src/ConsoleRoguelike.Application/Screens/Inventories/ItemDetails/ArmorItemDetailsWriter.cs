@@ -16,7 +16,7 @@ public class ArmorItemDetailsWriter : ElementDetailsWriter<Item>
         if (element is not Armor armor)
             return;
 
-        ListDetailsWriterUtils.CreateDefaultLabel($"[Defense]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-defense"), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
 
         row++;
 
@@ -26,7 +26,7 @@ public class ArmorItemDetailsWriter : ElementDetailsWriter<Item>
             if (resistanceValue != 0)
             {
                 ResistanceIdentity resistanceIdentity = GameIdentities.Instance.ResistanceIdentityProvider.Get(resistance);
-                ListDetailsWriterUtils.CreateDefaultLabel($"{resistanceIdentity.FullName} : {resistanceValue}", new Point(1, row++), Color.AnsiWhite, controls);
+                ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-resistance", ("resistance", resistanceIdentity.FullName), ("value", resistanceValue)), new Point(1, row++), Color.AnsiWhite, controls);
             }
         }
 

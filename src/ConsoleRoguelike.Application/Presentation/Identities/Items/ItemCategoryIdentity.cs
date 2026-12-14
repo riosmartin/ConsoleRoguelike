@@ -2,12 +2,14 @@
 
 public class ItemCategoryIdentity
 {
-    public string Name { get; private set; }
+    private readonly string _nameKey;
+
+    public string Name => GameTexts.Instance.Get(_nameKey);
     public char Symbol { get; private set; }
 
-    public ItemCategoryIdentity(string name, char symbol)
+    public ItemCategoryIdentity(string nameKey, char symbol)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
         Symbol = symbol;
     }
 

@@ -3,6 +3,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
+using ConsoleRoguelike.Networking.Connections;
 
 namespace ConsoleRoguelike.Application.Sessions;
 
@@ -17,7 +18,7 @@ public interface GameSession
     public delegate void OnActionRefusedNotification();
     public delegate void OnWorldReplacedNotification();
     public delegate void OnPlayerConnectionNotification(PlayerCharacter player, bool connected);
-    public delegate void OnDisconnectedNotification(string reason);
+    public delegate void OnDisconnectedNotification(ConnectionClosure closure);
 
     /// <summary>
     /// Raised when an action of the <see cref="Hero"/> turns out to be invalid and isn't performed.

@@ -20,4 +20,9 @@ public class TileInhabitantIdentityProvider
     {
         return Get(inhabitant).GetFullName(inhabitant);
     }
+
+    public LocalizedName GetLocalizedFullName(TileInhabitant inhabitant)
+    {
+        return Get(inhabitant).GetLocalizedFullName(inhabitant);
+    }
 }

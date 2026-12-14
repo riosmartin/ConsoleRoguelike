@@ -16,14 +16,14 @@ public class ConditionColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetHeader()
     {
-        return StringParsing.Parse(StringAlignment.Center("Cond.", Width));
+        return StringParsing.Parse(StringAlignment.Center(GameTexts.Instance.Get("ui-column-condition"), Width));
     }
 
     public ColoredString GetParentContent(ItemStack parent)
     {
         if (parent.AverageMaxCondition == 0)
         {
-            return StringParsing.Parse($"{StringAlignment.Center("N/A", Width)}");
+            return StringParsing.Parse($"{StringAlignment.Center(GameTexts.Instance.Get("ui-not-applicable"), Width)}");
         }
 
         string conditionValue = $"{parent.AverageCurrentCondition}/{parent.AverageMaxCondition}";
@@ -34,7 +34,7 @@ public class ConditionColumn : ListColumn<ItemStack, Item>
     {
         if (child.Condition.MaxValue == 0)
         {
-            return StringParsing.Parse($"{StringAlignment.Center("N/A", Width)}");
+            return StringParsing.Parse($"{StringAlignment.Center(GameTexts.Instance.Get("ui-not-applicable"), Width)}");
         }
 
         string conditionValue = $"{child.Condition.CurrentValue}/{child.Condition.MaxValue}";

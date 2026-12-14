@@ -11,7 +11,7 @@ public class LootingListScreen : ListScreen<ItemStack, Item>
 {
     public LootingListScreen(int width,
                              int height,
-                             PlayerCharacter hero) : base("LOOT", width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
+                             PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-loot-title"), width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
     {
 
     }

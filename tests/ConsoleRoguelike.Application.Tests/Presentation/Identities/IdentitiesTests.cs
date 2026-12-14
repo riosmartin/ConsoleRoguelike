@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Demo.Characters;
@@ -12,24 +13,41 @@ public class IdentitiesTests
     [Fact]
     public void SkillIdentity_GetSymbolString_ColorsTheSymbolWithTheBrightColor()
     {
-        SkillIdentity identity = new SkillIdentity("Swords", "description", new List<string>(), new List<string>(), new Color(1, 2, 3), new Color(4, 5, 6), 'S');
+        SkillIdentity identity = new SkillIdentity("skill-Swords", "skill-Swords.description", "skill-Swords.leveling-benefits", "skill-Swords.trained-by", new Color(1, 2, 3), new Color(4, 5, 6), 'S');
 
         Assert.Equal("[c:r f:1,2,3]S[c:u]", identity.GetSymbolString());
     }
 
     [Fact]
+    public void SkillIdentity_BenefitsAndTraining_AreTheLinesOfTheirTexts()
+    {
+        SkillIdentity identity = new SkillIdentity("skill-RedMagic", "skill-RedMagic.description", "skill-RedMagic.leveling-benefits", "skill-RedMagic.trained-by", Color.White, Color.White, 's');
+
+        Assert.Equal("Red Magic", identity.Name);
+        Assert.Equal(new[] { "+1 Red Mana", "+Red spell power" }, identity.LevelingBenefits);
+        Assert.Equal(new[] { "Casting Red spells", "Creating Red spell scrolls" }, identity.TrainedBy);
+    }
+
+    [Fact]
+    public void StatIdentity_WithoutADescriptionKey_HasAnEmptyDescription()
+    {
+        Assert.Equal(string.Empty, new StatIdentity("stat-Dodge").Description);
+        Assert.Equal("Dodge Chance", new StatIdentity("stat-Stealth", "stat-Dodge").Description);
+    }
+
+    [Fact]
     public void SkillIdentity_NullArguments_ThrowArgumentNullException()
     {
-        Assert.Throws<ArgumentNullException>(() => new SkillIdentity(null, "d", new List<string>(), new List<string>(), Color.White, Color.White, 's'));
-        Assert.Throws<ArgumentNullException>(() => new SkillIdentity("n", null, new List<string>(), new List<string>(), Color.White, Color.White, 's'));
-        Assert.Throws<ArgumentNullException>(() => new SkillIdentity("n", "d", null, new List<string>(), Color.White, Color.White, 's'));
-        Assert.Throws<ArgumentNullException>(() => new SkillIdentity("n", "d", new List<string>(), null, Color.White, Color.White, 's'));
+        Assert.Throws<ArgumentNullException>(() => new SkillIdentity(null, "d", "l", "t", Color.White, Color.White, 's'));
+        Assert.Throws<ArgumentNullException>(() => new SkillIdentity("n", null, "l", "t", Color.White, Color.White, 's'));
+        Assert.Throws<ArgumentNullException>(() => new SkillIdentity("n", "d", null, "t", Color.White, Color.White, 's'));
+        Assert.Throws<ArgumentNullException>(() => new SkillIdentity("n", "d", "l", null, Color.White, Color.White, 's'));
     }
 
     [Fact]
     public void CharacterResourceIdentity_GetColoredSymbolString_ColorsTheSymbol()
     {
-        CharacterResourceIdentity identity = new CharacterResourceIdentity("Hp", '♥', new Color(200, 0, 0));
+        CharacterResourceIdentity identity = new CharacterResourceIdentity("resource-Hp", '♥', new Color(200, 0, 0));
 
         Assert.Equal("[c:r f:200,0,0]♥[c:u]", identity.GetColoredSymbolString());
     }
@@ -37,13 +55,13 @@ public class IdentitiesTests
     [Fact]
     public void ItemCategoryIdentity_GetSymbolString_ReturnsTheSymbol()
     {
-        Assert.Equal("/", new ItemCategoryIdentity("Sword", '/').GetSymbolString());
+        Assert.Equal("/", new ItemCategoryIdentity("item-category-WeaponSword", '/').GetSymbolString());
     }
 
     [Fact]
     public void TileIdentity_GetGlyph_ReturnsANewGlyphWithTheTileColorAndSymbol()
     {
-        TileIdentity identity = new TileIdentity("Water", Color.Blue, '~');
+        TileIdentity identity = new TileIdentity("tile-Water", Color.Blue, '~');
 
         ColoredGlyph glyph = identity.GetGlyph();
 
@@ -56,7 +74,7 @@ public class IdentitiesTests
     [Fact]
     public void TileInhabitantIdentity_GetGlyph_ReturnsTheSameCachedGlyph()
     {
-        TileInhabitantIdentity identity = new TileInhabitantIdentity("Bandit", Color.Red, 'B');
+        TileInhabitantIdentity identity = new TileInhabitantIdentity("inhabitant-Bandit", Color.Red, 'B');
 
         ColoredGlyph glyph = identity.GetGlyph();
 
@@ -68,7 +86,7 @@ public class IdentitiesTests
     [Fact]
     public void TileInhabitantIdentity_GetFullName_AddsTheNameOfCharactersThatHaveOne()
     {
-        TileInhabitantIdentity identity = new TileInhabitantIdentity("Citizen", Color.Red, 'C');
+        TileInhabitantIdentity identity = new TileInhabitantIdentity("inhabitant-Citizen", Color.Red, 'C');
 
         Assert.Equal("Citizen Bob", identity.GetFullName(new Citizen(Guid.NewGuid(), "Bob")));
         Assert.Equal("Citizen", identity.GetFullName(new Citizen(Guid.NewGuid(), string.Empty)));
@@ -78,13 +96,13 @@ public class IdentitiesTests
     [Fact]
     public void TileInhabitantIdentity_GetFullName_OfAHeadstone_SaysWhoseItIs()
     {
-        TileInhabitantIdentity identity = new TileInhabitantIdentity("Headstone", Color.Purple, 'H');
+        TileInhabitantIdentity identity = new TileInhabitantIdentity("inhabitant-Headstone", Color.Purple, 'H');
 
         Assert.Equal("Headstone of Ana", identity.GetFullName(new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Ana", 100, 100))));
     }
 
     [Fact]
-    public void NameBasedIdentities_NullName_ThrowArgumentNullException()
+    public void NameBasedIdentities_NullNameKey_ThrowArgumentNullException()
     {
         Assert.Throws<ArgumentNullException>(() => new TileIdentity(null, Color.White, 't'));
         Assert.Throws<ArgumentNullException>(() => new CharacterResourceIdentity(null, 'r', Color.White));
@@ -95,8 +113,8 @@ public class IdentitiesTests
     [Fact]
     public void GetExploredGlyph_ReturnsTheGlyphAtHalfAlphaOverAnOpaqueBackground()
     {
-        ColoredGlyph tileGlyph = new TileIdentity("Water", Color.Blue, '~').GetExploredGlyph();
-        ColoredGlyph inhabitantGlyph = new TileInhabitantIdentity("Signpost", Color.Red, 's').GetExploredGlyph();
+        ColoredGlyph tileGlyph = new TileIdentity("tile-Water", Color.Blue, '~').GetExploredGlyph();
+        ColoredGlyph inhabitantGlyph = new TileInhabitantIdentity("inhabitant-Signpost", Color.Red, 's').GetExploredGlyph();
 
         Assert.Equal(Color.Blue.SetAlpha(128), tileGlyph.Foreground);
         Assert.Equal(Color.Black, tileGlyph.Background);

@@ -15,16 +15,16 @@ public class WeightColumn : ListColumn<ItemStack, Item>
 
     public ColoredString GetHeader()
     {
-        return StringParsing.Parse(StringAlignment.Center("Weight", Width));
+        return StringParsing.Parse(StringAlignment.Center(GameTexts.Instance.Get("ui-column-weight"), Width));
     }
 
     public ColoredString GetParentContent(ItemStack parent)
     {
-        return StringParsing.Parse($"{StringAlignment.Center($"{parent.Weight:0.00}kg", Width)}");
+        return StringParsing.Parse($"{StringAlignment.Center($"{GameTexts.Instance.FormatDecimal(parent.Weight, "0.00")}kg", Width)}");
     }
 
     public ColoredString GetChildContent(Item child)
     {
-        return StringParsing.Parse($"{StringAlignment.Center($"{child.Weight:0.00}kg", Width)}");
+        return StringParsing.Parse($"{StringAlignment.Center($"{GameTexts.Instance.FormatDecimal(child.Weight, "0.00")}kg", Width)}");
     }
 }

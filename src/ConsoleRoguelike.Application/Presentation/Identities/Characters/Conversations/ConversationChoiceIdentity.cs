@@ -2,10 +2,11 @@
 
 public class ConversationChoiceIdentity
 {
-    public string Text { get; private set; }
+    public string TextKey { get; }
+    public string Text => GameTexts.Instance.Get(TextKey);
 
-    public ConversationChoiceIdentity(string text)
+    public ConversationChoiceIdentity(string textKey)
     {
-        Text = text ?? throw new ArgumentNullException(nameof(text));
+        TextKey = textKey ?? throw new ArgumentNullException(nameof(textKey));
     }
 }

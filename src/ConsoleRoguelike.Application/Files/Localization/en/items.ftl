@@ -1,0 +1,445 @@
+## Items. $count is how many there are. The gender "plural" is for the ones that take no article ("You bought Gloves").
+
+item-RawMeat = Raw Meat
+    .description = A slab of freshly cut meat, still dripping with blood and exuding a strong iron-rich scent. Best cooked before consumption
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") } and has 10% chance to apply a disease
+
+item-RottenMatter = Rotten Matter
+    .description = A mass of rotting organic remains, from decayed meat to spoiled fruits and vegetables
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") } & has 75% of applying a disease
+
+item-BlackPotion = { $count ->
+    [one] Black Potion
+   *[other] Black Potions
+}
+    .description = A flask with a bubbling dense black-tinted syrup inside
+    .use = Restores { $manaRestoration }{ $manaSymbols }
+
+item-RedPotion = { $count ->
+    [one] Red Potion
+   *[other] Red Potions
+}
+    .description = A flask with a red liquid
+    .use = Restores { $manaRestoration }{ $manaSymbols }
+
+item-BluePotion = { $count ->
+    [one] Blue Potion
+   *[other] Blue Potions
+}
+    .description = A flask with a shining blue substance. Inside you can see shapes forming and dissolving sporadically
+    .use = Restores { $manaRestoration }{ $manaSymbols }
+
+item-GreenPotion = { $count ->
+    [one] Green Potion
+   *[other] Green Potions
+}
+    .description = A flask with swirling green lights flowing in a green foamy mixture
+    .use = Restores { $manaRestoration }{ $manaSymbols }
+
+item-MulticolorPotion = { $count ->
+    [one] Multicolor potion
+   *[other] Multicolor potions
+}
+    .description = A flask with an ever color-changing substance inside. Its contents also seem to randomly shift between liquid and gaseous
+    .use = Restores { $manaRestoration }{ $manaSymbols }
+
+item-EmptyFlask = { $count ->
+    [one] Empty Flask
+   *[other] Empty Flasks
+}
+    .description = A small glass flask, empty after its potion was drunk. A faint smell of its former contents still lingers inside
+
+item-BlackBerry = { $count ->
+    [one] Black Berry
+   *[other] Black Berries
+}
+    .description = A little black fruit
+    .use = Restores { $manaRestoration }{ RESOURCE("BlackMana") } & { $foodRestoration }{ RESOURCE("Food") }
+
+item-RedBerry = { $count ->
+    [one] Red Berry
+   *[other] Red Berries
+}
+    .description = A little red fruit
+    .use = Restores { $manaRestoration }{ RESOURCE("RedMana") } & { $foodRestoration }{ RESOURCE("Food") }
+
+item-BlueBerry = { $count ->
+    [one] Blue Berry
+   *[other] Blue Berries
+}
+    .description = A little blue fruit
+    .use = Restores { $manaRestoration }{ RESOURCE("BlueMana") } & { $foodRestoration }{ RESOURCE("Food") }
+
+item-GreenBerry = { $count ->
+    [one] Green Berry
+   *[other] Green Berries
+}
+    .description = A little green fruit
+    .use = Restores { $manaRestoration }{ RESOURCE("GreenMana") } & { $foodRestoration }{ RESOURCE("Food") }
+
+item-PurpleBerry = { $count ->
+    [one] Purple Berry
+   *[other] Purple Berries
+}
+    .description = A small, coal-smelling purple berry
+    .use = Cures Poison
+
+item-Apple = { $count ->
+    [one] Apple
+   *[other] Apples
+}
+    .description = A small and delicious apple
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-BroadSword = { $count ->
+    [one] Broad Sword
+   *[other] Broad Swords
+}
+    .description = A sturdy, wide-bladed sword, forged for brute force and battlefield endurance
+
+item-Claymore = { $count ->
+    [one] Claymore
+   *[other] Claymores
+}
+    .description = A massive two-handed sword born from the highlands and battlefields of rugged warriors, the claymore is a weapon of dominance stretching nearly five feet in total length
+
+item-Gladius = { $count ->
+    [one] Gladius
+   *[other] Gladii
+}
+    .description = Short, brutal and efficient, the gladius is a sword built for tight ranks and quick kills
+
+item-GreatSword = { $count ->
+    [one] Great Sword
+   *[other] Great Swords
+}
+    .description = A towering weapon forged for war, the greatsword is a massive, two-handed blade designed to demolish armor, shields, and bones in a single brutal strike
+
+item-LongSword = { $count ->
+    [one] Long Sword
+   *[other] Long Swords
+}
+    .description = A finely balanced weapon favored by knights, mercenaries, and battle-hardened adventurers across the realms
+
+item-Scimitar = { $count ->
+    [one] Scimitar
+   *[other] Scimitars
+}
+    .description = Graceful and deadly, the scimitar features a slightly curved, single-edged blade designed for lightning-fast slashes and sweeping arcs
+
+item-ShortSword = { $count ->
+    [one] Short Sword
+   *[other] Short Swords
+}
+    .description = Blurring the line between a dagger and a sword, it's designed for quick slashing and thrusting
+
+item-Cinquedea = { $count ->
+    [one] Cinquedea
+   *[other] Cinquedeas
+}
+    .description = A wide-bladed dagger with a blade that flares dramatically near the base. Its name meaning 'five fingers' for the width of its root
+
+item-MainGauche = { $count ->
+    [one] Main Gauche
+   *[other] Main Gauches
+}
+    .description = A parrying dagger usually used in conjunction with a rapier or other dueling blade. Crafted to catch, trap, or deflect enemy blades
+
+item-Pugio = { $count ->
+    [one] Pugio
+   *[other] Pugios
+}
+    .description = A short weapon featuring a leaf-shaped blade with wide shoulders and a sharp tapering point
+
+item-Rondel = { $count ->
+    [one] Rondel
+   *[other] Rondels
+}
+    .description = A weapon of cold, surgical precision. Its long, needle-like blade is reinforced for thrusting through armor and flesh
+
+item-Stiletto = { $count ->
+    [one] Stiletto
+   *[other] Stilettos
+}
+    .description = A sleek, slender blade made almost exclusively for one thing: Piercing
+
+item-Tomahawk = { $count ->
+    [one] Tomahawk
+   *[other] Tomahawks
+}
+    .description = Lightweight and wickedly fast, the tomahawk is a single-handed axe born of survival and ambush
+
+item-HandAxe = { $count ->
+    [one] Hand Axe
+   *[other] Hand Axes
+}
+    .description = The hand axe is a no-nonsense weapon. With a single-edged blade and compact haft, it's easy to carry and quick to draw
+
+item-BeardedAxe = { $count ->
+    [one] Bearded Axe
+   *[other] Bearded Axes
+}
+    .description = The bearded axe features a distinctive hook-like 'beard' at the base of its blade, giving it both a deadly edge and unexpected utility
+
+item-Hatchet = { $count ->
+    [one] Hatchet
+   *[other] Hatchets
+}
+    .description = The hatchet is a smaller cousin to the hand axe, compact enough to hang from a belt or be hidden under a cloak
+
+item-BattleAxe = { $count ->
+    [one] Battle Axe
+   *[other] Battle Axes
+}
+    .description = An iconic weapon, heavy-headed and made to shatter armor and bone with a single blow
+
+item-LochaberAxe = { $count ->
+    [one] Lochaber Axe
+   *[other] Lochaber Axes
+}
+    .description = A massive poleaxe, forged for breaking ranks and dragging horsemen from their saddles
+
+item-Labrys = { $count ->
+    [one] Labrys
+   *[other] Labryses
+}
+    .description = An axe with massive mirrored blades on each side of the haft, allowing for continuous whirling strikes in the hands of a skilled warrior
+
+item-MorningStar = { $count ->
+    [one] Morgenstern
+   *[other] Morgensterns
+}
+    .description = A solid metal ball bristling with spikes, mounted on a short haft. It's a weapon of savage elegance
+
+item-Mace = { $count ->
+    [one] Mace
+   *[other] Maces
+}
+    .description = Simple, solid, and absolutely unforgiving, the mace is a weapon built to crush
+
+item-SpikedMace = { $count ->
+    [one] Spiked Mace
+   *[other] Spiked Maces
+}
+    .description = Blending the crushing force of a mace with the rending bite of a blade, the spiked mace is a cruel hybrid
+
+item-WarHammer = { $count ->
+    [one] War Hammer
+   *[other] War Hammers
+}
+    .description = The War Hammer is a tool of precise brutality - a weapon forged to break bones and breach armor with brutal strikes
+
+item-GreatHammer = { $count ->
+    [one] Great Hammer
+   *[other] Great Hammers
+}
+    .description = A towering two-handed weapon, the great hammer is pure destructive force given form
+
+item-GreatFlail = { $count ->
+    [one] Great Flail
+   *[other] Great Flails
+}
+    .description = The Great Flail is a chaotic juggernaut of a weapon - a long-handled polearm with multiple heavy spiked heads dangling on chains
+
+item-ShortBow = { $count ->
+    [one] Short Bow
+   *[other] Short Bows
+}
+    .description = Compact, quick, and easy to handle, the short bow is the weapon of choice for skirmishers, scouts, and agile rangers
+
+item-RecurveBow = { $count ->
+    [one] Recurve Bow
+   *[other] Recurve Bows
+}
+    .description = The recurve bow features elegant, outward-curving limbs that store more energy and deliver greater force in a compact frame
+
+item-LongBow = { $count ->
+    [one] Long Bow
+   *[other] Long Bows
+}
+    .description = The long bow is a towering weapon of war, standing nearly as tall as its wielder.
+
+item-CrabBow = { $count ->
+    [one] Crab Bow
+   *[other] Crab Bows
+}
+    .description = The crab bow is a rare and exotic weapon, known for its short, thick limbs and heavily recurved shape, resembling the claws of its namesake
+
+item-CompoundBow = { $count ->
+    [one] Compound Bow
+   *[other] Compound Bows
+}
+    .description = The compound bow uses a system of pulleys, cams, and tension cables to deliver extraordinary power with minimal draw effort
+
+item-HandCrossbow = { $count ->
+    [one] Hand Crossbow
+   *[other] Hand Crossbows
+}
+    .description = The hand crossbow is a small, concealable weapon favored by spies, rogues, and assassins
+
+item-Arbalest = { $count ->
+    [one] Arbalest
+   *[other] Arbalests
+}
+    .description = The arbalest is the titan of crossbows. Massive, reinforced, and built to launch thick, armor-shredding bolts over long distances
+
+item-LightCrossbow = { $count ->
+    [one] Light Crossbow
+   *[other] Light Crossbows
+}
+    .description = The light crossbow is the go-to weapon for militias, travelers, and adventurers, offering a balance of ease and reliability
+
+item-LeverCrossbow = { $count ->
+    [one] Lever Crossbow
+   *[other] Lever Crossbows
+}
+    .description = The lever crossbow is a clever and efficient weapon, using a lever action system for quick reloading without compromising power
+
+item-WindlassCrossbow = { $count ->
+    [one] Windlass Crossbow
+   *[other] Windlass Crossbows
+}
+    .description = This crossbow has a slower, more deliberate process to reload which provides an immense power and armor-piercing capabilities
+
+item-Quarterstaff = { $count ->
+    [one] Quarterstaff
+   *[other] Quarterstaves
+}
+    .description = A long, smooth shaft of hardwood around seven feet in length
+
+item-GnarledStaff = { $count ->
+    [one] Gnarled Staff
+   *[other] Gnarled Staves
+}
+    .description = Twisted, weathered, and brimming with character, the gnarled staff looks more like a branch torn from an ancient tree than a crafted weapon
+
+item-GreatStaff = { $count ->
+    [one] Great Staff
+   *[other] Great Staves
+}
+    .description = The great staff is a massive, imposing implement - longer, thicker, and heavier than a standard staff, forged for power and presence
+
+item-Vest = { $count ->
+    [one] Vest
+   *[other] Vests
+}
+    .description = A light armor for protecting the chest area
+
+item-Gloves = Gloves
+    .gender = plural
+    .description = Soft, warm gloves
+
+item-Boots = Boots
+    .gender = plural
+    .description = Comfortable boots for travelling
+
+item-Coif = { $count ->
+    [one] Coif
+   *[other] Coifs
+}
+    .description = A hood-like headpiece, both protective and fashionable
+
+item-Pants = Pants
+    .gender = plural
+    .description = A light armor for protecting the legs
+
+item-Platemail = Plate Mail
+    .description = A heavy breastplate and backplate set, forged to deflect blades and absorb blows to the torso.
+
+item-Gauntlets = Gauntlets
+    .gender = plural
+    .description = Hard gloves articulated at the joints, protecting the hands while allowing grip and weapon control
+
+item-Greaves = Greaves
+    .gender = plural
+    .description = Shin guards that protect the lower legs and feet from strikes
+
+item-Helmet = { $count ->
+    [one] Helmet
+   *[other] Helmets
+}
+    .description = A solid steel helm designed to protect the skull and face, often with a visor or nose guard
+
+item-Legguards = Legguards
+    .gender = plural
+    .description = Plated armor for the thighs and knees, offering strong defense without completely restricting leg movement.
+
+item-Ring = { $count ->
+    [one] Ring
+   *[other] Rings
+}
+    .description = A circular band worn on the finger. It may serve as a token of status or for protection
+
+item-Necklace = { $count ->
+    [one] Necklace
+   *[other] Necklaces
+}
+    .description = A cord, chain, or band worn around the neck, often adorned with a pendant or charm.
+
+item-SparkWand = { $count ->
+    [one] Wand of Sparks
+   *[other] Wands of Sparks
+}
+    .description = A magic wand which emits small energy arcs every once in a while
+
+item-InertWand = { $count ->
+    [one] Inert Wand
+   *[other] Inert Wands
+}
+    .description = A wand whose magic has been completely drained. It no longer reacts to any command, though its craftsmanship still holds some value
+
+## Item categories
+
+item-category-ConsumablePotion = Consumable - Potion
+item-category-ConsumableFood = Consumable - Food
+item-category-ScrollRed = Scroll - Red
+item-category-ScrollGreen = Scroll - Green
+item-category-ScrollBlue = Scroll - Blue
+item-category-ScrollBlack = Scroll - Black
+item-category-WeaponSword = Weapon - Sword
+item-category-WeaponAxe = Weapon - Axe
+item-category-WeaponBlunt = Weapon - Blunt
+item-category-WeaponDagger = Weapon - Dagger
+item-category-WeaponBow = Weapon - Bow
+item-category-WeaponCrossbow = Weapon - Crossbow
+item-category-Shield = Shield
+item-category-ArmorHeavy = Armor - Heavy
+item-category-ArmorLight = Armor - Light
+item-category-Ring = Ring
+item-category-Necklace = Necklace
+item-category-Tool = Tool
+item-category-Wand = Wand
+item-category-Rotten = Rotten Matter
+item-category-Valuable = Valuable
+item-category-ValuableGold = Valuable - Gold
+item-category-Misc = Misc.
+
+## Materials. The item name is the one of an item made of it.
+
+material-Wood = Wood
+    .item-name = Wooden { $itemName }
+
+material-Iron = Iron
+    .item-name = Iron { $itemName }
+
+material-Steel = Steel
+    .item-name = Steel { $itemName }
+
+## Fabrics. The item name is the one of an item made of it.
+
+fabric-Cloth = Cloth
+    .item-name = Cloth { $itemName }
+
+fabric-Leather = Leather
+    .item-name = Leather { $itemName }
+
+fabric-Hardleather = Hardleather
+    .item-name = Hardleather { $itemName }
+
+## Enchantments. $itemName already includes the material or fabric.
+
+enchantment-ArcanistEnchantment = { $itemName } of the Arcanist
+enchantment-ArchmageEnchantment = { $itemName } of the Archmage
+enchantment-WardingEnchantment = { $itemName } of Warding
+enchantment-GildedEnchantment = Gilded { $itemName }
+enchantment-ScoutingEnchantment = Scouting { $itemName }

@@ -11,7 +11,7 @@ public class InventoryListScreen : ListScreen<ItemStack, Item>
     public InventoryListScreen(int width, 
                                int height,
                                ListFooter<ItemStack> footer,
-                               PlayerCharacter hero) : base("INVENTORY", width, height, CreateColumns(hero), new ListOptions(true, false), footer)
+                               PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-inventory-title"), width, height, CreateColumns(hero), new ListOptions(true, false), footer)
     {
         
     }

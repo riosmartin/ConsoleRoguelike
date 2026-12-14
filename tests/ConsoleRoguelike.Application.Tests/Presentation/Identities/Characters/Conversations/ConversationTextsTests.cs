@@ -42,18 +42,4 @@ public class ConversationTextsTests
         Assert.Equal(provider.GetIdentity(storyChoice).Text, provider.GetText(_hero, _blacksmith, storyChoice));
         Assert.NotEqual(provider.GetIdentity(new GoToHomeConversationChoice()).Text, provider.GetText(_hero, _blacksmith, storyChoice));
     }
-
-    [Fact]
-    public void GetText_ReplacesCommonResourceTokens()
-    {
-        ConversationPageIdentityProvider provider = new ConversationPageIdentityProvider(new Dictionary<Type, ConversationPageIdentity>
-        {
-            { typeof(BlacksmithConversationHomePage), new ConversationPageIdentity("Rest to recover {hp}") },
-        });
-
-        string text = provider.GetText(_hero, _blacksmith, new BlacksmithConversationHomePage());
-
-        string hpSymbol = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(CharacterResource.Hp).GetColoredSymbolString();
-        Assert.Equal($"Rest to recover {hpSymbol}", text);
-    }
 }

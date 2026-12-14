@@ -1,12 +1,12 @@
 {
   "BlacksmithConversationHomePage": {
-    "Text": "Greetings traveler, if you're interested in a good blade or armor you came to the right place"
+    "TextKey": "conversation-page-BlacksmithConversationHomePage"
   },
   "BlacksmithConversationStoryPage": {
-    "Text": "Well, I arrived here and set up shop 5 years ago. Fortunately, in these lands weapons are always in high demand"
+    "TextKey": "conversation-page-BlacksmithConversationStoryPage"
   },
   "GuardConversationHomePage": {
-    "Text": "I'm a guard defending the city from criminals!"
+    "TextKey": "conversation-page-GuardConversationHomePage"
   }
 }
 

@@ -25,7 +25,7 @@ public class TradeModeScreen : MarginContainer
 
     public void SetBuying(bool buying)
     {
-        _button.Text = buying ? "[Q] Switch to Sell menu" : "[Q] Switch to Buy menu";
+        _button.Text = GameTexts.Instance.Get(buying ? "ui-switch-to-sell" : "ui-switch-to-buy");
     }
 
     private void ButtonPressed(object sender, EventArgs args)

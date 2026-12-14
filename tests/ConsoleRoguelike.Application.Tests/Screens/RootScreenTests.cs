@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Networking.Connections;
 using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Application.Screens.Skills;
 using ConsoleRoguelike.Application.Sessions;
@@ -121,7 +122,7 @@ public class RootScreenTests
 
         GameScreens.Press(root, Keys.D);
 
-        Assert.Contains("WalkAction failed with result InvalidMovementResult", GameScreens.LogText(root));
+        Assert.Contains("You can't go there", GameScreens.LogText(root));
     }
 
     [Fact]
@@ -234,15 +235,16 @@ public class RootScreenTests
     {
         (TestGameSession session, Hero _) = TwoPlayers(_builder);
         RootScreen root = GameScreens.Create(session, PlayerRole.Guest);
-        List<string> reasons = new List<string>();
+        ConnectionClosure closure = new ConnectionClosure(CloseReason.ClosedByPeer, "The host left");
+        List<ConnectionClosure> closures = new List<ConnectionClosure>();
         int replacements = 0;
-        root.OnDisconnectedSignal += reasons.Add;
+        root.OnDisconnectedSignal += closures.Add;
         root.OnWorldReplacedSignal += () => replacements++;
 
-        session.RaiseDisconnected("The host left");
+        session.RaiseDisconnected(closure);
         session.RaiseWorldReplaced();
 
-        Assert.Equal(new[] { "The host left" }, reasons);
+        Assert.Same(closure, Assert.Single(closures));
         Assert.Equal(1, replacements);
     }
 
@@ -256,7 +258,7 @@ public class RootScreenTests
         root.OnWorldReplacedSignal += () => signals++;
 
         root.DetachFromSession();
-        session.RaiseDisconnected("The host left");
+        session.RaiseDisconnected(new ConnectionClosure(CloseReason.ClosedByPeer, "The host left"));
         session.RaiseWorldReplaced();
         session.RaisePlayerConnectionChanged(bo, false);
 

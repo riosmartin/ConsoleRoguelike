@@ -30,12 +30,12 @@ public class CharacterLootedItemsFromTileEventPresenter : EventPresenter<Charact
         {
             if (_evt.Items.Count > 1)
             {
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You picked up {_evt.Items.Count} items");
+                _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-items-picked-up", ("count", _evt.Items.Count)));
             }
             else
             {
                 ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You picked up a {itemIdentity.GetFullNameWithSymbol(_evt.Items.First())}");
+                _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-item-picked-up", ("item", itemIdentity.GetLocalizedFullName(_evt.Items.First()))));
             }
                 
         }
