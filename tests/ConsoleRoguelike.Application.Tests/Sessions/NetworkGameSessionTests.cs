@@ -105,7 +105,7 @@ public class NetworkGameSessionTests : IAsyncLifetime
     public async Task LostConnection_IsReportedOnce()
     {
         List<string> reasons = new List<string>();
-        _session.OnDisconnected += reasons.Add;
+        _session.OnDisconnected += closure => reasons.Add(closure.Detail);
 
         await _game.Server.StopAsync("Closing time");
         Polling.Until(() => reasons.Count == 1, () => _session.Update(new EventBag()), "the disconnection");

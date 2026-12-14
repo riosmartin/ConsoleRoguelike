@@ -11,7 +11,7 @@ public class SkillsListScreen : ListScreen<SkillWithAbilities, CharacterAbility>
 {
     public SkillsListScreen(int width,
                             int height,
-                            PlayerCharacter hero) : base("SKILLS", width, height, CreateColumns(hero), new ListOptions(false), CreateFooter(hero))
+                            PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-skills-title"), width, height, CreateColumns(hero), new ListOptions(false), CreateFooter(hero))
     {
 
     }

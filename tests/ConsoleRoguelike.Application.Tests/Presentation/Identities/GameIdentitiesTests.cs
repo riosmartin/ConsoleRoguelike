@@ -7,6 +7,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
 using ConsoleRoguelike.Demo.Items;
@@ -117,6 +118,8 @@ public class GameIdentitiesTests
 
         Assert.False(string.IsNullOrWhiteSpace(identity.Name));
         Assert.False(string.IsNullOrWhiteSpace(identity.Description));
+        Assert.NotEmpty(identity.LevelingBenefits);
+        Assert.NotEmpty(identity.TrainedBy);
         Assert.InRange((int)identity.Symbol, 0, FontGlyphCount - 1);
     }
 
@@ -145,9 +148,28 @@ public class GameIdentitiesTests
 
     [Theory]
     [MemberData(nameof(Attributes))]
-    public void EveryAttribute_HasANamedIdentity(CharacterAttribute attribute)
+    public void EveryAttribute_HasANamedAndDescribedIdentity(CharacterAttribute attribute)
     {
         Assert.False(string.IsNullOrWhiteSpace(Identities.CharacterAttributeIdentityProvider.Get(attribute).Name));
+        Assert.False(string.IsNullOrWhiteSpace(Identities.CharacterAttributeIdentityProvider.Get(attribute).Description));
+    }
+
+    [Theory]
+    [InlineData(BodyPart.Head, "Head")]
+    [InlineData(BodyPart.MainHand, "Main Hand")]
+    [InlineData(BodyPart.RightFinger, "Right Finger")]
+    public void BodyParts_AreNamedAsWritten(BodyPart bodyPart, string expectedName)
+    {
+        Assert.Equal(expectedName, Identities.BodyPartIdentityProvider.Get(bodyPart).Name);
+    }
+
+    public static TheoryData<BodyPart> BodyParts => ValuesOf<BodyPart>();
+
+    [Theory]
+    [MemberData(nameof(BodyParts))]
+    public void EveryBodyPart_HasANamedIdentity(BodyPart bodyPart)
+    {
+        Assert.False(string.IsNullOrWhiteSpace(Identities.BodyPartIdentityProvider.Get(bodyPart).Name));
     }
 
     public static TheoryData<ItemCategory> ItemCategories => ValuesOf(ItemCategory.Misc);
@@ -280,11 +302,12 @@ public class GameIdentitiesTests
 
     [Theory]
     [MemberData(nameof(EnchantmentTypes))]
-    public void EveryDemoEnchantment_HasAnItemNameTemplate(Type enchantmentType)
+    public void EveryDemoEnchantment_AddsToTheItemName(Type enchantmentType)
     {
         ItemEnchantmentIdentity identity = Identities.ItemEnchantmentIdentityProvider.Get(DemoTypes.CreateUninitialized<ItemEnchantment>(enchantmentType));
 
-        Assert.Contains("{itemName}", identity.ItemNameTemplate, StringComparison.OrdinalIgnoreCase);
+        Assert.Matches(".*Sword.*", identity.AppendToItemName("Sword", "none"));
+        Assert.NotEqual("Sword", identity.AppendToItemName("Sword", "none"));
     }
 
     public static TheoryData<Type> TileInhabitantTypes => DemoTypes.ConcreteTypesOf<TileInhabitant>();

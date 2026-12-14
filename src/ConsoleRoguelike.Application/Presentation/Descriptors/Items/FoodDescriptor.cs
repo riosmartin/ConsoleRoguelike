@@ -5,14 +5,13 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Items;
 
 public class FoodDescriptor : Descriptor
 {
-    private static readonly string FoodRestorationToken = "{FoodRestoration}";
-    public FoodDescriptor(string template) : base(template, typeof(BaseFood))
+    public FoodDescriptor(string templateKey) : base(templateKey, typeof(BaseFood))
     {
     }
 
-    protected override string BuildDescription(Character character, object element)
+    protected override (string Name, object Value)[] GetArguments(Character character, object element)
     {
         BaseFood food = (BaseFood)element;
-        return _template.Replace(FoodRestorationToken, $"{food.GetAdjustedFoodValue((Humanoid)character)}");
+        return new (string, object)[] { ("foodRestoration", food.GetAdjustedFoodValue((Humanoid)character)) };
     }
 }

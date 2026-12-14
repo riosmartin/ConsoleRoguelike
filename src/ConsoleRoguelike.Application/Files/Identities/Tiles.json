@@ -1,121 +1,121 @@
 {
   "VoidFloor": {
-    "Name": "Void Floor",
+    "NameKey": "tile-VoidFloor",
     "Color": [ 123, 123, 123 ],
     "Symbol": 0
   },
   "StoneWall": {
-    "Name": "Stone Wall",
+    "NameKey": "tile-StoneWall",
     "Color": [ 123, 123, 123 ],
     "Symbol": 219
   },
   "StoneFloor": {
-    "Name": "Stone Floor",
+    "NameKey": "tile-StoneFloor",
     "Color": [ 123, 123, 123 ],
     "Symbol": 220
   },
   "StonePath": {
-    "Name": "Stone Path",
+    "NameKey": "tile-StonePath",
     "Color": [ 123, 123, 123 ],
     "Symbol": 176
   },
   "GrassFloor": {
-    "Name": "Grass Floor",
+    "NameKey": "tile-GrassFloor",
     "Color": [ 37, 134, 3 ],
     "Symbol": 176
   },
   "Tree": {
-    "Name": "Tree",
+    "NameKey": "tile-Tree",
     "Color": [ 40, 255, 40 ],
     "Symbol": 157
   },
   "Water": {
-    "Name": "Water",
+    "NameKey": "tile-Water",
     "Color": [ 0, 212, 217 ],
     "Symbol": 290
   },
   "SlightRoad1": {
-    "Name": "Water",
+    "NameKey": "tile-SlightRoad",
     "Color": [ 123, 123, 123 ],
     "Symbol": 291
   },
   "SlightRoad2": {
-    "Name": "Water",
+    "NameKey": "tile-SlightRoad",
     "Color": [ 123, 123, 123 ],
     "Symbol": 292
   },
   "SlightRoad3": {
-    "Name": "Water",
+    "NameKey": "tile-SlightRoad",
     "Color": [ 123, 123, 123 ],
     "Symbol": 293
   },
   "TiledFloor": {
-    "Name": "Water",
+    "NameKey": "tile-TiledFloor",
     "Color": [ 83, 83, 83 ],
     "Symbol": 296
   },
   "Signpost": {
-    "Name": "Water",
+    "NameKey": "tile-Signpost",
     "Color": [ 128, 99, 99 ],
     "Symbol": 294
   },
   "Door": {
-    "Name": "Water",
+    "NameKey": "tile-Door",
     "Color": [ 128, 99, 0 ],
     "Symbol": 295
   },
   "FenceMiddle": {
-    "Name": "Water",
+    "NameKey": "tile-Fence",
     "Color": [ 235, 186, 17 ],
     "Symbol": 209
   },
   "FenceLeft": {
-    "Name": "Water",
+    "NameKey": "tile-Fence",
     "Color": [ 235, 186, 17 ],
     "Symbol": 213
   },
   "FenceRight": {
-    "Name": "Water",
+    "NameKey": "tile-Fence",
     "Color": [ 235, 186, 17 ],
     "Symbol": 184
   },
   "CavernFloor": {
-    "Name": "Cavern Floor",
+    "NameKey": "tile-CavernFloor",
     "Color": [ 110, 85, 60 ],
     "Symbol": 249
   },
   "ForestFloor": {
-    "Name": "Forest Floor",
+    "NameKey": "tile-ForestFloor",
     "Color": [ 45, 110, 35 ],
     "Symbol": 249
   },
   "CavernWall": {
-    "Name": "Cavern Wall",
+    "NameKey": "tile-CavernWall",
     "Color": [ 92, 72, 56 ],
     "Symbol": 219
   },
   "Boulder": {
-    "Name": "Boulder",
+    "NameKey": "tile-Boulder",
     "Color": [ 140, 140, 140 ],
     "Symbol": 30
   },
   "Passage": {
-    "Name": "Passage",
+    "NameKey": "tile-Passage",
     "Color": [ 120, 220, 255 ],
     "Symbol": 240
   },
   "CavernEntrance": {
-    "Name": "Cavern Entrance",
+    "NameKey": "tile-CavernEntrance",
     "Color": [ 120, 220, 255 ],
     "Symbol": 239
   },
   "ForestEntrance": {
-    "Name": "Forest Entrance",
+    "NameKey": "tile-ForestEntrance",
     "Color": [ 120, 220, 255 ],
     "Symbol": 6
   },
   "CastleEntrance": {
-    "Name": "Castle Entrance",
+    "NameKey": "tile-CastleEntrance",
     "Color": [ 120, 220, 255 ],
     "Symbol": 227
   }

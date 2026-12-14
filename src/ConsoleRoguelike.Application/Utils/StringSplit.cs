@@ -38,6 +38,18 @@ public static class StringSplit
         return result;
     }
 
+    /// <summary>
+    /// The text itself, or its beginning followed by "..." when it is longer than the width.
+    /// </summary>
+    public static ColoredString Fit(this ColoredString str, int width)
+    {
+        if (str.Length <= width)
+            return str;
+
+        ColoredGlyphBase last = str[width - 4];
+        return str.SubString(0, width - 3) + new ColoredString("...", last.Foreground, last.Background);
+    }
+
     public static List<ColoredString> Split(this ColoredString str, char separator)
     {
         List<ColoredString> words = new List<ColoredString>();

@@ -20,7 +20,7 @@ public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAb
 
     public ColoredString GetHeader()
     {
-        return StringParsing.Parse(StringAlignment.Center("Skills & Abilities", Width));
+        return StringParsing.Parse(StringAlignment.Center(GameTexts.Instance.Get("ui-column-skills"), Width));
     }
 
     public ColoredString GetParentContent(SkillWithAbilities parent)

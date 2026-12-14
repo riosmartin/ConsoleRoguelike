@@ -44,7 +44,7 @@ public class ItemIdentityTests
     }
 
     [Fact]
-    public void GetFullName_EnchantedItem_IncludesTheEnchantmentInsideTheMaterialAndUsesItsRarityColor()
+    public void GetFullName_EnchantedItem_IncludesTheEnchantmentAfterTheMaterialAndUsesItsRarityColor()
     {
         Item sword = DemoItemFactory.Create(typeof(LongSword), material: Material.Steel);
         sword.SetEnchantment(new ArcanistEnchantment());
@@ -55,12 +55,31 @@ public class ItemIdentityTests
     }
 
     [Fact]
-    public void GetFullName_PrefixEnchantment_IsPlacedAfterTheMaterial()
+    public void GetFullName_PrefixEnchantment_IsPlacedBeforeTheMaterial()
     {
         Item sword = DemoItemFactory.Create(typeof(LongSword), material: Material.Wood);
         sword.SetEnchantment(new GildedEnchantment());
 
-        Assert.Equal(Colored(sword, "Wooden Gilded Long Sword"), Identities.ItemIdentityProvider.Get(sword).GetFullName(sword));
+        Assert.Equal(Colored(sword, "Gilded Wooden Long Sword"), Identities.ItemIdentityProvider.Get(sword).GetFullName(sword));
+    }
+
+    [Theory]
+    [InlineData(typeof(Apple), 1, "Apple")]
+    [InlineData(typeof(Apple), 3, "Apples")]
+    [InlineData(typeof(RedBerry), 2, "Red Berries")]
+    [InlineData(typeof(Gloves), 1, "Gloves")]
+    [InlineData(typeof(Gloves), 2, "Gloves")]
+    public void GetName_AgreesWithTheAmount(Type itemType, int count, string expectedName)
+    {
+        Assert.Equal(expectedName, Identities.ItemIdentityProvider.Get(DemoItemFactory.Create(itemType)).GetName(count));
+    }
+
+    [Theory]
+    [InlineData(typeof(Gloves), "plural")]
+    [InlineData(typeof(Apple), "none")]
+    public void Gender_InEnglish_OnlyTellsTheNamesThatAreAlwaysPlural(Type itemType, string expectedGender)
+    {
+        Assert.Equal(expectedGender, Identities.ItemIdentityProvider.Get(DemoItemFactory.Create(itemType)).Gender);
     }
 
     [Fact]

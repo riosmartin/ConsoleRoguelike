@@ -1,14 +1,14 @@
 {
   "Cloth": {
-    "Name": "Cloth",
-    "ItemNameTemplate": "Cloth {itemName}"
+    "NameKey": "fabric-Cloth",
+    "ItemNameTemplateKey": "fabric-Cloth.item-name"
   },
   "Leather": {
-    "Name": "Leather",
-    "ItemNameTemplate": "Leather {itemName}"
+    "NameKey": "fabric-Leather",
+    "ItemNameTemplateKey": "fabric-Leather.item-name"
   },
   "Hardleather": {
-    "Name": "Hardleather",
-    "ItemNameTemplate": "Hardleather {itemName}"
+    "NameKey": "fabric-Hardleather",
+    "ItemNameTemplateKey": "fabric-Hardleather.item-name"
   }
 }

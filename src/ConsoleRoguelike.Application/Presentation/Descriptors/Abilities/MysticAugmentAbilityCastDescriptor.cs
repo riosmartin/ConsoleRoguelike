@@ -5,15 +5,14 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.Abilities;
 
 public class MysticAugmentAbilityCastDescriptor : Descriptor
 {
-    private static readonly string QualityImprovementToken = "{qualityImprovement}";
-    public MysticAugmentAbilityCastDescriptor(string template) : base(template, typeof(MysticAugmentAbility))
+    public MysticAugmentAbilityCastDescriptor(string templateKey) : base(templateKey, typeof(MysticAugmentAbility))
     {
 
     }
 
-    protected override string BuildDescription(Character character, object element)
+    protected override (string Name, object Value)[] GetArguments(Character character, object element)
     {
         MysticAugmentAbility mysticAugmentAbility = (MysticAugmentAbility)element;
-        return _template.Replace(QualityImprovementToken, $"{mysticAugmentAbility.GetAdjustedQualityImprovement(character)}", StringComparison.CurrentCultureIgnoreCase);
+        return new (string, object)[] { ("qualityImprovement", mysticAugmentAbility.GetAdjustedQualityImprovement(character)) };
     }
 }

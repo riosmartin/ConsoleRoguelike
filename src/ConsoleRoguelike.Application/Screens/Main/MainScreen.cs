@@ -35,7 +35,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
         InhabitantInfoScreen.Position = new(MapScreen.Position.X + MapScreen.Width + 1, 0);
 
         LogScreen = new LogScreen(RootScreen.ScreenSize.X - 8, 6);
-        MarginContainer logContainer = new MarginContainer("LOGS", LogScreen);
+        MarginContainer logContainer = new MarginContainer(GameTexts.Instance.Get("ui-log-title"), LogScreen);
         logContainer.Position = new(0, MapScreen.Position.Y + MapScreen.Height);
 
         ContainedScreen.Children.Add(MapScreen);
@@ -47,7 +47,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
     public void PresentInvalidActionResult(CharacterAction action, ActionResult result)
     {
-        LogScreen.PrintMessage($"{action.GetType().Name} failed with result {result.GetType().Name}");
+        LogScreen.PrintMessage(ErrorTexts.Get(result));
     }
 
     public void SetState(MainScreenState newState)

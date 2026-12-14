@@ -16,7 +16,11 @@ public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
 
         string itemName = itemIdentity.GetFullName(element);
 
-        ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse($"{categoryIdentity.GetSymbolString()} {itemName} {categoryIdentity.GetSymbolString()}"), new Point(1, row++), HorizontalAlignment.Center, controls);
+        //The longest names leave no room for the second symbol.
+        ColoredString title = StringParsing.Parse($"{categoryIdentity.GetSymbolString()} {itemName} {categoryIdentity.GetSymbolString()}");
+        if (title.Length > ListDetailsWriterUtils.DefaultLabelWidth)
+            title = StringParsing.Parse($"{categoryIdentity.GetSymbolString()} {itemName}");
+        ListDetailsWriterUtils.CreateDefaultColoredLabel(title, new Point(1, row++), HorizontalAlignment.Center, controls);
         ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse(StringParsing.SetColor(Color.AnsiWhite, $"[{categoryIdentity.Name}]")), new Point(1, row++), HorizontalAlignment.Center, controls);
         row++;
 
@@ -27,10 +31,10 @@ public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
         }
         row++;
 
-        ListDetailsWriterUtils.CreateCompoundLabel($"Weight :", Color.AnsiWhite, $" {element.Weight}kg", Color.AnsiWhite, new Point(1, row++), controls);
-        ListDetailsWriterUtils.CreateCompoundLabel($"Condition :", Color.AnsiWhite, $" {element.Condition.CurrentValue}/{element.Condition.MaxValue}", ItemPresentationUtils.ColorFromCondition(element.Condition.CurrentValue), new Point(1, row++), controls);
-        ListDetailsWriterUtils.CreateCompoundLabel($"Quality :", Color.AnsiWhite, $" {element.Quality.CurrentValue}", ItemPresentationUtils.ColorFromQuality(element.Quality.CurrentValue), new Point(1, row++), controls);
-        ListDetailsWriterUtils.CreateCompoundLabel($"Value :", Color.AnsiWhite, $" ${element.Value}", Color.AnsiYellowBright, new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel(GameTexts.Instance.Get("ui-item-weight"), Color.AnsiWhite, $" {GameTexts.Instance.FormatDecimal(element.Weight, "0.##")}kg", Color.AnsiWhite, new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel(GameTexts.Instance.Get("ui-item-condition"), Color.AnsiWhite, $" {element.Condition.CurrentValue}/{element.Condition.MaxValue}", ItemPresentationUtils.ColorFromCondition(element.Condition.CurrentValue), new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel(GameTexts.Instance.Get("ui-item-quality"), Color.AnsiWhite, $" {element.Quality.CurrentValue}", ItemPresentationUtils.ColorFromQuality(element.Quality.CurrentValue), new Point(1, row++), controls);
+        ListDetailsWriterUtils.CreateCompoundLabel(GameTexts.Instance.Get("ui-item-value"), Color.AnsiWhite, $" ${element.Value}", Color.AnsiYellowBright, new Point(1, row++), controls);
         row++;
     }
 }

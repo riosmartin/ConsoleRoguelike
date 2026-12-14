@@ -25,7 +25,7 @@ public class StealActionsMultipleItemWriter : MultiSelectionDetailsWriter<ItemSt
     {
         int currentRow = 0;
         List<ControlBase> actionLabels = new List<ControlBase>();
-        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel($"[T] Steal All ({ItemPresentationUtils.GetStealChanceString(StealItemsAction.GetStealChance(_stealer, _target, children))})", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-steal-all", ("chance", ItemPresentationUtils.GetStealChanceString(StealItemsAction.GetStealChance(_stealer, _target, children)))), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
 

@@ -17,15 +17,15 @@ public class MeleeItemDetailsWriter : ElementDetailsWriter<Item>
         if (element is not MeleeWeapon meleeWeapon)
             return;
 
-        ListDetailsWriterUtils.CreateDefaultLabel("[Melee]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-melee"), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
         ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, meleeWeapon.GetMeleeSpCost(context.Hero) } });
         ListDetailsWriterUtils.CreateDefaultColoredLabel(costMessage, new Point(1, row++), HorizontalAlignment.Center, controls);
-        ListDetailsWriterUtils.CreateDefaultLabel($"Damage: {meleeWeapon.GetMeleeDamage(context.Hero)}", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-damage", ("damage", meleeWeapon.GetMeleeDamage(context.Hero))), new Point(1, row++), Color.AnsiWhite, controls);
         row++;
 
         if (meleeWeapon.OnHitEffects.Any())
         {
-            ListDetailsWriterUtils.CreateDefaultLabel($"<On Hit>", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+            ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-on-hit"), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
 
             foreach(OnHitEffect onHitEffect in meleeWeapon.OnHitEffects)
             {

@@ -33,9 +33,9 @@ public class SellActionsSingleItemWriter : ElementDetailsWriter<Item>
         int buyPrice = SellItemsAction.CalculateSellPrice(element, _buyer, _hero);
 
         if (_buyer.Gold < buyPrice)
-            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[B] Sell (Trader lacks enough gold) ", new Point(1, currentRow++), Color.AnsiRedBright, null));
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-sell-not-enough-gold"), new Point(1, currentRow++), Color.AnsiRedBright, null));
         else
-            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel("[B] Sell", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+            actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-sell"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
 

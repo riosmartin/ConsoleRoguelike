@@ -30,12 +30,12 @@ public class CharacterDroppedItemsEventPresenter : EventPresenter<CharacterDropp
         {
             if (_evt.Items.Count > 1)
             {
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You dropped {_evt.Items.Count} items");
+                _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-items-dropped", ("count", _evt.Items.Count)));
             }
             else
             {
                 ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You dropped a {itemIdentity.GetFullNameWithSymbol(_evt.Items.First())}");
+                _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-item-dropped", ("item", itemIdentity.GetLocalizedFullName(_evt.Items.First()))));
             }
                 
         }

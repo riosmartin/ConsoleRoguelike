@@ -26,7 +26,7 @@ public class ConversationPageIdentityProvider
 
     public string GetText(Character character, Character interlocutor, ConversationPage page)
     {
-        ConversationDescriptor descriptor = new ConversationDescriptor(GetIdentity(page).Text);
+        ConversationDescriptor descriptor = new ConversationDescriptor(GetIdentity(page).TextKey);
         return descriptor.GetDescription(character, interlocutor);
     }
 }

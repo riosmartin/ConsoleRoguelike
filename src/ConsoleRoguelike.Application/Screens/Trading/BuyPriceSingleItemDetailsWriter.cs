@@ -27,7 +27,7 @@ public class BuyPriceSingleItemDetailsWriter : ElementDetailsWriter<Item>
 
         int buyPrice = BuyItemsAction.CalculateBuyPrice(element, _buyer, _seller);
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"Buy price : ${buyPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-buy-price", ("price", buyPrice)), new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;
     }
 }

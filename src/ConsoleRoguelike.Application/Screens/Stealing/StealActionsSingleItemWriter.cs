@@ -25,7 +25,7 @@ public class StealActionsSingleItemWriter : ElementDetailsWriter<Item>
     {
         int currentRow = 0;
         List<ControlBase> actionLabels = new List<ControlBase>();
-        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel($"[T] Steal ({ItemPresentationUtils.GetStealChanceString(StealItemsAction.GetStealChance(_stealer, _target, new List<Item> { element }))})", new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+        actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-steal", ("chance", ItemPresentationUtils.GetStealChanceString(StealItemsAction.GetStealChance(_stealer, _target, new List<Item> { element })))), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count(), new Point(0, row), controls);
 

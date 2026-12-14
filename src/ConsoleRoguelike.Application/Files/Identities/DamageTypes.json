@@ -1,15 +1,15 @@
 {
   "Physical": {
-    "Name": "Physical"
+    "NameKey": "damage-type-Physical"
   },
   "Magical": {
-    "Name": "Magical"
+    "NameKey": "damage-type-Magical"
   },
   "Phantasmal": {
-    "Name": "Phantasmal"
+    "NameKey": "damage-type-Phantasmal"
   },
   "True": {
-    "Name": "True"
+    "NameKey": "damage-type-True"
   }
 }
 

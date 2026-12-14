@@ -1,21 +1,21 @@
 {
   "North": {
-    "Name": "Way North",
+    "NameKey": "map-border-North",
     "Color": [ 120, 220, 255 ],
     "Symbol": 24
   },
   "East": {
-    "Name": "Way East",
+    "NameKey": "map-border-East",
     "Color": [ 120, 220, 255 ],
     "Symbol": 26
   },
   "South": {
-    "Name": "Way South",
+    "NameKey": "map-border-South",
     "Color": [ 120, 220, 255 ],
     "Symbol": 25
   },
   "West": {
-    "Name": "Way West",
+    "NameKey": "map-border-West",
     "Color": [ 120, 220, 255 ],
     "Symbol": 27
   }

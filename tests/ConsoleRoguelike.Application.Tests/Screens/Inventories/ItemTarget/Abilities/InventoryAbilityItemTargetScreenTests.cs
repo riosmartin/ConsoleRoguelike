@@ -51,10 +51,10 @@ public class InventoryAbilityItemTargetScreenTests
     public void Selections_ShowTheirDetails()
     {
         _screen.OnSelectedItemsUpdated(new List<ItemStack>(), new List<Item> { _apple });
-        Assert.Contains("[F] Cast on Item", ScreenText.Lines(_screen));
+        Assert.Contains("[F] Cast on item", ScreenText.Lines(_screen));
 
         _screen.OnSelectedItemsUpdated(new List<ItemStack> { new ItemStack(_apple) }, new List<Item>());
-        Assert.Contains("[F] Cast on Item", ScreenText.Lines(_screen));
+        Assert.Contains("[F] Cast on item", ScreenText.Lines(_screen));
 
         ItemStack stack = new ItemStack(_apple);
         stack.AddItem(_secondApple);

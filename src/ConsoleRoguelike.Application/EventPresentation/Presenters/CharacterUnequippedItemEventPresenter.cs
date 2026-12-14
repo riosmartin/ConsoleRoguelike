@@ -29,7 +29,7 @@ public class CharacterUnequippedItemEventPresenter : EventPresenter<CharacterUne
         if (_evt.Character == _rootScreen.Session.Hero)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Item);
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You unequipped {itemIdentity.GetFullNameWithSymbol(_evt.Item)} off {_evt.BodyPart}");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-item-unequipped", ("item", itemIdentity.GetLocalizedFullName(_evt.Item)), ("bodyPart", GameIdentities.Instance.BodyPartIdentityProvider.Get(_evt.BodyPart).GetLocalizedName())));
         }
             
     }

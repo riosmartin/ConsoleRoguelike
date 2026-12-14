@@ -2,11 +2,13 @@
 
 public class SignpostMessageIdentity
 {
-    public string Text { get; private set; }
+    private readonly string _textKey;
 
-    public SignpostMessageIdentity(string text)
+    public string Text => GameTexts.Instance.Get(_textKey);
+
+    public SignpostMessageIdentity(string textKey)
     {
-        Text = text ?? throw new ArgumentNullException(nameof(text));
+        _textKey = textKey ?? throw new ArgumentNullException(nameof(textKey));
     }
 
 }

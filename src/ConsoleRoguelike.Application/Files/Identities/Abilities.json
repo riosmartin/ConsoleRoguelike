@@ -1,42 +1,42 @@
 {
   "SparkAbility": {
-    "Name": "Spark",
-    "Description": "Launch a small bolt of magical energy",
+    "NameKey": "ability-SparkAbility",
+    "DescriptionKey": "ability-SparkAbility.description",
     "CastDescriptor": {
       "Type": "SparkAbilityCastDescriptor",
-      "Template": "Deals {ScaledDamage} Arcane damage"
+      "TemplateKey": "ability-SparkAbility.cast"
     }
   },
   "ApocalypseAbility": {
-    "Name": "Apocalypse",
-    "Description": "An advanced Red Magic ability with no effect yet",
+    "NameKey": "ability-ApocalypseAbility",
+    "DescriptionKey": "ability-ApocalypseAbility.description",
     "CastDescriptor": {
       "Type": "GenericDescriptor",
-      "Template": "Requires Red Magic level 100"
+      "TemplateKey": "ability-ApocalypseAbility.cast"
     }
   },
   "BerrycraftAbility": {
-    "Name": "Berrycraft",
-    "Description": "Through your magical prowess you can create the most delicious berries",
+    "NameKey": "ability-BerrycraftAbility",
+    "DescriptionKey": "ability-BerrycraftAbility.description",
     "CastDescriptor": {
       "Type": "BerrycraftAbilityCastDescriptor",
-      "Template" : "Create a random magical berry"
+      "TemplateKey": "ability-BerrycraftAbility.cast"
     }
   },
   "RottingFeastAbility": {
-    "Name": "Rotting Feast",
-    "Description": "Wither a piece of food into a pile of rotten matter and recover some HP based on its condition and quality",
+    "NameKey": "ability-RottingFeastAbility",
+    "DescriptionKey": "ability-RottingFeastAbility.description",
     "CastDescriptor": {
       "Type": "RottingFeastAbilityCastDescriptor",
-      "Template": "Restore {MinHealing}-{MaxHealing}{hp} (depending on item condition & quality)"
+      "TemplateKey": "ability-RottingFeastAbility.cast"
     }
   },
   "MysticAugmentAbility": {
-    "Name": "Mystic Augment",
-    "Description": "Wither a piece of food into a pile of rotten matter and recover some HP based on its condition and quality",
+    "NameKey": "ability-MysticAugmentAbility",
+    "DescriptionKey": "ability-MysticAugmentAbility.description",
     "CastDescriptor": {
       "Type": "MysticAugmentAbilityCastDescriptor",
-      "Template": "Improve a potion or wand's quality by {qualityImprovement}"
+      "TemplateKey": "ability-MysticAugmentAbility.cast"
     }
   }
 }

@@ -68,13 +68,13 @@ public class AttackState : MainScreenState
         TileInhabitant target = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
         if (target is null || target == _rootScreen.Session.Hero || !target.CanBeAttacked())
         {
-            _mainScreen.LogScreen.PrintMessage("Nothing to attack in that position");
+            _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-nothing-to-attack"));
             return;
         }
 
         if (!_world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero).IsAdjacent(tilePosition))
         {
-            _mainScreen.LogScreen.PrintMessage("You are too far away to attack that");
+            _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-too-far-to-attack"));
             return;
         }
 

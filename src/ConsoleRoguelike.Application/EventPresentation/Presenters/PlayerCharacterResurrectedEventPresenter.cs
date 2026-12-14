@@ -25,6 +25,6 @@ public class PlayerCharacterResurrectedEventPresenter : EventPresenter<PlayerCha
     {
         _rootScreen.MainScreen.MapScreen.RemoveInhabitant(_evt.Headstone);
         _rootScreen.MainScreen.MapScreen.AddInhabitant(_evt.Resurrected, _evt.Position);
-        _rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(_evt.Performer)} resurrected {GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(_evt.Resurrected)}!");
+        _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-player-resurrected", ("performer", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Performer)), ("resurrected", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Resurrected))));
     }
 }

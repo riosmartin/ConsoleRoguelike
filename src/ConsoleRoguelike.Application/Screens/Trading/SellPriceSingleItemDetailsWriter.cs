@@ -27,7 +27,7 @@ public class SellPriceSingleItemDetailsWriter : ElementDetailsWriter<Item>
     {
         int sellPrice = SellItemsAction.CalculateSellPrice(element, _buyer, _hero);
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"Sell price : ${sellPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-sell-price", ("price", sellPrice)), new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;
     }
 }

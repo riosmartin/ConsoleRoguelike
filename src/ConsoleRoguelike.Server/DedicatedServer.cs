@@ -125,7 +125,7 @@ public class DedicatedServer : IAsyncDisposable
     private (World World, Dictionary<string, Guid> Preferences) LoadWorld(string name)
     {
         SaveGameInfo info = _saves.List().FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase))
-                            ?? throw new SaveGameException($"There is no save called '{name}' in {_saves.Directory}");
+                            ?? throw new SaveGameException(SaveGameError.NotFound, $"There is no save called '{name}' in {_saves.Directory}");
         SaveGame save = _saves.Load(info);
         try
         {
@@ -134,7 +134,7 @@ public class DedicatedServer : IAsyncDisposable
         catch (Exception exception)
         {
             _logger.Error($"The save '{name}' couldn't be restored: {exception}");
-            throw new SaveGameException("This save can't be loaded by this version of the game", exception);
+            throw new SaveGameException(SaveGameError.WorldNotRestorable, "This save can't be loaded by this version of the game", exception);
         }
     }
 
@@ -358,7 +358,7 @@ public class DedicatedServer : IAsyncDisposable
     {
         try
         {
-            WorldState world = await Server.CaptureSaveAsync() ?? throw new SaveGameException("There is no game to save");
+            WorldState world = await Server.CaptureSaveAsync() ?? throw new SaveGameException(SaveGameError.NoGame, "There is no game to save");
             LobbyState lobby = Server.Lobby;
             string host = lobby.Players.FirstOrDefault(x => x.IsHost)?.Name ?? lobby.Players.FirstOrDefault()?.Name;
             SaveGameInfo info = await Task.Run(() => _saves.Save(name, false, host, lobby.Players.Select(x => x.CharacterName ?? x.Name).ToList(), world));
@@ -398,7 +398,7 @@ public class DedicatedServer : IAsyncDisposable
         if (_discovery is not null)
             await _discovery.DisposeAsync();
         if (Server is not null)
-            await Server.StopAsync("The server is shutting down");
+            await Server.StopAsync(DisconnectReasons.ServerShuttingDown);
         GC.SuppressFinalize(this);
     }
 }

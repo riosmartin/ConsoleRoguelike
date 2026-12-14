@@ -27,6 +27,6 @@ public class PlayerCharacterDiedEventPresenter : EventPresenter<PlayerCharacterD
     protected override void Start()
     {
         if (_evt.Character == _rootScreen.Session.Hero && !_rootScreen.World.AllPlayersDead)
-            _rootScreen.MainScreen.LogScreen.PrintMessage("You are dead. Another player can resurrect you at your headstone.");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-hero-died"));
     }
 }

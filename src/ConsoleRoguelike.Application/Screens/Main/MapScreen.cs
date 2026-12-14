@@ -30,7 +30,7 @@ public class MapScreen : MarginContainer
 
     public int CameraZoom { get; private set; }
 
-    public MapScreen(TileMap map, GameSession session, int screenWidth, int screenHeight) : base("MAP", new ScreenSurface(screenWidth - 2, screenHeight - 2))
+    public MapScreen(TileMap map, GameSession session, int screenWidth, int screenHeight) : base(GameTexts.Instance.Get("ui-map-title"), new ScreenSurface(screenWidth - 2, screenHeight - 2))
     {
         _map = map;
         _session = session ?? throw new ArgumentNullException(nameof(session));

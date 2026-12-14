@@ -15,7 +15,7 @@ internal class CharacterPickerScreen : BaseMenuScreen
     public event Action<Guid> Selected;
     public event Action Closed;
 
-    public CharacterPickerScreen(LobbyState lobby, int playerId) : base("CHOOSE CHARACTER")
+    public CharacterPickerScreen(LobbyState lobby, int playerId) : base(GameTexts.Instance.Get("creation-picker-title"))
     {
         _party = lobby.SavedParty;
         _playerId = playerId;
@@ -27,7 +27,7 @@ internal class CharacterPickerScreen : BaseMenuScreen
             _controls.Add(button);
             _choices.Add(button);
         }
-        _choices.Add(AddButton("[Esc] Back", 36, () => Closed?.Invoke()));
+        _choices.Add(AddButton(GameTexts.Instance.Get("menu-back"), 36, () => Closed?.Invoke()));
         Guid? active = lobby.Players.FirstOrDefault(x => x.PlayerId == playerId)?.CharacterId;
         _focused = Math.Max(0, _party.FindIndex(x => x.Id == active));
         _controls.FocusedControl = _choices[_focused];
@@ -40,8 +40,10 @@ internal class CharacterPickerScreen : BaseMenuScreen
         {
             SavedCharacter character = _party[index];
             LobbyPlayer player = lobby.Players.FirstOrDefault(x => x.CharacterId == character.Id);
-            string claim = player is null ? "Available" : player.PlayerId == _playerId ? "Your selection" : $"Selected by {player.Name}";
-            _choices[index].Text = $"{character.Name}{(character.IsDead ? " (dead)" : "")}   {claim}";
+            string claim = player is null ? GameTexts.Instance.Get("creation-picker-available")
+                : player.PlayerId == _playerId ? GameTexts.Instance.Get("creation-picker-yours")
+                : GameTexts.Instance.Get("creation-picker-taken", ("player", player.Name));
+            _choices[index].Text = $"{(character.IsDead ? GameTexts.Instance.Get("creation-picker-dead", ("character", character.Name)) : character.Name)}   {claim}";
         }
     }
 

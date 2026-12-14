@@ -1,17 +1,17 @@
 {
   "ArcanistEnchantment": {
-    "ItemNameTemplate": "{itemName} of the Arcanist"
+    "ItemNameTemplateKey": "enchantment-ArcanistEnchantment"
   },
   "ArchmageEnchantment": {
-    "ItemNameTemplate": "{itemName} of the Archmage",
+    "ItemNameTemplateKey": "enchantment-ArchmageEnchantment",
   },
   "WardingEnchantment": {
-    "ItemNameTemplate": "{itemName} of Warding",
+    "ItemNameTemplateKey": "enchantment-WardingEnchantment",
   },
   "GildedEnchantment": {
-    "ItemNameTemplate": "Gilded {itemName}",
+    "ItemNameTemplateKey": "enchantment-GildedEnchantment",
   },
   "ScoutingEnchantment": {
-    "ItemNameTemplate": "Scouting {itemName}"
+    "ItemNameTemplateKey": "enchantment-ScoutingEnchantment"
   }
 }

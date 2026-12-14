@@ -1,7 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
-using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
@@ -17,16 +16,9 @@ public class EquipmentItemDetailsWriter : ElementDetailsWriter<Item>
         if (element is not Equipment equipment)
             return;
 
-        string equippableBodyParts = string.Empty;
-        foreach (BodyPart bodyPart in equipment.BodyParts)
-        {
-            if (string.IsNullOrEmpty(equippableBodyParts))
-                equippableBodyParts = $"{bodyPart}";
-            else
-                equippableBodyParts += $", {bodyPart}";
-        }
+        string equippableBodyParts = string.Join(", ", equipment.BodyParts.Select(x => GameIdentities.Instance.BodyPartIdentityProvider.Get(x).Name));
 
-        ListDetailsWriterUtils.CreateDefaultLabel($"[Can be Equipped on {equippableBodyParts}]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-equippable", ("bodyParts", equippableBodyParts)), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
         
 
         if (equipment.CharacterMutators.Count > 0)

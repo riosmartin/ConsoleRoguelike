@@ -27,6 +27,6 @@ public class CharacterBecameHostileEventPresenter : EventPresenter<CharacterBeca
     {
         //An attacked guard isn't announced alone, because all of them become hostile (FactionBecameHostileEvent).
         if (_evt.Target == _rootScreen.Session.Hero && _evt.Character is not Guard)
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(_evt.Character)} is now hostile to you!");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-character-hostile", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Character))));
     }
 }

@@ -1,5 +1,6 @@
 - All changes introduced should follow the existing code conventions, patterns and architecture. The produced code should resemble the existing ones' structure.
 Most entities have an associated "identity" which works as their presentation data. When updating or adding entities those should be updated too, like for tiles, the corresponding glyph index and its color.
+- Texts shown to the player are never written in the code or in the identities: they go in the files of every language, in 'src/ConsoleRoguelike.Application/Files/Localization', following 'docs/Localization/Guide.md'. The Spanish texts use the words in 'docs/Localization/Glossary.md'.
 - The available glyphs are located in 'C:\Programacion\ConsoleRoguelike\src\ConsoleRoguelike.Application\bin\Debug\net6.0\Fonts\DefaultFont.png'.
 - There's an existing 'launch.json' file for running the game if needed.
 - All documentation should be placed under the 'docs' folder. You can create subfolders inside for organizing different documentation topics if needed.

@@ -297,8 +297,8 @@ public class OnlineGameTests : IAsyncLifetime
         SaveGameException inLobby = await Assert.ThrowsAsync<SaveGameException>(() => host.SaveAsync("Camp", Folder(directory)));
         SaveGameException asGuest = await Assert.ThrowsAsync<SaveGameException>(() => guest.SaveAsync("Camp", Folder(directory)));
 
-        Assert.Equal("There is no game to save", inLobby.Message);
-        Assert.Equal("Only the host can save the game", asGuest.Message);
+        Assert.Equal(SaveGameError.NoGame, inLobby.Error);
+        Assert.Equal(SaveGameError.NotTheHost, asGuest.Error);
         Assert.False(Directory.Exists(directory));
     }
 
@@ -314,7 +314,8 @@ public class OnlineGameTests : IAsyncLifetime
         Polling.Until(() => finder.Games.Any(x => x.Announcement.Players == 1), () => host.Client.Update(new EventBag()), "the announcement");
 
         GameAnnouncement announcement = finder.Games.Single().Announcement;
-        Assert.Equal("Ana's game", announcement.Name);
+        Assert.Equal("Ana", announcement.Name);
+        Assert.True(announcement.IsPlayerName);
         Assert.Equal(host.Port, announcement.TcpPort);
         Assert.True(announcement.InLobby);
         Assert.True(OnlineGame.IsCompatible(announcement));

@@ -536,7 +536,7 @@ public class ApplicationScreenTests : IAsyncLifetime
 
         Save(application, "CAMP");
 
-        Assert.Equal("There is already a save called 'CAMP'", application.RootScreen.SaveGameScreen.Status);
+        Assert.Equal("There is already a save with that name", application.RootScreen.SaveGameScreen.Status);
         Assert.Single(Directory.GetFiles(_savesDirectory, "*.save"));
     }
 
@@ -692,7 +692,7 @@ public class ApplicationScreenTests : IAsyncLifetime
         Press(guest, Keys.J);
         Until(() => guest.JoinScreen.LanGames.Any(x => x.Announcement.TcpPort == port), "the hosted game in the list");
         GameAnnouncement announcement = guest.JoinScreen.LanGames.Single(x => x.Announcement.TcpPort == port).Announcement;
-        Assert.Equal("Ana's game", announcement.Name);
+        Assert.Equal("Ana", announcement.Name);
         Assert.True(announcement.InLobby);
         Assert.Equal(1, announcement.Players);
         Assert.Equal(OnlineGame.MaxPlayers, announcement.MaxPlayers);

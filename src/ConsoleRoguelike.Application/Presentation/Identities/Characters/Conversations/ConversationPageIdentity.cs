@@ -2,10 +2,11 @@
 
 public class ConversationPageIdentity
 {
-    public string Text { get; private set; }
+    public string TextKey { get; }
+    public string Text => GameTexts.Instance.Get(TextKey);
 
-    public ConversationPageIdentity(string text)
+    public ConversationPageIdentity(string textKey)
     {
-        Text = text ?? throw new ArgumentNullException(nameof(text));
+        TextKey = textKey ?? throw new ArgumentNullException(nameof(textKey));
     }
 }

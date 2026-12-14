@@ -32,7 +32,7 @@ public class UsableItemDetailsWriter : ElementDetailsWriter<Item>
         }
 
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel("[Use]", new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-use"), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
         row++;
         ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(useCosts);
         ListDetailsWriterUtils.CreateDefaultColoredLabel(costMessage, new Point(1, row++), HorizontalAlignment.Center, controls);

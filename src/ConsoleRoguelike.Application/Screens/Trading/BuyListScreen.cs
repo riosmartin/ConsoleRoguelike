@@ -14,7 +14,7 @@ public class BuyListScreen : ListScreen<ItemStack, Item>
     public BuyListScreen(int width,
                           int height,
                           PlayerCharacter hero,
-                          ListFooter<ItemStack> footer) : base("BUY", width, height, CreateColumns(hero), new ListOptions(true, false), footer)
+                          ListFooter<ItemStack> footer) : base(GameTexts.Instance.Get("ui-buy-title"), width, height, CreateColumns(hero), new ListOptions(true, false), footer)
     {
         _buyPriceColumn = (BuyPriceColumn)_columns.Single(x => x is BuyPriceColumn);
     }

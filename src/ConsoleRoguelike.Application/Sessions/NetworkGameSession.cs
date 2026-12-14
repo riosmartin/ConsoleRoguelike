@@ -50,7 +50,7 @@ public class NetworkGameSession : GameSession, IDisposable
         if (_client.Disconnection is not null && !_disconnectionReported)
         {
             _disconnectionReported = true;
-            OnDisconnected?.Invoke(_client.Disconnection.Detail);
+            OnDisconnected?.Invoke(_client.Disconnection);
         }
         return updated;
     }

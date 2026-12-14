@@ -34,7 +34,7 @@ public class JoinScreen : BaseMenuScreen
     /// </summary>
     public DiscoveredGame SelectedGame => _games.FirstOrDefault(x => _selected == Key(x));
 
-    public JoinScreen() : base("JOIN A GAME")
+    public JoinScreen() : base(GameTexts.Instance.Get("menu-join-title"))
     {
         _gamesSurface = new ScreenSurface(ContainedScreen.Width - 8, ShownGames + 3);
         _gamesSurface.Position = new Point(4, ListTop);
@@ -42,11 +42,11 @@ public class JoinScreen : BaseMenuScreen
         ContainedScreen.Children.Add(_gamesSurface);
 
         int y = ListTop + ShownGames + 5;
-        NameField = AddTextField("Name", y, string.Empty, MenuInput.MaxNameLength);
-        AddressField = AddTextField("Address", y + 2, DefaultAddress, 253);
-        PortField = AddTextField("Port", y + 4, OnlineGame.DefaultPort.ToString(), 5);
-        AddButton("[Enter] Join", y + 8, Join);
-        AddButton("[Esc] Back", y + 12, Back);
+        NameField = AddTextField(GameTexts.Instance.Get("menu-name"), y, string.Empty, MenuInput.MaxNameLength);
+        AddressField = AddTextField(GameTexts.Instance.Get("menu-address"), y + 2, DefaultAddress, 253);
+        PortField = AddTextField(GameTexts.Instance.Get("menu-port"), y + 4, OnlineGame.DefaultPort.ToString(), 5);
+        AddButton(GameTexts.Instance.Get("menu-join-confirm"), y + 8, Join);
+        AddButton(GameTexts.Instance.Get("menu-back"), y + 12, Back);
         DrawGames();
     }
 
@@ -69,10 +69,10 @@ public class JoinScreen : BaseMenuScreen
     private void DrawGames()
     {
         _gamesSurface.Clear();
-        _gamesSurface.Print(0, 0, "Games on your network", Color.White);
+        _gamesSurface.Print(0, 0, GameTexts.Instance.Get("menu-join-lan-games"), Color.White);
         if (_games.Count == 0)
         {
-            _gamesSurface.Print(0, 2, "Looking for games... Hosts on other networks can be joined by their address.", Color.Gray);
+            _gamesSurface.Print(0, 2, GameTexts.Instance.Get("menu-join-searching"), Color.Gray);
             return;
         }
 
@@ -86,14 +86,22 @@ public class JoinScreen : BaseMenuScreen
             GameAnnouncement announcement = game.Announcement;
             int row = i + 2;
             _gamesSurface.Print(0, row, isSelected ? ">" : " ", color);
-            _gamesSurface.Print(2, row, Fit(announcement.Name, 34), color);
+            _gamesSurface.Print(2, row, Fit(GetName(announcement), 34), color);
             _gamesSurface.Print(38, row, $"{game.Address}:{announcement.TcpPort}", color);
             _gamesSurface.Print(62, row, $"{announcement.Players}/{announcement.MaxPlayers}", color);
-            _gamesSurface.Print(69, row, announcement.InLobby ? "In the lobby" : "Playing", color);
+            _gamesSurface.Print(69, row, GameTexts.Instance.Get(announcement.InLobby ? "menu-join-in-lobby" : "menu-join-playing"), color);
             if (!OnlineGame.IsCompatible(announcement))
-                _gamesSurface.Print(84, row, "Another version", Color.AnsiRedBright);
+                _gamesSurface.Print(84, row, GameTexts.Instance.Get("menu-join-another-version"), Color.AnsiRedBright);
         }
-        _gamesSurface.Print(0, ShownGames + 2, "[Up/Down] Choose a game   [Tab] Next field", Color.Yellow);
+        _gamesSurface.Print(0, ShownGames + 2, GameTexts.Instance.Get("menu-join-keys"), Color.Yellow);
+    }
+
+    private static string GetName(GameAnnouncement announcement)
+    {
+        if (!announcement.IsPlayerName)
+            return announcement.Name;
+
+        return announcement.Name.Length == 0 ? GameTexts.Instance.Get("menu-join-game-of-someone") : GameTexts.Instance.Get("menu-join-game-of", ("player", announcement.Name));
     }
 
     private static string Fit(string text, int width)
@@ -127,7 +135,7 @@ public class JoinScreen : BaseMenuScreen
         string address = (AddressField.Text ?? string.Empty).Trim();
         if (address.Length == 0)
         {
-            SetStatus("Write the host's address", Color.AnsiRedBright);
+            SetStatus(GameTexts.Instance.Get("menu-join-address-missing"), Color.AnsiRedBright);
             return;
         }
         if (!MenuInput.TryGetPort(PortField.Text, out int port, out string portError))

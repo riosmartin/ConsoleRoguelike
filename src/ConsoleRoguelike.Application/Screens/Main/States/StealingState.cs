@@ -65,13 +65,13 @@ public class StealingState : MainScreenState
         TileInhabitant target = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
         if (target is null || target is not Stealable stealable)
         {
-            _mainScreen.LogScreen.PrintMessage("Nothing to steal in that position");
+            _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-nothing-to-steal"));
             return;
         }
 
         if (_world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero).Distance(tilePosition) > 1)
         {
-            _mainScreen.LogScreen.PrintMessage("You are too far away to steal from that");
+            _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-too-far-to-steal"));
             return;
         }
 

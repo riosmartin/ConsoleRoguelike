@@ -1,0 +1,133 @@
+# The name of this language, as its own speakers write it.
+language-name = English
+
+## Main screen
+
+ui-map-title = MAP
+ui-log-title = LOGS
+ui-character-title = CHARACTER
+# The lines of the character panel have 22 characters at most
+ui-character-none = No target selected
+ui-character-hostile = Hostile
+ui-character-away = Away
+ui-character-dead = Dead
+ui-turn-hero = Your turn
+ui-turn-player = { $player }'s turn
+
+## Conversations
+
+ui-dialog-title = Dialog
+ui-dialog-npc = NPC
+
+## Game over
+
+ui-game-over-title = GAME OVER
+ui-game-over-hero = You have died
+ui-game-over-party = Your party has died
+# The buttons have 38 characters at most
+ui-game-over-main-menu = [Enter] Back to the main menu
+ui-game-over-lobby = [Enter] Back to the lobby
+
+## Titles of the lists
+
+ui-inventory-title = INVENTORY
+ui-loot-title = LOOT
+ui-steal-title = STEAL
+ui-buy-title = BUY
+ui-sell-title = SELL
+ui-skills-title = SKILLS
+ui-details-title = DETAILS
+
+## Columns of the lists. 10 characters at most, except for the first two.
+
+ui-column-item = Item
+ui-column-skills = Skills & Abilities
+ui-column-weight = Weight
+ui-column-condition = Cond.
+ui-column-quality = Quality
+ui-column-value = Value
+ui-column-steal = Steal%
+ui-column-buy-price = Buy Price
+ui-column-sell-price = Sell Price
+ui-not-applicable = N/A
+
+## Rows and footers of the lists
+
+# Several items of the same kind: "3 Apples"
+ui-item-stack = { $count } { $item }
+# Before the name of an equipped item. 3 characters at most.
+ui-equipped-mark = (E)
+ui-inventory-footer = < Carrying { $count ->
+    [one] { $count } Item
+   *[other] { $count } Items
+} ({ $weight }kg) and [c:r f:AnsiYellowBright]${ $gold }[c:u] >
+ui-trade-footer = < Your Gold : [c:r f:AnsiYellowBright]${ $heroGold }[c:u] - Trader's Gold : [c:r f:AnsiYellowBright]${ $traderGold }[c:u] >
+ui-steal-footer = < Your { $stealing } Stealing vs their { $detection } Detection >
+ui-casting-footer = < Casting { $ability } >
+ui-using-footer = < Using { $item } >
+ui-skills-footer = Total Skill lvl : { $level }
+
+## Details of the selection. 46 characters at most.
+
+ui-details-nothing = Nothing selected
+ui-no-item-selected = No Item selected
+ui-items-selected = { $count ->
+    [one] { $count } Item selected
+   *[other] { $count } Items selected
+}
+# These titles have 24 characters at most, and their values go after them
+ui-item-weight = Weight :
+ui-item-condition = Condition :
+ui-item-quality = Quality :
+ui-item-value = Value :
+ui-item-average-condition = Avg. Condition :
+ui-item-average-quality = Avg. Quality :
+# With two body parts: "[Can be Equipped on Left Finger, Right Finger]"
+ui-item-equippable = [Can be Equipped on { $bodyParts }]
+ui-item-defense = [Defense]
+ui-item-resistance = { $resistance } : { $value }
+ui-item-melee = [Melee]
+ui-item-damage = Damage: { $damage }
+ui-item-on-hit = <On Hit>
+ui-item-use = [Use]
+# What using or casting something costs. $cost is like "5" and the symbol of a resource, joined by "+".
+ui-cost = Pay { $cost }
+# A bonus or penalty of an item: "+5 Strength". $value has its sign.
+ui-mutator = { $value } { $name }
+ui-ability-cast = [Cast]
+ui-ability-level-required = Skill level { $level } required
+ui-ability-not-enough-resources = Not enough resources to cast
+ui-skill-trained-by = [Trained By]
+ui-skill-level-grants = [Each level grants]
+ui-skill-level = Current level : { $level }
+ui-skill-xp = Current XP : { $xp }%
+
+## Actions on the selection. 46 characters at most, and 12 for ui-buy and ui-sell.
+
+ui-drop = [G] Drop
+ui-drop-all = [G] Drop All
+ui-equip = [E] Equip
+ui-unequip = [E] Unequip
+ui-use-on-self = [F] Use on self
+ui-use-on-tile = [F] Use on tile
+ui-use-on-item = [F] Use on item
+ui-cast-on-self = [F] Cast on self
+ui-cast-on-tile = [F] Cast on tile
+ui-cast-on-item = [F] Cast on item
+ui-pick-up = [G] Pick Up
+ui-pick-all-up = [G] Pick all up
+ui-steal = [T] Steal ({ $chance })
+ui-steal-all = [T] Steal All ({ $chance })
+ui-buy = [B] Buy
+ui-buy-not-enough-gold = [B] Buy (Not enough gold)
+ui-buy-all = [B] Buy all
+ui-buy-all-not-enough-gold = [B] Buy all (Not enough gold)
+ui-buy-price = Buy price : ${ $price }
+ui-sell = [B] Sell
+ui-sell-not-enough-gold = [B] Sell (Trader lacks enough gold)
+ui-sell-all = [B] Sell all
+ui-sell-all-not-enough-gold = [B] Sell all (Trader lacks enough gold)
+ui-sell-price = Sell price : ${ $price }
+# The buttons have 38 characters at most
+ui-switch-to-sell = [Q] Switch to Sell menu
+ui-switch-to-buy = [Q] Switch to Buy menu

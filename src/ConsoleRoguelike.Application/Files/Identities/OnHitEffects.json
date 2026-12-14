@@ -2,15 +2,15 @@
   "DealDamageOnHitEffect": {
     "EffectDescriptor": {
       "Type": "DealDamageOnHitEffectDescriptor",
-      "Template": "Deal {damage} {damageType} damage"
+      "TemplateKey": "on-hit-effect-DealDamageOnHitEffect.effect"
     },
     "OnEnemyDescriptor": {
       "Type": "DealDamageOnHitEffectDescriptor",
-      "Template": "You dealt an extra {damage} {damageType} damage"
+      "TemplateKey": "on-hit-effect-DealDamageOnHitEffect.on-enemy"
     },
     "OnSelfDescriptor": {
       "Type": "DealDamageOnHitEffectDescriptor",
-      "Template": "You have been dealt {damage} {damageType} extra damage"
+      "TemplateKey": "on-hit-effect-DealDamageOnHitEffect.on-self"
     }
   }
 }

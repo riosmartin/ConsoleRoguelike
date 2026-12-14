@@ -9,20 +9,20 @@ public class DescriptorJsonConverter : JsonConverter
     {
         Dictionary<string, string> fields = serializer.Deserialize<Dictionary<string, string>>(reader);
         string typeName = fields["Type"];
-        string template = fields["Template"];
+        string templateKey = fields["TemplateKey"];
 
         if (string.IsNullOrEmpty(fields["Type"]))
             throw new JsonSerializationException("Type name is empty or null.");
 
-        if (string.IsNullOrEmpty(fields["Template"]))
-            throw new JsonSerializationException("Template is empty or null.");
+        if (string.IsNullOrEmpty(fields["TemplateKey"]))
+            throw new JsonSerializationException("Template key is empty or null.");
 
         Assembly assembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Application");
 
         try
         {
             Type type = assembly.GetTypes().SingleOrDefault(x => x.Name == typeName) ?? throw new JsonSerializationException($"Type '{typeName}' not found in assembly '{assembly.GetName()}'.");
-            return Activator.CreateInstance(type, template);
+            return Activator.CreateInstance(type, templateKey);
         }
         catch (Exception ex)
         {

@@ -17,13 +17,13 @@ public class HostScreen : BaseMenuScreen
     public TextBox NameField { get; }
     public TextBox PortField { get; }
 
-    public HostScreen() : base("HOST A GAME")
+    public HostScreen() : base(GameTexts.Instance.Get("menu-host-title"))
     {
         int y = ContainedScreen.Height / 2 - 8;
-        NameField = AddTextField("Name", y, string.Empty, MenuInput.MaxNameLength);
-        PortField = AddTextField("Port", y + 2, OnlineGame.DefaultPort.ToString(), 5);
-        AddButton("[Enter] Host", y + 6, Host);
-        AddButton("[Esc] Back", y + 10, Back);
+        NameField = AddTextField(GameTexts.Instance.Get("menu-name"), y, string.Empty, MenuInput.MaxNameLength);
+        PortField = AddTextField(GameTexts.Instance.Get("menu-port"), y + 2, OnlineGame.DefaultPort.ToString(), 5);
+        AddButton(GameTexts.Instance.Get("menu-host-confirm"), y + 6, Host);
+        AddButton(GameTexts.Instance.Get("menu-back"), y + 10, Back);
     }
 
     private void Host()

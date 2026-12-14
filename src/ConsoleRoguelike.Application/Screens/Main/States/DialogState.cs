@@ -24,7 +24,7 @@ public class DialogState : MainScreenState
             //Show null conversation screen? Or throw Exception?
         }
         _dialog = new Dialog(interlocutor);
-        _dialogScreen = new DialogScreen("Dialog", world, rootScreen.Session.Hero, _dialog);
+        _dialogScreen = new DialogScreen(GameTexts.Instance.Get("ui-dialog-title"), world, rootScreen.Session.Hero, _dialog);
         _dialogScreen.Parent = mainScreen;
         _dialogScreen.Position = new Point(mainScreen.MapScreen.Width / 2 - _dialogScreen.Width / 2, mainScreen.MapScreen.Height / 2 - _dialogScreen.Height / 2);
         _dialogScreen.IsVisible = true;

@@ -8,6 +8,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="Files\Identities\BodyParts.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </EmbeddedResource>
     <EmbeddedResource Include="Files\Identities\ConversationChoices.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -74,6 +77,7 @@
     <EmbeddedResource Include="Files\Identities\Abilities.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Files\Localization\**\*.ftl" WithCulture="false" />
     <EmbeddedResource Include="Fonts\DefaultFont.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </EmbeddedResource>
@@ -86,10 +90,13 @@
     <Using Include="SadConsole" />
     <Using Include="SadRogue.Primitives" />
     <Using Include="SadConsole.Console" Alias="Console" />
+    <Using Include="ConsoleRoguelike.Application.Localization" />
+    <Using Include="ConsoleRoguelike.Application.Presentation" />
     <Using Include="ConsoleRoguelike.Application.Presentation.Identities;" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Linguini.Bundle" Version="0.11.0" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.1.303" />
     <PackageReference Include="SadConsole" Version="10.5.0" />
     <PackageReference Include="SadConsole.Host.MonoGame" Version="10.5.0" />

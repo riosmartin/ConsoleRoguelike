@@ -5,10 +5,14 @@ using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Events;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Enchantments;
 using ConsoleRoguelike.Demo.Items.Events;
+using ConsoleRoguelike.Demo.Items.Fabrics;
+using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Instances.Potions;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Skills.Abilities.Events;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
@@ -53,9 +57,24 @@ public class EventPresentersTests
     [Fact]
     public void BoughtItems_LogsTheItemOrTheItemCountAndThePrice()
     {
-        Assert.Contains("You bought a", Present(new CharacterBoughtItemsEvent(_hero, new List<Item> { _apple }, 20)));
+        Assert.Contains("You bought an", Present(new CharacterBoughtItemsEvent(_hero, new List<Item> { _apple }, 20)));
         Assert.Contains("Apple for $20", GameScreens.LogText(_root));
         Assert.Contains("You bought 2 items for $40", Present(new CharacterBoughtItemsEvent(_hero, Items(2), 40)));
+    }
+
+    [Theory]
+    [InlineData(typeof(LongSword), Material.Steel, null, "You picked up a ", "Steel Long Sword")]
+    [InlineData(typeof(LongSword), Material.Iron, null, "You picked up an ", "Iron Long Sword")]
+    [InlineData(typeof(LongSword), Material.Iron, typeof(GildedEnchantment), "You picked up a ", "Gilded Iron Long Sword")]
+    [InlineData(typeof(Gloves), Material.Steel, null, "You picked up ", "Cloth Gloves")]
+    public void ItemMessages_UseTheArticleOfTheFullName(Type itemType, Material material, Type enchantmentType, string expectedStart, string expectedName)
+    {
+        Item item = DemoItemFactory.Create(itemType, material: material, fabric: Fabric.Cloth);
+        if (enchantmentType is not null)
+            item.SetEnchantment((ItemEnchantment)Activator.CreateInstance(enchantmentType));
+
+        //The symbol of the category is read from the screen as a space.
+        Assert.Contains($"{expectedStart}  {expectedName}", Present(new CharacterLootedItemsFromTileEvent(_hero, new List<Item> { item })));
     }
 
     [Fact]
@@ -99,28 +118,28 @@ public class EventPresentersTests
     [Fact]
     public void DroppedItems_LogsTheItemOrTheItemCount()
     {
-        Assert.Contains("You dropped a", Present(new CharacterDroppedItemsEvent(_hero, new List<Item> { _apple }, new Point(5, 5))));
+        Assert.Contains("You dropped an", Present(new CharacterDroppedItemsEvent(_hero, new List<Item> { _apple }, new Point(5, 5))));
         Assert.Contains("You dropped 2 items", Present(new CharacterDroppedItemsEvent(_hero, Items(2), new Point(5, 5))));
     }
 
     [Fact]
     public void LootedItems_LogsTheItemOrTheItemCount()
     {
-        Assert.Contains("You picked up a", Present(new CharacterLootedItemsFromTileEvent(_hero, new List<Item> { _apple })));
+        Assert.Contains("You picked up an", Present(new CharacterLootedItemsFromTileEvent(_hero, new List<Item> { _apple })));
         Assert.Contains("You picked up 4 items", Present(new CharacterLootedItemsFromTileEvent(_hero, Items(4))));
     }
 
     [Fact]
     public void StoleItems_LogsTheItemsAndTheVictim()
     {
-        Assert.Contains("You stole a", Present(new CharacterStoleItemsEvent(_hero, _citizen, new List<Item> { _apple })));
+        Assert.Contains("You stole an", Present(new CharacterStoleItemsEvent(_hero, _citizen, new List<Item> { _apple })));
         Assert.Contains("You stole 2 items from", Present(new CharacterStoleItemsEvent(_hero, _citizen, Items(2))));
     }
 
     [Fact]
     public void FailedToStealItems_LogsTheItemsAndTheVictim()
     {
-        Assert.Contains("to steal a", Present(new CharacterFailedToStealItemsEvent(_hero, _citizen, new List<Item> { _apple })));
+        Assert.Contains("to steal an", Present(new CharacterFailedToStealItemsEvent(_hero, _citizen, new List<Item> { _apple })));
         Assert.Contains("to steal 2 items from", Present(new CharacterFailedToStealItemsEvent(_hero, _citizen, Items(2))));
     }
 
@@ -129,16 +148,16 @@ public class EventPresentersTests
     {
         string log = Present(new CharacterFailedToStealItemsEvent(_hero, _citizen, new List<Item> { _apple }));
 
-        Assert.Contains("You failed to steal a", log);
+        Assert.Contains("You failed to steal an", log);
         Assert.DoesNotContain("[c:", log);
     }
 
     [Fact]
     public void EquippedAndUnequippedItem_LogTheItemAndTheBodyPart()
     {
-        Assert.Contains("on MainHand", Present(new CharacterEquippedItemEvent(_hero, _sword, BodyPart.MainHand)));
+        Assert.Contains("on Main Hand", Present(new CharacterEquippedItemEvent(_hero, _sword, BodyPart.MainHand)));
         Assert.Contains("You equipped", GameScreens.LogText(_root));
-        Assert.Contains("off MainHand", Present(new CharacterUnequippedItemEvent(_hero, _sword, BodyPart.MainHand)));
+        Assert.Contains("off Main Hand", Present(new CharacterUnequippedItemEvent(_hero, _sword, BodyPart.MainHand)));
         Assert.Contains("You unequipped", GameScreens.LogText(_root));
     }
 
@@ -154,9 +173,9 @@ public class EventPresentersTests
         BaseBerry berry = (BaseBerry)DemoItemFactory.Create(typeof(RedBerry));
         BaseManaPotion potion = (BaseManaPotion)DemoItemFactory.Create(typeof(RedPotion));
 
-        Assert.Contains("You ate a", Present(new BerryConsumedEvent(_hero, berry, 3, 2, CharacterResource.RedMana)));
+        Assert.Contains("You ate a Red Berry", Present(new BerryConsumedEvent(_hero, berry, 3, 2, CharacterResource.RedMana)));
         Assert.Contains("and restored 3", GameScreens.LogText(_root));
-        Assert.Contains("You drank a", Present(new PotionConsumedEvent(_hero, potion, 15, new List<CharacterResource> { CharacterResource.RedMana })));
+        Assert.Contains("You drank a Red Potion", Present(new PotionConsumedEvent(_hero, potion, 15, new List<CharacterResource> { CharacterResource.RedMana })));
         Assert.Contains("and restored 15", GameScreens.LogText(_root));
     }
 
@@ -165,11 +184,11 @@ public class EventPresentersTests
     {
         BaseBerry berry = (BaseBerry)DemoItemFactory.Create(typeof(GreenBerry));
 
-        Assert.Contains("You created a", Present(new BerrycraftAbilityEvent(_hero, berry)));
+        Assert.Contains("You created a Green Berry!", Present(new BerrycraftAbilityEvent(_hero, berry)));
         Assert.Contains("quality by 6!", Present(new MysticAugmentAbilityEvent(_hero, _apple, 6)));
-        Assert.Contains("You withered a", Present(new RottingFeastAbilityEvent(_hero, _apple, 12)));
+        Assert.Contains("You withered an Apple", Present(new RottingFeastAbilityEvent(_hero, _apple, 12)));
         Assert.Contains("and regained 12", GameScreens.LogText(_root));
-        Assert.Contains("You casted Spark on Citizen Bob dealing 7 dmg", Present(new SparkAbilityEvent(_hero, _citizen, new AttackResult(7))));
+        Assert.Contains("You cast Spark on Citizen Bob dealing 7 dmg", Present(new SparkAbilityEvent(_hero, _citizen, new AttackResult(7))));
         Assert.Contains("dealing 7 dmg", GameScreens.LogText(_root));
     }
 
@@ -237,7 +256,7 @@ public class EventPresentersTests
         string log = GameScreens.LogText(root);
         Assert.Contains("You attacked Giant Rat for 4 Damage", log);
         Assert.Contains("Giant Rat attacked you for 5 Damage", log);
-        Assert.Contains("You casted Spark on Giant Rat dealing 6 dmg", log);
+        Assert.Contains("You cast Spark on Giant Rat dealing 6 dmg", log);
         Assert.Contains("Giant Rat is now hostile to you!", log);
         Assert.Contains("Giant Rat died!", log);
     }
@@ -344,7 +363,7 @@ public class EventPresentersTests
     {
         Signpost signpost = new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
 
-        Assert.Contains("You casted Spark on Signpost dealing 2 dmg", Present(new SparkAbilityEvent(_hero, signpost, new AttackResult(2))));
+        Assert.Contains("You cast Spark on Signpost dealing 2 dmg", Present(new SparkAbilityEvent(_hero, signpost, new AttackResult(2))));
     }
 
     [Fact]

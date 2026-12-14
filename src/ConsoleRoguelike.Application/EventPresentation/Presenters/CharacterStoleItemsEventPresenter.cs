@@ -31,12 +31,12 @@ public class CharacterStoleItemsEventPresenter : EventPresenter<CharacterStoleIt
             TileInhabitantIdentity targetIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(_evt.Target);
             if (_evt.Items.Count > 1)
             {
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You stole {_evt.Items.Count} items from {targetIdentity.Name}");
+                _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-items-stolen", ("count", _evt.Items.Count), ("target", targetIdentity.GetLocalizedName())));
             }
             else
             {
                 ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Items.First());
-                _rootScreen.MainScreen.LogScreen.PrintMessage($"You stole a {itemIdentity.GetFullNameWithSymbol(_evt.Items.First())} from {targetIdentity.Name}");
+                _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-item-stolen", ("item", itemIdentity.GetLocalizedFullName(_evt.Items.First())), ("target", targetIdentity.GetLocalizedName())));
             }
                 
         }

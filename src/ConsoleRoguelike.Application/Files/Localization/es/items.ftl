@@ -1,0 +1,521 @@
+## Objetos. $count es la cantidad. El género decide los artículos y las terminaciones de las palabras que lo acompañan:
+## masculine, feminine, masculine-plural, feminine-plural, y feminine-un para los femeninos que usan "un" ("un Hacha adornada").
+
+item-RawMeat = { $count ->
+    [one] Carne cruda
+   *[other] Carnes crudas
+}
+    .gender = feminine
+    .description = Un trozo de carne recién cortada, que todavía gotea sangre y tiene un fuerte olor a hierro. Es mejor cocinarla antes de comerla
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") } y tiene un 10% de probabilidad de contagiar una enfermedad
+
+item-RottenMatter = Restos podridos
+    .gender = masculine-plural
+    .description = Una masa de restos orgánicos en descomposición, desde carne podrida hasta frutas y verduras pasadas
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") } y tiene un 75% de probabilidad de contagiar una enfermedad
+
+item-BlackPotion = { $count ->
+    [one] Poción negra
+   *[other] Pociones negras
+}
+    .gender = feminine
+    .description = Un frasco con un jarabe denso y burbujeante de color negro
+    .use = Restaura { $manaRestoration }{ $manaSymbols }
+
+item-RedPotion = { $count ->
+    [one] Poción roja
+   *[other] Pociones rojas
+}
+    .gender = feminine
+    .description = Un frasco con un líquido rojo
+    .use = Restaura { $manaRestoration }{ $manaSymbols }
+
+item-BluePotion = { $count ->
+    [one] Poción azul
+   *[other] Pociones azules
+}
+    .gender = feminine
+    .description = Un frasco con una sustancia azul brillante. Adentro se ven formas que aparecen y se disuelven cada tanto
+    .use = Restaura { $manaRestoration }{ $manaSymbols }
+
+item-GreenPotion = { $count ->
+    [one] Poción verde
+   *[other] Pociones verdes
+}
+    .gender = feminine
+    .description = Un frasco con luces verdes que giran en una mezcla verde y espumosa
+    .use = Restaura { $manaRestoration }{ $manaSymbols }
+
+item-MulticolorPotion = { $count ->
+    [one] Poción multicolor
+   *[other] Pociones multicolor
+}
+    .gender = feminine
+    .description = Un frasco con una sustancia que cambia de color todo el tiempo. Su contenido también parece pasar de líquido a gaseoso al azar
+    .use = Restaura { $manaRestoration }{ $manaSymbols }
+
+item-EmptyFlask = { $count ->
+    [one] Frasco vacío
+   *[other] Frascos vacíos
+}
+    .gender = masculine
+    .description = Un pequeño frasco de vidrio, vacío desde que alguien se tomó su poción. Todavía conserva un leve olor a lo que tenía adentro
+
+item-BlackBerry = { $count ->
+    [one] Baya negra
+   *[other] Bayas negras
+}
+    .gender = feminine
+    .description = Una pequeña fruta negra
+    .use = Restaura { $manaRestoration }{ RESOURCE("BlackMana") } y { $foodRestoration }{ RESOURCE("Food") }
+
+item-RedBerry = { $count ->
+    [one] Baya roja
+   *[other] Bayas rojas
+}
+    .gender = feminine
+    .description = Una pequeña fruta roja
+    .use = Restaura { $manaRestoration }{ RESOURCE("RedMana") } y { $foodRestoration }{ RESOURCE("Food") }
+
+item-BlueBerry = { $count ->
+    [one] Baya azul
+   *[other] Bayas azules
+}
+    .gender = feminine
+    .description = Una pequeña fruta azul
+    .use = Restaura { $manaRestoration }{ RESOURCE("BlueMana") } y { $foodRestoration }{ RESOURCE("Food") }
+
+item-GreenBerry = { $count ->
+    [one] Baya verde
+   *[other] Bayas verdes
+}
+    .gender = feminine
+    .description = Una pequeña fruta verde
+    .use = Restaura { $manaRestoration }{ RESOURCE("GreenMana") } y { $foodRestoration }{ RESOURCE("Food") }
+
+item-PurpleBerry = { $count ->
+    [one] Baya violeta
+   *[other] Bayas violetas
+}
+    .gender = feminine
+    .description = Una pequeña baya violeta con olor a carbón
+    .use = Cura el veneno
+
+item-Apple = { $count ->
+    [one] Manzana
+   *[other] Manzanas
+}
+    .gender = feminine
+    .description = Una manzana pequeña y deliciosa
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-BroadSword = { $count ->
+    [one] Espada ancha
+   *[other] Espadas anchas
+}
+    .gender = feminine
+    .description = Una espada robusta de hoja ancha, forjada para la fuerza bruta y la resistencia en el campo de batalla
+
+item-Claymore = { $count ->
+    [one] Claymore
+   *[other] Claymores
+}
+    .gender = feminine
+    .description = Una enorme espada a dos manos nacida en las tierras altas, entre guerreros rudos. Es un arma de dominio de casi un metro y medio de largo
+
+item-Gladius = Gladius
+    .gender = masculine
+    .description = Corto, brutal y eficiente, el gladius es una espada hecha para filas cerradas y muertes rápidas
+
+item-GreatSword = { $count ->
+    [one] Espadón
+   *[other] Espadones
+}
+    .gender = masculine
+    .description = Un arma imponente forjada para la guerra. Su enorme hoja a dos manos está hecha para destrozar armaduras, escudos y huesos de un solo golpe
+
+item-LongSword = { $count ->
+    [one] Espada larga
+   *[other] Espadas largas
+}
+    .gender = feminine
+    .description = Un arma de equilibrio refinado, la favorita de caballeros, mercenarios y aventureros curtidos de todos los reinos
+
+item-Scimitar = { $count ->
+    [one] Cimitarra
+   *[other] Cimitarras
+}
+    .gender = feminine
+    .description = Elegante y mortal, la cimitarra tiene una hoja de un solo filo, apenas curva, pensada para tajos veloces y amplios
+
+item-ShortSword = { $count ->
+    [one] Espada corta
+   *[other] Espadas cortas
+}
+    .gender = feminine
+    .description = En el límite entre una daga y una espada, está pensada para cortes y estocadas rápidas
+
+item-Cinquedea = { $count ->
+    [one] Cinquedea
+   *[other] Cinquedeas
+}
+    .gender = feminine
+    .description = Una daga de hoja ancha, que se ensancha mucho cerca de la base. Su nombre significa 'cinco dedos', por el ancho de la hoja
+
+item-MainGauche = { $count ->
+    [one] Main Gauche
+   *[other] Main Gauches
+}
+    .gender = feminine
+    .description = Una daga de defensa que suele acompañar a un estoque u otra hoja de duelo. Está hecha para atrapar, trabar o desviar las hojas enemigas
+
+item-Pugio = { $count ->
+    [one] Pugio
+   *[other] Pugios
+}
+    .gender = masculine
+    .description = Un arma corta con una hoja en forma de hoja de árbol, de hombros anchos y punta afilada
+
+item-Rondel = { $count ->
+    [one] Rondel
+   *[other] Rondeles
+}
+    .gender = masculine
+    .description = Un arma de precisión fría y quirúrgica. Su hoja larga, como una aguja, está reforzada para atravesar armaduras y carne
+
+item-Stiletto = { $count ->
+    [one] Estilete
+   *[other] Estiletes
+}
+    .gender = masculine
+    .description = Una hoja fina y estilizada, hecha casi exclusivamente para una cosa: perforar
+
+item-Tomahawk = { $count ->
+    [one] Tomahawk
+   *[other] Tomahawks
+}
+    .gender = masculine
+    .description = Liviano y endiabladamente rápido, el tomahawk es un hacha de una mano nacida de la supervivencia y la emboscada
+
+item-HandAxe = { $count ->
+    [one] Hacha de mano
+   *[other] Hachas de mano
+}
+    .gender = feminine-un
+    .description = El hacha de mano es un arma sin vueltas. Con una hoja de un solo filo y un mango compacto, es fácil de llevar y rápida de desenfundar
+
+item-BeardedAxe = { $count ->
+    [one] Hacha barbada
+   *[other] Hachas barbadas
+}
+    .gender = feminine-un
+    .description = El hacha barbada tiene una característica 'barba' en forma de gancho en la base de la hoja, que le da un filo mortal y usos inesperados
+
+item-Hatchet = { $count ->
+    [one] Hachuela
+   *[other] Hachuelas
+}
+    .gender = feminine
+    .description = La hachuela es la prima menor del hacha de mano, tan compacta que cuelga del cinturón o se esconde bajo una capa
+
+item-BattleAxe = { $count ->
+    [one] Hacha de batalla
+   *[other] Hachas de batalla
+}
+    .gender = feminine-un
+    .description = Un arma icónica de cabeza pesada, hecha para destrozar armaduras y huesos de un solo golpe
+
+item-LochaberAxe = { $count ->
+    [one] Hacha de Lago
+   *[other] Hachas de Lago
+}
+    .gender = feminine-un
+    .description = Un hacha de asta enorme, forjada para romper filas y arrancar a los jinetes de sus monturas
+
+item-Labrys = Labrys
+    .gender = masculine
+    .description = Un hacha con enormes hojas iguales a cada lado del mango, que permite golpes giratorios continuos en manos de un guerrero hábil
+
+item-MorningStar = { $count ->
+    [one] Morgenstern
+   *[other] Morgensterns
+}
+    .gender = masculine
+    .description = Una bola de metal maciza erizada de púas, montada sobre un mango corto. Es un arma de una elegancia salvaje
+
+item-Mace = { $count ->
+    [one] Maza
+   *[other] Mazas
+}
+    .gender = feminine
+    .description = Simple, sólida y absolutamente implacable, la maza es un arma hecha para aplastar
+
+item-SpikedMace = { $count ->
+    [one] Maza con púas
+   *[other] Mazas con púas
+}
+    .gender = feminine
+    .description = Une la fuerza aplastante de una maza con la mordida de una hoja: la maza con púas es un híbrido cruel
+
+item-WarHammer = { $count ->
+    [one] Martillo de guerra
+   *[other] Martillos de guerra
+}
+    .gender = masculine
+    .description = El martillo de guerra es una herramienta de brutalidad precisa: un arma forjada para romper huesos y abrir armaduras a golpes
+
+item-GreatHammer = { $count ->
+    [one] Gran martillo
+   *[other] Grandes martillos
+}
+    .gender = masculine
+    .description = Un arma imponente a dos manos: el gran martillo es pura fuerza destructiva hecha objeto
+
+item-GreatFlail = { $count ->
+    [one] Gran mangual
+   *[other] Grandes manguales
+}
+    .gender = masculine
+    .description = El gran mangual es un arma colosal y caótica: un asta larga con varias cabezas pesadas con púas que cuelgan de cadenas
+
+item-ShortBow = { $count ->
+    [one] Arco corto
+   *[other] Arcos cortos
+}
+    .gender = masculine
+    .description = Compacto, rápido y fácil de manejar, el arco corto es el arma preferida de hostigadores, exploradores y guardabosques ágiles
+
+item-RecurveBow = { $count ->
+    [one] Arco recurvo
+   *[other] Arcos recurvos
+}
+    .gender = masculine
+    .description = El arco recurvo tiene palas elegantes, curvadas hacia afuera, que guardan más energía y dan más fuerza en un tamaño compacto
+
+item-LongBow = { $count ->
+    [one] Arco largo
+   *[other] Arcos largos
+}
+    .gender = masculine
+    .description = El arco largo es un arma de guerra imponente, casi tan alta como quien la usa.
+
+item-CrabBow = { $count ->
+    [one] Arco cangrejo
+   *[other] Arcos cangrejo
+}
+    .gender = masculine
+    .description = El arco cangrejo es un arma rara y exótica, conocida por sus palas cortas, gruesas y muy curvadas, que recuerdan a las pinzas de un cangrejo
+
+item-CompoundBow = { $count ->
+    [one] Arco compuesto
+   *[other] Arcos compuestos
+}
+    .gender = masculine
+    .description = El arco compuesto usa un sistema de poleas, levas y cables de tensión para dar una potencia extraordinaria con un esfuerzo mínimo
+
+item-HandCrossbow = { $count ->
+    [one] Ballesta de mano
+   *[other] Ballestas de mano
+}
+    .gender = feminine
+    .description = La ballesta de mano es un arma pequeña y fácil de ocultar, la favorita de espías, pícaros y asesinos
+
+item-Arbalest = { $count ->
+    [one] Ballesta pesada
+   *[other] Ballestas pesadas
+}
+    .gender = feminine
+    .description = La ballesta pesada es el titán de las ballestas. Enorme y reforzada, lanza virotes gruesos que destrozan armaduras a gran distancia
+
+item-LightCrossbow = { $count ->
+    [one] Ballesta ligera
+   *[other] Ballestas ligeras
+}
+    .gender = feminine
+    .description = La ballesta ligera es el arma habitual de milicias, viajeros y aventureros, por su equilibrio entre facilidad y confianza
+
+item-LeverCrossbow = { $count ->
+    [one] Ballesta de palanca
+   *[other] Ballestas de palanca
+}
+    .gender = feminine
+    .description = La ballesta de palanca es un arma ingeniosa y eficiente, con un sistema de palanca que permite recargar rápido sin perder potencia
+
+item-WindlassCrossbow = { $count ->
+    [one] Ballesta de torno
+   *[other] Ballestas de torno
+}
+    .gender = feminine
+    .description = Esta ballesta se recarga de forma más lenta y pausada, a cambio de una potencia inmensa y una gran capacidad de perforar armaduras
+
+item-Quarterstaff = { $count ->
+    [one] Bastón de combate
+   *[other] Bastones de combate
+}
+    .gender = masculine
+    .description = Una vara larga y lisa de madera dura, de unos dos metros de largo
+
+item-GnarledStaff = { $count ->
+    [one] Bastón nudoso
+   *[other] Bastones nudosos
+}
+    .gender = masculine
+    .description = Retorcido, gastado y lleno de carácter, el bastón nudoso parece más una rama arrancada de un árbol antiguo que un arma fabricada
+
+item-GreatStaff = { $count ->
+    [one] Gran bastón
+   *[other] Grandes bastones
+}
+    .gender = masculine
+    .description = El gran bastón es enorme e imponente: más largo, grueso y pesado que un bastón común, forjado para dar poder y presencia
+
+item-Vest = { $count ->
+    [one] Chaleco
+   *[other] Chalecos
+}
+    .gender = masculine
+    .description = Una armadura ligera que protege el pecho
+
+item-Gloves = Guantes
+    .gender = masculine-plural
+    .description = Guantes suaves y abrigados
+
+item-Boots = Botas
+    .gender = feminine-plural
+    .description = Botas cómodas para viajar
+
+item-Coif = { $count ->
+    [one] Cofia
+   *[other] Cofias
+}
+    .gender = feminine
+    .description = Una prenda para la cabeza, parecida a una capucha, que protege y queda bien
+
+item-Pants = { $count ->
+    [one] Pantalón
+   *[other] Pantalones
+}
+    .gender = masculine
+    .description = Una armadura ligera que protege las piernas
+
+item-Platemail = { $count ->
+    [one] Coraza de placas
+   *[other] Corazas de placas
+}
+    .gender = feminine
+    .description = Un conjunto pesado de peto y espaldar, forjado para desviar hojas y absorber los golpes al torso.
+
+item-Gauntlets = Guanteletes
+    .gender = masculine-plural
+    .description = Guantes duros articulados en las uniones, que protegen las manos y permiten agarrar y controlar el arma
+
+item-Greaves = Grebas
+    .gender = feminine-plural
+    .description = Protectores para las canillas, que cuidan de los golpes la parte baja de las piernas y los pies
+
+item-Helmet = { $count ->
+    [one] Yelmo
+   *[other] Yelmos
+}
+    .gender = masculine
+    .description = Un yelmo de acero macizo que protege el cráneo y la cara, a menudo con visera o protector nasal
+
+item-Legguards = Musleras
+    .gender = feminine-plural
+    .description = Armadura de placas para los muslos y las rodillas, que ofrece una gran defensa sin restringir del todo el movimiento de las piernas.
+
+item-Ring = { $count ->
+    [one] Anillo
+   *[other] Anillos
+}
+    .gender = masculine
+    .description = Una banda circular que se lleva en el dedo. Puede servir como símbolo de estatus o como protección
+
+item-Necklace = { $count ->
+    [one] Collar
+   *[other] Collares
+}
+    .gender = masculine
+    .description = Un cordón, una cadena o una banda que se lleva en el cuello, a menudo con un dije o un amuleto.
+
+item-SparkWand = { $count ->
+    [one] Varita de chispas
+   *[other] Varitas de chispas
+}
+    .gender = feminine
+    .description = Una varita mágica que cada tanto emite pequeños arcos de energía
+
+item-InertWand = { $count ->
+    [one] Varita inerte
+   *[other] Varitas inertes
+}
+    .gender = feminine
+    .description = Una varita cuya magia se agotó por completo. Ya no responde a ninguna orden, aunque su artesanía todavía tiene algo de valor
+
+## Categorías de objetos
+
+item-category-ConsumablePotion = Consumible - Poción
+item-category-ConsumableFood = Consumible - Comida
+item-category-ScrollRed = Pergamino - Rojo
+item-category-ScrollGreen = Pergamino - Verde
+item-category-ScrollBlue = Pergamino - Azul
+item-category-ScrollBlack = Pergamino - Negro
+item-category-WeaponSword = Arma - Espada
+item-category-WeaponAxe = Arma - Hacha
+item-category-WeaponBlunt = Arma - Contundente
+item-category-WeaponDagger = Arma - Daga
+item-category-WeaponBow = Arma - Arco
+item-category-WeaponCrossbow = Arma - Ballesta
+item-category-Shield = Escudo
+item-category-ArmorHeavy = Armadura - Pesada
+item-category-ArmorLight = Armadura - Ligera
+item-category-Ring = Anillo
+item-category-Necklace = Collar
+item-category-Tool = Herramienta
+item-category-Wand = Varita
+item-category-Rotten = Restos podridos
+item-category-Valuable = Objeto de valor
+item-category-ValuableGold = Objeto de valor - Oro
+item-category-Misc = Varios
+
+## Materiales. El nombre del objeto es el de uno hecho con ese material.
+
+material-Wood = Madera
+    .item-name = { $itemName } de madera
+
+material-Iron = Hierro
+    .item-name = { $itemName } de hierro
+
+material-Steel = Acero
+    .item-name = { $itemName } de acero
+
+## Telas. El nombre del objeto es el de uno hecho con esa tela.
+
+fabric-Cloth = Tela
+    .item-name = { $itemName } de tela
+
+fabric-Leather = Cuero
+    .item-name = { $itemName } de cuero
+
+fabric-Hardleather = Cuero duro
+    .item-name = { $itemName } de cuero duro
+
+## Encantamientos. $itemName ya incluye el material o la tela.
+
+enchantment-ArcanistEnchantment = { $itemName } { $gender ->
+    [feminine] arcana
+    [feminine-un] arcana
+    [masculine-plural] arcanos
+    [feminine-plural] arcanas
+   *[masculine] arcano
+}
+enchantment-ArchmageEnchantment = { $itemName } del Archimago
+enchantment-WardingEnchantment = { $itemName } de Protección
+enchantment-GildedEnchantment = { $itemName } { $gender ->
+    [feminine] adornada
+    [feminine-un] adornada
+    [masculine-plural] adornados
+    [feminine-plural] adornadas
+   *[masculine] adornado
+}
+enchantment-ScoutingEnchantment = { $itemName } de Vigía

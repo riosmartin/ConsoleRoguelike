@@ -5,14 +5,16 @@ namespace ConsoleRoguelike.Application.Presentation.Identities.Characters.Resour
 
 public class CharacterResourceIdentity
 {
-    public string Name { get; private set; }
+    private readonly string _nameKey;
+
+    public string Name => GameTexts.Instance.Get(_nameKey);
     public char Symbol { get; private set; }
     [JsonConverter(typeof(ColorJsonConverter))]
     public Color Color { get; private set; }
 
-    public CharacterResourceIdentity(string name, char symbol, Color color)
+    public CharacterResourceIdentity(string nameKey, char symbol, Color color)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
         Symbol = symbol;
         Color = color;
     }

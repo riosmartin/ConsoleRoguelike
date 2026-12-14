@@ -5,4 +5,5 @@
 /// its name, the protocol version and build it plays (only the same ones can join), how many players it has out of how many,
 /// the TCP port to join on, and whether it is still in the lobby.
 /// </summary>
-public record GameAnnouncement(Guid GameId, string Name, int ProtocolVersion, string BuildFingerprint, int Players, int MaxPlayers, int TcpPort, bool InLobby);
+/// <param name="IsPlayerName">Whether <see cref="Name"/> is the name of the player hosting the game, instead of one given to the game. It is empty if the player has none yet.</param>
+public record GameAnnouncement(Guid GameId, string Name, int ProtocolVersion, string BuildFingerprint, int Players, int MaxPlayers, int TcpPort, bool InLobby, bool IsPlayerName = false);

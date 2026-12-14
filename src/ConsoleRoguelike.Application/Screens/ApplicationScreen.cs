@@ -8,6 +8,7 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer.Saves;
 using ConsoleRoguelike.Multiplayer.Server;
+using ConsoleRoguelike.Networking.Connections;
 using ConsoleRoguelike.Networking.Client;
 using ConsoleRoguelike.Networking.Discovery;
 using ConsoleRoguelike.Shared.Logging;
@@ -35,6 +36,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     private readonly string _bansPath;
     private readonly SaveGameFolder _saves;
     private readonly DiscoverySettings _discovery;
+    private readonly GameSettings _settings;
 
     //Games being left and searches being stopped, which finish in the background.
     private readonly List<Task> _closing = new List<Task>();
@@ -54,11 +56,11 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     private int _choiceId;
     private WorldProperties _creationProperties;
 
-    public StartMenuScreen StartMenuScreen { get; }
-    public HostScreen HostScreen { get; }
-    public JoinScreen JoinScreen { get; }
-    public LoadGameScreen LoadGameScreen { get; }
-    public WaitingScreen WaitingScreen { get; }
+    public StartMenuScreen StartMenuScreen { get; private set; }
+    public HostScreen HostScreen { get; private set; }
+    public JoinScreen JoinScreen { get; private set; }
+    public LoadGameScreen LoadGameScreen { get; private set; }
+    public WaitingScreen WaitingScreen { get; private set; }
     public LobbyScreen LobbyScreen { get; private set; }
     public CharacterCreationScreen CreationScreen { get; private set; }
     public RootScreen RootScreen { get; private set; }
@@ -73,19 +75,28 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     /// <param name="savesDirectory">The folder with the saves and, in <c>bans.json</c>, the addresses banned by this player when hosting.
     /// Without it nothing is saved, and bans are kept only in memory.</param>
     /// <param name="discovery">The UDP port hosted games are announced on and searched for. By default, <see cref="DiscoverySettings.DefaultPort"/>.</param>
-    public ApplicationScreen(Logger logger, string savesDirectory = null, DiscoverySettings discovery = null)
+    /// <param name="settings">Where the chosen language is kept. Without it, the choice lasts until the application closes.</param>
+    public ApplicationScreen(Logger logger, string savesDirectory = null, DiscoverySettings discovery = null, GameSettings settings = null)
     {
+        _settings = settings ?? new GameSettings();
         _discovery = discovery ?? new DiscoverySettings();
         _logger = logger ?? new NullLogger();
         _bansPath = savesDirectory is null ? null : Path.Combine(savesDirectory, "bans.json");
         _saves = savesDirectory is null ? null : OnlineGame.CreateSaveFolder(savesDirectory);
 
+        CreateMenus();
+        Show(StartMenuScreen);
+    }
+
+    private void CreateMenus()
+    {
         StartMenuScreen = new StartMenuScreen();
         StartMenuScreen.OnNewGameSignal += StartSinglePlayer;
         StartMenuScreen.OnLoadSignal += ShowLoadGameScreen;
         StartMenuScreen.OnHostSignal += () => Show(HostScreen);
         StartMenuScreen.OnJoinSignal += () => Show(JoinScreen);
         StartMenuScreen.OnExitSignal += () => OnExitSignal?.Invoke();
+        StartMenuScreen.OnLanguageSignal += () => _deferred.Enqueue(ChangeLanguage);
 
         HostScreen = new HostScreen();
         HostScreen.OnHostSignal += Host;
@@ -102,12 +113,33 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         WaitingScreen = new WaitingScreen();
         WaitingScreen.OnCancelSignal += () => LeaveGame(null);
 
-        foreach (ScreenSurface screen in new ScreenSurface[] { StartMenuScreen, LoadGameScreen, HostScreen, JoinScreen, WaitingScreen })
+        foreach (ScreenSurface screen in Menus)
         {
             screen.IsVisible = false;
             Children.Add(screen);
         }
+    }
 
+    private ScreenSurface[] Menus => new ScreenSurface[] { StartMenuScreen, LoadGameScreen, HostScreen, JoinScreen, WaitingScreen };
+
+    //The menus write their texts when they are created, and live as long as the application, so they are created again.
+    //The screens of a game are created with it, after the language was chosen.
+    private void ChangeLanguage()
+    {
+        if (CurrentScreen != StartMenuScreen)
+            return;
+
+        List<string> languages = GameTexts.Instance.Languages.ToList();
+        string next = languages[(languages.IndexOf(GameTexts.Instance.CurrentLanguage) + 1) % languages.Count];
+        GameTexts.Instance.SetLanguage(next);
+        _settings.SetLanguage(next);
+
+        foreach (ScreenSurface screen in Menus)
+        {
+            Children.Remove(screen);
+            DisposeScreens(screen);
+        }
+        CreateMenus();
         Show(StartMenuScreen);
     }
 
@@ -177,7 +209,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     {
         Game = OnlineGame.CreateSinglePlayer(_logger);
         StartJoining(Game.JoinAsync(OnlineGame.SinglePlayerName), StartMenuScreen);
-        WaitingScreen.SetMessage("Opening character creation...");
+        WaitingScreen.SetMessage(GameTexts.Instance.Get("menu-opening-creation"));
         Show(WaitingScreen);
     }
 
@@ -200,25 +232,32 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         }
         catch (SaveGameException exception)
         {
-            LoadGameScreen.SetStatus(exception.Message, Color.AnsiRedBright);
+            _logger.Warning($"The save '{info.Name}' couldn't be loaded: {exception.Message}");
+            LoadGameScreen.SetStatus(ErrorTexts.Get(exception.Error), Color.AnsiRedBright);
             return;
         }
         catch (SocketException exception)
         {
-            LoadGameScreen.SetStatus($"The game can't be hosted on port {port}: {exception.Message}", Color.AnsiRedBright);
+            LoadGameScreen.SetStatus(GetHostingFailureText(port, exception), Color.AnsiRedBright);
             return;
         }
 
         StartJoining(Game.JoinAsync(info.HostName), LoadGameScreen);
         if (Game.IsSinglePlayer)
         {
-            WaitingScreen.SetMessage($"Loading '{info.Name}'...");
+            WaitingScreen.SetMessage(GameTexts.Instance.Get("menu-loading", ("save", info.Name)));
             Show(WaitingScreen);
         }
         else
         {
-            LoadGameScreen.SetStatus("Starting the game...", Color.White);
+            LoadGameScreen.SetStatus(GameTexts.Instance.Get("menu-starting"), Color.White);
         }
+    }
+
+    private string GetHostingFailureText(int port, SocketException exception)
+    {
+        _logger.Warning($"The game can't be hosted on port {port}: {exception.Message}");
+        return GameTexts.Instance.Get("menu-host-failed", ("port", port), ("reason", ErrorTexts.Get(exception.SocketErrorCode)));
     }
 
     private void Host(string playerName, int port)
@@ -232,12 +271,12 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         }
         catch (SocketException exception)
         {
-            HostScreen.SetStatus($"The game can't be hosted on port {port}: {exception.Message}", Color.AnsiRedBright);
+            HostScreen.SetStatus(GetHostingFailureText(port, exception), Color.AnsiRedBright);
             return;
         }
 
         StartJoining(Game.JoinAsync(playerName), HostScreen);
-        HostScreen.SetStatus("Starting the game...", Color.White);
+        HostScreen.SetStatus(GameTexts.Instance.Get("menu-starting"), Color.White);
     }
 
     private void Join(string playerName, string address, int port)
@@ -247,7 +286,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
         Game = OnlineGame.CreateGuest(address, port, _logger);
         StartJoining(Game.JoinAsync(playerName), JoinScreen);
-        JoinScreen.SetStatus($"Connecting to {address}:{port}...", Color.White);
+        JoinScreen.SetStatus(GameTexts.Instance.Get("menu-connecting", ("address", $"{address}:{port}")), Color.White);
     }
 
     private void StartJoining(Task<JoinResult> joining, BaseMenuScreen from)
@@ -286,7 +325,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         if (!_joining.IsCompleted)
         {
             if (_joiningFrom == JoinScreen && Game.Client.IsAwaitingApproval)
-                JoinScreen.SetStatus("Waiting for the host to let you in...", Color.White);
+                JoinScreen.SetStatus(GameTexts.Instance.Get("menu-waiting-approval"), Color.White);
             return;
         }
 
@@ -307,12 +346,18 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         Show(from);
     }
 
-    private static string GetJoinFailureText(Task<JoinResult> joining, JoinResult result)
+    private string GetJoinFailureText(Task<JoinResult> joining, JoinResult result)
     {
         if (result is null)
-            return $"Couldn't join the game: {joining.Exception?.GetBaseException().Message}";
+        {
+            _logger.Warning($"Joining the game failed: {joining.Exception?.GetBaseException()}");
+            return GameTexts.Instance.Get("menu-join-failed");
+        }
         if (result.RejectionReason is null && result.Closure is not null)
-            return $"Couldn't connect: {result.Closure.Detail}";
+        {
+            _logger.Warning($"Connecting to the game failed ({result.Closure.Reason}): {result.Closure.Detail}");
+            return GameTexts.Instance.Get("menu-connection-failed", ("reason", ErrorTexts.Get(result.Closure)));
+        }
         return MenuInput.GetRejectionText(result.RejectionReason);
     }
 
@@ -323,7 +368,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
         if (Game.Client.Disconnection is not null)
         {
-            OnDisconnected(Game.Client.Disconnection.Detail);
+            OnDisconnected(Game.Client.Disconnection);
         }
         else if (Game.Client.World is not null && Game.Client.World != _endedWorld)
         {
@@ -348,7 +393,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
             if (me.CharacterId.HasValue)
             {
                 _startRequested = true;
-                WaitingScreen.SetMessage(Game.LoadedSave is null ? "Creating the world..." : $"Loading '{Game.LoadedSave.Name}'...");
+                WaitingScreen.SetMessage(Game.LoadedSave is null ? GameTexts.Instance.Get("menu-creating-world") : GameTexts.Instance.Get("menu-loading", ("save", Game.LoadedSave.Name)));
                 _ = Game.Client.StartGameAsync();
             }
             else if (lobby.CatalogSeed.HasValue)
@@ -357,7 +402,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         else if (Game.IsSinglePlayer && CurrentScreen == WaitingScreen && Game.Client.CharacterChoice is { RequestId: 0, Error: { } error })
         {
             DisposeGame();
-            StartMenuScreen.SetStatus(error, Color.AnsiRedBright);
+            StartMenuScreen.SetStatus(ErrorTexts.Get(error), Color.AnsiRedBright);
             Show(StartMenuScreen);
         }
         else if (CurrentScreen == LobbyScreen)
@@ -403,7 +448,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
             {
                 if (_choiceSending is not null)
                     return;
-                _picker.SetStatus("Selecting character...", Color.White);
+                _picker.SetStatus(GameTexts.Instance.Get("menu-selecting-character"), Color.White);
                 _choiceSending = Game.Client.SelectCharacterAsync(++_choiceId, characterId);
             };
             _picker.Closed += () => _deferred.Enqueue(ReturnFromCharacterStep);
@@ -423,7 +468,12 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
             return;
 
         _choiceSending = null;
-        string error = sent ? result.Error : "The character choice couldn't be sent.";
+        string error = null;
+        if (!sent)
+            error = GameTexts.Instance.Get("menu-choice-not-sent");
+        else if (result.Error is { } choiceError)
+            error = ErrorTexts.Get(choiceError);
+
         if (error is null)
             ReturnFromCharacterStep();
         else if (CreationScreen is not null)
@@ -476,7 +526,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         RootScreen = new RootScreen(Game.GetSession(), Game.Role, Game.JoinRequests);
         RootScreen.OnRestartSignal += () => _deferred.Enqueue(OnGameOverContinuing);
         RootScreen.OnLeaveSignal += () => _deferred.Enqueue(() => LeaveGame(null));
-        RootScreen.OnDisconnectedSignal += reason => _deferred.Enqueue(() => OnDisconnected(reason));
+        RootScreen.OnDisconnectedSignal += closure => _deferred.Enqueue(() => OnDisconnected(closure));
         RootScreen.OnWorldReplacedSignal += () => _deferred.Enqueue(ShowRootScreen);
         RootScreen.OnSaveSignal += StartSaving;
         Children.Add(RootScreen);
@@ -490,7 +540,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
             return;
         if (_saves is null)
         {
-            RootScreen.SaveGameScreen.SetStatus("This game can't be saved", Color.AnsiRedBright);
+            RootScreen.SaveGameScreen.SetStatus(GameTexts.Instance.Get("menu-save-impossible"), Color.AnsiRedBright);
             return;
         }
 
@@ -500,7 +550,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         }
         catch (SaveGameException exception)
         {
-            RootScreen.SaveGameScreen.SetStatus(exception.Message, Color.AnsiRedBright);
+            RootScreen.SaveGameScreen.SetStatus(ErrorTexts.Get(exception.Error), Color.AnsiRedBright);
         }
     }
 
@@ -513,14 +563,14 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
         if (saving.IsCompletedSuccessfully)
         {
-            RootScreen.SaveGameScreen.SetStatus($"Saved as '{saving.Result.Name}'", Color.AnsiGreenBright);
+            RootScreen.SaveGameScreen.SetStatus(GameTexts.Instance.Get("menu-saved", ("save", saving.Result.Name)), Color.AnsiGreenBright);
             return;
         }
 
         Exception error = saving.Exception?.GetBaseException();
-        if (error is not SaveGameException)
+        if (error is not SaveGameException { Error: SaveGameError.NameInUse })
             _logger.Error($"Saving the game failed: {error}");
-        RootScreen.SaveGameScreen.SetStatus(error is SaveGameException ? error.Message : "The game couldn't be saved", Color.AnsiRedBright);
+        RootScreen.SaveGameScreen.SetStatus(ErrorTexts.Get(error is SaveGameException saveError ? saveError.Error : SaveGameError.NotWritable), Color.AnsiRedBright);
     }
 
     //The multiplayer connection stays open for the next lobby. A local game returns to the main menu.
@@ -540,9 +590,10 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         }
     }
 
-    private void OnDisconnected(string reason)
+    private void OnDisconnected(ConnectionClosure closure)
     {
-        LeaveGame($"The connection with the game was lost: {reason}");
+        _logger.Warning($"The connection with the game was lost ({closure.Reason}): {closure.Detail}");
+        LeaveGame(GameTexts.Instance.Get("menu-connection-lost", ("reason", ErrorTexts.Get(closure))));
     }
 
     /// <summary>

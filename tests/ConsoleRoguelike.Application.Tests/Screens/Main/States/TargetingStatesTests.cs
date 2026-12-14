@@ -311,11 +311,11 @@ public class TargetingStatesTests
 
         Enter(root, new TileTargetAbilityState(root.MainScreen, root.World, root, new SparkAbility())).OnTileClicked(behindTheWall);
         GameLoop.Settle(root);
-        Assert.Contains("CastTileTargetAbilityAction failed with result OutOfLineOfSightResult", GameScreens.LogText(root));
+        Assert.Single(ScreenText.Lines(root.MainScreen.LogScreen), x => x.Contains("You can't see that position"));
 
         Enter(root, new TileTargetItemState(root.MainScreen, root.World, root, wand)).OnTileClicked(behindTheWall);
         GameLoop.Settle(root);
-        Assert.Contains("UseItemOnTileAction failed with result OutOfLineOfSightResult", GameScreens.LogText(root));
+        Assert.Equal(2, ScreenText.Lines(root.MainScreen.LogScreen).Count(x => x.Contains("You can't see that position")));
 
         Assert.Equal(100, _citizen.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Equal(100, root.Session.Hero.GetResourceCurrentValue(CharacterResource.Sp));

@@ -22,7 +22,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
                              List<MultiSelectionDetailsWriter<ParentType, ChildType>> multiSelectionWriters,
                              NullDetailsWriter nullDetailsWriter,
                              PlayerCharacter hero,
-                             World world) : base("DETAILS", new ScreenSurface(width, height))
+                             World world) : base(GameTexts.Instance.Get("ui-details-title"), new ScreenSurface(width, height))
     {
         _context = new DetailsWriterContext(hero, world);
         _parentDetailsWriters = parentDetailsWriters;
@@ -51,7 +51,7 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
         if (_nullDetailsWriter is not null)
             _nullDetailsWriter?.Write(ref _currentRow, _controls);
         else
-            ListDetailsWriterUtils.CreateDefaultLabel($"Nothing selected", new Point(1, 1), Color.AnsiWhite, _controls);
+            ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-details-nothing"), new Point(1, 1), Color.AnsiWhite, _controls);
     }
 
     public void PrintMultiselection(List<ParentType> parents, List<ChildType> children)

@@ -29,7 +29,7 @@ public class CharacterEquippedItemEventPresenter : EventPresenter<CharacterEquip
         if (_evt.Character == _rootScreen.Session.Hero)
         {
             ItemIdentity itemIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Item);
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You equipped {itemIdentity.GetFullNameWithSymbol(_evt.Item)} on {_evt.BodyPart}");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-item-equipped", ("item", itemIdentity.GetLocalizedFullName(_evt.Item)), ("bodyPart", GameIdentities.Instance.BodyPartIdentityProvider.Get(_evt.BodyPart).GetLocalizedName())));
         }
             
     }

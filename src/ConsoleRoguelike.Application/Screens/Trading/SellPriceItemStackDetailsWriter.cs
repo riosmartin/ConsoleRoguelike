@@ -27,7 +27,7 @@ public class SellPriceItemStackDetailsWriter : ElementDetailsWriter<ItemStack>
     {
         int totalSellPrice = element.Children.Sum(x => SellItemsAction.CalculateSellPrice(x, _buyer, _hero));
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"Sell price : ${totalSellPrice}", new Point(1, row++), Color.AnsiYellowBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-sell-price", ("price", totalSellPrice)), new Point(1, row++), Color.AnsiYellowBright, controls);
         row++;
     }
 }

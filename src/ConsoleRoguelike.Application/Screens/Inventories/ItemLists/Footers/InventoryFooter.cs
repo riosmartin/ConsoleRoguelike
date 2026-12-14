@@ -24,7 +24,7 @@ public class InventoryFooter : ListFooter<ItemStack>
         float totalWeight = items.Sum(x => x.Weight);
         int itemCount = items.Sum(x => x.Count());
 
-        string text = $"< Carrying {itemCount} Items ({totalWeight}kg) and [c:r f:AnsiYellowBright]${_owner.Gold}[c:u] >";
+        string text = GameTexts.Instance.Get("ui-inventory-footer", ("count", itemCount), ("weight", GameTexts.Instance.FormatDecimal(totalWeight, "0.##")), ("gold", _owner.Gold));
 
         return StringParsing.Parse($"{text}");
     }

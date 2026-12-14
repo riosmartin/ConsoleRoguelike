@@ -2,10 +2,15 @@
 
 public class CharacterAttributeIdentity
 {
-    public string Name { get; private set; }
+    private readonly string _nameKey;
+    private readonly string _descriptionKey;
 
-    public CharacterAttributeIdentity(string name)
+    public string Name => GameTexts.Instance.Get(_nameKey);
+    public string Description => GameTexts.Instance.Get(_descriptionKey);
+
+    public CharacterAttributeIdentity(string nameKey, string descriptionKey)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
+        _descriptionKey = descriptionKey ?? throw new ArgumentNullException(nameof(descriptionKey));
     }
 }

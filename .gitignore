@@ -27,3 +27,5 @@ mono_crash.*.json
 logs/
 # Save games and the host's ban list
 saves/
+# The player's settings
+/settings.json

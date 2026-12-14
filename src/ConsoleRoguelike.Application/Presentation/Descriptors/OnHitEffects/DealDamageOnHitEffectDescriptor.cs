@@ -6,19 +6,16 @@ namespace ConsoleRoguelike.Application.Presentation.Descriptors.OnHitEffects;
 
 public class DealDamageOnHitEffectDescriptor : Descriptor
 {
-    private static readonly string DamageToken = "{Damage}";
-    private static readonly string DamageTypeToken = "{DamageType}";
-    public DealDamageOnHitEffectDescriptor(string template) : base(template, typeof(DealDamageOnHitEffect))
+    public DealDamageOnHitEffectDescriptor(string templateKey) : base(templateKey, typeof(DealDamageOnHitEffect))
     {
 
     }
 
-    protected override string BuildDescription(Character character, object element)
+    protected override (string Name, object Value)[] GetArguments(Character character, object element)
     {
         DealDamageOnHitEffect effect = (DealDamageOnHitEffect)element;
         DamageTypeIdentity damageTypeIdentity = GameIdentities.Instance.DamageTypeIdentityProvider.Get(effect.DamageType);
 
-        return _template.Replace(DamageToken, $"{effect.Damage}", StringComparison.CurrentCultureIgnoreCase)
-                        .Replace(DamageTypeToken, $"{damageTypeIdentity.Name}", StringComparison.CurrentCultureIgnoreCase);
+        return new (string, object)[] { ("damage", effect.Damage), ("damageType", damageTypeIdentity.Name) };
     }
 }

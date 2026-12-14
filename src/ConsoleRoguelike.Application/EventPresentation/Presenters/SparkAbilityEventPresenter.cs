@@ -26,6 +26,6 @@ public class SparkAbilityEventPresenter : EventPresenter<SparkAbilityEvent>
     protected override void Start()
     {
         if (_evt.Caster == _rootScreen.Session.Hero)
-            _rootScreen.MainScreen.LogScreen.PrintMessage($"You casted Spark on {GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(_evt.Target)} dealing {_evt.AttackResult.DamageDealt} dmg");
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-spark", ("target", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Target)), ("damage", _evt.AttackResult.DamageDealt)));
     }
 }

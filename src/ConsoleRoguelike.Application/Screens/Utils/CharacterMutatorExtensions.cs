@@ -13,35 +13,40 @@ public static class CharacterMutatorExtensions
         if (mutator is BonusSkillMutator skillMutator)
         {
             SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(skillMutator.Skill);
-            return $"{(skillMutator.Value > 0 ? "+" : "")}{skillMutator.Value} {skillIdentity.Name}";
+            return GetString(skillMutator.Value, skillIdentity.Name);
         }
             
 
         if (mutator is AttributeMutator attributeMutator)
         {
             CharacterAttributeIdentity attributeIdentity = GameIdentities.Instance.CharacterAttributeIdentityProvider.Get(attributeMutator.Attribute);
-            return $"{(attributeMutator.Value > 0 ? "+" : "")}{attributeMutator.Value} {attributeIdentity.Name}";
+            return GetString(attributeMutator.Value, attributeIdentity.Name);
         }
 
         if (mutator is CurrentResourceValueMutator currentResourceValueMutator)
         {
             CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(currentResourceValueMutator.Resource);
-            return $"{(currentResourceValueMutator.Value > 0 ? "+" : "")}{currentResourceValueMutator.Value} {resourceIdentity.Name}";
+            return GetString(currentResourceValueMutator.Value, resourceIdentity.Name);
         }
             
         if (mutator is MaxResourceValueMutator maxResourceValueMutator)
         {
             CharacterResourceIdentity resourceIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(maxResourceValueMutator.Resource);
-            return $"{(maxResourceValueMutator.Value > 0 ? "+" : "")}{maxResourceValueMutator.Value} {resourceIdentity.Name}";
+            return GetString(maxResourceValueMutator.Value, resourceIdentity.Name);
         }
 
         if (mutator is StatMutator statMutator)
         {
             StatIdentity statIdentity = GameIdentities.Instance.StatIdentityProvider.Get(statMutator.Stat);
-            return $"{(statMutator.Value > 0 ? "+" : "")}{statMutator.Value} {statIdentity.Name}";
+            return GetString(statMutator.Value, statIdentity.Name);
         }
 
         throw new Exception($"Mutator {mutator.GetType()} could not be found");
+    }
+
+    private static string GetString(float value, string name)
+    {
+        return GameTexts.Instance.Get("ui-mutator", ("value", GameTexts.Instance.FormatDecimal(value, "+0.##;-0.##;0")), ("name", name));
     }
 
     public static Color GetTextColor(this CharacterMutator mutator)

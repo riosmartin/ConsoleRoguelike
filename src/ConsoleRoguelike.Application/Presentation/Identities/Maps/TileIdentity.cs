@@ -5,14 +5,16 @@ namespace ConsoleRoguelike.Application.Presentation.Identities.Maps;
 
 public class TileIdentity
 {
-    public string Name { get; private set; }
+    private readonly string _nameKey;
+
+    public string Name => GameTexts.Instance.Get(_nameKey);
     [JsonConverter(typeof(ColorJsonConverter))]
     public Color Color { get; private set; }
     public char Symbol { get; private set; }
 
-    public TileIdentity(string name, Color color, char symbol)
+    public TileIdentity(string nameKey, Color color, char symbol)
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
         Color = color;
         Symbol = symbol;
     }

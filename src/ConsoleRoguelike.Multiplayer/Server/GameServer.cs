@@ -119,7 +119,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await StopAsync("The server stopped");
+        await StopAsync(DisconnectReasons.ServerStopped);
         GC.SuppressFinalize(this);
     }
 
@@ -253,7 +253,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
         {
             if (_players.Any(x => SameName(x.Name, peer.PlayerName)) || _players.Count >= LobbyCapacity)
             {
-                await peer.DisconnectAsync("Someone took the name or the last place first");
+                await peer.DisconnectAsync(DisconnectReasons.PlaceTaken);
                 return;
             }
 
@@ -278,7 +278,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
         ServerPlayer player = _players.FirstOrDefault(x => x.PlayerId == peer.PlayerId);
         if (player is null || player.Peer is not null)
         {
-            await peer.DisconnectAsync("That player is already playing");
+            await peer.DisconnectAsync(DisconnectReasons.AlreadyPlaying);
             return;
         }
 
@@ -306,7 +306,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
 
         if (player.IsHost && _settings.EndsWhenHostLeaves)
         {
-            await StopAsync("The host left");
+            await StopAsync(DisconnectReasons.HostLeft);
             return;
         }
 
@@ -348,7 +348,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
                 if (_players.All(x => HasSelectedCharacter(x) && (x.IsHost || x.Ready)))
                     await StartGameAsync(player);
                 else
-                    await ReplyToChoiceAsync(player, 0, "Every player needs a character, and all guests must be ready.");
+                    await ReplyToChoiceAsync(player, 0, CharacterChoiceError.PlayersNotReady);
                 break;
             case SubmitCharacter submission:
                 await SubmitCharacterAsync(player, submission);
@@ -393,14 +393,14 @@ public class GameServer : JoinApprover, IAsyncDisposable
     {
         if (!CanEditDraft(submission.CatalogSeed))
         {
-            await ReplyToChoiceAsync(player, submission.RequestId, "A new character can only be created for a new world.");
+            await ReplyToChoiceAsync(player, submission.RequestId, CharacterChoiceError.NotANewWorld);
             return;
         }
 
         CharacterDraft draft = _createDraft(_catalogSeed, player.Name);
         if (!draft.TryApplyBuild(submission.Build))
         {
-            await ReplyToChoiceAsync(player, submission.RequestId, "Check the name, point budgets, and equipment purchases.");
+            await ReplyToChoiceAsync(player, submission.RequestId, CharacterChoiceError.InvalidCharacter);
             return;
         }
         player.DraftCharacter = draft.Finish();
@@ -413,12 +413,12 @@ public class GameServer : JoinApprover, IAsyncDisposable
     {
         if (_createDraft is null || _world is not null || _savedWorld is null)
         {
-            await ReplyToChoiceAsync(player, selection.RequestId, "Character selection is available in the saved game's lobby.");
+            await ReplyToChoiceAsync(player, selection.RequestId, CharacterChoiceError.NotASavedGame);
             return;
         }
         if (!CanClaim(player, selection.CharacterId))
         {
-            await ReplyToChoiceAsync(player, selection.RequestId, "Each player needs their own character. That character is unavailable.");
+            await ReplyToChoiceAsync(player, selection.RequestId, CharacterChoiceError.CharacterUnavailable);
             return;
         }
         if (player.CharacterId != selection.CharacterId)
@@ -430,7 +430,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
         await ReplyToChoiceAsync(player, selection.RequestId, null);
     }
 
-    private static async Task ReplyToChoiceAsync(ServerPlayer player, int requestId, string error)
+    private static async Task ReplyToChoiceAsync(ServerPlayer player, int requestId, CharacterChoiceError? error)
     {
         await player.Peer.SendAsync(new CharacterChoiceResult(requestId, error));
     }
@@ -458,7 +458,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
             catch (Exception exception)
             {
                 _logger.Error($"The world could not be created: {exception}");
-                await ReplyToChoiceAsync(host, 0, "The world could not be created. Try starting again.");
+                await ReplyToChoiceAsync(host, 0, CharacterChoiceError.WorldNotCreated);
                 return;
             }
             if (world.Players.Count != _players.Count)
@@ -520,7 +520,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
         foreach (ServerPlayer player in _players.Where(x => !world.Players.Any(character => SameName(character.Name, x.Name))).ToList())
         {
             _players.Remove(player);
-            await player.Peer.DisconnectAsync("You aren't one of the saved game's players");
+            await player.Peer.DisconnectAsync(DisconnectReasons.NotInSavedGame);
         }
 
         foreach (PlayerCharacter character in world.Players)
@@ -583,8 +583,11 @@ public class GameServer : JoinApprover, IAsyncDisposable
 
     private void OnInvalidActionResult(Character performer, CharacterAction action, ActionResult result)
     {
-        if (_currentRequest is { } request && request.Player.CharacterId == performer.Id && request.Player.Peer is not null)
-            _rejections.Add((request.Player.Peer, new ActionRejected(request.RequestId, ActionRejectionReason.Invalid, StateValues.Capture(result))));
+        if (_currentRequest is not { } request || request.Player.CharacterId != performer.Id || request.Player.Peer is null)
+            return;
+
+        _logger.Info($"{action.GetType().Name} of {request.Player.Name} failed with result {result.GetType().Name}");
+        _rejections.Add((request.Player.Peer, new ActionRejected(request.RequestId, ActionRejectionReason.Invalid, StateValues.Capture(result))));
     }
 
     private void PassTurnsOfAwayPlayers(EventBag eventBag)

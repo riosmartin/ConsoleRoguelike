@@ -14,7 +14,7 @@ public class SellListScreen : ListScreen<ItemStack, Item>
     public SellListScreen(int width,
                           int height,
                           PlayerCharacter hero,
-                          ListFooter<ItemStack> footer) : base("SELL", width, height, CreateColumns(hero), new ListOptions(true, false), footer)
+                          ListFooter<ItemStack> footer) : base(GameTexts.Instance.Get("ui-sell-title"), width, height, CreateColumns(hero), new ListOptions(true, false), footer)
     {
         _sellPriceColumn = (SellPriceColumn)_columns.Single(x => x is SellPriceColumn);
     }

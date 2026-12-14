@@ -36,7 +36,7 @@ public class WalkCommand : Command
             }
             else if (tileInhabitant is TradeStand { Owner: Character owner } && world.CurrentMap.InhabitantExists(owner) && owner.IsHostileTo(rootScreen.Session.Hero, world))
             {
-                rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(owner)} doesn't want to trade with you");
+                rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-trade-refused", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(owner))));
             }
             else if (tileInhabitant is TradeStand tradeStand)
             {
@@ -53,7 +53,7 @@ public class WalkCommand : Command
             else if (tileInhabitant is Character peaceful)
             {
                 //Walking only attacks hostile characters. Attacking anyone else has to be explicit (AttackState).
-                rootScreen.MainScreen.LogScreen.PrintMessage($"{GameIdentities.Instance.TileInhabitantIdentityProvider.GetFullName(peaceful)} is in your way");
+                rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-character-in-the-way", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(peaceful))));
             }
             else if (tileInhabitant is Attackable)
             {

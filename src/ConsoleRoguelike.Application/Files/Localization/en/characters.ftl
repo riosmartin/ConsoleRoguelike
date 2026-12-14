@@ -1,0 +1,105 @@
+## Attributes
+
+attribute-Strength = Strength
+    .description = Increases throwing power and carrying capacity.
+
+attribute-Dexterity = Dexterity
+    .description = Improves melee and ranged accuracy and throwing precision.
+
+attribute-Agility = Agility
+    .description = Increases maximum SP, dodge, and trap avoidance.
+
+attribute-Vitality = Vitality
+    .description = Increases maximum HP and resistance to poison, disease, and bleeding.
+
+attribute-Intelligence = Intelligence
+    .description = Improves skill learning, stealth detection, and trap detection.
+
+## Resources
+
+resource-Hp = Hp
+resource-Sp = Sp
+resource-Food = Food
+resource-RedMana = Red Mana
+resource-BlackMana = Black Mana
+resource-BlueMana = Blue Mana
+resource-GreenMana = Green Mana
+
+## Stats
+
+stat-RedSpellpower = Red Spellpower
+stat-BlueSpellpower = Blue Spellpower
+stat-BlackSpellpower = Black Spellpower
+stat-GreenSpellpower = Green Spellpower
+stat-Dodge = Dodge Chance
+stat-PhysicalResistance = Physical Resistance
+stat-MagicalResistance = Magical Resistance
+stat-PhantasmalResistance = Phantasmal Resistance
+stat-PoisonResistance = Poison Resistance
+stat-BleedingResistance = Bleeding Resistance
+stat-DiseaseResistance = Disease Resistance
+stat-MeleeHit = Melee Hit chance
+stat-MeleeCrit = Melee Crit chance
+stat-MeleeAS = Melee Attack speed
+stat-RangedHit = Ranged Hit chance
+stat-RangedAS = Ranged Attack speed
+stat-RangedCrit = Ranged Crit chance
+stat-ThrowingPower = Throwing Power
+stat-ThrowingPrecision = Throwing precision
+stat-StealthDetection = Stealth Detection
+stat-TrapDetection = Trap Detection
+stat-Stealth = Stealth
+stat-BackstabPower = Backstab Power
+stat-Lockpicking = Lockpicking
+stat-Bartering = Bartering
+stat-Stealing = Stealing
+stat-ShieldBlock = Shield Block
+stat-DualWeapons = Dual Weapons
+stat-TrapDisarming = Trap Disarming
+stat-CraftingPower = Crafting Power
+stat-RepairPower = Repair Power
+stat-TrapAvoiding = Trap Avoiding
+stat-VisionRange = Vision Range
+stat-SkillLearning = Skill learning
+stat-CarryingCapacity = Carrying capacity
+
+## Body parts
+
+body-part-Head = Head
+body-part-Chest = Chest
+body-part-MainHand = Main Hand
+body-part-OffHand = Off Hand
+body-part-Legs = Legs
+body-part-Feet = Feet
+body-part-Hands = Hands
+body-part-LeftFinger = Left Finger
+body-part-RightFinger = Right Finger
+body-part-Neck = Neck
+
+## Factions
+
+faction-Player = Player
+faction-Wilderness = Wilderness
+faction-Criminal = Criminal
+faction-Citizen = Citizen
+faction-Hunter = Hunter
+faction-Prey = Prey
+
+## Characters and other things standing on tiles
+
+inhabitant-Bandit = Bandit
+inhabitant-Citizen = Citizen
+inhabitant-Blacksmith = Blacksmith
+inhabitant-Guard = Guard
+inhabitant-Wolf = Wolf
+inhabitant-Bunny = Bunny
+inhabitant-GiantRat = Giant Rat
+inhabitant-Hero = Hero
+inhabitant-WeaponRack = Weapon Rack
+inhabitant-Signpost = Signpost
+inhabitant-Headstone = Headstone
+
+# A character with its own name: "Citizen Bob"
+inhabitant-with-name = { $inhabitant } { $name }
+# The headstone of a dead player: "Headstone of Ana"
+inhabitant-headstone-of = { $headstone } of { $player }

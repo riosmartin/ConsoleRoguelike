@@ -9,6 +9,6 @@ public class LootingNullDetailsWriter : NullDetailsWriter
 {
     public void Write(ref int row, ControlHost controls)
     {
-        ListDetailsWriterUtils.CreateDefaultLabel($"[G] Pick all up", new Point(1, 1), ColorExtensions.DetailsActionColor, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-pick-all-up"), new Point(1, 1), ColorExtensions.DetailsActionColor, controls);
     }
 }

@@ -306,7 +306,7 @@ public class DedicatedServerTests : IAsyncLifetime
         Assert.NotNull(newcomer.CharacterChoice.Error);
         await newcomer.SelectCharacterAsync(2, flint);
         await UntilAsync(loaded, () => newcomer.CharacterChoice?.RequestId == 2, newcomer);
-        Assert.Contains("Each player needs their own character", newcomer.CharacterChoice.Error);
+        Assert.Equal(CharacterChoiceError.CharacterUnavailable, newcomer.CharacterChoice.Error);
 
         await newcomer.SelectCharacterAsync(3, lantern);
         await UntilAsync(loaded, () => newcomer.CharacterChoice?.RequestId == 3, returning, newcomer);

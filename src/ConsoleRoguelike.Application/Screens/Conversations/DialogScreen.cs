@@ -28,7 +28,7 @@ public class DialogScreen : MarginContainer
         _hero = hero;
         _dialog = dialog;
 
-        _characterPortraitScreen = new CharacterPortraitScreen("NPC", 20, 10);
+        _characterPortraitScreen = new CharacterPortraitScreen(GameTexts.Instance.Get("ui-dialog-npc"), 20, 10);
         _characterPortraitScreen.Parent = ContainedScreen;
         _characterPortraitScreen.Position = new(1, 0);
         _characterPortraitScreen.SetCharacter(dialog.Interlocutor);

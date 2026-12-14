@@ -20,7 +20,7 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
         }
         
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"[Trained By]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-skill-trained-by"), new Point(1, row++), Color.AnsiWhiteBright, controls);
         row++;
         foreach (string trainedBy in skillIdentity.TrainedBy)
         {
@@ -28,7 +28,7 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
         }
 
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"[Each level grants]", new Point(1, row++), Color.AnsiWhiteBright, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-skill-level-grants"), new Point(1, row++), Color.AnsiWhiteBright, controls);
         row++;
         foreach (string levelingBenefits in skillIdentity.LevelingBenefits)
         {
@@ -37,7 +37,7 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
 
         int xp = (int) ((context.Hero.GetBaseSkill(element.Skill) - (int)context.Hero.GetBaseSkill(element.Skill)) * 100);
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel($"Current level : {context.Hero.GetSkill(element.Skill)}", new Point(1, row++), Color.AnsiWhite, controls);
-        ListDetailsWriterUtils.CreateDefaultLabel($"Current XP : {xp}%", new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-skill-level", ("level", context.Hero.GetSkill(element.Skill))), new Point(1, row++), Color.AnsiWhite, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-skill-xp", ("xp", xp)), new Point(1, row++), Color.AnsiWhite, controls);
     }
 }
