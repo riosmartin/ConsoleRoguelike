@@ -79,7 +79,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(Keys.Escape))
+        if (keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.Q))
         {
             Close();
             return true;

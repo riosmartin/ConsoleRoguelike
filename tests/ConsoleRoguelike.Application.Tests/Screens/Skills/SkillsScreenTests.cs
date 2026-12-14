@@ -109,10 +109,12 @@ public class SkillsScreenTests
         Assert.True(Press(key));
     }
 
-    [Fact]
-    public void Escape_ReturnsToTheMainScreen()
+    [Theory]
+    [InlineData(Keys.Q)]
+    [InlineData(Keys.Escape)]
+    public void CloseKeys_ReturnToTheMainScreen(Keys key)
     {
-        Assert.True(Press(Keys.Escape));
+        Assert.True(Press(key));
 
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
     }

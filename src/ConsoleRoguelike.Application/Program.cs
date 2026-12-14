@@ -33,6 +33,7 @@ string savesDirectory = Path.Combine(Path.GetDirectoryName(logsDirectory), "save
 ApplicationScreen applicationScreen = null;
 
 Settings.WindowTitle = "SadConsole Game";
+Settings.ResizeMode = Settings.WindowResizeOptions.Stretch;
 
 // Configure how SadConsole starts up
 Builder configuration = new Builder()
