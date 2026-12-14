@@ -311,10 +311,11 @@ public class NetworkServerTests : IAsyncDisposable
         server.Start();
         NetworkClient client = CreateClient(transport);
 
-        await client.JoinAsync(NetworkTestSetup.Hello()).WaitAsync(Inbox<object>.Timeout);
+        JoinResult joined = await client.JoinAsync(NetworkTestSetup.Hello()).WaitAsync(Inbox<object>.Timeout);
+        Assert.True(joined.Joined, joined.Closure?.Detail);
         for (int i = 0; i < 30; i++)
         {
-            await client.SendAsync(new Chat($"Message {i} {new string('-', i * 7)}"));
+            Assert.True(await client.SendAsync(new Chat($"Message {i} {new string('-', i * 7)}")), $"Message {i} could not be sent");
         }
 
         for (int i = 0; i < 30; i++)

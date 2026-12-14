@@ -22,12 +22,14 @@ public class LobbyScreen : BaseMenuScreen
 
     public delegate void OnLeaveSignalEvent();
     public event OnLeaveSignalEvent OnLeaveSignal;
+    public event Action OnCharacterSignal;
 
     private readonly OnlineGame _game;
     private readonly ScreenSurface _playersSurface;
     private readonly ScreenSurface _bansSurface;
     private readonly ButtonBox _readyButton;
     private readonly ButtonBox _startButton;
+    private readonly ButtonBox _characterButton;
     private int _selectedBan;
 
     public JoinRequestsScreen JoinRequestsScreen { get; }
@@ -70,15 +72,15 @@ public class LobbyScreen : BaseMenuScreen
         //Both, since on a dedicated server this player can become the host: only the one that applies is shown.
         _startButton = AddButton("[Enter] Start the game", buttonsTop, Start);
         _readyButton = AddButton("[R] Ready", buttonsTop, ToggleReady);
+        _characterButton = AddButton("[C] Create character", buttonsTop - 4, () => OnCharacterSignal?.Invoke());
         AddButton("[Esc] Leave", buttonsTop + 4, Leave);
 
         Refresh();
     }
 
-    //Only the save's players can join, and the characters of those who don't pass their turns until they do.
     private void PrintLoadedSave(int y)
     {
-        ContainedScreen.Print(2, y, $"Loaded game '{_game.LoadedSave.Name}'. Only its players can join:", Color.White);
+        ContainedScreen.Print(2, y, $"Loaded game '{_game.LoadedSave.Name}'. Choose from its original party:", Color.White);
         ContainedScreen.Print(4, y + 1, string.Join(", ", _game.LoadedSave.Players), Color.AnsiCyanBright);
         ContainedScreen.Print(2, y + 2, "The characters of those who don't join pass their turns until they do.", Color.Gray);
     }
@@ -120,7 +122,7 @@ public class LobbyScreen : BaseMenuScreen
     {
         LobbyState lobby = _game.Client.Lobby;
         List<LobbyPlayer> players = lobby?.Players ?? new List<LobbyPlayer>();
-        DrawPlayers(players);
+        DrawPlayers(players, lobby?.SavedParty?.Count ?? PlayerIdentityProvider.Slots);
 
         if (_game.IsHost)
         {
@@ -129,20 +131,29 @@ public class LobbyScreen : BaseMenuScreen
         }
 
         bool leads = IsLobbyHost;
+        LobbyPlayer me = Me(players);
+        bool hasCharacter = lobby?.RequiresCharacter != true || me?.CharacterId is not null;
+        _characterButton.IsVisible = lobby?.RequiresCharacter == true && !lobby.InGame;
+        _characterButton.Text = lobby?.SavedParty is not null ? "[C] Choose character"
+            : me?.CharacterId is null ? "[C] Create character" : "[C] Edit character";
+        _readyButton.IsEnabled = hasCharacter;
         _startButton.IsVisible = leads;
         _readyButton.IsVisible = !leads;
         if (leads)
         {
-            bool everyoneReady = players.Where(x => !x.IsHost).All(x => x.Ready);
+            bool everyoneReady = lobby is { InGame: false } &&
+                                 players.All(x => (!lobby.RequiresCharacter || x.CharacterId is not null) && (x.IsHost || x.Ready));
             _startButton.IsEnabled = everyoneReady;
             SetStatus(everyoneReady ? "Everyone is ready" : "Waiting for everyone to be ready", everyoneReady ? Color.AnsiGreenBright : Color.White);
         }
         else
         {
-            IsReady = Me(players)?.Ready ?? IsReady;
+            IsReady = me?.Ready ?? IsReady;
             _readyButton.Text = IsReady ? "[R] Not ready" : "[R] Ready";
-            SetStatus("Waiting for the host to start the game", Color.White);
+            SetStatus(hasCharacter ? "Waiting for the host to start the game" : "Choose a character to get ready", Color.White);
         }
+        if (_game.Client.CharacterChoice is { RequestId: 0, Error: { } error })
+            SetStatus(error, Color.AnsiRedBright);
     }
 
     private LobbyPlayer Me(List<LobbyPlayer> players)
@@ -150,10 +161,10 @@ public class LobbyScreen : BaseMenuScreen
         return players?.FirstOrDefault(x => x.PlayerId == _game.Client.PlayerId);
     }
 
-    private void DrawPlayers(List<LobbyPlayer> players)
+    private void DrawPlayers(List<LobbyPlayer> players, int capacity)
     {
         _playersSurface.Clear();
-        _playersSurface.Print(0, 0, $"Players ({players.Count}/{PlayerIdentityProvider.Slots})", Color.White);
+        _playersSurface.Print(0, 0, $"Players ({players.Count}/{capacity})", Color.White);
         for (int i = 0; i < players.Count; i++)
         {
             LobbyPlayer player = players[i];
@@ -165,10 +176,9 @@ public class LobbyScreen : BaseMenuScreen
             string state = player.IsHost ? "Host" : player.Ready ? "Ready" : "Not ready";
             Color stateColor = player.IsHost || player.Ready ? Color.AnsiGreenBright : Color.Gray;
             _playersSurface.Print(25, y, state, stateColor);
-            if (!player.Connected)
-                _playersSurface.Print(36, y, "Away", GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker().Color);
+            _playersSurface.Print(36, y, player.CharacterName ?? (player.Connected ? "Choosing..." : "Away"), Color.Gray);
             if (player.PlayerId == _game.Client.PlayerId)
-                _playersSurface.Print(42, y, "(you)", Color.Gray);
+                _playersSurface.Print(61, y, "(you)", Color.Gray);
         }
     }
 
@@ -213,6 +223,8 @@ public class LobbyScreen : BaseMenuScreen
 
     private void ToggleReady()
     {
+        if (!_readyButton.IsEnabled)
+            return;
         IsReady = !IsReady;
         _ = _game.Client.SetReadyAsync(IsReady);
         Refresh();
@@ -228,6 +240,12 @@ public class LobbyScreen : BaseMenuScreen
         if (keyboard.IsKeyPressed(Keys.Escape))
         {
             Leave();
+            return true;
+        }
+
+        if (keyboard.IsKeyPressed(Keys.C) && _characterButton.IsVisible)
+        {
+            OnCharacterSignal?.Invoke();
             return true;
         }
 

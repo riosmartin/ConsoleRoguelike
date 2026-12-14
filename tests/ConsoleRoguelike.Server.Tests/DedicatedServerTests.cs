@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Characters.Creation;
 using ConsoleRoguelike.Multiplayer.Client;
 using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.Multiplayer.Saves;
@@ -109,6 +110,13 @@ public class DedicatedServerTests : IAsyncLifetime
     }
 
     private string Output => _output.ToString();
+
+    private async Task CreateCharacterAsync(DedicatedServer server, GameClient client, string name)
+    {
+        Assert.True(await client.SubmitCharacterAsync(1, client.Lobby.CatalogSeed.Value, new CharacterBuild(name, new(), new(), new())));
+        await UntilAsync(server, () => client.CharacterChoice?.RequestId == 1, client);
+        Assert.Null(client.CharacterChoice.Error);
+    }
 
     [Fact]
     public async Task Start_SaysWhereItListens()
@@ -234,6 +242,7 @@ public class DedicatedServerTests : IAsyncLifetime
 
         await ana.DisposeAsync();
         await UntilAsync(server, () => bo.Lobby.Players.Count == 1 && bo.Lobby.Players[0].IsHost, bo);
+        await CreateCharacterAsync(server, bo, "Bo");
         await bo.StartGameAsync();
         await UntilAsync(server, () => bo.World is not null, bo);
 
@@ -247,6 +256,7 @@ public class DedicatedServerTests : IAsyncLifetime
     {
         DedicatedServer server = await StartAsync(new ServerOptions { AcceptEveryone = true });
         GameClient ana = await JoinFirstAsync(server);
+        await CreateCharacterAsync(server, ana, "Lantern");
         await ana.StartGameAsync();
         await UntilAsync(server, () => ana.World is not null, ana);
         Guid heroId = ana.Hero.Id;
@@ -259,14 +269,56 @@ public class DedicatedServerTests : IAsyncLifetime
         await server.DisposeAsync();
 
         DedicatedServer loaded = await StartAsync(new ServerOptions { AcceptEveryone = true, LoadSave = "camp" });
-        Assert.Contains("Playing the save 'camp': only Ana can join.", Output);
-        Assert.False((await JoinAsync(CreateClient(loaded), "Bo")).Joined);
+        Assert.Contains("Playing the save 'camp' with the original party: Lantern.", Output);
         GameClient again = await JoinFirstAsync(loaded);
         await again.StartGameAsync();
         await UntilAsync(loaded, () => again.World is not null, again);
 
         Assert.Equal(heroId, again.Hero.Id);
         Assert.Equal(position, again.World.CurrentMap.GetInhabitantPosition(again.Hero));
+    }
+
+    [Fact]
+    public async Task SavedLobby_RemembersTheLastCharacter_AndLetsANewPlayerClaimAFreeOne()
+    {
+        DedicatedServer server = await StartAsync(new ServerOptions { AcceptEveryone = true });
+        GameClient ana = await JoinFirstAsync(server);
+        GameClient bo = await JoinFirstAsync(server, "Bo");
+        await CreateCharacterAsync(server, ana, "Lantern");
+        await CreateCharacterAsync(server, bo, "Flint");
+        await bo.SetReadyAsync(true);
+        await UntilAsync(server, () => ana.Lobby.Players.Any(x => x.Name == "Bo" && x.Ready), ana, bo);
+        await ana.StartGameAsync();
+        await UntilAsync(server, () => ana.World is not null && bo.World is not null, ana, bo);
+        Guid lantern = ana.Hero.Id;
+        Guid flint = bo.Hero.Id;
+        await server.ExecuteAsync("save Party");
+        await server.DisposeAsync();
+
+        DedicatedServer loaded = await StartAsync(new ServerOptions { AcceptEveryone = true, LoadSave = "Party" });
+        GameClient returning = await JoinFirstAsync(loaded, "Bo");
+        GameClient newcomer = await JoinFirstAsync(loaded, "Cy");
+        Assert.Equal(flint, returning.Lobby.Players.Single(x => x.Name == "Bo").CharacterId);
+        Assert.Null(newcomer.Lobby.CatalogSeed);
+
+        await newcomer.SubmitCharacterAsync(1, 0, new CharacterBuild("Extra", new(), new(), new()));
+        await UntilAsync(loaded, () => newcomer.CharacterChoice?.RequestId == 1, newcomer);
+        Assert.NotNull(newcomer.CharacterChoice.Error);
+        await newcomer.SelectCharacterAsync(2, flint);
+        await UntilAsync(loaded, () => newcomer.CharacterChoice?.RequestId == 2, newcomer);
+        Assert.Contains("Each player needs their own character", newcomer.CharacterChoice.Error);
+
+        await newcomer.SelectCharacterAsync(3, lantern);
+        await UntilAsync(loaded, () => newcomer.CharacterChoice?.RequestId == 3, returning, newcomer);
+        Assert.Null(newcomer.CharacterChoice.Error);
+        await newcomer.SetReadyAsync(true);
+        await UntilAsync(loaded, () => returning.Lobby.Players.Any(x => x.Name == "Cy" && x.Ready), returning, newcomer);
+        await returning.StartGameAsync();
+        await UntilAsync(loaded, () => returning.World is not null && newcomer.World is not null, returning, newcomer);
+
+        Assert.Equal(flint, returning.Hero.Id);
+        Assert.Equal(lantern, newcomer.Hero.Id);
+        Assert.Equal(2, newcomer.World.Players.Count);
     }
 
     [Fact]
@@ -278,6 +330,7 @@ public class DedicatedServerTests : IAsyncLifetime
         Assert.Contains("There is no game to save", Output);
 
         GameClient ana = await JoinFirstAsync(server);
+        await CreateCharacterAsync(server, ana, "Ana");
         await ana.StartGameAsync();
         await UntilAsync(server, () => ana.World is not null, ana);
         await server.ExecuteAsync("save Camp");

@@ -51,7 +51,7 @@
   },
   "WeaponBow": {
     "Name": "Weapon - Bow",
-    "Symbol": 100,
+    "Symbol": 267,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "WeaponCrossbow": {

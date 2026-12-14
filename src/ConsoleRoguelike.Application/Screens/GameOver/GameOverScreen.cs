@@ -8,7 +8,7 @@ public class GameOverScreen : MarginContainer, TopLevelScreen
 {
     private const string Message = "You have died";
     private const string PartyMessage = "Your party has died";
-    private const string RestartText = "[Enter] Restart";
+    private const string RestartText = "[Enter] Back to the main menu";
     private const string LobbyText = "[Enter] Back to the lobby";
 
     public delegate void OnRestartSignalEvent();
@@ -57,7 +57,7 @@ public class GameOverScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.Escape))
         {
-            Game.Instance.MonoGameInstance.Exit();
+            Restart();
             return true;
         }
 

@@ -11,11 +11,15 @@ public static class GameProtocol
     /// <summary>
     /// Changes whenever the game's messages change, so different versions don't play together.
     /// </summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     public static MessageTypes CreateMessageTypes()
     {
         return new MessageTypes().Register<LobbyState>()
+                                 .Register<SubmitCharacter>()
+                                 .Register<EditCharacter>()
+                                 .Register<SelectCharacter>()
+                                 .Register<CharacterChoiceResult>()
                                  .Register<SetReady>()
                                  .Register<StartGame>()
                                  .Register<FullSnapshot>()

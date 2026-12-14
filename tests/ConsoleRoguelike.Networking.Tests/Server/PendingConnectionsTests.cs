@@ -28,16 +28,23 @@ public class PendingConnectionsTests : IAsyncDisposable
     }
 
     //Joining as soon as a place is free: a client hears Welcome just before the server frees its place.
-    private async Task<(Task<JoinResult> Join, PendingJoin Request)> JoinWhenThereIsRoomAsync(string name)
+    private async Task<(Task<JoinResult> Join, PendingJoin Request)> JoinWhenThereIsRoomAsync(string name, Func<ValueTask> afterFirstRefusal = null)
     {
         DateTime limit = DateTime.UtcNow + Inbox<object>.Timeout;
+        // An attempt refused before approval produces no request. Keep the same read for the next attempt.
+        Task<PendingJoin> request = _approver.NextRequestAsync();
         while (true)
         {
             Task<JoinResult> join = Join(name);
-            Task<PendingJoin> request = _approver.NextRequestAsync();
-            if (await Task.WhenAny(join, request) == request)
+            if (await Task.WhenAny(request, join) == request)
                 return (join, await request);
+            Assert.False((await join).Joined);
             Assert.True(DateTime.UtcNow < limit, "No place was freed");
+            if (afterFirstRefusal is not null)
+            {
+                await afterFirstRefusal();
+                afterFirstRefusal = null;
+            }
             await Task.Delay(20);
         }
     }
@@ -78,14 +85,16 @@ public class PendingConnectionsTests : IAsyncDisposable
     public async Task ClientsThatLeaveWhilePending_FreeTheirPlace()
     {
         Start(10, 1);
-        NetworkClient first = new NetworkClient(_transport, NetworkTestSetup.Serializer(), NetworkTestSetup.Connection);
-        _ = first.JoinAsync(NetworkTestSetup.Hello("Ana"));
+        await using NetworkClient first = new NetworkClient(_transport, NetworkTestSetup.Serializer(), NetworkTestSetup.Connection);
+        Task<JoinResult> ana = first.JoinAsync(NetworkTestSetup.Hello("Ana"));
         await _approver.NextRequestAsync();
 
-        await first.DisposeAsync();
-
-        (Task<JoinResult> _, PendingJoin bo) = await JoinWhenThereIsRoomAsync("Bo");
+        // Force one refusal while Ana still holds the slot, then retry as she disconnects.
+        (Task<JoinResult> join, PendingJoin bo) = await JoinWhenThereIsRoomAsync("Bo", first.DisposeAsync);
 
         Assert.Equal("Bo", bo.Request.PlayerName);
+        Assert.False((await ana.WaitAsync(Inbox<object>.Timeout)).Joined);
+        bo.Decision.SetResult(JoinDecision.Accept(2));
+        Assert.True((await join.WaitAsync(Inbox<object>.Timeout)).Joined);
     }
 }

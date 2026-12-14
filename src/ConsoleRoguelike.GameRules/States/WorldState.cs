@@ -10,4 +10,7 @@ public record WorldState(Guid CurrentMapId,
                          TurnQueueState TurnQueue,
                          List<FactionHostilityState> HostileFactions,
                          List<MapState> Maps,
-                         List<EntityState> Entities);
+                         List<EntityState> Entities)
+{
+    public Dictionary<string, Guid> PlayerCharacters { get; init; }
+}

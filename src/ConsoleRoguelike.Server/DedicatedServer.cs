@@ -92,14 +92,16 @@ public class DedicatedServer : IAsyncDisposable
         if (Server is not null)
             throw new InvalidOperationException("The server already started");
 
-        World saved = _options.LoadSave is null ? null : LoadWorld(_options.LoadSave);
+        (World World, Dictionary<string, Guid> Preferences) saved = _options.LoadSave is null ? default : LoadWorld(_options.LoadSave);
         WorldGenerator generator = new WorldGenerator();
+        WorldProperties properties = generator.CreateWorldProperties();
         GameServerSettings settings = new GameServerSettings(BuildFingerprint) { EndsWhenHostLeaves = false };
         JoinApprover approver = JoinRequests ?? (JoinApprover)new AcceptUnbannedApprover(_bans);
-        Server = new GameServer(new TcpTransport("0.0.0.0", _options.Port), settings, names => generator.Generate(names), TypeNames, approver, _logger);
+        Server = new GameServer(new TcpTransport("0.0.0.0", _options.Port), settings, generator.GenerateWithCharacters,
+                                (seed, name) => StarterCharacters.CreateDraft(properties, seed, name), TypeNames, approver, _logger);
         //Queued before the server starts listening, so it is in place before anyone asks to join. It runs on the server's loop,
         //which only starts with the server: it is awaited after.
-        Task loading = saved is null ? Task.CompletedTask : Server.LoadGameAsync(saved);
+        Task loading = saved.World is null ? Task.CompletedTask : Server.LoadGameAsync(saved.World, saved.Preferences);
 
         try
         {
@@ -113,21 +115,21 @@ public class DedicatedServer : IAsyncDisposable
         await loading;
 
         Write($"Listening on TCP port {Port} (build {BuildFingerprint}).");
-        if (saved is not null)
-            Write($"Playing the save '{_options.LoadSave}': only {string.Join(", ", saved.Players.Select(x => x.Name))} can join.");
+        if (saved.World is not null)
+            Write($"Playing the save '{_options.LoadSave}' with the original party: {string.Join(", ", saved.World.Players.Select(x => x.Name))}.");
         if (_options.AnnounceOnLan)
             StartAnnouncing();
         Write(_options.AcceptEveryone ? "Everyone who isn't banned joins without asking." : "Players asking to join wait for accept, reject or ban.");
     }
 
-    private World LoadWorld(string name)
+    private (World World, Dictionary<string, Guid> Preferences) LoadWorld(string name)
     {
         SaveGameInfo info = _saves.List().FirstOrDefault(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase))
                             ?? throw new SaveGameException($"There is no save called '{name}' in {_saves.Directory}");
         SaveGame save = _saves.Load(info);
         try
         {
-            return World.RestoreState(save.World, new WorldGenerator().CreateWorldProperties());
+            return (World.RestoreState(save.World, new WorldGenerator().CreateWorldProperties()), save.World.PlayerCharacters);
         }
         catch (Exception exception)
         {
@@ -155,7 +157,9 @@ public class DedicatedServer : IAsyncDisposable
     private GameAnnouncement Announce()
     {
         LobbyState lobby = Server.Lobby;
-        return new GameAnnouncement(_gameId, _options.Name, GameProtocol.Version, BuildFingerprint, lobby.Players.Count, new GameServerSettings(string.Empty).MaxPlayers, Port, !lobby.InGame);
+        int maxPlayers = new GameServerSettings(string.Empty).MaxPlayers;
+        int capacity = Math.Min(maxPlayers, lobby.SavedParty?.Count ?? maxPlayers);
+        return new GameAnnouncement(_gameId, _options.Name, GameProtocol.Version, BuildFingerprint, lobby.Players.Count, capacity, Port, !lobby.InGame);
     }
 
     /// <summary>
@@ -354,10 +358,10 @@ public class DedicatedServer : IAsyncDisposable
     {
         try
         {
-            WorldState world = await Server.CaptureWorldAsync() ?? throw new SaveGameException("There is no game to save");
+            WorldState world = await Server.CaptureSaveAsync() ?? throw new SaveGameException("There is no game to save");
             LobbyState lobby = Server.Lobby;
             string host = lobby.Players.FirstOrDefault(x => x.IsHost)?.Name ?? lobby.Players.FirstOrDefault()?.Name;
-            SaveGameInfo info = await Task.Run(() => _saves.Save(name, false, host, lobby.Players.Select(x => x.Name).ToList(), world));
+            SaveGameInfo info = await Task.Run(() => _saves.Save(name, false, host, lobby.Players.Select(x => x.CharacterName ?? x.Name).ToList(), world));
             Write($"Saved as '{info.Name}'.");
         }
         catch (SaveGameException exception)

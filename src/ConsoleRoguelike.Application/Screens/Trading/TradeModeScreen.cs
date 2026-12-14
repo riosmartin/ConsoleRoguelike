@@ -15,12 +15,17 @@ public class TradeModeScreen : MarginContainer
     {
         _controls = new();
         _button = new ButtonBox(40, 3);
-        _button.Text = buy ? "[Q] Switch to Sell menu" : "[Q] Switch to Buy menu";
+        SetBuying(buy);
         _button.Position = (ContainedScreen.Width / 2 - _button.Width / 2, 0);
         _button.Click += ButtonPressed;
         _controls.Add(_button);
 
         ContainedScreen.SadComponents.Add(_controls);
+    }
+
+    public void SetBuying(bool buying)
+    {
+        _button.Text = buying ? "[Q] Switch to Sell menu" : "[Q] Switch to Buy menu";
     }
 
     private void ButtonPressed(object sender, EventArgs args)

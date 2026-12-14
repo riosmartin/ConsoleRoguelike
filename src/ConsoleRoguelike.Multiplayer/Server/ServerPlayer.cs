@@ -15,6 +15,8 @@ public class ServerPlayer
     public NetworkPeer Peer { get; set; }
     public string LastAddress { get; set; }
     public Guid CharacterId { get; set; }
+    public GameRules.Characters.PlayerCharacter DraftCharacter { get; set; }
+    public bool CanReconnect { get; set; } = true;
 
     public ServerPlayer(int playerId, string name, bool isHost)
     {

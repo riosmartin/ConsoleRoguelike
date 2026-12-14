@@ -35,9 +35,7 @@ public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAb
     {
         SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(child.ParentSkill);
         AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(child);
-        Color textColor = Color.AnsiWhite;
-        if (_character.GetSkill(child.ParentSkill) < child.MinimumSkillRequired)
-            textColor = Color.AnsiWhiteBright;
+        Color textColor = _character.HasEnoughSkill(child) ? Color.White : Color.Gray;
 
         string rawText = $" {skillIdentity.GetSymbolString()} [c:r f:{textColor.GetColorString()}][{child.MinimumSkillRequired}] {abilityIdentity.Name}[c:u]";
         rawText = $"{StringAlignment.Left(rawText, Width - 2)}";

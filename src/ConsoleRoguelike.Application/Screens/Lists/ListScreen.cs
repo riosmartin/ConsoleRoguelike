@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Shared;
 using ConsoleRoguelike.Application.Utils;
 using SadConsole.Input;
+using SadConsole.Quick;
 
 namespace ConsoleRoguelike.Application.Screens.Lists;
 
@@ -20,6 +21,10 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     private readonly ListOptions _options;
     private List<ParentType> _data;
     private int _topVisibleRow = 0;
+    public int SelectedRowIndex => _rows.FindIndex(row => row.IsSelected);
+    public IEnumerable<ParentType> ExpandedParents => _rows.OfType<ParentRow<ParentType, ChildType>>()
+                                                           .Where(row => row.IsExpanded)
+                                                           .Select(row => row.GetElement());
 
     public ListScreen(string title, 
                       int width, 
@@ -61,6 +66,17 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
 
         _selectorSurface.MouseButtonClicked += OnSelectorMouseClicked;
         _contents.MouseButtonClicked += OnContentsMouseClicked;
+
+        RegisterMouseWheelHandlers();
+    }
+
+    private void RegisterMouseWheelHandlers()
+    {
+        // SadConsole sends mouse input to the surface under the pointer, including the list's child surfaces.
+        this.WithMouse(ScrollFromMouse);
+        ContainedScreen.WithMouse(ScrollFromMouse);
+        _contents.WithMouse(ScrollFromMouse);
+        _selectorSurface.WithMouse(ScrollFromMouse);
     }
 
     private void ToggleCollapseRow(int index)
@@ -110,12 +126,82 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         return parentRow.GetChildren().Count > 1 || (parentRow.GetChildren().Count > 0 && _options.ExpandSingleItem);
     }
 
-    public void SetData(List<ParentType> data)
+    public void SetData(List<ParentType> data, Predicate<ParentType> shouldExpand = null)
     {
         Clear();
         _data = data;
         CreateRows(data);
+        if (shouldExpand is not null)
+        {
+            for (int index = 0; index < _rows.Count; index++)
+            {
+                if (_rows[index] is ParentRow<ParentType, ChildType> parent && DisplaysChildRows(parent) && shouldExpand(parent.GetElement()))
+                    ExpandRow(index);
+            }
+        }
+        _topVisibleRow = Math.Clamp(_topVisibleRow, 0, Math.Max(0, _rows.Count - _visibleRowCount));
         RedrawScreen();
+    }
+
+    public void MoveSelection(int delta)
+    {
+        int current = SelectedRowIndex;
+        SelectVisibleRow(current < 0 ? _topVisibleRow : current + delta);
+    }
+
+    public void SelectVisibleRow(int index)
+    {
+        if (_rows.Count == 0)
+            return;
+
+        index = Math.Clamp(index, 0, _rows.Count - 1);
+        foreach (int selected in GetSelectedRowIndexes().Where(x => x != index))
+            UnselectRow(selected);
+        if (!_rows[index].IsSelected)
+            SelectRow(index);
+        _topVisibleRow = Math.Clamp(_topVisibleRow, Math.Max(0, index - _visibleRowCount + 1), index);
+        RefreshSelection();
+    }
+
+    public void ClearSelection()
+    {
+        List<int> selected = GetSelectedRowIndexes();
+        if (selected.Count == 0)
+            return;
+
+        foreach (int index in selected)
+            _rows[index].Unselect();
+        RefreshSelection();
+    }
+
+    public void ExpandOrCollapseSelection()
+    {
+        int row = SelectedRowIndex;
+        if (row >= 0 && _rows[row] is ParentRow<ParentType, ChildType> parent && DisplaysChildRows(parent))
+        {
+            ToggleCollapseRow(row);
+            RefreshSelection();
+        }
+    }
+
+    public void RefreshSelection()
+    {
+        RedrawScreen();
+        UpdateSelectedRows();
+    }
+
+    private bool ScrollFromMouse(IScreenObject _, MouseScreenObjectState state)
+    {
+        if (!state.IsOnScreenObject || state.Mouse.ScrollWheelValueChange == 0)
+            return false;
+
+        int previous = _topVisibleRow;
+        // SadConsole reports the previous wheel value minus the current one.
+        if (state.Mouse.ScrollWheelValueChange < 0)
+            ScrollUp();
+        else
+            ScrollDown();
+        return _topVisibleRow != previous;
     }
 
     private void CreateRows(List<ParentType> data)
@@ -220,7 +306,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
                           .Select(x => x.GetElement())
                           .ToList();
 
-        OnSelectedRowsUpdated.Invoke(selectedParents, selectedChildren);
+        OnSelectedRowsUpdated?.Invoke(selectedParents, selectedChildren);
     }
 
     private void SingleSelectRow(int rowIndex)

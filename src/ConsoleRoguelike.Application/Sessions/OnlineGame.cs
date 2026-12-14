@@ -93,15 +93,15 @@ public class OnlineGame : IAsyncDisposable
     }
 
     /// <summary>
-    /// A single-player game: the server only accepts this process. Joining starts the game at once.
+    /// A single-player game: the server only accepts this process.
     /// </summary>
     /// <param name="savedWorld">The world to play instead of a new one, when loading a save.</param>
-    public static OnlineGame CreateSinglePlayer(Logger logger, World savedWorld = null)
+    public static OnlineGame CreateSinglePlayer(Logger logger, World savedWorld = null, IReadOnlyDictionary<string, Guid> characterPreferences = null)
     {
         InMemoryTransport transport = new InMemoryTransport();
-        GameServer server = CreateServer(transport, new AcceptEveryoneApprover(), logger);
+        GameServer server = CreateServer(transport, new AcceptEveryoneApprover(), logger, singlePlayer: true);
         if (savedWorld is not null)
-            _ = server.LoadGameAsync(savedWorld);
+            _ = server.LoadGameAsync(savedWorld, characterPreferences);
         server.Start();
         return new OnlineGame(CreateClient(transport, logger), server, null, 0, PlayerRole.SinglePlayer);
     }
@@ -112,14 +112,15 @@ public class OnlineGame : IAsyncDisposable
     /// <exception cref="System.Net.Sockets.SocketException">The port can't be listened on, for example because it is in use.</exception>
     /// <param name="savedWorld">The world to play instead of a new one, when loading a save.</param>
     /// <param name="discovery">Where the game is announced on the local network; by default, UDP port <see cref="DiscoverySettings.DefaultPort"/>.</param>
-    public static OnlineGame CreateHost(int port, BanList bans, Logger logger, World savedWorld = null, DiscoverySettings discovery = null)
+    public static OnlineGame CreateHost(int port, BanList bans, Logger logger, World savedWorld = null, DiscoverySettings discovery = null,
+                                        IReadOnlyDictionary<string, Guid> characterPreferences = null)
     {
         InMemoryTransport local = new InMemoryTransport();
         HostJoinRequests joinRequests = new HostJoinRequests(bans);
         GameServer server = CreateServer(new CombinedTransport(local, new TcpTransport("0.0.0.0", port)), joinRequests, logger);
         //Queued before the server starts listening, so it is in place before anyone asks to join.
         if (savedWorld is not null)
-            _ = server.LoadGameAsync(savedWorld);
+            _ = server.LoadGameAsync(savedWorld, characterPreferences);
         CombinedTransportListener listener;
         try
         {
@@ -155,7 +156,8 @@ public class OnlineGame : IAsyncDisposable
     private GameAnnouncement Announce()
     {
         LobbyState lobby = Server.Lobby;
-        return new GameAnnouncement(_gameId, $"{PlayerName ?? "Someone"}'s game", GameProtocol.Version, BuildFingerprint, lobby.Players.Count, MaxPlayers, Port, !lobby.InGame);
+        int capacity = Math.Min(MaxPlayers, lobby.SavedParty?.Count ?? MaxPlayers);
+        return new GameAnnouncement(_gameId, $"{PlayerName ?? "Someone"}'s game", GameProtocol.Version, BuildFingerprint, lobby.Players.Count, capacity, Port, !lobby.InGame);
     }
 
     /// <summary>
@@ -184,7 +186,9 @@ public class OnlineGame : IAsyncDisposable
             logger?.Error($"The save '{save.Info.Name}' couldn't be restored: {exception}");
             throw new SaveGameException("This save can't be loaded by this version of the game", exception);
         }
-        OnlineGame game = save.Info.SinglePlayer ? CreateSinglePlayer(logger, world) : CreateHost(port, bans, logger, world, discovery);
+        OnlineGame game = save.Info.SinglePlayer
+            ? CreateSinglePlayer(logger, world, save.World.PlayerCharacters)
+            : CreateHost(port, bans, logger, world, discovery, save.World.PlayerCharacters);
         game.LoadedSave = save.Info;
         return game;
     }
@@ -209,20 +213,17 @@ public class OnlineGame : IAsyncDisposable
 
         //Read on the caller's thread (the game's), which is the one that changes the client's world.
         List<string> players = Client.World?.Players.Select(x => x.Name).ToList() ?? throw new SaveGameException("There is no game to save");
-        WorldState world = await Server.CaptureWorldAsync() ?? throw new SaveGameException("There is no game to save");
+        WorldState world = await Server.CaptureSaveAsync() ?? throw new SaveGameException("There is no game to save");
         return await Task.Run(() => folder.Save(name, IsSinglePlayer, PlayerName, players, world));
     }
 
     /// <summary>
-    /// Joins the game with the player's name. In single player, it also starts the game.
+    /// Joins the lobby with the player's name independently of their character's name.
     /// </summary>
-    public async Task<JoinResult> JoinAsync(string playerName)
+    public Task<JoinResult> JoinAsync(string playerName)
     {
         PlayerName = playerName;
-        JoinResult result = await Client.JoinAsync(playerName, BuildFingerprint);
-        if (result.Joined && IsSinglePlayer)
-            await Client.StartGameAsync();
-        return result;
+        return Client.JoinAsync(playerName, BuildFingerprint);
     }
 
     /// <summary>
@@ -241,6 +242,7 @@ public class OnlineGame : IAsyncDisposable
     {
         Session?.Dispose();
         Session = null;
+        LoadedSave = null;
     }
 
     /// <summary>
@@ -267,10 +269,15 @@ public class OnlineGame : IAsyncDisposable
         GC.SuppressFinalize(this);
     }
 
-    private static GameServer CreateServer(Transport transport, JoinApprover hostApprover, Logger logger)
+    private static GameServer CreateServer(Transport transport, JoinApprover hostApprover, Logger logger, bool singlePlayer = false)
     {
         WorldGenerator generator = new WorldGenerator();
-        return new GameServer(transport, new GameServerSettings(BuildFingerprint), names => generator.Generate(names), TypeNames, hostApprover, logger);
+        WorldProperties properties = generator.CreateWorldProperties();
+        GameServerSettings settings = singlePlayer
+            ? new GameServerSettings(BuildFingerprint) { MaxPlayers = 1 }
+            : new GameServerSettings(BuildFingerprint);
+        return new GameServer(transport, settings, generator.GenerateWithCharacters,
+                              (seed, name) => StarterCharacters.CreateDraft(properties, seed, name), TypeNames, hostApprover, logger);
     }
 
     private static GameClient CreateClient(Transport transport, Logger logger)

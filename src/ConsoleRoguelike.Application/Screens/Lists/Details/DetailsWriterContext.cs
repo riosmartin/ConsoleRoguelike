@@ -11,6 +11,6 @@ public class DetailsWriterContext
     public DetailsWriterContext(PlayerCharacter hero, World world)
     {
         Hero = hero ?? throw new ArgumentNullException(nameof(hero));
-        World = world ?? throw new ArgumentNullException(nameof(world));
+        World = world;
     }
 }

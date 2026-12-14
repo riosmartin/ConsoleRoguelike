@@ -7,6 +7,10 @@ using ConsoleRoguelike.Networking.Transports;
 using ConsoleRoguelike.Networking.Server;
 using ConsoleRoguelike.Multiplayer.Server;
 using ConsoleRoguelike.Demo.Worlds;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.States;
+using SadConsole.UI;
+using SadConsole.UI.Controls;
 using ConsoleRoguelike.Multiplayer.Serialization;
 using ConsoleRoguelike.Networking.Discovery;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
@@ -68,6 +72,30 @@ public class ApplicationScreenTests : IAsyncLifetime
         Polling.Until(condition, () => _applications.ForEach(x => x.Update(Frame)), description);
     }
 
+    private void FinishCreation(ApplicationScreen application, bool customize = false)
+    {
+        Until(() => application.CreationScreen is not null, "the character creator");
+        if (customize)
+        {
+            Press(application, Keys.Right);
+            Press(application, Keys.E);
+            Press(application, Keys.Right);
+            Press(application, Keys.E);
+            Press(application, Keys.Down);
+            Press(application, Keys.B);
+            Press(application, Keys.E);
+            TextBox name = application.CreationScreen.ContainedScreen.SadComponents.OfType<ControlHost>().Single().OfType<TextBox>().Single();
+            name.Text = "Lantern";
+        }
+        else
+        {
+            for (int tab = 0; tab < 3; tab++)
+                Press(application, Keys.E);
+        }
+        Press(application, Keys.Enter);
+        Until(() => application.CreationScreen is null, "the character submission");
+    }
+
     private static int FreeUdpPort()
     {
         using UdpClient udp = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
@@ -91,6 +119,7 @@ public class ApplicationScreenTests : IAsyncLifetime
         host.HostScreen.NameField.Text = name;
         host.HostScreen.PortField.Text = port.ToString();
         Press(host, Keys.Enter);
+        FinishCreation(host);
         Until(() => host.CurrentScreen == host.LobbyScreen, "the host's lobby");
         return (host, port);
     }
@@ -111,6 +140,7 @@ public class ApplicationScreenTests : IAsyncLifetime
         ApplicationScreen guest = Join(port);
         Until(() => host.Game.JoinRequests.Pending.Count == 1, "the join request");
         Press(host, Keys.F1);
+        FinishCreation(guest);
         Until(() => guest.CurrentScreen == guest.LobbyScreen && host.Game.Client.Lobby?.Players.Count == 2, "the guest in the lobby");
         return (host, guest);
     }
@@ -164,6 +194,7 @@ public class ApplicationScreenTests : IAsyncLifetime
 
         Press(application, Keys.N);
         Assert.Same(application.WaitingScreen, application.CurrentScreen);
+        FinishCreation(application);
         Until(() => application.CurrentScreen == application.RootScreen, "the game");
 
         Assert.Equal(PlayerRole.SinglePlayer, application.RootScreen.Role);
@@ -188,9 +219,7 @@ public class ApplicationScreenTests : IAsyncLifetime
     [Fact]
     public void LeavingASinglePlayerGame_AsksFirst_ThenGoesBackToTheStartMenu()
     {
-        ApplicationScreen application = Create();
-        Press(application, Keys.N);
-        Until(() => application.CurrentScreen == application.RootScreen, "the game");
+        ApplicationScreen application = PlayAlone();
         RootScreen root = application.RootScreen;
 
         root.OpenPauseMenu();
@@ -381,6 +410,7 @@ public class ApplicationScreenTests : IAsyncLifetime
     {
         ApplicationScreen application = Create();
         Press(application, Keys.N);
+        FinishCreation(application);
         Until(() => application.CurrentScreen == application.RootScreen, "the game");
         return application;
     }
@@ -419,9 +449,18 @@ public class ApplicationScreenTests : IAsyncLifetime
     [Fact]
     public void SinglePlayerGame_SavedAndLoaded_IsTheSameGame()
     {
-        ApplicationScreen application = PlayAlone();
+        ApplicationScreen application = Create();
+        Press(application, Keys.N);
+        FinishCreation(application, customize: true);
+        Until(() => application.RootScreen is not null, "the customized game");
         PlayerCharacter hero = application.RootScreen.Session.Hero;
         Point position = application.RootScreen.World.CurrentMap.GetInhabitantPosition(hero);
+        Assert.Equal("Lantern", hero.Name);
+        Assert.Equal(1, hero.GetAttribute(CharacterAttribute.Strength));
+        Assert.Equal(1, hero.GetSkill(CharacterSkill.RedMagic));
+        Assert.Equal(1, hero.GetResourceCurrentValue(CharacterResource.RedMana));
+        Guid itemId = Assert.Single(hero.GetItems()).Id;
+        Assert.True(hero.Gold < 500);
 
         Save(application, "Camp");
         Assert.Equal("Saved as 'Camp'", application.RootScreen.SaveGameScreen.Status);
@@ -436,8 +475,57 @@ public class ApplicationScreenTests : IAsyncLifetime
         Until(() => application.CurrentScreen == application.RootScreen, "the loaded game");
 
         Assert.Equal(PlayerRole.SinglePlayer, application.RootScreen.Role);
-        Assert.Equal(hero.Id, application.RootScreen.Session.Hero.Id);
-        Assert.Equal(position, application.RootScreen.World.CurrentMap.GetInhabitantPosition(application.RootScreen.Session.Hero));
+        PlayerCharacter loaded = application.RootScreen.Session.Hero;
+        Assert.Equal(hero.Id, loaded.Id);
+        Assert.Equal("Lantern", loaded.Name);
+        Assert.Equal(1, loaded.GetAttribute(CharacterAttribute.Strength));
+        Assert.Equal(1, loaded.GetSkill(CharacterSkill.RedMagic));
+        Assert.Equal(itemId, Assert.Single(loaded.GetItems()).Id);
+        Assert.Equal(hero.Gold, loaded.Gold);
+        Assert.Equal(position, application.RootScreen.World.CurrentMap.GetInhabitantPosition(loaded));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GameOver_ReturnsToStartMenuOrAFreshLobby(bool singlePlayer)
+    {
+        World world = new TestWorldBuilder().Build();
+        PlayerCharacter hero = world.Players[0];
+        hero.AlterResourceCurrentValue(CharacterResource.Food, -hero.GetResourceCurrentValue(CharacterResource.Food), new EventBag());
+        hero.AlterResourceCurrentValue(CharacterResource.Hp, 1 - hero.GetResourceCurrentValue(CharacterResource.Hp), new EventBag());
+        WorldState state = world.CaptureState() with { PlayerCharacters = new() { [OnlineGame.SinglePlayerName] = hero.Id } };
+        OnlineGame.CreateSaveFolder(_savesDirectory).Save("Last Turn", singlePlayer, OnlineGame.SinglePlayerName, new() { hero.Name }, state);
+        ApplicationScreen application = Create();
+        Press(application, Keys.L);
+        application.LoadGameScreen.PortField.Text = FreePort().ToString();
+        Press(application, Keys.Enter);
+        if (!singlePlayer)
+        {
+            Until(() => application.Game?.Client.Lobby?.Players.Any(x => x.CharacterId == hero.Id) == true, "the saved lobby");
+            Press(application, Keys.Enter);
+        }
+        Until(() => application.RootScreen?.Session.IsMyTurn == true, "the hero's last turn");
+
+        application.RootScreen.Session.SubmitAction(new PassAction());
+        Until(() => application.RootScreen.ActiveScreen == application.RootScreen.GameOverScreen, "game over");
+        Press(application, Keys.Enter);
+        if (singlePlayer)
+        {
+            Until(() => application.CurrentScreen == application.StartMenuScreen, "the main menu");
+            Assert.Null(application.Game);
+        }
+        else
+        {
+            Until(() => application.LobbyScreen is not null && application.CurrentScreen == application.LobbyScreen &&
+                        application.Game.Client.Lobby?.CatalogSeed is not null, "a fresh lobby");
+            Assert.All(application.Game.Client.Lobby.Players, player => Assert.Null(player.CharacterId));
+            Press(application, Keys.C);
+            FinishCreation(application);
+            Press(application, Keys.Enter);
+            Until(() => application.RootScreen?.Session.IsMyTurn == true, "a new game");
+            Assert.NotEqual(hero.Id, application.RootScreen.Session.Hero.Id);
+        }
     }
 
     [Fact]
@@ -453,7 +541,7 @@ public class ApplicationScreenTests : IAsyncLifetime
     }
 
     [Fact]
-    public void HostedSave_LoadsIntoTheLobby_WhereOnlyItsPlayersJoin()
+    public void HostedSave_LoadsIntoTheLobby_WithTheOriginalParty()
     {
         (ApplicationScreen host, int port) = Host();
         Press(host, Keys.Enter);
@@ -466,11 +554,11 @@ public class ApplicationScreenTests : IAsyncLifetime
         Press(host, Keys.Enter);
         Until(() => host.CurrentScreen == host.LobbyScreen, "the lobby");
         string lobby = ScreenText.All(host.LobbyScreen);
-        Assert.Contains("Loaded game 'Party'. Only its players can join:", lobby);
+        Assert.Contains("Loaded game 'Party'. Choose from its original party:", lobby);
         Assert.Equal(PlayerRole.Host, host.Game.Role);
 
         ApplicationScreen guest = Join(port);
-        Until(() => guest.JoinScreen.Status == "The game already started, and you aren't one of its players", "the rejection");
+        Until(() => guest.JoinScreen.Status == "The game is full", "the original party's capacity");
     }
 
     [Fact]
@@ -569,6 +657,7 @@ public class ApplicationScreenTests : IAsyncLifetime
         _applications.Add(application);
 
         Press(application, Keys.N);
+        FinishCreation(application);
         Until(() => application.CurrentScreen == application.RootScreen, "the game");
         for (int i = 0; i < 20; i++)
         {

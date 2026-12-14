@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Creation;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -56,6 +57,7 @@ public class GameClient : IAsyncDisposable
     private volatile bool _awaitingApproval;
 
     public LobbyState Lobby { get; private set; }
+    public CharacterChoiceResult CharacterChoice { get; private set; }
     public World World => _replica?.World;
     public PlayerCharacter Hero { get; private set; }
     public int? PlayerId => _network.PlayerId;
@@ -109,7 +111,23 @@ public class GameClient : IAsyncDisposable
 
     public Task<bool> StartGameAsync()
     {
+        CharacterChoice = null;
         return _network.SendAsync(new StartGame());
+    }
+
+    public Task<bool> SubmitCharacterAsync(int requestId, int seed, CharacterBuild build)
+    {
+        return _network.SendAsync(new SubmitCharacter(requestId, seed, build));
+    }
+
+    public Task<bool> EditCharacterAsync(int seed)
+    {
+        return _network.SendAsync(new EditCharacter(seed));
+    }
+
+    public Task<bool> SelectCharacterAsync(int requestId, Guid characterId)
+    {
+        return _network.SendAsync(new SelectCharacter(requestId, characterId));
     }
 
     /// <summary>
@@ -221,6 +239,9 @@ public class GameClient : IAsyncDisposable
                     _replica = null;
                     Hero = null;
                 }
+                break;
+            case CharacterChoiceResult choice:
+                CharacterChoice = choice;
                 break;
             case Messages.PlayerConnectionChanged connection:
                 bool changed = connection.Connected ? _awayPlayers.Remove(connection.PlayerId) : _awayPlayers.Add(connection.PlayerId);
