@@ -5,6 +5,7 @@ Most entities have an associated "identity" which works as their presentation da
 - All documentation should be placed under the 'docs' folder. You can create subfolders inside for organizing different documentation topics if needed.
 - There's an 'Architecture.md' doc inside the 'docs' folder with a general explanation of the existing systems.
 - Never perform git operations that change the repository, like committing, staging, stashing, resetting, restoring or switching branches. Only use git for checking files if needed (status, diff, log...). The user handles the repository work.
+- When listing any elements (Like questions) preface them with a number so I can reference that number for answering them.
 
 ## Testing modes
 
