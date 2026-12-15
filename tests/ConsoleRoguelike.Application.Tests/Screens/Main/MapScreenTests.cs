@@ -684,4 +684,71 @@ public class MapScreenTests
         map.UpdateView();
         Assert.True(CharacterSurface(map).Surface[map.WorldToScreenPosition(new Point(6, 5))].Decorators is not { Count: > 0 });
     }
+
+    //A screen of its own, which the game loop hasn't advanced yet.
+    private static MapScreen CreateUnanimated(World world)
+    {
+        MainScreen main = GameScreens.Create(world).MainScreen;
+        MapScreen map = new MapScreen(world.CurrentMap, main.RootScreen.Session, main.MapScreen.Width, main.MapScreen.Height);
+        map.UpdateView();
+        return map;
+    }
+
+    [Fact]
+    public void Update_WaterInSight_ChangesFrameEvery400Milliseconds()
+    {
+        Point water = new Point(7, 5);
+        MapScreen map = CreateUnanimated(new TestWorldBuilder().WithTile(water, Tile.Water).Build());
+        Assert.Equal(290, GlyphAt(map, water));
+
+        map.Update(TimeSpan.FromMilliseconds(390));
+        Assert.Equal(290, GlyphAt(map, water));
+
+        map.Update(TimeSpan.FromMilliseconds(10));
+        Assert.Equal(302, GlyphAt(map, water));
+
+        map.Update(TimeSpan.FromMilliseconds(400));
+        Assert.Equal(303, GlyphAt(map, water));
+
+        map.Update(TimeSpan.FromMilliseconds(400));
+        Assert.Equal(290, GlyphAt(map, water));
+    }
+
+    [Fact]
+    public void Update_WaterInSight_KeepsItsFrameWhenTheMapIsDrawnAgain()
+    {
+        Point water = new Point(7, 5);
+        MapScreen map = CreateUnanimated(new TestWorldBuilder().WithTile(water, Tile.Water).Build());
+        map.Update(TimeSpan.FromMilliseconds(400));
+
+        map.UpdateView();
+
+        Assert.Equal(302, GlyphAt(map, water));
+    }
+
+    [Fact]
+    public void Update_ExploredWater_StaysStill()
+    {
+        Point water = new Point(7, 5);
+        World world = new TestWorldBuilder().WithTile(water, Tile.Water).Build();
+        MapScreen map = CreateUnanimated(world);
+        world.CurrentMap.SetVisibleTiles(new HashSet<Point> { new Point(5, 5) });
+        map.UpdateView();
+
+        map.Update(TimeSpan.FromMilliseconds(400));
+
+        Assert.Equal(290, GlyphAt(map, water));
+    }
+
+    [Fact]
+    public void Update_AnimatingWater_ChangesNothingElse()
+    {
+        Point floor = new Point(6, 4);
+        MapScreen map = CreateUnanimated(new TestWorldBuilder().WithTile(new Point(7, 5), Tile.Water).Build());
+        int glyph = GlyphAt(map, floor);
+
+        map.Update(TimeSpan.FromMilliseconds(400));
+
+        Assert.Equal(glyph, GlyphAt(map, floor));
+    }
 }

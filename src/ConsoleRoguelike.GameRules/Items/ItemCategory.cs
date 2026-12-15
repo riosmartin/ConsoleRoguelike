@@ -3,7 +3,10 @@
 public enum ItemCategory
 {
     ConsumablePotion,
-    ConsumableFood,
+    ConsumableFoodIngredient,
+    ConsumableFoodBasic,
+    ConsumableDish,
+    ConsumableDrink,
     Wand,
     ScrollRed,
     ScrollGreen,
@@ -24,5 +27,6 @@ public enum ItemCategory
     Rotten,
     Valuable, 
     ValuableGold, 
-    Misc
+    Misc,
+    ScrollBlank
 }

@@ -112,7 +112,22 @@ inhabitant-Bandit = Bandido
 inhabitant-Citizen = Ciudadano
     .gender = masculine
 
+inhabitant-FemaleCitizen = Ciudadana
+    .gender = feminine
+
 inhabitant-Blacksmith = Herrero
+    .gender = masculine
+
+inhabitant-Alchemist = Alquimista
+    .gender = feminine
+
+inhabitant-MagicMerchant = Comerciante de magia
+    .gender = masculine
+
+inhabitant-FoodVendor = Comerciante de comida
+    .gender = feminine
+
+inhabitant-Jeweller = Joyero
     .gender = masculine
 
 inhabitant-Guard = Guardia
@@ -130,15 +145,26 @@ inhabitant-GiantRat = Rata gigante
 inhabitant-Hero = Héroe
     .gender = person
 
-inhabitant-WeaponRack = Estante de armas
-    .gender = masculine
-
 inhabitant-Signpost = Cartel
     .gender = masculine
 
 inhabitant-Headstone = Lápida
     .gender = feminine
 
+inhabitant-Innkeeper = Posadera
+    .gender = feminine
+
+inhabitant-Banker = Banquero
+    .gender = masculine
+
+inhabitant-TownCrier = Pregonero
+    .gender = masculine
+
+inhabitant-MapBoard = Tablero con mapa
+    .gender = masculine
+
+inhabitant-BankVault = Caja fuerte del banco
+    .gender = feminine
 # Un personaje con nombre propio: "Ciudadano Bob"
 inhabitant-with-name = { $inhabitant } { $name }
 # La lápida de un jugador muerto: "Lápida de Ana"

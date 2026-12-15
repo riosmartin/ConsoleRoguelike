@@ -134,4 +134,22 @@ public class StealingScreenTests
         Assert.False(Press(Keys.T));
         Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
     }
+
+    [Fact]
+    public void WhatATraderWears_IsNotListed()
+    {
+        Blacksmith trader = new Blacksmith(Guid.NewGuid(), "Rickard");
+        Item worn = DemoItemFactory.Create(typeof(LongSword));
+        trader.AddItem(worn);
+        trader.AddItem(DemoItemFactory.Create(typeof(Apple)));
+        trader.EquipItem(worn, GameRules.Characters.Bodies.BodyPart.MainHand, new EventBag());
+        _world.CurrentMap.AddInhabitant(trader, new Point(5, 6));
+
+        _screen.SetTarget(trader);
+
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
+        Assert.Contains(ScreenText.Lines(_screen), x => x.Contains("Apple"));
+        _root.MainScreen.UpdateUI();
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
+    }
 }

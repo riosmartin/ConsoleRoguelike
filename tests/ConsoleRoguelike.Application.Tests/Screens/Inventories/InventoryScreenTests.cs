@@ -5,7 +5,9 @@ using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Jewelries;
 using ConsoleRoguelike.Demo.Items.Instances.Potions;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Crossbows;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
@@ -41,9 +43,9 @@ public class InventoryScreenTests
         _screen.OnSelectedItemsUpdated(new List<ItemStack>(), items.ToList());
     }
 
-    private bool Press(Keys key)
+    private bool Press(params Keys[] keys)
     {
-        return _screen.ProcessKeyboard(KeyboardInput.Press(key));
+        return _screen.ProcessKeyboard(KeyboardInput.Press(keys));
     }
 
     private void SelectRowOf(Item item)
@@ -97,7 +99,8 @@ public class InventoryScreenTests
         List<string> lines = ScreenText.Lines(_screen);
         Assert.Contains(lines, x => x.Contains("Long Sword"));
         Assert.Contains("[Melee]", lines);
-        Assert.Contains("[E] Equip", lines);
+        Assert.Contains("[E] Equip: Main Hand", lines);
+        Assert.Contains("[Shift+E] Equip: Off Hand", lines);
         Assert.Contains("[G] Drop", lines);
     }
 
@@ -117,7 +120,7 @@ public class InventoryScreenTests
     {
         _screen.OnSelectedItemsUpdated(new List<ItemStack> { new ItemStack(_sword) }, new List<Item>());
 
-        Assert.Contains("[E] Equip", ScreenText.Lines(_screen));
+        Assert.Contains("[E] Equip: Main Hand", ScreenText.Lines(_screen));
     }
 
     [Fact]
@@ -185,14 +188,14 @@ public class InventoryScreenTests
     }
 
     [Fact]
-    public void E_OnEquippedEquipment_QueuesUnequippingIt()
+    public void E_OnEquipmentInItsFirstSlot_QueuesUnequippingIt()
     {
-        _world.Players[0].EquipItem(_sword, BodyPart.OffHand, new EventBag());
+        _world.Players[0].EquipItem(_sword, BodyPart.MainHand, new EventBag());
         Select(_sword);
 
         Assert.True(Press(Keys.E));
 
-        Assert.Equal(BodyPart.OffHand, Assert.IsType<UnequipItemAction>(_world.Players[0].GetAction(_world)).BodyPart);
+        Assert.Equal(BodyPart.MainHand, Assert.IsType<UnequipItemAction>(_world.Players[0].GetAction(_world)).BodyPart);
     }
 
     [Fact]
@@ -371,5 +374,127 @@ public class InventoryScreenTests
 
         Assert.True(_root.EventPresentationEngine.IsPresenting);
         Assert.False(Press(Keys.F));
+    }
+
+    private Item SelectEquipment(Type type, BodyPart? equippedIn)
+    {
+        Item item = DemoItemFactory.Create(type);
+        _world.Players[0].AddItem(item);
+        if (equippedIn is not null)
+            _world.Players[0].EquipItem(item, equippedIn.Value, new EventBag());
+        Select(item);
+        return item;
+    }
+
+    [Theory]
+    //Two slots: not equipped, in the first and in the second.
+    [InlineData(typeof(LongSword), null, false, BodyPart.MainHand, true)]
+    [InlineData(typeof(LongSword), null, true, BodyPart.OffHand, true)]
+    [InlineData(typeof(LongSword), BodyPart.MainHand, false, BodyPart.MainHand, false)]
+    [InlineData(typeof(LongSword), BodyPart.MainHand, true, BodyPart.OffHand, true)]
+    [InlineData(typeof(LongSword), BodyPart.OffHand, false, BodyPart.MainHand, true)]
+    [InlineData(typeof(LongSword), BodyPart.OffHand, true, BodyPart.OffHand, false)]
+    [InlineData(typeof(Ring), null, false, BodyPart.LeftFinger, true)]
+    [InlineData(typeof(Ring), null, true, BodyPart.RightFinger, true)]
+    [InlineData(typeof(Ring), BodyPart.LeftFinger, false, BodyPart.LeftFinger, false)]
+    [InlineData(typeof(Ring), BodyPart.LeftFinger, true, BodyPart.RightFinger, true)]
+    [InlineData(typeof(Ring), BodyPart.RightFinger, false, BodyPart.LeftFinger, true)]
+    [InlineData(typeof(Ring), BodyPart.RightFinger, true, BodyPart.RightFinger, false)]
+    //One slot, and two-handed.
+    [InlineData(typeof(Vest), null, false, BodyPart.Chest, true)]
+    [InlineData(typeof(Vest), BodyPart.Chest, false, BodyPart.Chest, false)]
+    [InlineData(typeof(Claymore), null, false, BodyPart.MainHand, true)]
+    [InlineData(typeof(Claymore), BodyPart.MainHand, false, BodyPart.MainHand, false)]
+    public void EAndShiftE_EquipMoveOrUnequipInTheSlotOfTheirKey(Type type, BodyPart? equippedIn, bool shift, BodyPart slot, bool equips)
+    {
+        Item item = SelectEquipment(type, equippedIn);
+
+        Assert.True(shift ? Press(Keys.LeftShift, Keys.E) : Press(Keys.E));
+
+        CharacterAction action = _world.Players[0].GetAction(_world);
+        if (equips)
+        {
+            EquipItemAction equip = Assert.IsType<EquipItemAction>(action);
+            Assert.Same(item, equip.Item);
+            Assert.Equal(slot, equip.BodyPart);
+        }
+        else
+        {
+            Assert.Equal(slot, Assert.IsType<UnequipItemAction>(action).BodyPart);
+        }
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void RightShift_WorksAsTheLeftOne()
+    {
+        SelectEquipment(typeof(LongSword), null);
+
+        Assert.True(Press(Keys.RightShift, Keys.E));
+
+        Assert.Equal(BodyPart.OffHand, Assert.IsType<EquipItemAction>(_world.Players[0].GetAction(_world)).BodyPart);
+    }
+
+    [Theory]
+    [InlineData(typeof(Vest), null)]
+    [InlineData(typeof(Vest), BodyPart.Chest)]
+    [InlineData(typeof(Claymore), null)]
+    [InlineData(typeof(Claymore), BodyPart.MainHand)]
+    [InlineData(typeof(HandCrossbow), null)]
+    public void ShiftE_WithoutASecondSlot_DoesNothing(Type type, BodyPart? equippedIn)
+    {
+        SelectEquipment(type, equippedIn);
+
+        Assert.False(Press(Keys.LeftShift, Keys.E));
+
+        Assert.Null(_world.Players[0].GetAction(_world));
+        Assert.Same(_screen, _root.ActiveScreen);
+    }
+
+    [Theory]
+    [InlineData(typeof(Ring), null, "[E] Equip: Left Finger", "[Shift+E] Equip: Right Finger")]
+    [InlineData(typeof(LongSword), BodyPart.MainHand, "[E] Unequip", "[Shift+E] Move: Off Hand")]
+    [InlineData(typeof(LongSword), BodyPart.OffHand, "[E] Move: Main Hand", "[Shift+E] Unequip")]
+    [InlineData(typeof(Vest), null, "[E] Equip", null)]
+    [InlineData(typeof(Vest), BodyPart.Chest, "[E] Unequip", null)]
+    [InlineData(typeof(HandCrossbow), null, "[E] Equip", null)]
+    [InlineData(typeof(Claymore), null, "[E] Equip: Both hands", null)]
+    [InlineData(typeof(Claymore), BodyPart.MainHand, "[E] Unequip", null)]
+    public void SelectingEquipment_ShowsWhatEachKeyDoes(Type type, BodyPart? equippedIn, string first, string second)
+    {
+        SelectEquipment(type, equippedIn);
+
+        List<string> lines = ScreenText.Lines(_screen).ToList();
+        Assert.Contains(first, lines);
+        if (second is null)
+            Assert.DoesNotContain(lines, x => x.Contains("Shift+E"));
+        else
+            Assert.Contains(second, lines);
+    }
+
+    [Fact]
+    public void SelectingATwoHandedWeapon_SaysSoInsteadOfItsSlot()
+    {
+        SelectEquipment(typeof(Claymore), null);
+
+        List<string> lines = ScreenText.Lines(_screen).ToList();
+        Assert.Contains("[Two-handed]", lines);
+        Assert.DoesNotContain(lines, x => x.Contains("Can be Equipped"));
+    }
+
+    [Fact]
+    public void ShiftE_OnASecondRing_FillsTheOtherFinger()
+    {
+        PlayerCharacter hero = _world.Players[0];
+        Item first = DemoItemFactory.Create(typeof(Ring));
+        hero.AddItem(first);
+        hero.EquipItem(first, BodyPart.LeftFinger, new EventBag());
+        Item second = SelectEquipment(typeof(Ring), null);
+
+        Press(Keys.LeftShift, Keys.E);
+        GameLoop.Settle(_root);
+
+        Assert.Same(first, hero.GetEquipment(BodyPart.LeftFinger));
+        Assert.Same(second, hero.GetEquipment(BodyPart.RightFinger));
     }
 }

@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Application.Localization;
 using ConsoleRoguelike.Application.Screens.Main;
+using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Events;
 using ConsoleRoguelike.GameRules.Events;
 
@@ -30,7 +31,9 @@ public class FoodConsumedEventPresenter : EventPresenter<FoodConsumedEvent>
 
         LocalizedName item = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Food).GetLocalizedName();
         string message;
-        if (isHero)
+        if (_evt.Food is BaseDrink)
+            message = GetDrinkMessage(isHero, item);
+        else if (isHero)
         {
             message = _evt.FoodRestored > 0
                 ? GameTexts.Instance.Get("log-food-eaten", ("item", item), ("food", _evt.FoodRestored))
@@ -45,5 +48,20 @@ public class FoodConsumedEventPresenter : EventPresenter<FoodConsumedEvent>
         }
 
         _rootScreen.MainScreen.LogScreen.PrintMessage(message);
+    }
+
+    private string GetDrinkMessage(bool isHero, LocalizedName item)
+    {
+        if (isHero)
+        {
+            return _evt.FoodRestored > 0
+                ? GameTexts.Instance.Get("log-drink-drunk", ("item", item), ("food", _evt.FoodRestored))
+                : GameTexts.Instance.Get("log-drink-drunk-without-restoration", ("item", item));
+        }
+
+        LocalizedName character = GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Consumer);
+        return _evt.FoodRestored > 0
+            ? GameTexts.Instance.Get("log-drink-drunk-by-character", ("character", character), ("item", item), ("food", _evt.FoodRestored))
+            : GameTexts.Instance.Get("log-drink-drunk-by-character-without-restoration", ("character", character), ("item", item));
     }
 }

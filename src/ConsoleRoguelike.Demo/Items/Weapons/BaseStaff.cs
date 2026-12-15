@@ -7,6 +7,8 @@ namespace ConsoleRoguelike.Demo.Items.Weapons;
 
 public abstract class BaseStaff : BaseMeleeWeapon
 {
+    public override bool IsTwoHanded => true;
+
     public BaseStaff(Guid id, 
                      ItemCondition condition, 
                      ItemQuality quality,

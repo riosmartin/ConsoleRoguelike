@@ -2,8 +2,15 @@ namespace ConsoleRoguelike.GameRules.Tests.Maps;
 
 public class TileExtensionsTests
 {
-    private static readonly Tile[] NonWalkableTiles = { Tile.StoneWall, Tile.CavernWall, Tile.Tree, Tile.Boulder, Tile.GrassFloor };
-    private static readonly Tile[] VisionBlockingTiles = { Tile.StoneWall, Tile.WoodenWall, Tile.CavernWall, Tile.Door, Tile.WoodenDoor, Tile.Tree, Tile.Boulder };
+    private static readonly Tile[] NonWalkableTiles =
+    {
+        Tile.StoneWall, Tile.WoodenWall, Tile.CavernWall, Tile.Tree, Tile.Boulder, Tile.Water, Tile.BrickWall,
+        Tile.CastleWall, Tile.Battlement, Tile.Hedge, Tile.LampPost, Tile.Counter, Tile.Table, Tile.Barrel,
+        Tile.Bed, Tile.Anvil, Tile.Hearth, Tile.Cauldron, Tile.Statue, Tile.Banner, Tile.WeaponDisplay,
+        Tile.ArmorDisplay, Tile.PotionShelf, Tile.WandDisplay, Tile.ScrollShelf, Tile.FoodDisplay, Tile.JewelDisplay, Tile.Crystal,
+        Tile.Safe,
+    };
+    private static readonly Tile[] VisionBlockingTiles = { Tile.StoneWall, Tile.WoodenWall, Tile.CavernWall, Tile.BrickWall, Tile.CastleWall, Tile.Battlement, Tile.Door, Tile.WoodenDoor, Tile.Tree, Tile.Boulder };
 
     public static TheoryData<Tile> WalkableTiles()
     {
@@ -22,12 +29,24 @@ public class TileExtensionsTests
         Assert.True(tile.IsWalkable());
     }
 
+    public static TheoryData<Tile> BlockingTiles()
+    {
+        TheoryData<Tile> data = new TheoryData<Tile>();
+        foreach (Tile tile in NonWalkableTiles)
+        {
+            data.Add(tile);
+        }
+        return data;
+    }
+
+    [Fact]
+    public void IsWalkable_GrassFloor_ReturnsTrue()
+    {
+        Assert.True(Tile.GrassFloor.IsWalkable());
+    }
+
     [Theory]
-    [InlineData(Tile.StoneWall)]
-    [InlineData(Tile.CavernWall)]
-    [InlineData(Tile.Tree)]
-    [InlineData(Tile.Boulder)]
-    [InlineData(Tile.GrassFloor)]
+    [MemberData(nameof(BlockingTiles))]
     public void IsWalkable_NonWalkableTile_ReturnsFalse(Tile tile)
     {
         Assert.False(tile.IsWalkable());
@@ -54,6 +73,9 @@ public class TileExtensionsTests
     [InlineData(Tile.StoneWall)]
     [InlineData(Tile.WoodenWall)]
     [InlineData(Tile.CavernWall)]
+    [InlineData(Tile.BrickWall)]
+    [InlineData(Tile.CastleWall)]
+    [InlineData(Tile.Battlement)]
     [InlineData(Tile.Door)]
     [InlineData(Tile.WoodenDoor)]
     [InlineData(Tile.Tree)]
@@ -72,6 +94,16 @@ public class TileExtensionsTests
     [InlineData(Tile.CavernEntrance, 65)]
     [InlineData(Tile.ForestEntrance, 66)]
     [InlineData(Tile.CastleEntrance, 67)]
+    [InlineData(Tile.WoodenWall, 17)]
+    [InlineData(Tile.BrickWall, 19)]
+    [InlineData(Tile.CastleWall, 20)]
+    [InlineData(Tile.Battlement, 21)]
+    [InlineData(Tile.WoodenDoor, 32)]
+    [InlineData(Tile.Tree, 48)]
+    [InlineData(Tile.WoodenFloor, 80)]
+    [InlineData(Tile.CobbledFloor, 87)]
+    [InlineData(Tile.Hedge, 96)]
+    [InlineData(Tile.Safe, 115)]
     public void Value_MatchesTheTilesetCell(Tile tile, int tilesetCell)
     {
         Assert.Equal(tilesetCell, (int)tile);

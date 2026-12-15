@@ -11,12 +11,22 @@ public abstract class HumanoidBlueprint
 {
     public Type HumanoidType { get; }
     private readonly List<BlueprintExecutor> _startingItems;
+    private readonly List<BlueprintExecutor> _stock;
 
     public HumanoidBlueprint(Type humanoidType,
-                             List<BlueprintExecutor> startingItems)
+                             List<BlueprintExecutor> startingItems) : this(humanoidType, startingItems, new List<BlueprintExecutor>())
+    {
+
+    }
+
+    /// <param name="stock">What it carries to sell. It never equips it.</param>
+    public HumanoidBlueprint(Type humanoidType,
+                             List<BlueprintExecutor> startingItems,
+                             List<BlueprintExecutor> stock)
     {
         HumanoidType = humanoidType ?? throw new ArgumentNullException(nameof(humanoidType));
         _startingItems = startingItems ?? throw new ArgumentNullException(nameof(startingItems));
+        _stock = stock ?? throw new ArgumentNullException(nameof(stock));
     }
 
     public Humanoid Create(Guid id, string name, World world)
@@ -33,7 +43,7 @@ public abstract class HumanoidBlueprint
                 {
                     foreach (BodyPart bodyPart in equipment.BodyParts)
                     {
-                        if (humanoid.GetEquipment(bodyPart) is null)
+                        if (!humanoid.GetSlotsInTheWay(equipment, bodyPart).Any())
                         {
                             humanoid.EquipItem(item, bodyPart, mockEventBag);
                             break;
@@ -41,6 +51,13 @@ public abstract class HumanoidBlueprint
                     }
                 }
 
+            }
+        }
+        foreach (BlueprintExecutor executor in _stock)
+        {
+            foreach (Item item in executor.Execute(world))
+            {
+                humanoid.AddItem(item);
             }
         }
         return humanoid;

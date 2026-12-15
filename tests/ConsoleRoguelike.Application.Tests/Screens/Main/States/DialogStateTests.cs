@@ -196,4 +196,38 @@ public class DialogStateTests
         Assert.NotEqual(homeText, ScreenText.All(root.MainScreen));
         Assert.Contains(copy.CurrentPage.Choices.Count + ")", ScreenText.All(root.MainScreen));
     }
+
+    [Fact]
+    public void SpeakerLeftBehind_ClosesTheDialog()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+
+        root.World.ChangeMap(new TileMap(new Tile[20, 20]), new Point(1, 1), root.World.Players[0]);
+        root.OnWorldUpdated();
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.DoesNotContain(ScreenText.Lines(root.MainScreen), x => x.StartsWith("1)"));
+    }
+
+    [Fact]
+    public void WorldUpdated_WithTheSpeakerStillHere_KeepsTheDialog()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+
+        root.OnWorldUpdated();
+
+        Assert.IsType<DialogState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void TradeChoice_WhenThePartyIsWanted_IsRefusedInTheLog()
+    {
+        RootScreen root = TalkToTheBlacksmith();
+        root.World.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+
+        GameScreens.Press(root, Keys.D1 + ChoiceIndex<TradeConversationChoice>(_blacksmith));
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.Contains("Blacksmith Rickard doesn't want to trade with you", GameScreens.LogText(root));
+    }
 }

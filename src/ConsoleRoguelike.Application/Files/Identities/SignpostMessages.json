@@ -1,6 +1,32 @@
 {
   "RickardsArmory": {
     "TextKey": "signpost-RickardsArmory"
+  },
+  "IlvanasApothecary": {
+    "TextKey": "signpost-IlvanasApothecary"
+  },
+  "ArbolosEmporium": {
+    "TextKey": "signpost-ArbolosEmporium"
+  },
+  "CrystalysPantry": {
+    "TextKey": "signpost-CrystalysPantry"
+  },
+  "VoldosJewellery": {
+    "TextKey": "signpost-VoldosJewellery"
+  },
+  "PremisesForRent": {
+    "TextKey": "signpost-PremisesForRent"
+  },
+  "LindernixCastle": {
+    "TextKey": "signpost-LindernixCastle"
+  },
+  "WelcomeToLindernix": {
+    "TextKey": "signpost-WelcomeToLindernix"
+  },
+  "LindernixInn": {
+    "TextKey": "signpost-LindernixInn"
+  },
+  "BankOfLindernix": {
+    "TextKey": "signpost-BankOfLindernix"
   }
-
 }

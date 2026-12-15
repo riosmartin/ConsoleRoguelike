@@ -1,3 +1,5 @@
+using ConsoleRoguelike.Demo.Characters.Announcements;
+using ConsoleRoguelike.Demo.Inhabitants.Banking;
 using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.Multiplayer.Saves;
@@ -149,6 +151,33 @@ public class SaveGameFolderTests : IDisposable
 
         Assert.Equal(new[] { "Ana", "Bo" }, world.Players.Select(x => x.Name));
         Assert.Same(world.Players[0], world.CurrentCharacter());
+    }
+
+    [Fact]
+    public void Load_TheWholeCity_KeepsThePostsHomesStashAndLastAnnouncement()
+    {
+        World city = new WorldGenerator().Generate(new List<string> { "Ana", "Bo" });
+        List<TileInhabitant> people = city.CurrentMap.Inhabitants.Values.Select(x => x.Object).ToList();
+        BankVault vault = people.OfType<BankVault>().Single();
+        Item item = city.Players[0].GetItems().First();
+        vault.AddItem(item);
+        vault.AlterGold(345, new EventBag());
+        TownCrier crier = people.OfType<TownCrier>().Single();
+        crier.RememberAnnouncement(CrierAnnouncement.NoBathingInTheMoat, 7);
+        SaveGameInfo info = _folder.Save("City", false, "Ana", new List<string> { "Ana", "Bo" }, city.CaptureState());
+
+        World loaded = World.RestoreState(_folder.Load(info).World, city.Properties);
+
+        List<TileInhabitant> loadedPeople = loaded.CurrentMap.Inhabitants.Values.Select(x => x.Object).ToList();
+        BankVault loadedVault = loadedPeople.OfType<BankVault>().Single();
+        Assert.Equal((345, item.Id), (loadedVault.Gold, loadedVault.GetItems().Single().Id));
+        TownCrier loadedCrier = loadedPeople.OfType<TownCrier>().Single();
+        Assert.Equal((new Point(63, 38), 7, CrierAnnouncement.NoBathingInTheMoat),
+                     (loadedCrier.Post, loadedCrier.LastAnnouncementRound.Value, loadedCrier.LastAnnouncement.Value));
+        Assert.Equal(people.OfType<SentryGuard>().Select(x => x.Post).OrderBy(x => x.X).ThenBy(x => x.Y),
+                     loadedPeople.OfType<SentryGuard>().Select(x => x.Post).OrderBy(x => x.X).ThenBy(x => x.Y));
+        Assert.Equal(people.OfType<Citizen>().Select(x => x.Home).OrderBy(x => x.X).ThenBy(x => x.Y),
+                     loadedPeople.OfType<Citizen>().Select(x => x.Home).OrderBy(x => x.X).ThenBy(x => x.Y));
     }
 
     //A save file written by hand, with the given protocol version and world.

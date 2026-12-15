@@ -181,4 +181,19 @@ public class ItemHandlingActionsTests
         Assert.Null(_humanoid.GetEquipment(BodyPart.Head));
         Assert.IsType<CharacterUnequippedItemEvent>(_eventBag.Events.Last());
     }
+
+    [Fact]
+    public void DropItems_Perform_UnequipsTheDroppedItem()
+    {
+        TestEquipment dropped = new TestEquipment(BodyPart.Head);
+        dropped.AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 3));
+        _humanoid.AddItem(dropped);
+        _humanoid.EquipItem(dropped, BodyPart.Head, _eventBag);
+
+        new DropItemsAction(new List<Item> { dropped }).Perform(_humanoid, CreateWorld(), _eventBag);
+
+        Assert.Null(_humanoid.GetEquipment(BodyPart.Head));
+        Assert.Equal(0, _humanoid.GetStat(CharacterStat.Dodge));
+        Assert.Same(dropped, Assert.Single(_eventBag.Events.OfType<CharacterUnequippedItemEvent>()).Item);
+    }
 }

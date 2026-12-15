@@ -10,6 +10,7 @@ public abstract class BaseEquipment : BaseItem, Equipment
 {
     public IList<CharacterMutator> CharacterMutators { get; private set; }
     public BodyPart[] BodyParts { get; }
+    public virtual bool IsTwoHanded => false;
 
     protected BaseEquipment(Guid id, 
                             ItemCategory itemCategory, 

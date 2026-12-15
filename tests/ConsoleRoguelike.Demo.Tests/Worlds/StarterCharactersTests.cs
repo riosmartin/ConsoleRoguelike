@@ -5,6 +5,7 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Creation;
 using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Tests.Worlds;
@@ -62,5 +63,60 @@ public class StarterCharactersTests
         Assert.Equal(13, hero.GetSkill(CharacterSkill.RedMagic));
         Assert.Equal(107, hero.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Equal(13, hero.GetResourceCurrentValue(CharacterResource.RedMana));
+    }
+
+    [Fact]
+    public void Shop_Has2To4OfEachIngredientAndBasicFood_AndNoOtherFood()
+    {
+        WorldProperties properties = new WorldGenerator().CreateWorldProperties();
+        List<Type> expected = DemoItems.ConcreteTypes().Where(x => x.IsAssignableTo(typeof(FoodIngredient)) || x.IsAssignableTo(typeof(BaseFoodBasic))).ToList();
+        HashSet<int> quantities = new HashSet<int>();
+
+        for (int seed = 0; seed < 30; seed++)
+        {
+            List<Item> stock = StarterCharacters.CreateDraft(properties, seed, "Trader").InStock.Select(x => x.Item).ToList();
+
+            Assert.DoesNotContain(stock, x => x is RottenMatter or BaseDish or BaseDrink);
+            foreach (Type type in expected)
+            {
+                int quantity = stock.Count(x => x.GetType() == type);
+                Assert.InRange(quantity, 2, 4);
+                quantities.Add(quantity);
+            }
+        }
+        Assert.Equal(new[] { 2, 3, 4 }, quantities.OrderBy(x => x));
+    }
+
+    [Fact]
+    public void Shop_HasAWoodenRingAndNecklace_AlsoAmongTheEnchantedOffers()
+    {
+        WorldProperties properties = new WorldGenerator().CreateWorldProperties();
+        List<StarterOffer> plain = StarterCharacters.CreateDraft(properties, 3, "Trader").InStock.Where(x => x.Item.Enchantment is null).ToList();
+
+        Assert.Equal(175, Assert.Single(plain, x => x.Item is Ring).Price);
+        Assert.Equal(262, Assert.Single(plain, x => x.Item is Necklace).Price);
+        Assert.Contains(Enumerable.Range(0, 30).SelectMany(seed => StarterCharacters.CreateDraft(properties, seed, "Trader").InStock),
+                        x => x.Item is BaseJewelry && x.Item.Enchantment is not null);
+    }
+
+    [Fact]
+    public void Shop_TheSameSeed_HasTheSameQuantitiesAndJewelryResistances()
+    {
+        WorldProperties properties = new WorldGenerator().CreateWorldProperties();
+        static List<(int, Type, int)> Describe(CharacterDraft draft)
+        {
+            return draft.InStock.Select(x => (x.Id, x.Item.GetType(), x.Item is BaseJewelry jewelry ? jewelry.GetResistance(Resistance.Magical) : 0)).ToList();
+        }
+        HashSet<bool> magical = new HashSet<bool>();
+
+        for (int seed = 0; seed < 40; seed++)
+        {
+            CharacterDraft server = StarterCharacters.CreateDraft(properties, seed, "Server");
+            CharacterDraft client = StarterCharacters.CreateDraft(properties, seed, "Client");
+
+            Assert.Equal(Describe(server), Describe(client));
+            magical.UnionWith(server.InStock.Select(x => x.Item).OfType<BaseJewelry>().Select(x => x.GetResistance(Resistance.Magical) > 0));
+        }
+        Assert.Equal(2, magical.Count);
     }
 }

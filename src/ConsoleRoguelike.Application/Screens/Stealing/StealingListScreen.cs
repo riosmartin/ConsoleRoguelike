@@ -40,6 +40,6 @@ public class StealingListScreen : ItemListScreen
     {
         _stealChanceColumn.SetActors(stealer, target);
         ((StealingFooter)_footer).SetActors(stealer, target);
-        SetItems(target.GetItems());
+        SetItems(target.GetStealableItems());
     }
 }

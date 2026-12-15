@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
+using ConsoleRoguelike.Demo.Inhabitants.Banking;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
@@ -7,7 +8,8 @@ namespace ConsoleRoguelike.Multiplayer.Tests.Fixtures;
 
 /// <summary>
 /// A small world with every kind of entity a message can refer to: two players (the second one dead, so it has a headstone),
-/// a blacksmith with his weapon rack, a bandit, a wolf, a signpost, a pile of items, and the hero carrying one item of every Demo type.
+/// a blacksmith, an innkeeper, a bandit, a wolf, a signpost, a bank vault, a pile of items, and the hero carrying one item of
+/// every Demo type.
 /// <see cref="ValueFor"/> gives a value of any type an action or event needs.
 /// </summary>
 public class MessageTestWorld
@@ -19,7 +21,8 @@ public class MessageTestWorld
     public Bandit Bandit { get; } = new Bandit(Guid.NewGuid(), "Bad");
     public Wolf Wolf { get; } = new Wolf(Guid.NewGuid());
     public Signpost Signpost { get; } = new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
-    public WeaponRack Rack { get; }
+    public Innkeeper Innkeeper { get; } = new Innkeeper(Guid.NewGuid(), "Marla");
+    public BankVault Vault { get; } = new BankVault(Guid.NewGuid());
     public Headstone Headstone { get; }
     public ItemContainer Pile { get; }
     public List<Item> HeroItems { get; }
@@ -36,14 +39,14 @@ public class MessageTestWorld
         }
 
         TileMap map = new TileMap(tiles);
-        Rack = new WeaponRack(Guid.NewGuid(), new ItemContainer(new List<Item> { DemoContent.CreateItem(typeof(ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords.LongSword)) }), 80, Blacksmith);
         map.AddInhabitant(Hero, new Point(1, 1));
         map.AddInhabitant(Blacksmith, new Point(2, 1));
         map.AddInhabitant(Bandit, new Point(3, 1));
         map.AddInhabitant(Wolf, new Point(4, 1));
-        map.AddInhabitant(Rack, new Point(5, 1));
         map.AddInhabitant(Signpost, new Point(6, 1));
         map.AddInhabitant(DeadFriend, new Point(7, 1));
+        map.AddInhabitant(Innkeeper, new Point(8, 1));
+        map.AddInhabitant(Vault, new Point(9, 1));
 
         HeroItems = DemoContent.ConcreteTypes<Item>().Select(DemoContent.CreateItem).ToList();
         HeroItems.Add(new TestUsableOnItemItem(Guid.NewGuid(), new ItemCondition(50), new ItemQuality(50)));
@@ -84,6 +87,8 @@ public class MessageTestWorld
             list.Add(Enum.GetValues(type.GetGenericArguments()[0]).GetValue(2));
             return list;
         }
+        if (type == typeof(List<PlayerCharacter>))
+            return new List<PlayerCharacter> { Hero };
         if (type == typeof(TileMap))
             return World.CurrentMap;
         if (type == typeof(ItemContainer))
@@ -101,7 +106,7 @@ public class MessageTestWorld
         if (typeof(Ability).IsAssignableFrom(type))
             return World.Properties.CharacterAbilities.GetAllAbilities().First(type.IsInstanceOfType);
 
-        object[] entities = { Blacksmith, Bandit, Wolf, Hero, Rack, Signpost, Headstone };
+        object[] entities = { Blacksmith, Bandit, Wolf, Hero, Signpost, Headstone, Innkeeper, Vault };
         return entities.Concat(HeroItems).FirstOrDefault(type.IsInstanceOfType)
                ?? throw new NotSupportedException($"No test value for {type.Name}");
     }

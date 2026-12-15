@@ -61,6 +61,10 @@ log-food-eaten = Comiste { log-item-with-article } y recuperaste { $food }{ RESO
 log-food-eaten-by-character = { log-the-character } comió { log-item-with-article } y recuperó { $food }{ RESOURCE("Food") }
 log-food-eaten-without-restoration = Comiste { log-item-with-article }
 log-food-eaten-by-character-without-restoration = { log-the-character } comió { log-item-with-article }
+log-drink-drunk = Tomaste { log-item-with-article } y recuperaste { $food }{ RESOURCE("Food") }
+log-drink-drunk-by-character = { log-the-character } tomó { log-item-with-article } y recuperó { $food }{ RESOURCE("Food") }
+log-drink-drunk-without-restoration = Tomaste { log-item-with-article }
+log-drink-drunk-by-character-without-restoration = { log-the-character } tomó { log-item-with-article }
 log-berry-eaten = Comiste { log-item-with-article } y recuperaste { $mana }{ $manaSymbol } y { $food }{ RESOURCE("Food") }
 log-potion-drunk = Tomaste { log-item-with-article } y recuperaste { $manaGains }
 
@@ -112,6 +116,19 @@ log-action-out-of-sight = No podés ver esa posición
 log-action-out-of-range = Eso está demasiado lejos
 log-action-resource-full = { $resource } ya está al máximo
 log-action-unable-to-equip = Ese objeto no se puede equipar ahí
+
+## Servicios de la ciudad
+
+log-announcement = { log-the-character } anuncia: '{ $announcement }'
+log-talk-refused = { log-the-character } no quiere hablar con vos
+log-rested = Descansaste por ${ $price } y recuperaste tu HP y tu maná
+log-rest-not-needed = No necesitás descansar
+log-item-deposited = Depositaste { log-item-with-article }
+log-items-deposited = Depositaste { $count } objetos
+log-item-withdrawn = Retiraste { log-item-with-article }
+log-items-withdrawn = Retiraste { $count } objetos
+log-gold-deposited = Depositaste ${ $price }
+log-gold-withdrawn = Retiraste ${ $price }
 
 ## Jugadores
 

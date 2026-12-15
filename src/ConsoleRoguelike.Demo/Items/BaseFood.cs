@@ -11,12 +11,13 @@ public abstract class BaseFood : BaseUsableOnSelfItem
 {
     public readonly int BaseFoodValue;
     public BaseFood(Guid id,
+                    ItemCategory category,
                     ItemCondition condition,
                     ItemQuality quality,
                     float weight,
                     int baseValue,
                     int spCost,
-                    int baseFoodValue) : base(id, ItemCategory.ConsumableFood, condition, quality, weight, baseValue, spCost, 0, 0)
+                    int baseFoodValue) : base(id, category, condition, quality, weight, baseValue, spCost, 0, 0)
     {
         BaseFoodValue = baseFoodValue;
     }

@@ -61,6 +61,6 @@ public class RottingFeastAbility : ItemTargetAbility, CharacterAbility
 
     public bool ValidateTargetItem(Item targetItem)
     {
-        return targetItem.Category == ItemCategory.ConsumableFood;
+        return targetItem.Category is ItemCategory.ConsumableFoodIngredient or ItemCategory.ConsumableFoodBasic or ItemCategory.ConsumableDish;
     }
 }

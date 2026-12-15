@@ -127,15 +127,17 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
         {
             if (_selectedItems.Count == 1 && _selectedItems.First() is Equipment equipment)
             {
-                BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
-                if (equippedBodyPart is not null)
-                {
-                    _session.SubmitAction(new UnequipItemAction(equippedBodyPart.Value));
-                    Close();
-                    return true;
-                } 
-                
-                _session.SubmitAction(new EquipItemAction(_selectedItems.First(), equipment.BodyParts.First()));
+                //E is for the first slot and Shift+E for the second. The key of another slot moves what is equipped.
+                int slot = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift) ? 1 : 0;
+                if (slot >= equipment.BodyParts.Length)
+                    return false;
+
+                BodyPart bodyPart = equipment.BodyParts[slot];
+                if (_owner.LocateEquipment(equipment) == bodyPart)
+                    _session.SubmitAction(new UnequipItemAction(bodyPart));
+                else
+                    _session.SubmitAction(new EquipItemAction(_selectedItems.First(), bodyPart));
+
                 Close();
                 return true;
             }

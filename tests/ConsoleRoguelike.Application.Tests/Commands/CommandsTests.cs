@@ -4,9 +4,10 @@ using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Actions;
+using ConsoleRoguelike.Demo.Inhabitants.Banking;
+using ConsoleRoguelike.Demo.Inhabitants.MapBoards;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
-using ConsoleRoguelike.Demo.Trading;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 
 namespace ConsoleRoguelike.Application.Tests.Commands;
@@ -58,6 +59,54 @@ public class CommandsTests
         new WalkCommand(East).Execute(world, root);
 
         Assert.IsType<ReadSignpostAction>(world.Players[0].GetAction(world));
+    }
+
+    [Fact]
+    public void Walk_IntoTheMapBoard_OpensItAlsoForWhoIsWanted()
+    {
+        (World world, RootScreen root) = Create(new MapBoard(Guid.NewGuid()));
+        world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Same(root.MapBoardScreen, root.ActiveScreen);
+        Assert.Null(world.Players[0].GetAction(world));
+    }
+
+    [Theory]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, true)]
+    public void Walk_IntoTheVault_OnlyOpensItWithoutABankerAndWithoutBeingWanted(bool bankerLives, bool wanted, bool opens)
+    {
+        (World world, RootScreen root) = Create(new BankVault(Guid.NewGuid()));
+        if (bankerLives)
+            world.CurrentMap.AddInhabitant(new Banker(Guid.NewGuid(), "Aldric"), new Point(20, 20));
+        if (wanted)
+            world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Same(opens ? (TopLevelScreen)root.DepositScreen : root.MainScreen, root.ActiveScreen);
+        Assert.Null(world.Players[0].GetAction(world));
+        Assert.Equal(!opens, GameScreens.LogText(root).Contains("Bank Vault is in your way"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Walk_IntoTheTownCrier_TalksUnlessWanted(bool wanted)
+    {
+        (World world, RootScreen root) = CreateNextTo(typeof(TownCrier), Guid.NewGuid(), "Tobias");
+        if (wanted)
+            world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+
+        new WalkCommand(East).Execute(world, root);
+
+        Assert.Equal(!wanted, root.MainScreen.State is DialogState);
+        Assert.Equal(wanted, GameScreens.LogText(root).Contains("Town Crier Tobias doesn't want to talk to you"));
+        Assert.Null(world.Players[0].GetAction(world));
     }
 
     [Fact]
@@ -127,39 +176,6 @@ public class CommandsTests
         new WalkCommand(East).Execute(world, root);
 
         Assert.Same(headstone, Assert.IsType<ResurrectAction>(world.Players[0].GetAction(world)).Headstone);
-    }
-
-    [Fact]
-    public void Walk_IntoATradeStand_OpensItsBuyScreen()
-    {
-        Blacksmith owner = new Blacksmith(Guid.NewGuid(), "Rickard");
-        WeaponRack rack = new WeaponRack(Guid.NewGuid(), new ItemContainer(), 100, owner);
-        (World world, RootScreen root) = Create(rack);
-
-        new WalkCommand(East).Execute(world, root);
-
-        Assert.Same(root.BuyScreen, root.ActiveScreen);
-        Assert.Null(world.Players[0].GetAction(world));
-    }
-
-    [Fact]
-    public void Walk_IntoATradeStandWhoseOwnerIsHostile_IsRejectedUntilThePlayerLeavesTheMap()
-    {
-        Blacksmith owner = new Blacksmith(Guid.NewGuid(), "Rickard");
-        (World world, RootScreen root) = Create(new WeaponRack(Guid.NewGuid(), new ItemContainer(), 100, owner));
-        world.CurrentMap.AddInhabitant(owner, new Point(20, 20));
-        owner.BecomeHostileTo(world.Players[0], new EventBag());
-
-        new WalkCommand(East).Execute(world, root);
-
-        Assert.Same(root.MainScreen, root.ActiveScreen);
-        Assert.Null(world.Players[0].GetAction(world));
-        Assert.Contains("Blacksmith Rickard doesn't want to trade with you", GameScreens.LogText(root));
-
-        owner.OnPlayerLeftMap();
-        new WalkCommand(East).Execute(world, root);
-
-        Assert.Same(root.BuyScreen, root.ActiveScreen);
     }
 
     [Fact]

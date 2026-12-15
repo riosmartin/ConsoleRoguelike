@@ -1,4 +1,5 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Items;
@@ -39,6 +40,9 @@ public class StealItemsAction : CharacterAction
         Humanoid humanoidPerformer = (Humanoid)performer;
         foreach (Item item in Items)
         {
+            if (Target is Equipper equipper)
+                equipper.UnequipIfEquipped(item, eventBag);
+
             Target.RemoveItem(item);
             humanoidPerformer.AddItem(item);
         }

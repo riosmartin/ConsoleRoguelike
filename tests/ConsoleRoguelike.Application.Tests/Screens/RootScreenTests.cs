@@ -488,4 +488,37 @@ public class RootScreenTests
 
         Assert.IsType<TileTargetItemState>(root.MainScreen.State);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ShopScreens_WhenThePartyBecomesWanted_CloseTellingWhy(bool buying)
+    {
+        Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+        World world = _builder.WithInhabitant(blacksmith, new Point(8, 8)).Build();
+        RootScreen root = GameScreens.Create(world);
+        if (buying)
+            root.OpenBuyScreen(blacksmith);
+        else
+            root.OpenSellScreen(blacksmith);
+
+        world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+        root.OnWorldUpdated();
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.Contains("Blacksmith Rickard doesn't want to trade with you", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void OpenBuyScreen_WhenThePartyIsWanted_DoesNotOpen()
+    {
+        Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+        World world = _builder.WithInhabitant(blacksmith, new Point(8, 8)).Build();
+        RootScreen root = GameScreens.Create(world);
+        world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+
+        root.OpenBuyScreen(blacksmith);
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
 }

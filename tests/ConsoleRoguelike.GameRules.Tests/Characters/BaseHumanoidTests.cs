@@ -49,11 +49,20 @@ public class BaseHumanoidTests
     }
 
     [Fact]
-    public void Bartering_IsThePersuasionSkill()
+    public void Bartering_IsTheBarteringStat()
+    {
+        _humanoid.AlterStat(CharacterStat.Bartering, 7, _eventBag);
+
+        Assert.Equal(7f, _humanoid.Bartering);
+    }
+
+    [Fact]
+    public void Bartering_IsRaisedByPersuasion()
     {
         _humanoid.AlterBonusSkill(CharacterSkill.Persuasion, 12, _eventBag);
+        _humanoid.AlterStat(CharacterStat.Bartering, 3, _eventBag);
 
-        Assert.Equal(12f, _humanoid.Bartering);
+        Assert.Equal(15f, _humanoid.Bartering);
     }
 
     [Fact]
@@ -275,5 +284,114 @@ public class BaseHumanoidTests
         Assert.Equal(new Point(3, 4), dropped.Position);
         Assert.IsType<CharacterDiedEvent>(_eventBag.Events.Last());
         Assert.False(world.CurrentMap.InhabitantExists(_humanoid));
+    }
+
+    [Fact]
+    public void EquipItem_AlreadyEquippedInAnotherSlot_MovesIt()
+    {
+        TestEquipment ring = new TestEquipment(BodyPart.LeftFinger, BodyPart.RightFinger);
+        ring.AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 3));
+        _humanoid.EquipItem(ring, BodyPart.LeftFinger, _eventBag);
+
+        _humanoid.EquipItem(ring, BodyPart.RightFinger, _eventBag);
+
+        Assert.Null(_humanoid.GetEquipment(BodyPart.LeftFinger));
+        Assert.Same(ring, _humanoid.GetEquipment(BodyPart.RightFinger));
+        Assert.Equal(3, _humanoid.GetStat(CharacterStat.Dodge));
+    }
+
+    [Fact]
+    public void EquipItem_InTheSlotItIsIn_KeepsItOnce()
+    {
+        TestEquipment helmet = new TestEquipment(BodyPart.Head);
+        helmet.AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 3));
+        _humanoid.EquipItem(helmet, BodyPart.Head, _eventBag);
+
+        _humanoid.EquipItem(helmet, BodyPart.Head, _eventBag);
+
+        Assert.Same(helmet, _humanoid.GetEquipment(BodyPart.Head));
+        Assert.Equal(3, _humanoid.GetStat(CharacterStat.Dodge));
+    }
+
+    [Fact]
+    public void EquipItem_MovedToAnOccupiedSlot_UnequipsWhatWasThere()
+    {
+        TestEquipment moved = new TestEquipment(BodyPart.LeftFinger, BodyPart.RightFinger);
+        TestEquipment replaced = new TestEquipment(BodyPart.LeftFinger, BodyPart.RightFinger);
+        _humanoid.EquipItem(moved, BodyPart.LeftFinger, _eventBag);
+        _humanoid.EquipItem(replaced, BodyPart.RightFinger, _eventBag);
+
+        _humanoid.EquipItem(moved, BodyPart.RightFinger, _eventBag);
+
+        Assert.Same(moved, _humanoid.GetEquipment(BodyPart.RightFinger));
+        Assert.Null(_humanoid.GetEquipment(BodyPart.LeftFinger));
+        Assert.Null(_humanoid.LocateEquipment(replaced));
+    }
+
+    [Fact]
+    public void EquipItem_TwoHanded_UnequipsBothHandsAndIsOnlyInTheMainHand()
+    {
+        TestEquipment mainHand = new TestEquipment(BodyPart.MainHand, BodyPart.OffHand);
+        TestEquipment offHand = new TestEquipment(BodyPart.MainHand, BodyPart.OffHand);
+        _humanoid.EquipItem(mainHand, BodyPart.MainHand, _eventBag);
+        _humanoid.EquipItem(offHand, BodyPart.OffHand, _eventBag);
+        TestTwoHandedEquipment twoHanded = new TestTwoHandedEquipment();
+
+        _humanoid.EquipItem(twoHanded, BodyPart.MainHand, _eventBag);
+
+        Assert.Same(twoHanded, _humanoid.GetEquipment(BodyPart.MainHand));
+        Assert.Null(_humanoid.GetEquipment(BodyPart.OffHand));
+        Assert.Equal(new Item[] { mainHand, offHand }, _eventBag.Events.OfType<CharacterUnequippedItemEvent>().Select(x => x.Item));
+    }
+
+    [Theory]
+    [InlineData(BodyPart.MainHand, BodyPart.OffHand)]
+    [InlineData(BodyPart.OffHand, BodyPart.MainHand)]
+    public void EquipItem_OneHandedWhileHoldingATwoHanded_UnequipsItAndFreesTheOtherHand(BodyPart hand, BodyPart otherHand)
+    {
+        TestTwoHandedEquipment twoHanded = new TestTwoHandedEquipment();
+        twoHanded.AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 3));
+        _humanoid.EquipItem(twoHanded, BodyPart.MainHand, _eventBag);
+        TestEquipment oneHanded = new TestEquipment(BodyPart.MainHand, BodyPart.OffHand);
+
+        _humanoid.EquipItem(oneHanded, hand, _eventBag);
+
+        Assert.Same(oneHanded, _humanoid.GetEquipment(hand));
+        Assert.Null(_humanoid.GetEquipment(otherHand));
+        Assert.Equal(0, _humanoid.GetStat(CharacterStat.Dodge));
+    }
+
+    [Fact]
+    public void EquipItem_OffHandOnly_AlsoUnequipsATwoHanded()
+    {
+        _humanoid.EquipItem(new TestTwoHandedEquipment(), BodyPart.MainHand, _eventBag);
+        TestEquipment shield = new TestEquipment(BodyPart.OffHand);
+
+        _humanoid.EquipItem(shield, BodyPart.OffHand, _eventBag);
+
+        Assert.Same(shield, _humanoid.GetEquipment(BodyPart.OffHand));
+        Assert.Null(_humanoid.GetEquipment(BodyPart.MainHand));
+    }
+
+    [Fact]
+    public void EquipItem_OutsideTheHands_KeepsATwoHanded()
+    {
+        TestTwoHandedEquipment twoHanded = new TestTwoHandedEquipment();
+        _humanoid.EquipItem(twoHanded, BodyPart.MainHand, _eventBag);
+
+        _humanoid.EquipItem(new TestEquipment(BodyPart.Head), BodyPart.Head, _eventBag);
+
+        Assert.Same(twoHanded, _humanoid.GetEquipment(BodyPart.MainHand));
+    }
+
+    [Fact]
+    public void UnequipItem_TwoHanded_FreesBothHands()
+    {
+        _humanoid.EquipItem(new TestTwoHandedEquipment(), BodyPart.MainHand, _eventBag);
+
+        _humanoid.UnequipItem(BodyPart.MainHand, _eventBag);
+
+        Assert.Empty(_humanoid.GetSlotsInTheWay(new TestTwoHandedEquipment(), BodyPart.MainHand));
+        Assert.Empty(_humanoid.GetSlotsInTheWay(new TestEquipment(BodyPart.OffHand), BodyPart.OffHand));
     }
 }

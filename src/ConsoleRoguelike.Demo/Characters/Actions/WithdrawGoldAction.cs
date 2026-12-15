@@ -1,0 +1,46 @@
+using ConsoleRoguelike.Demo.Events;
+using ConsoleRoguelike.Demo.Inhabitants.Banking;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Worlds;
+
+namespace ConsoleRoguelike.Demo.Characters.Actions;
+
+public class WithdrawGoldAction : CharacterAction
+{
+    public int Amount { get; }
+    public BankVault Vault { get; }
+
+    public WithdrawGoldAction(int amount, BankVault vault)
+    {
+        Amount = amount;
+        Vault = vault ?? throw new ArgumentNullException(nameof(vault));
+    }
+
+    public void Perform(Character performer, World world, EventBag eventBag)
+    {
+        Humanoid humanoid = (Humanoid)performer;
+        humanoid.AlterGold(Amount, eventBag);
+        Vault.AlterGold(-Amount, eventBag);
+
+        eventBag.AddEvent(new CharacterWithdrewGoldEvent(performer, Amount));
+    }
+
+    public ActionResult Validate(Character performer, World world)
+    {
+        if (performer is not Humanoid)
+            return new InvalidPerformerResult(performer);
+
+        if (Vault.Gold < Amount)
+            return new InsufficientGoldResult();
+
+        return new SuccessfulActionResult();
+    }
+
+    public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
+    {
+        return new Dictionary<CharacterResource, int>();
+    }
+}

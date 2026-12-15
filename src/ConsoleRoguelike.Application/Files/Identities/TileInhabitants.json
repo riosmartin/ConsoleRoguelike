@@ -9,12 +9,47 @@
     "Symbol": 288,
     "Color": [ 25, 25, 255 ]
   },
+  "FemaleCitizen": {
+    "NameKey": "inhabitant-FemaleCitizen",
+    "Symbol": 288,
+    "Color": [ 25, 25, 255 ]
+  },
   "Blacksmith": {
     "NameKey": "inhabitant-Blacksmith",
     "Symbol": 288,
     "Color": [ 255, 85, 255 ]
   },
+  "Alchemist": {
+    "NameKey": "inhabitant-Alchemist",
+    "Symbol": 288,
+    "Color": [ 90, 255, 150 ]
+  },
+  "MagicMerchant": {
+    "NameKey": "inhabitant-MagicMerchant",
+    "Symbol": 288,
+    "Color": [ 175, 115, 255 ]
+  },
+  "FoodVendor": {
+    "NameKey": "inhabitant-FoodVendor",
+    "Symbol": 288,
+    "Color": [ 255, 165, 60 ]
+  },
+  "Jeweller": {
+    "NameKey": "inhabitant-Jeweller",
+    "Symbol": 288,
+    "Color": [ 255, 235, 90 ]
+  },
   "Guard": {
+    "NameKey": "inhabitant-Guard",
+    "Symbol": 288,
+    "Color": [ 80, 220, 255 ]
+  },
+  "PatrolGuard": {
+    "NameKey": "inhabitant-Guard",
+    "Symbol": 288,
+    "Color": [ 80, 220, 255 ]
+  },
+  "SentryGuard": {
     "NameKey": "inhabitant-Guard",
     "Symbol": 288,
     "Color": [ 80, 220, 255 ]
@@ -39,11 +74,6 @@
     "Symbol": 288,
     "Color": [ 255, 255, 255 ]
   },
-  "WeaponRack": {
-    "NameKey": "inhabitant-WeaponRack",
-    "Symbol": 289,
-    "Color": [ 255, 85, 255 ]
-  },
   "Signpost": {
     "NameKey": "inhabitant-Signpost",
     "Symbol": 294,
@@ -53,6 +83,31 @@
     "NameKey": "inhabitant-Headstone",
     "Symbol": 158,
     "Color": [ 180, 70, 255 ]
+  },
+  "Innkeeper": {
+    "NameKey": "inhabitant-Innkeeper",
+    "Symbol": 288,
+    "Color": [ 255, 120, 120 ]
+  },
+  "Banker": {
+    "NameKey": "inhabitant-Banker",
+    "Symbol": 288,
+    "Color": [ 120, 160, 255 ]
+  },
+  "TownCrier": {
+    "NameKey": "inhabitant-TownCrier",
+    "Symbol": 288,
+    "Color": [ 190, 255, 60 ]
+  },
+  "MapBoard": {
+    "NameKey": "inhabitant-MapBoard",
+    "Symbol": 294,
+    "Color": [ 226, 154, 0 ]
+  },
+  "BankVault": {
+    "NameKey": "inhabitant-BankVault",
+    "Symbol": 281,
+    "Color": [ 255, 210, 80 ]
   }
 }
 

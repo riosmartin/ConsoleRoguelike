@@ -7,7 +7,8 @@ namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Axes;
 
 public class LochaberAxe : BaseAxe
 {
-    private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.MainHand, BodyPart.OffHand };
+    private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.MainHand };
+    public override bool IsTwoHanded => true;
 
     public LochaberAxe(Guid id, 
                        ItemCondition condition, 

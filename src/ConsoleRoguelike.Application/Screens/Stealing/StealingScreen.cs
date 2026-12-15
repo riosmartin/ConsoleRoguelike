@@ -84,7 +84,7 @@ public class StealingScreen : MarginContainer, TopLevelScreen
 
     public void RefreshItems()
     {
-        _stealingListScreen.SetItems(_target.GetItems(), keepView: true);
+        _stealingListScreen.SetItems(_target.GetStealableItems(), keepView: true);
     }
 
     public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)

@@ -17,8 +17,9 @@ public class EquipmentItemDetailsWriter : ElementDetailsWriter<Item>
             return;
 
         string equippableBodyParts = string.Join(", ", equipment.BodyParts.Select(x => GameIdentities.Instance.BodyPartIdentityProvider.Get(x).Name));
+        string equippableText = equipment.IsTwoHanded ? GameTexts.Instance.Get("ui-item-two-handed") : GameTexts.Instance.Get("ui-item-equippable", ("bodyParts", equippableBodyParts));
 
-        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-equippable", ("bodyParts", equippableBodyParts)), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
+        ListDetailsWriterUtils.CreateDefaultLabel(equippableText, new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
         
 
         if (equipment.CharacterMutators.Count > 0)

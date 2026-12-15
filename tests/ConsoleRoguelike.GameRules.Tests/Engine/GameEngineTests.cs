@@ -194,7 +194,7 @@ public class GameEngineTests
     }
 
     [Fact]
-    public void Next_NoPlayerToWaitFor_StopsAfterFiftyTurns()
+    public void Next_NoPlayerToWaitFor_PlaysOneRound()
     {
         TestCreature first = CreatePassingCreature("First");
         TestCreature second = CreatePassingCreature("Second");
@@ -202,9 +202,31 @@ public class GameEngineTests
 
         CreateEngine(world).Next(_eventBag);
 
-        Assert.Equal(25, first.GetActionCalls);
-        Assert.Equal(25, second.GetActionCalls);
-        Assert.Equal(25, world.CurrentRound);
+        Assert.Equal(1, first.GetActionCalls);
+        Assert.Equal(1, second.GetActionCalls);
+        Assert.Equal(1, world.CurrentRound);
+    }
+
+    [Theory]
+    [InlineData(80, 0, 1)]
+    [InlineData(10, 750, 8)]
+    public void Next_MoreThanFiftyTurnsUntilAPlayerCanAct_GivesTheTurnBack(int creatures, int spDebt, int expectedRound)
+    {
+        TestWorldBuilder builder = new TestWorldBuilder().WithSize(20, 10).WithHero(_hero, new Point(0, 0));
+        for (int i = 1; i <= creatures; i++)
+        {
+            builder.WithInhabitant(CreatePassingCreature(), new Point(i % 20, i / 20));
+        }
+        World world = builder.Build();
+        GameEngine engine = CreateEngine(world);
+        engine.Next(_eventBag);
+
+        _hero.AlterResourceCurrentValue(CharacterResource.Sp, -_hero.GetResourceCurrentValue(CharacterResource.Sp) - spDebt, _eventBag);
+        engine.Next(_eventBag);
+
+        Assert.Same(_hero, world.CurrentCharacter());
+        Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
+        Assert.Equal(expectedRound, world.CurrentRound);
     }
 
     [Fact]

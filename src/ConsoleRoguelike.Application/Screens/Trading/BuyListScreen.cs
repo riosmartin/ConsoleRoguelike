@@ -22,7 +22,7 @@ public class BuyListScreen : ItemListScreen
     public void SetSeller(Trader seller)
     {
         _buyPriceColumn.SetSeller(seller);
-        SetItems(seller.GetItems());
+        SetItems(seller.GetItemsForSale());
     }
 
     private static List<ListColumn<ItemStack, Item>> CreateColumns(PlayerCharacter hero)

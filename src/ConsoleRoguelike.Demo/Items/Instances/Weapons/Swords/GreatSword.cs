@@ -7,7 +7,8 @@ namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 
 public class GreatSword : BaseSword
 {
-    private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.MainHand, BodyPart.OffHand };
+    private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.MainHand };
+    public override bool IsTwoHanded => true;
 
     public GreatSword(Guid id,
                       ItemCondition condition, 

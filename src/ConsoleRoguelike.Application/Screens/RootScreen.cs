@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Application.EventPresentation;
+using ConsoleRoguelike.Application.Screens.Banking;
 using ConsoleRoguelike.Application.Screens.GameOver;
 using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Abilities;
@@ -6,15 +7,21 @@ using ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Items;
 using ConsoleRoguelike.Application.Screens.Looting;
 using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.Application.Screens.Main.States;
+using ConsoleRoguelike.Application.Screens.MapBoards;
 using ConsoleRoguelike.Application.Screens.Menus;
 using ConsoleRoguelike.Application.Screens.Skills;
 using ConsoleRoguelike.Application.Screens.Stealing;
 using ConsoleRoguelike.Application.Screens.Trading;
 using ConsoleRoguelike.Application.Sessions;
+using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Inhabitants.Banking;
+using ConsoleRoguelike.Demo.Inhabitants.MapBoards;
+using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer.Server;
@@ -69,6 +76,10 @@ public class RootScreen : ScreenObject
     public StealingScreen StealingScreen { get; set; }  
     public BuyScreen BuyScreen { get; set; }
     public SellScreen SellScreen { get; set; }
+    public DepositScreen DepositScreen { get; set; }
+    public WithdrawScreen WithdrawScreen { get; set; }
+    public GoldAmountScreen GoldAmountScreen { get; set; }
+    public MapBoardScreen MapBoardScreen { get; set; }
     public SkillsScreen SkillsScreen { get; set; }
     public InventoryItemTargetScreen InventoryItemTargetScreen { get; set; }
     public InventoryAbilityItemTargetScreen InventoryAbilityItemTargetScreen { get; set; }
@@ -126,6 +137,30 @@ public class RootScreen : ScreenObject
         SellScreen.IsVisible = false;
         SellScreen.OnCloseSignal += OnShopScreenClosing;
 
+        DepositScreen = new DepositScreen(World, this);
+        DepositScreen.Position = new Point(0, 0);
+        DepositScreen.IsVisible = false;
+        DepositScreen.OnCloseSignal += OnStashScreenClosing;
+        DepositScreen.OnSwitchSignal += () => OpenWithdrawScreen(DepositScreen.Vault);
+        DepositScreen.OnGoldSignal += () => OpenGoldAmountScreen(DepositScreen);
+
+        WithdrawScreen = new WithdrawScreen(World, this);
+        WithdrawScreen.Position = new Point(0, 0);
+        WithdrawScreen.IsVisible = false;
+        WithdrawScreen.OnCloseSignal += OnStashScreenClosing;
+        WithdrawScreen.OnSwitchSignal += () => OpenDepositScreen(WithdrawScreen.Vault);
+        WithdrawScreen.OnGoldSignal += () => OpenGoldAmountScreen(WithdrawScreen);
+
+        GoldAmountScreen = new GoldAmountScreen();
+        GoldAmountScreen.IsVisible = false;
+        GoldAmountScreen.OnConfirmSignal += OnGoldAmountConfirmed;
+        GoldAmountScreen.OnBackSignal += OnGoldAmountScreenClosing;
+
+        MapBoardScreen = new MapBoardScreen();
+        MapBoardScreen.Position = new Point(0, 0);
+        MapBoardScreen.IsVisible = false;
+        MapBoardScreen.OnCloseSignal += OnMapBoardScreenClosing;
+
         SkillsScreen = new SkillsScreen(World, Session.Hero);
         SkillsScreen.Position = new Point(0, 0);
         SkillsScreen.IsVisible = false;
@@ -168,6 +203,10 @@ public class RootScreen : ScreenObject
         Screens.Add(StealingScreen);
         Screens.Add(BuyScreen);
         Screens.Add(SellScreen);
+        Screens.Add(DepositScreen);
+        Screens.Add(WithdrawScreen);
+        Screens.Add(GoldAmountScreen);
+        Screens.Add(MapBoardScreen);
         Screens.Add(SkillsScreen);
         Screens.Add(InventoryItemTargetScreen);
         Screens.Add(InventoryAbilityItemTargetScreen);
@@ -217,6 +256,31 @@ public class RootScreen : ScreenObject
     }
 
     private void OnShopScreenClosing()
+    {
+        OpenMainScreen();
+    }
+
+    private void OnStashScreenClosing()
+    {
+        OpenMainScreen();
+    }
+
+    private void OnGoldAmountScreenClosing()
+    {
+        SetActiveScreen(GoldAmountScreen.StashScreen);
+    }
+
+    private void OnGoldAmountConfirmed(int amount)
+    {
+        if (EventPresentationEngine.IsPresenting)
+            return;
+
+        BaseStashScreen stashScreen = GoldAmountScreen.StashScreen;
+        SetActiveScreen(stashScreen);
+        stashScreen.MoveGold(amount);
+    }
+
+    private void OnMapBoardScreenClosing()
     {
         OpenMainScreen();
     }
@@ -287,7 +351,8 @@ public class RootScreen : ScreenObject
 
     /// <summary>
     /// After the world changed, closes the open screen if what it shows is gone: a pile someone else took or left in another map,
-    /// a trader or a target that left the map, or anything at all when the hero died. Otherwise the screen lists the items that
+    /// a trader or a target that left the map, or anything at all when the hero died. A shop also closes when its trader stops
+    /// serving the hero, as when someone of the party commits a crime, and so does the stash. Otherwise the screen lists the items that
     /// there are now, and targeting with an item that is gone is cancelled.
     /// Others play outside this player's turn, so this can happen any time.
     /// </summary>
@@ -302,9 +367,25 @@ public class RootScreen : ScreenObject
                            || (ActiveScreen == LootScreen && (LootScreen.Map != World.CurrentMap || World.CurrentMap.GetItemContainerAt(LootScreen.TilePosition) is null))
                            || (ActiveScreen == BuyScreen && !World.CurrentMap.InhabitantExists(BuyScreen.Seller))
                            || (ActiveScreen == SellScreen && !World.CurrentMap.InhabitantExists(SellScreen.Buyer))
-                           || (ActiveScreen == StealingScreen && !World.CurrentMap.InhabitantExists(StealingScreen.Target));
+                           || (ActiveScreen == StealingScreen && !World.CurrentMap.InhabitantExists(StealingScreen.Target))
+                           || (ActiveScreen == MapBoardScreen && !World.CurrentMap.InhabitantExists(MapBoardScreen.MapBoard));
+        BaseStashScreen stashScreen = ActiveScreen == GoldAmountScreen ? GoldAmountScreen.StashScreen : ActiveScreen as BaseStashScreen;
+        subjectGone |= stashScreen is not null && !World.CurrentMap.InhabitantExists(stashScreen.Vault);
+        Trader trader = ActiveScreen == BuyScreen ? BuyScreen.Seller : ActiveScreen == SellScreen ? SellScreen.Buyer : null;
         if (subjectGone)
             OpenMainScreen();
+        else if (trader is not null && trader.RefusesService(Session.Hero, World))
+        {
+            OpenMainScreen();
+            PrintTradeRefused(trader);
+        }
+        else if (stashScreen is not null && Lindernix.IsWanted(Session.Hero, World))
+        {
+            OpenMainScreen();
+            PrintStashRefused(stashScreen.Vault);
+        }
+        else if (stashScreen is not null)
+            stashScreen.RefreshItems();
         else if (ActiveScreen == BuyScreen)
             BuyScreen.RefreshStock();
         else if (ActiveScreen == SellScreen)
@@ -393,6 +474,12 @@ public class RootScreen : ScreenObject
 
     public void OpenBuyScreen(Trader seller)
     {
+        if (seller.RefusesService(Session.Hero, World))
+        {
+            PrintTradeRefused(seller);
+            return;
+        }
+
         BuyScreen.SetSeller(seller);
         SetActiveScreen(BuyScreen);
     }
@@ -401,6 +488,92 @@ public class RootScreen : ScreenObject
     {
         SellScreen.SetBuyer(buyer);
         SetActiveScreen(SellScreen);
+    }
+
+    /// <summary>
+    /// Opens the stash of the vault of the map, for the banker's choice.
+    /// </summary>
+    public void OpenStash(Banker banker)
+    {
+        if (banker.RefusesService(Session.Hero, World))
+        {
+            PrintTradeRefused(banker);
+            return;
+        }
+
+        BankVault vault = FindOnMap<BankVault>();
+        if (vault is not null)
+            OpenDepositScreen(vault);
+    }
+
+    /// <summary>
+    /// Opens the stash from the vault itself, which only works without a banker to ask, and never for who is wanted.
+    /// </summary>
+    public void OpenVault(BankVault vault)
+    {
+        if (FindOnMap<Banker>() is not null || Lindernix.IsWanted(Session.Hero, World))
+        {
+            PrintInTheWay(vault);
+            return;
+        }
+
+        OpenDepositScreen(vault);
+    }
+
+    public void OpenDepositScreen(BankVault vault)
+    {
+        DepositScreen.SetVault(vault);
+        SetActiveScreen(DepositScreen);
+    }
+
+    public void OpenWithdrawScreen(BankVault vault)
+    {
+        WithdrawScreen.SetVault(vault);
+        SetActiveScreen(WithdrawScreen);
+    }
+
+    /// <summary>
+    /// Opens the field for an amount of gold over the stash, which stays visible behind it.
+    /// </summary>
+    public void OpenGoldAmountScreen(BaseStashScreen stashScreen)
+    {
+        GoldAmountScreen.SetStashScreen(stashScreen);
+        SetActiveScreen(GoldAmountScreen);
+        stashScreen.IsVisible = true;
+    }
+
+    public void OpenMapBoardScreen(MapBoard mapBoard)
+    {
+        MapBoardScreen.SetMapBoard(mapBoard, World.CurrentMap);
+        SetActiveScreen(MapBoardScreen);
+    }
+
+    private T FindOnMap<T>() where T : class
+    {
+        return World.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<T>().FirstOrDefault();
+    }
+
+    private void PrintStashRefused(BankVault vault)
+    {
+        if (FindOnMap<Banker>() is Banker banker)
+            PrintTradeRefused(banker);
+        else
+            PrintInTheWay(vault);
+    }
+
+    private void PrintInTheWay(TileInhabitant inhabitant)
+    {
+        MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-character-in-the-way", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(inhabitant))));
+    }
+
+    public void PrintTradeRefused(Trader trader)
+    {
+        MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-trade-refused", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(trader))));
+    }
+
+    public void PrintTalkRefused(Character character)
+    {
+        MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-talk-refused", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(character))));
     }
 
     public void OpenSkillsScreen()

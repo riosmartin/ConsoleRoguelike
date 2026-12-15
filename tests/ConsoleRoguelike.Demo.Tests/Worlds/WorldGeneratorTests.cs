@@ -2,7 +2,6 @@ using ConsoleRoguelike.Demo.Skills.Abilities.BlackMagic;
 using ConsoleRoguelike.Demo.Skills.Abilities.BlueMagic;
 using ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
 using ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
-using ConsoleRoguelike.Demo.Trading;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Engine;
@@ -14,7 +13,7 @@ namespace ConsoleRoguelike.Demo.Tests.Worlds;
 /// </summary>
 public class WorldGeneratorTests
 {
-    private static readonly Point HeroStartPosition = new Point(5, 32);
+    private static readonly Point HeroStartPosition = new Point(8, 34);
 
     private readonly World _world = new WorldGenerator().Generate();
 
@@ -77,8 +76,8 @@ public class WorldGeneratorTests
         Assert.Equal(128, _world.CurrentMap.Width);
         Assert.Equal(64, _world.CurrentMap.Height);
         Assert.Single(_world.CurrentMap.Inhabitants.Values, x => x.Object is Blacksmith);
-        Assert.Equal(7, _world.CurrentMap.Inhabitants.Values.Count(x => x.Object is WeaponRack));
-        Assert.Equal(4, _world.CurrentMap.Inhabitants.Values.Count(x => x.Object is Signpost));
+        Assert.Equal(7, _world.CurrentMap.Inhabitants.Values.Count(x => x.Object is BaseTrader));
+        Assert.Equal(13, _world.CurrentMap.Inhabitants.Values.Count(x => x.Object is Signpost));
     }
 
     [Fact]
@@ -127,6 +126,16 @@ public class WorldGeneratorTests
         Assert.IsType<BlacksmithBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Blacksmith)]);
         Assert.IsType<CitizenBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Citizen)]);
         Assert.IsType<GuardBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Guard)]);
+        Assert.IsType<AlchemistBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Alchemist)]);
+        Assert.IsType<MagicMerchantBlueprint>(_world.Properties.HumanoidBlueprints[typeof(MagicMerchant)]);
+        Assert.IsType<FoodVendorBlueprint>(_world.Properties.HumanoidBlueprints[typeof(FoodVendor)]);
+        Assert.IsType<JewellerBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Jeweller)]);
+        Assert.IsType<PatrolGuardBlueprint>(_world.Properties.HumanoidBlueprints[typeof(PatrolGuard)]);
+        Assert.IsType<SentryGuardBlueprint>(_world.Properties.HumanoidBlueprints[typeof(SentryGuard)]);
+        Assert.IsType<FemaleCitizenBlueprint>(_world.Properties.HumanoidBlueprints[typeof(FemaleCitizen)]);
+        Assert.IsType<InnkeeperBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Innkeeper)]);
+        Assert.IsType<BankerBlueprint>(_world.Properties.HumanoidBlueprints[typeof(Banker)]);
+        Assert.IsType<TownCrierBlueprint>(_world.Properties.HumanoidBlueprints[typeof(TownCrier)]);
     }
 
     [Fact]
@@ -154,7 +163,7 @@ public class WorldGeneratorTests
         Assert.All(Enum.GetValues<BodyPart>().Where(x => x is not BodyPart.MainHand), x => Assert.Null(_world.Players[0].GetEquipment(x)));
     }
 
-    private static readonly Point CastleEntrancePosition = new Point(121, 29);
+    private static readonly Point CastleEntrancePosition = new Point(63, 8);
 
     private static List<TileMap> GetEveryMap(World world)
     {
@@ -175,7 +184,8 @@ public class WorldGeneratorTests
         Assert.All(maps, x => Assert.Equal((128, 64), (x.Width, x.Height)));
         Assert.Equal(8, maps.Count(x => x.Tiles.Cast<Tile>().Contains(Tile.ForestFloor)));
         Assert.Equal(8, maps.Count(x => x.Tiles.Cast<Tile>().Contains(Tile.CavernFloor)));
-        Assert.Single(maps, x => x.Tiles.Cast<Tile>().Contains(Tile.TiledFloor));
+        //The castle, and the city, whose keep and shops have it too. Counted, as xUnit crashes when it has to print a map.
+        Assert.Equal(2, maps.Count(x => x.Tiles.Cast<Tile>().Contains(Tile.TiledFloor)));
     }
 
     [Fact]
@@ -187,7 +197,11 @@ public class WorldGeneratorTests
             Tile[] tiles = map.Tiles.Cast<Tile>().ToArray();
 
             if (map == _world.CurrentMap)
-                Assert.Equal(new[] { typeof(Blacksmith), typeof(Guard), typeof(Hero) }, characterTypes);
+                {
+                Assert.Subset(new HashSet<Type>(characterTypes), new HashSet<Type> { typeof(Alchemist), typeof(Blacksmith), typeof(FoodVendor), typeof(Hero), typeof(Jeweller), typeof(MagicMerchant), typeof(PatrolGuard), typeof(SentryGuard), typeof(Innkeeper), typeof(Banker), typeof(TownCrier) });
+                Assert.DoesNotContain(typeof(Guard), characterTypes);
+                Assert.Contains(characterTypes, x => x == typeof(Citizen) || x == typeof(FemaleCitizen));
+            }
             else if (tiles.Contains(Tile.ForestFloor))
                 Assert.Equal(new[] { typeof(Bandit), typeof(Bunny), typeof(Wolf) }, characterTypes);
             else if (tiles.Contains(Tile.CavernFloor))
@@ -272,10 +286,19 @@ public class WorldGeneratorTests
 
         Assert.All(Enum.GetValues<MapBorder>(), border =>
         {
-            List<Point> positions = MapAnalysis.Positions(map).Where(x => map.IsOutOfBounds(x + border.GetDirection())).ToList();
+            List<Point> edge = MapAnalysis.Positions(map).Where(x => map.IsOutOfBounds(x + border.GetDirection())).ToList();
+            List<Point> positions = edge.Where(x => !IsCorner(x, map) && map.GetTile(x) != Tile.Water).ToList();
+            int riverTiles = edge.Count(x => map.GetTile(x) == Tile.Water);
 
-            Assert.Equal(positions.Count - 2, positions.Count(x => map.GetBorderTransition(x, border)?.DestinationMap == map.BorderingMaps[border]));
+            Assert.Equal(border is MapBorder.North or MapBorder.South ? 4 : 0, riverTiles);
+            Assert.All(edge.Where(x => map.GetTile(x) == Tile.Water), x => Assert.Null(map.GetBorderTransition(x, border)));
+            Assert.Equal(edge.Count - 2 - riverTiles, positions.Count(x => map.GetBorderTransition(x, border)?.DestinationMap == map.BorderingMaps[border]));
             Assert.All(positions, x => Assert.Contains(x, distances.Keys));
         });
+    }
+
+    private static bool IsCorner(Point position, TileMap map)
+    {
+        return (position.X == 0 || position.X == map.Width - 1) && (position.Y == 0 || position.Y == map.Height - 1);
     }
 }

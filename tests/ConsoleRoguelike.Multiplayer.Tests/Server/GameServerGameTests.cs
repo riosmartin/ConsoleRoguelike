@@ -1,6 +1,13 @@
+using ConsoleRoguelike.Demo.Characters.Actions;
+using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
+using ConsoleRoguelike.Demo.Events;
+using ConsoleRoguelike.Demo.Inhabitants.Banking;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.Multiplayer.Client;
 using ConsoleRoguelike.Multiplayer.Messages;
 using Xunit.Abstractions;
@@ -303,5 +310,121 @@ public class GameServerGameTests : IAsyncDisposable
 
         Assert.All(clients, x => Assert.Contains(_game.Events[x], evt => evt is AllPlayersDiedEvent));
         Assert.Equal(2, _game.Server.Lobby.Players.Count);
+    }
+
+    private static void AddCitizens(World world, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            world.CurrentMap.AddInhabitant(new Citizen(Guid.NewGuid(), $"Citizen {i}"), new Point(i % 14, 4 + i / 14));
+        }
+    }
+
+    [Fact]
+    public async Task CrowdedMap_AlwaysGivesTheTurnBackToThePlayer()
+    {
+        List<GameClient> clients = await StartAsync(world =>
+        {
+            AddCitizens(world, 60);
+            world.Initialize();
+        }, "Ana");
+        GameClient ana = clients[0];
+
+        for (int i = 0; i < 3; i++)
+        {
+            await _game.UntilAsync(() => ana.IsMyTurn, ana);
+            await ActAsync(ana, new PassAction(), ana);
+        }
+
+        await _game.UntilAsync(() => ana.IsMyTurn, ana);
+        await _game.AssertInSyncAsync(ana);
+    }
+
+    [Fact]
+    public async Task ActionWithASpDebtOfSeveralRounds_GivesTheTurnBackToThePlayer()
+    {
+        List<GameClient> clients = await StartAsync(world =>
+        {
+            AddCitizens(world, 20);
+            world.CurrentMap.AddInhabitant(new Citizen(Guid.NewGuid(), "Victim"), new Point(1, 2));
+            Hero hero = (Hero)world.Players[0];
+            EventBag eventBag = new EventBag();
+            Claymore claymore = new Claymore(Guid.NewGuid(), new ItemCondition(50), new ItemQuality(50), Material.Iron);
+            hero.AddItem(claymore);
+            hero.EquipItem(claymore, BodyPart.MainHand, eventBag);
+            //So slow that one attack takes more than four rounds to pay.
+            hero.AlterStat(CharacterStat.MeleeAS, 25 - hero.GetStat(CharacterStat.MeleeAS), eventBag);
+            world.Initialize();
+        }, "Ana");
+        GameClient ana = clients[0];
+        await _game.UntilAsync(() => ana.IsMyTurn, ana);
+        int round = ana.World.CurrentRound;
+
+        await ActAsync(ana, new MeleeAttackAction(new Point(1, 2)), ana);
+
+        await _game.UntilAsync(() => ana.IsMyTurn && ana.World.CurrentRound > round + 3, ana);
+        await _game.AssertInSyncAsync(ana);
+    }
+
+    [Fact]
+    public async Task TheWholeCity_WithItsTradersStocksAndStories_IsTheSameForEveryone()
+    {
+        await _game.DisposeAsync();
+        _game = new GameTestHost(playerNames => new WorldGenerator().Generate(playerNames));
+        List<GameClient> clients = await _game.StartGameAsync("Ana", "Bo");
+        GameClient ana = clients[0];
+        await _game.UntilAsync(() => ana.IsMyTurn, clients.ToArray());
+        await _game.AssertInSyncAsync(clients.ToArray());
+        List<BaseTrader> traders = ana.World.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<BaseTrader>().ToList();
+        Assert.Equal(7, traders.Count);
+
+        foreach (BaseTrader trader in traders)
+        {
+            ConversationChoice story = trader.Conversation.HomePage.Choices.OfType<ChangePageConversationChoice>().Single();
+            await ActAsync(ana, new ExecuteConversationChoiceAction(new Dialog(trader), story), clients.ToArray());
+            Assert.Contains(_game.Events[ana].OfType<ConversationChoiceExecutedEvent>(), x => x.Choice.GetType() == story.GetType());
+
+            //The banker sells nothing.
+            Item item = trader.GetItemsForSale().OrderBy(x => x.Value).FirstOrDefault();
+            if (item is not null && BuyItemsAction.CalculateBuyPrice(item, ana.Hero, trader) <= ana.Hero.Gold)
+            {
+                await ActAsync(ana, new BuyItemsAction(new List<Item> { item }, trader), clients.ToArray());
+                Assert.True(ana.Hero.HasItem(item));
+            }
+        }
+
+        await _game.AssertInSyncAsync(clients.ToArray());
+    }
+
+    [Fact]
+    public async Task TheWholeCity_ItsPostsAndItsStash_AreTheSameForEveryone()
+    {
+        await _game.DisposeAsync();
+        _game = new GameTestHost(playerNames => new WorldGenerator().Generate(playerNames));
+        List<GameClient> clients = await _game.StartGameAsync("Ana", "Bo");
+        (GameClient ana, GameClient bo) = (clients[0], clients[1]);
+        await _game.UntilAsync(() => ana.IsMyTurn, clients.ToArray());
+        BankVault Vault(GameClient client) => client.World.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<BankVault>().Single();
+        Item item = ana.Hero.GetItems().First();
+        int boGold = bo.Hero.Gold;
+
+        await ActAsync(ana, new DepositItemsAction(new List<Item> { item }, Vault(ana)), clients.ToArray());
+        await ActAsync(ana, new DepositGoldAction(120, Vault(ana)), clients.ToArray());
+
+        Assert.Equal((1, 120), (Vault(bo).GetItems().Count, Vault(bo).Gold));
+        Assert.False(ana.Hero.HasItem(item));
+        Assert.Equal(new Point(63, 38), bo.World.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<TownCrier>().Single().Post);
+        await _game.AssertInSyncAsync(clients.ToArray());
+
+        await ActAsync(ana, new PassAction(), clients.ToArray());
+        await _game.UntilAsync(() => bo.IsMyTurn, clients.ToArray());
+        await ActAsync(bo, new WithdrawItemsAction(Vault(bo).GetItems(), Vault(bo)), clients.ToArray());
+        await ActAsync(bo, new WithdrawGoldAction(120, Vault(bo)), clients.ToArray());
+
+        Assert.Contains(bo.Hero.GetItems(), x => x.Id == item.Id);
+        Assert.Equal(boGold + 120, bo.Hero.Gold);
+        Assert.Empty(Vault(ana).GetItems());
+        Assert.Contains(_game.Events[ana].OfType<CharacterWithdrewGoldEvent>(), x => x.Amount == 120);
+        await _game.AssertInSyncAsync(clients.ToArray());
     }
 }

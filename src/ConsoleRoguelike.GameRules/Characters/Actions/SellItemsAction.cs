@@ -1,7 +1,6 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
-using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -27,14 +26,8 @@ public class SellItemsAction : CharacterAction
         
         foreach (Item item in Items)
         {
-            if (seller is Equipper equipper && item is Equipment equipment)
-            {
-                foreach (BodyPart bodyPart in equipment.BodyParts)
-                {
-                    if (equipper.GetEquipment(bodyPart)?.Id == item.Id)
-                        equipper.UnequipItem(bodyPart, eventBag);
-                }
-            }
+            if (seller is Equipper equipper)
+                equipper.UnequipIfEquipped(item, eventBag);
 
             seller.RemoveItem(item);
             Buyer.AddItem(item);
@@ -72,6 +65,6 @@ public class SellItemsAction : CharacterAction
 
     public static int CalculateSellPrice(Item item, Trader buyer, Trader seller)
     {
-        return (int)(item.Value * (SellMultiplier + buyer.Bartering / 400f));
+        return (int)(item.Value * (SellMultiplier + seller.GetPriceBartering() / 400f));
     }
 }

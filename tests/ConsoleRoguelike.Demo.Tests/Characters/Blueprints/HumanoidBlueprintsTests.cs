@@ -106,8 +106,8 @@ public class HumanoidBlueprintsTests
             Assert.IsType<Platemail>(blacksmith.GetEquipment(BodyPart.Chest));
             Assert.IsType<Ring>(blacksmith.GetEquipment(BodyPart.LeftFinger));
             Assert.IsType<Necklace>(blacksmith.GetEquipment(BodyPart.Neck));
-            Assert.InRange(CountOf<Apple>(blacksmith), 2, 6);
-            Assert.InRange(blacksmith.Gold, 25, 100);
+            Assert.Equal(0, CountOf<Apple>(blacksmith));
+            Assert.Equal(1500, blacksmith.Gold);
         }
     }
 }

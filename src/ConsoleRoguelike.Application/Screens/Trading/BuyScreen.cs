@@ -130,7 +130,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
 
     public void RefreshStock()
     {
-        _buyListScreen.SetItems(_seller.GetItems(), keepView: true);
+        _buyListScreen.SetItems(_seller.GetItemsForSale(), keepView: true);
     }
 
     private void Close()

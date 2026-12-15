@@ -19,7 +19,7 @@ public class TextLimitsTests
     //A text with other values needs them here.
     private static readonly (string, object)[] Arguments =
     {
-        ("ability", "Chispa"), ("address", "255.255.255.255"), ("attacker", Name), ("available", 99), ("bodyPart", Name), ("bodyParts", "Legs"), ("capacity", 8), ("chance", "100%"),
+        ("ability", "Chispa"), ("address", "255.255.255.255"), ("announcement", "x"), ("attacker", Name), ("available", 99), ("bodyPart", Name), ("bodyParts", "Legs"), ("capacity", 8), ("chance", "100%"),
         ("character", Name), ("cost", "99"), ("count", 99), ("damage", 999), ("damageType", "Phantasmal"), ("detection", 999), ("effect", "x"), ("food", 99), ("foodRestoration", 99), ("gender", "masculine"),
         ("gold", 99999), ("headstone", "x"), ("healing", 99), ("heroGold", 99999), ("inhabitant", "x"), ("item", Name), ("itemName", "x"), ("language", "Portuguese"), ("level", 999), ("mana", 99),
         ("manaRestoration", 99), ("manaSymbol", "x"), ("manaGains", "3x, 7x, 12x, 0x"), ("manaSymbols", "xxxx"), ("shortcut", "T"), ("max", 99), ("maxHealing", 99), ("message", "x"), ("minHealing", 99), ("name", "x"), ("performer", Name), ("player", PlayerName),
@@ -53,10 +53,14 @@ public class TextLimitsTests
         ("ui-equipped-mark", 3),
         ("ui-buy|ui-sell", 12),
         ("ui-item-(weight|condition|quality|value|average-condition|average-quality)", 24),
-        ("ui-(item|items|ability|skill|details|no-item|drop|equip|unequip|use|cast|pick|steal|buy|sell)(-.*)?", 46),
+        ("ui-(item|items|ability|skill|details|no-item|drop|equip|unequip|move|use|cast|pick|steal|buy|sell)(-.*)?", 46),
         ("item-category-.*", 44),
         ("skill-[A-Za-z]*|ability-[A-Za-z]*", 42),
         ("skill-.*\\.(leveling-benefits|trained-by)|on-hit-effect-.*\\.effect", 46),
+        ("ui-switch-to-(withdraw|deposit)|ui-(deposit|withdraw)-gold", 22),
+        ("ui-deposit|ui-withdraw", 46),
+        ("ui-gold-confirm", 18),
+        ("ui-map-board-.*", 60),
         ("conversation-choice-.*", 60)
     };
 
@@ -128,5 +132,16 @@ public class TextLimitsTests
         Assert.All(texts.Where(x => x.Key.StartsWith("stat-")), x => Assert.InRange($"+100,25 {x.Value}".Length, 1, 46));
         Assert.InRange($"{texts["inhabitant-Hero"]} {CharacterName}".Length, 1, 22);
         Assert.InRange($"Juega {CharacterName}".Length, 1, 22);
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void Announcements_FitInALineOfTheLog(string language)
+    {
+        Dictionary<string, string> texts = WriteAll(language);
+        int lineLength = texts["log-announcement"].Length - Name.Text.Length - 1 + $"{texts["inhabitant-TownCrier"]} Tobias".Length;
+
+        //The log starts each message with "- ".
+        Assert.All(texts.Where(x => x.Key.StartsWith("announcement-")), x => Assert.InRange(x.Value.Length + lineLength + 2, 1, 151));
     }
 }

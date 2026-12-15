@@ -5,8 +5,80 @@
   "BlacksmithConversationStoryPage": {
     "TextKey": "conversation-page-BlacksmithConversationStoryPage"
   },
+  "AlchemistConversationHomePage": {
+    "TextKey": "conversation-page-AlchemistConversationHomePage"
+  },
+  "AlchemistConversationStoryPage": {
+    "TextKey": "conversation-page-AlchemistConversationStoryPage"
+  },
+  "MagicMerchantConversationHomePage": {
+    "TextKey": "conversation-page-MagicMerchantConversationHomePage"
+  },
+  "MagicMerchantConversationStoryPage": {
+    "TextKey": "conversation-page-MagicMerchantConversationStoryPage"
+  },
+  "FoodVendorConversationHomePage": {
+    "TextKey": "conversation-page-FoodVendorConversationHomePage"
+  },
+  "FoodVendorConversationStoryPage": {
+    "TextKey": "conversation-page-FoodVendorConversationStoryPage"
+  },
+  "JewellerConversationHomePage": {
+    "TextKey": "conversation-page-JewellerConversationHomePage"
+  },
+  "JewellerConversationStoryPage": {
+    "TextKey": "conversation-page-JewellerConversationStoryPage"
+  },
   "GuardConversationHomePage": {
     "TextKey": "conversation-page-GuardConversationHomePage"
+  },
+  "InnkeeperConversationHomePage": {
+    "TextKey": "conversation-page-InnkeeperConversationHomePage"
+  },
+  "InnkeeperConversationStoryPage": {
+    "TextKey": "conversation-page-InnkeeperConversationStoryPage"
+  },
+  "BankerConversationHomePage": {
+    "TextKey": "conversation-page-BankerConversationHomePage"
+  },
+  "BankerConversationStoryPage": {
+    "TextKey": "conversation-page-BankerConversationStoryPage"
+  },
+  "TownCrierConversationHomePage": {
+    "TextKey": "conversation-page-TownCrierConversationHomePage"
+  },
+  "TownCrierConversationEquipmentPage": {
+    "TextKey": "conversation-page-TownCrierConversationEquipmentPage"
+  },
+  "TownCrierConversationMagicPage": {
+    "TextKey": "conversation-page-TownCrierConversationMagicPage"
+  },
+  "TownCrierConversationFoodAndLodgingPage": {
+    "TextKey": "conversation-page-TownCrierConversationFoodAndLodgingPage"
+  },
+  "TownCrierConversationRickardPage": {
+    "TextKey": "conversation-page-TownCrierConversationRickardPage"
+  },
+  "TownCrierConversationVoldoPage": {
+    "TextKey": "conversation-page-TownCrierConversationVoldoPage"
+  },
+  "TownCrierConversationIlvanaPage": {
+    "TextKey": "conversation-page-TownCrierConversationIlvanaPage"
+  },
+  "TownCrierConversationArboloPage": {
+    "TextKey": "conversation-page-TownCrierConversationArboloPage"
+  },
+  "TownCrierConversationCrystalysPage": {
+    "TextKey": "conversation-page-TownCrierConversationCrystalysPage"
+  },
+  "TownCrierConversationMarlaPage": {
+    "TextKey": "conversation-page-TownCrierConversationMarlaPage"
+  },
+  "TownCrierConversationBankPage": {
+    "TextKey": "conversation-page-TownCrierConversationBankPage"
+  },
+  "TownCrierConversationCastlePage": {
+    "TextKey": "conversation-page-TownCrierConversationCastlePage"
   }
 }
 

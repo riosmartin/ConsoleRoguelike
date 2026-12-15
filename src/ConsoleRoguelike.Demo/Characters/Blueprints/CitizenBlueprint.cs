@@ -52,7 +52,12 @@ public class CitizenBlueprint : HumanoidBlueprint
         new BlueprintExecutor(new GoldPouchBlueprint(25, 100), 100)
     };
 
-    public CitizenBlueprint() : base(typeof(Citizen), _startingItems)
+    public CitizenBlueprint() : this(typeof(Citizen))
+    {
+
+    }
+
+    protected CitizenBlueprint(Type citizenType) : base(citizenType, _startingItems)
     {
 
     }

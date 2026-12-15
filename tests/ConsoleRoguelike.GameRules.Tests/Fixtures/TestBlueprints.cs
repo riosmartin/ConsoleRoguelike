@@ -6,6 +6,11 @@ public class TestHumanoidBlueprint : HumanoidBlueprint
     {
 
     }
+
+    public TestHumanoidBlueprint(Type humanoidType, List<BlueprintExecutor> startingItems, List<BlueprintExecutor> stock) : base(humanoidType, startingItems, stock)
+    {
+
+    }
 }
 
 /// <summary>

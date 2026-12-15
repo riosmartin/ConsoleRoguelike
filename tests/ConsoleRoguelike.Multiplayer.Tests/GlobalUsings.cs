@@ -1,6 +1,5 @@
 global using ConsoleRoguelike.Demo.Characters;
 global using ConsoleRoguelike.Demo.Inhabitants.Signposts;
-global using ConsoleRoguelike.Demo.Trading;
 global using ConsoleRoguelike.Demo.Worlds;
 global using ConsoleRoguelike.GameRules.Characters;
 global using ConsoleRoguelike.GameRules.Characters.Actions;

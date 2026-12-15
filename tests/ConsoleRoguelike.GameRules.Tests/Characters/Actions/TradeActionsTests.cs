@@ -128,17 +128,21 @@ public class TradeActionsTests
     }
 
     [Fact]
-    public void Buy_FromATradeStand_PaysItsOwner()
+    public void Buy_UnequipsTheBoughtItemFromTheSeller()
     {
-        TestTradeStand stand = new TestTradeStand(_merchant);
-        Item item = TestItems.Create(baseValue: 10);
-        stand.AddItem(item);
-        _customer.AlterGold(20, _eventBag);
+        TestEquipment bought = new TestEquipment(BodyPart.LeftFinger, BodyPart.RightFinger);
+        bought.AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 3));
+        TestEquipment kept = new TestEquipment(BodyPart.LeftFinger, BodyPart.RightFinger);
+        _merchant.AddItem(bought);
+        _merchant.AddItem(kept);
+        _merchant.EquipItem(bought, BodyPart.RightFinger, _eventBag);
+        _merchant.EquipItem(kept, BodyPart.LeftFinger, _eventBag);
 
-        new BuyItemsAction(new List<Item> { item }, stand).Perform(_customer, _world, _eventBag);
+        new BuyItemsAction(new List<Item> { bought }, _merchant).Perform(_customer, _world, _eventBag);
 
-        Assert.Equal(20, _merchant.Gold);
-        Assert.Empty(stand.GetItems());
-        Assert.True(_customer.HasItem(item));
+        Assert.Null(_merchant.GetEquipment(BodyPart.RightFinger));
+        Assert.Same(kept, _merchant.GetEquipment(BodyPart.LeftFinger));
+        Assert.Equal(0, _merchant.GetStat(CharacterStat.Dodge));
+        Assert.Null(_customer.LocateEquipment(bought));
     }
 }

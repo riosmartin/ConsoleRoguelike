@@ -123,4 +123,23 @@ public class IdentitiesTests
         Assert.Equal(Color.Black, inhabitantGlyph.Background);
         Assert.Equal('s', inhabitantGlyph.GlyphCharacter);
     }
+
+    [Fact]
+    public void TileIdentity_WithFrames_RepeatsThem_AndKeepsItsSymbolWhenExplored()
+    {
+        TileIdentity identity = new TileIdentity("tile-Water", Color.Blue, '~', new[] { '1', '2' });
+
+        Assert.True(identity.IsAnimated);
+        Assert.Equal(new int[] { '1', '2', '1' }, Enumerable.Range(0, 3).Select(x => identity.GetGlyph(x).Glyph));
+        Assert.Equal('~', identity.GetExploredGlyph().Glyph);
+    }
+
+    [Fact]
+    public void TileIdentity_WithoutFrames_AlwaysHasItsSymbol()
+    {
+        TileIdentity identity = new TileIdentity("tile-Water", Color.Blue, '~');
+
+        Assert.False(identity.IsAnimated);
+        Assert.Equal('~', identity.GetGlyph(5).Glyph);
+    }
 }

@@ -91,4 +91,22 @@ public class StealItemsActionTests
         Assert.True(_victim.HasItem(_item));
         Assert.IsType<CharacterFailedToStealItemsEvent>(Assert.Single(eventBag.Events));
     }
+
+    [Fact]
+    public void Perform_GuaranteedSteal_UnequipsTheStolenItemFromTheVictim()
+    {
+        TestEquipment stolen = new TestEquipment(BodyPart.Head);
+        stolen.AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 3));
+        _victim.AddItem(stolen);
+        _victim.EquipItem(stolen, BodyPart.Head, _eventBag);
+        _thief.AlterStat(CharacterStat.Stealing, 1000, _eventBag);
+        World world = CreateWorld(new Point(2, 3));
+
+        new StealItemsAction(new List<Item> { stolen }, _victim).Perform(_thief, world, _eventBag);
+
+        Assert.True(_thief.HasItem(stolen));
+        Assert.Null(_victim.GetEquipment(BodyPart.Head));
+        Assert.Equal(0, _victim.GetStat(CharacterStat.Dodge));
+        Assert.Null(_thief.LocateEquipment(stolen));
+    }
 }

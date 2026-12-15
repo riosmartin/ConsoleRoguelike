@@ -77,53 +77,7 @@
           "name": "HumanoidType",
           "definition": "Enum",
           "display": 0,
-          "choices": ["Bandit", "Citizen", "Blacksmith", "Guard"],
-          "defaults": 0
-        }
-      ]
-    },
-    {
-      "exportID": "47630393",
-      "name": "TradeStand",
-      "limit": -1,
-      "size": {"x": 8, "y": 16},
-      "origin": {"x": 0, "y": 0},
-      "originAnchored": true,
-      "shape": {
-        "label": "Rectangle",
-        "points": [
-          {"x": -1, "y": -1},
-          {"x": 1, "y": -1},
-          {"x": -1, "y": 1},
-          {"x": 1, "y": -1},
-          {"x": -1, "y": 1},
-          {"x": 1, "y": 1}
-        ]
-      },
-      "color": "#ec00ffff",
-      "tileX": false,
-      "tileY": false,
-      "tileSize": {"x": 8, "y": 16},
-      "resizeableX": false,
-      "resizeableY": false,
-      "rotatable": false,
-      "rotationDegrees": 360,
-      "canFlipX": false,
-      "canFlipY": false,
-      "canSetColor": false,
-      "hasNodes": false,
-      "nodeLimit": 0,
-      "nodeDisplay": 0,
-      "nodeGhost": true,
-      "tags": [],
-      "values": [
-        {"name": "OwnerId", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true},
-        {"name": "Id", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true},
-        {
-          "name": "TradeStandType",
-          "definition": "Enum",
-          "display": 0,
-          "choices": ["WeaponRack"],
+          "choices": ["Bandit", "Citizen", "Blacksmith", "Guard", "Alchemist", "MagicMerchant", "FoodVendor", "Jeweller", "Innkeeper", "Banker", "TownCrier"],
           "defaults": 0
         }
       ]
@@ -167,14 +121,90 @@
           "name": "SignpostMessage",
           "definition": "Enum",
           "display": 0,
-          "choices": ["RickardsArmory"],
+          "choices": ["RickardsArmory", "IlvanasApothecary", "ArbolosEmporium", "CrystalysPantry", "VoldosJewellery", "PremisesForRent", "LindernixCastle", "WelcomeToLindernix", "LindernixInn", "BankOfLindernix"],
           "defaults": 0
         },
+        {"name": "Id", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true}
+      ]
+    },
+    {
+      "exportID": "41826350",
+      "name": "MapBoard",
+      "limit": -1,
+      "size": {"x": 8, "y": 16},
+      "origin": {"x": 0, "y": 0},
+      "originAnchored": true,
+      "shape": {
+        "label": "Rectangle",
+        "points": [
+          {"x": -1, "y": -1},
+          {"x": 1, "y": -1},
+          {"x": -1, "y": 1},
+          {"x": 1, "y": -1},
+          {"x": -1, "y": 1},
+          {"x": 1, "y": 1}
+        ]
+      },
+      "color": "#e29a00ff",
+      "tileX": false,
+      "tileY": false,
+      "tileSize": {"x": 8, "y": 16},
+      "resizeableX": false,
+      "resizeableY": false,
+      "rotatable": false,
+      "rotationDegrees": 360,
+      "canFlipX": false,
+      "canFlipY": false,
+      "canSetColor": false,
+      "hasNodes": false,
+      "nodeLimit": 0,
+      "nodeDisplay": 0,
+      "nodeGhost": true,
+      "tags": [],
+      "values": [
+        {"name": "Id", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true}
+      ]
+    },
+    {
+      "exportID": "53910274",
+      "name": "BankVault",
+      "limit": -1,
+      "size": {"x": 8, "y": 16},
+      "origin": {"x": 0, "y": 0},
+      "originAnchored": true,
+      "shape": {
+        "label": "Rectangle",
+        "points": [
+          {"x": -1, "y": -1},
+          {"x": 1, "y": -1},
+          {"x": -1, "y": 1},
+          {"x": 1, "y": -1},
+          {"x": -1, "y": 1},
+          {"x": 1, "y": 1}
+        ]
+      },
+      "color": "#ffd250ff",
+      "tileX": false,
+      "tileY": false,
+      "tileSize": {"x": 8, "y": 16},
+      "resizeableX": false,
+      "resizeableY": false,
+      "rotatable": false,
+      "rotationDegrees": 360,
+      "canFlipX": false,
+      "canFlipY": false,
+      "canSetColor": false,
+      "hasNodes": false,
+      "nodeLimit": 0,
+      "nodeDisplay": 0,
+      "nodeGhost": true,
+      "tags": [],
+      "values": [
         {"name": "Id", "definition": "String", "display": 0, "defaults": "", "maxLength": 0, "trimWhitespace": true}
       ]
     }
   ],
   "tilesets": [
-    {"label": "Tiles", "path": "Resources/MapTiles.png", "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJEAAAFHCAYAAAChyK6lAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOwwAADsMBx2+oZAAADOVJREFUeF7tnLGOdEcVhC05I+MZkEgQOQEPQGghIQIQBOSOCXmA/2WcwmNAYCS/ATHxsmd0eznb/5mqtmf+UtmuT6qee+98213SHN1wP/vvz79+SZJHchuin3z+OcxNbPz+n7/46H53/vHVVx/dL2d9N33u+0yws4pn7vPnP/zpluvRG+v5vs/f/vLZS+W6vfFd+kxYOrVMg9OzNpuG57p8O3D/Ifp9Oev+3ufa57N//fvlLf3+lXtndU771Cdz1rDcy1vnV9YA7YPUnXt8b51apsHp2Tf75G+iaXjW/Sv7WTv9rMU6YzE5O92ZhqdS3y1nH6CV5TBYn8LSqWUanJ61mfRNBLjn7Gddl3fZnf73i+VMA1RZzjQ8PeUU5U/8aIZo8cnfRMX+BmrX7Kxidyb2Pot+v5xpgCrLmQanp5w+ROu6f36bzgi5U8s0OD1rM9mbaBqedf/KvbM6p32uy5FylzMNUKW+K2canJ5y+sD0z6Kuy/nP338Ks3e+50zPrz+5se8zcezUMg1Oz76Z5E0EYM60zzpjceIUy5kGqLKcPjD1rOjPyulDs7OG6Lq9y+6cDIjVEMneRMX+BmrXb87GftZ1eZfTzvU5DVBlOfsALfYhQpSzfvB7WX0W95zp+fUnN/Z9vvzdr18q1+2N3fnllz97qVy3N25OLdPg9OybffI30TQ86/4VdlaxOxPMeevzyjRAlfqunJMhuh7duObm3bPdOfnxn+XIhkj6JgLcO6tz2ue6vDHtt5xpgCrLWcPSB6k/28+6Zujds9151oCcOBPHTi3T4PTsm33yN1Gxv4Ha9X7Wzrt9LtYZi+5M312Xb2dNA1RZTh+YKXufa4bePdudZw3IiTNx7NQyDU7P2kz2JpqGZ92/ss7a2c+6Lu/CnNpvOdMAVeq7cqbB6dnPumbo3bPdedaAnDgTx04t0+D07JtJ3kQAdlbx7H2mAaosZxqcnv2sa4bePdudZw3IiTNx7NQyDU7P2kz2Jir2N1C7vndW57RPfZ440wBVljMNTs/aZ3HN0Ltnu/OsATlxJo6dWqbB6dk3++Rvoml41v0r+1k7/azFOmMxOTvLmYanp5xpcHrWWdfsfER9t/d51oCcOBPHTi3T4PSszaRvIsA9Zz/rurzLqbOG5Xr0xncZIsTuPGtATpyJY6eWJHkktyH64rdfwNxEQjl//M2vYE73uS7vEgcjd2qZBqfndLNpcHqOSxHiYOROLdPg9JxuNg1Oz3EpQhyM3KllGpye082mwek5LkWIg5E7tUyD03O62TQ4PcelCHEwcqeWaXB6TjebBqfnuBQhDkbu1DINTs/pZtPg9ByXIsTByJ1apsHpOd1sGpye41KEOBi5U8s0OD2nm02D03NcihAHI3dqmQan53SzaXB6jksR4mDkTi3T4PScbjYNTs9xKUIcjNypZRqcntPNpsHpOS5FiIORO7VMg9Nzutk0OD3HpQhxMHKnlmlwek43mwan57gUIQ5G7tQyDU7P6WbT4PQclyLEwcidWqbB6TndbBqcnuNShDgYuVNLkjwS/dQS4mAsHctShDgYuWNZihAHI3csSxHiYOSOZSlCHIzcsSxFiIORO5alCHEwcseyFCEORu5YliLEwcgdy1KEOBi5Y1mKEAcjdyxLEeJg5I5lKUIcjNyxLEWIg5E7lqUIcTByx7IUIQ5G7tSSJI9EP7WEOBhLx7IUIQ5G7kzi/l9i5aUIcTByZ4k1OGt49k95KUIcjNzp4hqklevxR5t9+PDho82fWooQByN3dnEfoKI7NUAr16MbTy1FiIORO0vsb6CeN/EiQ/QxP3pnF/vwLJbTB2gfpKeWIsTByJ1dzBC9Jw7m5uzivSGaBmhlOTcZEAfzvXV2MUP0njiYm7OL94bourxLHMwP2tnFDNF74mBuzi5miN4TB3NzLEsR4mDkjmUpQhyM3KklSR6JfmoJcTCWjmUpQhyM3LEsRYiDkTvfZrO/fvPysucmvPLUUoQ4GLlTyzQcK0vs94vduT28mPzTs24yIA5G7pyK/Yde3Pvx1/P+fbGc/vyeg4iDkTun4v5jF/3Z2mc92zM5+3Vx2ue6vEsczFOdWtYPOWWJ/X5xz7mXVWrd79fFchBxMHLnVNx/7KI/6869rLPW/X5dnPa5Lu8SB/NU51Tcf+yiP1v7rGd7Jme/Lk77XJd3iYN5qlPL+iGnLLHfL3bn9vBi8pfTv9u9fZ+JOBi5cyruP3bRn+37TP5y+ne7d9rnurxLHMxTnU9x4BqMDMj/+UE7lqUIcTByx7IUIQ5G7liWIsTByJ1akuSR6KeWEAdj6ViWIsTByB3LUoQ4GLljWYoQByN3LEsR4mDkjmUpQhyM3LEsRYiDkTuWpQhxMHLHshQhDkbuWJYixMHIHctShDgYuWNZihAHI3csSxHiYOSOZSlCHIzcsSxFiIORO5alCHEwcqeWJHkk+qklxMFYOpalCHEwcseyFCEORu5YliLEwcgdy1KEOBi5Y1mKEAcjdyxLEeJg5I5lKUIcjNyxLEWIg5E7lqUIcTByx7IUIQ5G7liWIsTByB3LUoQ4GLljWYoQByN3LEsR4mDkjmUpQhyM3KklSR6JfmoJcTCWjmUpQhyM3LEsRYiDkTuWpQhxMHLHshQhDkbuWJYixMHIHctShDgYuWNZihAHI3csSxHiYOSOZSlCHIzcsSxFiIORO5alCHEwcseyFCEORu5YliLEwcgdy1KEOBi5Y1mKEAcjd2pJkkein1pCHIylY1mKEAcjdyxLEeJg5I5lKUIcjNyxLEWIg5E7lqUIcTByx7IUIQ5G7liWIsTByB3LUoQ4GLljWYoQByN3LEsR4mDkjmUpQhyM3LEsRYiDkTuWpQhxMHLHshQhDkbuWJYixMHInVqS5JHop5YQB2PpWJYixMHIHctShDgYuWNZihAHI3csSxHiYOSOZSlCHIzcsSxFiIORO5alCHEwcseyFCEORu5YliLEwcgdy1KEOBi5Y1mKEAcjdyxLEeJg5I5lKUIcjNyxLEWIg5E7lqUIcTByp5YkeST6qSXEwVg6lqUIcTByx7IUIQ5G7liWIsTByB3LUoQ4GLljWYoQByN3LEsR4mDkjmUpQhyM3LEsRYiDkTuWpQhxMHLHshQhDkbuWJYixMHIHctShDgYuWNZihAHI3csSxHiYOSOZSlCHIzcqSVJHol+aglxMJaOZSlCHIzcsSxFiIORO5alCHEwcseyFCEORu5YliLEwcgdy1KEOBi5Y1mKEAcjdyxLEeJg5I5lKUIcjNyxLEWIg5E7lqUIcTByx7IUIQ5G7liWIsTByB3LUoQ4GLljWYoQByN3akmSR6KfWkIcjKVjWYoQByN3LEsR4mDkjmUpQhyM3LEsRYiDkTuWpQhxMHLHshQhDkbuWJYixMHIHctShDgYuWNZihAHI3csSxHiYOSOZSlCHIzcsSxFiIORO5alCHEwcseyFCEORu5YliLEwcidWpLkkeinlhAHY+lYliLEwcgdy1KEOBi5Y1mKEAcjdyxLEeJg5I5lKUIcjNyxLEWIg5E7lqUIcTByx7IUIQ5G7liWIsTByB3LUoQ4GLljWYoQByN3LEsR4mDkjmUpQhyM3LEsRYiDkTuWpQhxMHKnliR5JPqpJcTBWDqWpQhxMHLHshQhDkbuWJYixMHIHctShDgYuWNZihAHI3csSxHiYOSOZSlCHIzcsSxFiIORO5alCHEwcseyFCEORu5YliLEwcgdy1KEOBi5Y1mKEAcjdyxLEeJg5I5lKUIcjNypJUkeiX5qCXEwlo5lKUIcjNyxLEWIg5E7lqUIcTByx7IUIQ5G7liWIsTByB3LUoQ4GLljWYoQByN3LEsR4mDkjmUpQhyM3LEsRYiDkTuWpQhxMHLHshQhDkbuWJYixMHIHctShDgYuWNZihAHI3dqSZJHop9aQhyMpWNZihAHI3csSxHiYOSOZSlCHIzcsSxFiIORO5alCHEwcseyFCEORu5YliLEwcgdy1KEOBi5Y1mKEAcjdyxLEeJg5I5lKUIcjNyxLEWIg5E7lqUIcTByx7IUIQ5G7liWIsTByJ1akuSR6KeWEAdj6ViWIsTByB3LUoQ4GLljWYoQByN3LEsR4mDkjmUpQhyM3LEsRYiDkTuWpQhxMHLHshQhDkbuWJYixMHIHctShDgYuWNZihAHI3csSxHiYOSOZSlCHIzcsSxFiIORO5alCHEwcqeWJHkk+qklxMFYOpalCHEwcseyFCEORu5YliLEwcgdy1KEOBi5Y1mKEAcjdyxLEeJg5I5lKUIcjNyxLEWIg5E7lqUIcTByx7IUIQ5G7liWIsTByB3LUoQ4GLljWYoQByN3LEsR4mDkjmUpQhyM3KklSR6JfmoJcTCWjmUpQhyM3LEsRYiD0Tpfv/wPuvUT4qAf9P0AAAAASUVORK5CYII=", "tileWidth": 8, "tileHeight": 16, "tileSeparationX": 1, "tileSeparationY": 1, "tileMarginX": 0, "tileMarginY": 0}
+    {"label": "Tiles", "path": "Resources/MapTiles.png", "image": "data:image/png;base64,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", "tileWidth": 8, "tileHeight": 16, "tileSeparationX": 1, "tileSeparationY": 1, "tileMarginX": 0, "tileMarginY": 0}
   ]
 }

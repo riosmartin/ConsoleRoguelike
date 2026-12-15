@@ -452,10 +452,108 @@ item-InertWand = { $count ->
     .gender = feminine
     .description = Una varita cuya magia se agotó por completo. Ya no responde a ninguna orden, aunque su artesanía todavía tiene algo de valor
 
+item-Bread = { $count ->
+    [one] Pan
+   *[other] Panes
+}
+    .gender = masculine
+    .description = Una hogaza crocante, horneada esta mañana
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Cheese = { $count ->
+    [one] Queso
+   *[other] Quesos
+}
+    .gender = masculine
+    .description = Una porción de queso duro que dura semanas
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-CookedMeat = { $count ->
+    [one] Carne cocida
+   *[other] Carnes cocidas
+}
+    .gender = feminine
+    .description = Un trozo de carne asado al fuego
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Beer = { $count ->
+    [one] Cerveza
+   *[other] Cervezas
+}
+    .gender = feminine
+    .description = Una jarra espumosa de cerveza local
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-MeatStew = { $count ->
+    [one] Guiso de carne
+   *[other] Guisos de carne
+}
+    .gender = masculine
+    .description = Un guiso caliente de carne y verduras
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Carrot = { $count ->
+    [one] Zanahoria
+   *[other] Zanahorias
+}
+    .gender = feminine
+    .description = Una raíz naranja y crocante, todavía con algo de tierra
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Potato = { $count ->
+    [one] Papa
+   *[other] Papas
+}
+    .gender = feminine
+    .description = Un humilde tubérculo que llena la panza
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Cabbage = { $count ->
+    [one] Repollo
+   *[other] Repollos
+}
+    .gender = masculine
+    .description = Una cabeza grande de hojas verdes y apretadas
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Tomato = { $count ->
+    [one] Tomate
+   *[other] Tomates
+}
+    .gender = masculine
+    .description = Un tomate rojo, maduro y jugoso
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Onion = { $count ->
+    [one] Cebolla
+   *[other] Cebollas
+}
+    .gender = feminine
+    .description = Hace llorar a quien cocina y mejora cualquier plato
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Garlic = { $count ->
+    [one] Ajo
+   *[other] Ajos
+}
+    .gender = masculine
+    .description = Un bulbo picante que, según dicen, aleja a los malos espíritus
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-BlankScroll = { $count ->
+    [one] Pergamino en blanco
+   *[other] Pergaminos en blanco
+}
+    .gender = masculine
+    .description = Un pergamino sin nada escrito
+
 ## Categorías de objetos
 
 item-category-ConsumablePotion = Consumible - Poción
-item-category-ConsumableFood = Consumible - Comida
+item-category-ConsumableFoodIngredient = Comida - Ingrediente
+item-category-ConsumableFoodBasic = Comida - Básica
+item-category-ConsumableDish = Comida - Plato
+item-category-ConsumableDrink = Comida - Bebida
 item-category-ScrollRed = Pergamino - Rojo
 item-category-ScrollGreen = Pergamino - Verde
 item-category-ScrollBlue = Pergamino - Azul
@@ -477,6 +575,7 @@ item-category-Rotten = Restos podridos
 item-category-Valuable = Objeto de valor
 item-category-ValuableGold = Objeto de valor - Oro
 item-category-Misc = Varios
+item-category-ScrollBlank = Pergamino - En blanco
 
 ## Materiales. El nombre del objeto es el de uno hecho con ese material.
 

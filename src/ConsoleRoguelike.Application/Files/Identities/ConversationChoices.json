@@ -12,7 +12,76 @@
     "TextKey": "conversation-choice-GoToHomeConversationChoice"
   },
   "BlacksmithStoryChoice": {
-    "TextKey": "conversation-choice-BlacksmithStoryChoice"
+    "TextKey": "conversation-choice-story"
+  },
+  "AlchemistStoryChoice": {
+    "TextKey": "conversation-choice-story"
+  },
+  "MagicMerchantStoryChoice": {
+    "TextKey": "conversation-choice-story"
+  },
+  "FoodVendorStoryChoice": {
+    "TextKey": "conversation-choice-story"
+  },
+  "JewellerStoryChoice": {
+    "TextKey": "conversation-choice-story"
+  },
+  "RestConversationChoice": {
+    "TextKey": "conversation-choice-RestConversationChoice"
+  },
+  "StashConversationChoice": {
+    "TextKey": "conversation-choice-StashConversationChoice"
+  },
+  "TownCrierEquipmentChoice": {
+    "TextKey": "conversation-choice-TownCrierEquipmentChoice"
+  },
+  "TownCrierMagicChoice": {
+    "TextKey": "conversation-choice-TownCrierMagicChoice"
+  },
+  "TownCrierFoodAndLodgingChoice": {
+    "TextKey": "conversation-choice-TownCrierFoodAndLodgingChoice"
+  },
+  "TownCrierBankChoice": {
+    "TextKey": "conversation-choice-TownCrierBankChoice"
+  },
+  "TownCrierCastleChoice": {
+    "TextKey": "conversation-choice-TownCrierCastleChoice"
+  },
+  "TownCrierRickardChoice": {
+    "TextKey": "conversation-choice-TownCrierRickardChoice"
+  },
+  "TownCrierVoldoChoice": {
+    "TextKey": "conversation-choice-TownCrierVoldoChoice"
+  },
+  "TownCrierIlvanaChoice": {
+    "TextKey": "conversation-choice-TownCrierIlvanaChoice"
+  },
+  "TownCrierArboloChoice": {
+    "TextKey": "conversation-choice-TownCrierArboloChoice"
+  },
+  "TownCrierCrystalysChoice": {
+    "TextKey": "conversation-choice-TownCrierCrystalysChoice"
+  },
+  "TownCrierMarlaChoice": {
+    "TextKey": "conversation-choice-TownCrierMarlaChoice"
+  },
+  "TownCrierBackToEquipmentChoice": {
+    "TextKey": "conversation-choice-TownCrierBackToEquipmentChoice"
+  },
+  "TownCrierBackToMagicChoice": {
+    "TextKey": "conversation-choice-TownCrierBackToMagicChoice"
+  },
+  "TownCrierBackToFoodAndLodgingChoice": {
+    "TextKey": "conversation-choice-TownCrierBackToFoodAndLodgingChoice"
+  },
+  "TownCrierBackChoice": {
+    "TextKey": "conversation-choice-TownCrierBackChoice"
+  },
+  "InnkeeperStoryChoice": {
+    "TextKey": "conversation-choice-story"
+  },
+  "BankerStoryChoice": {
+    "TextKey": "conversation-choice-story"
   }
 }
 

@@ -23,7 +23,7 @@ namespace ConsoleRoguelike.Demo.Worlds;
 
 public class WorldGenerator
 {
-    private static readonly Point HeroStartingPosition = new Point(5, 32);
+    private static readonly Point HeroStartingPosition = new Point(8, 34);
     private readonly ItemGenerator _itemGenerator;
     private readonly Random _random = new Random();
 
@@ -82,12 +82,12 @@ public class WorldGenerator
     }
 
     /// <summary>
-    /// The entrance to the castle is in the road at the north of the central fountain.
+    /// The entrance to the castle's dungeon is at the back of the keep, at the end of its carpet.
     /// </summary>
     private TileMap AddCastle(TileMap lindernix)
     {
         TileMap castle = new CastleMapGenerator(OverworldGenerator.MapWidth, OverworldGenerator.MapHeight, _random).Generate();
-        MapExit lindernixExit = new MapExit(lindernix, new Point(121, 29), new Point(121, 28));
+        MapExit lindernixExit = new MapExit(lindernix, new Point(63, 8), new Point(63, 9));
         MapExit castleExit = new TransitionPlacer(castle, _random).PlaceExit();
 
         lindernixExit.ConnectWith(castleExit, Tile.CastleEntrance, Tile.Passage);
@@ -98,7 +98,7 @@ public class WorldGenerator
     private void Populate(World world, TileMap lindernix, TileMap castle, OverworldGenerator overworldGenerator)
     {
         MapPopulator mapPopulator = new MapPopulator(world, _random);
-        mapPopulator.PopulateWithGuards(lindernix);
+        mapPopulator.PopulateCity(lindernix);
         mapPopulator.PopulateWithGuards(castle);
 
         foreach (TileMap forest in overworldGenerator.Forests)
@@ -244,51 +244,6 @@ public class WorldGenerator
         hero.AlterResourceCurrentValue(CharacterResource.GreenMana, 10, new EventBag());
         return hero;
     }
-    /*
-    private void CreateNpcs(TileMap tileMap)
-    {
-        ItemContainer wares = new ItemContainer();
-        Random rnd = new Random();
-
-        for (int i = 0; i < rnd.Next(25); i++)
-        {
-            wares.AddItem(_itemGenerator.GenerateApple());
-        }
-
-        for (int i = 0; i < rnd.Next(5); i++)
-        {
-            wares.AddItem(_itemGenerator.GeneratePlateArmor());
-        }
-
-        for (int i = 0; i < rnd.Next(5); i++)
-        {
-            wares.AddItem(_itemGenerator.GenerateLeatherArmor());
-        }
-
-        for (int i = 0; i < rnd.Next(5); i++)
-        {
-            wares.AddItem(_itemGenerator.GenerateLongSword());
-        }
-
-        for (int i = 0; i < rnd.Next(5); i++)
-        {
-            wares.AddItem(_itemGenerator.GenerateShortSword());
-        }
-
-        tileMap.AddInhabitant(new WeaponRack(wares, new ResourceI(10, 10), new Citizen("TRADER")), new Point(29, 30));
-
-
-        for (int i = 0; i < rnd.Next(10, 20); i++)
-        {
-            CreateAndSpawnCitizen(tileMap);
-        }
-
-        for (int i = 0; i < rnd.Next(2, 4); i++)
-        {
-            CreateAndSpawnBandit(tileMap);
-        }
-    }*/
-
     /*
     private void CreateAndSpawnCitizen(TileMap tileMap)
     {

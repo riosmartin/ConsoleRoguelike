@@ -7,6 +7,8 @@ namespace ConsoleRoguelike.Demo.Items.Weapons;
 
 public abstract class BaseCrossbow : BaseRangedWeapon
 {
+    public override bool IsTwoHanded => true;
+
     public BaseCrossbow(Guid id, 
                         ItemCondition condition, 
                         ItemQuality quality,
