@@ -131,5 +131,5 @@ ui-sell-all = [B] Vender todo
 ui-sell-all-not-enough-gold = [B] Vender todo (Al comerciante le falta oro)
 ui-sell-price = Precio de venta : ${ $price }
 # Los botones tienen 38 caracteres como máximo
-ui-switch-to-sell = [Q] Cambiar a vender
-ui-switch-to-buy = [Q] Cambiar a comprar
+ui-switch-to-sell = [{ $shortcut }] Cambiar a vender
+ui-switch-to-buy = [{ $shortcut }] Cambiar a comprar

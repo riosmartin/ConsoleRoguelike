@@ -22,7 +22,7 @@ public class TextLimitsTests
         ("ability", "Chispa"), ("address", "255.255.255.255"), ("attacker", Name), ("available", 99), ("bodyPart", Name), ("bodyParts", "Legs"), ("capacity", 8), ("chance", "100%"),
         ("character", Name), ("cost", "99"), ("count", 99), ("damage", 999), ("damageType", "Phantasmal"), ("detection", 999), ("effect", "x"), ("food", 99), ("foodRestoration", 99), ("gender", "masculine"),
         ("gold", 99999), ("headstone", "x"), ("healing", 99), ("heroGold", 99999), ("inhabitant", "x"), ("item", Name), ("itemName", "x"), ("language", "Portuguese"), ("level", 999), ("mana", 99),
-        ("manaRestoration", 99), ("manaSymbol", "x"), ("manaSymbols", "xxxx"), ("max", 99), ("maxHealing", 99), ("message", "x"), ("minHealing", 99), ("name", "x"), ("performer", Name), ("player", PlayerName),
+        ("manaRestoration", 99), ("manaSymbol", "x"), ("manaGains", "3x, 7x, 12x, 0x"), ("manaSymbols", "xxxx"), ("shortcut", "T"), ("max", 99), ("maxHealing", 99), ("message", "x"), ("minHealing", 99), ("name", "x"), ("performer", Name), ("player", PlayerName),
         ("points", 99), ("port", 65535), ("price", 99999), ("quality", 99), ("qualityImprovement", 99), ("quantity", 99), ("reason", "x"), ("resistance", "Phantasmal Resistance"), ("resource", "x"),
         ("resurrected", Name), ("save", new string('S', 40)), ("scaledDamage", 999), ("stealing", "999"), ("target", Name), ("total", 99999), ("traderGold", 99999), ("value", 999), ("weight", "999.99"), ("xp", 99)
     };

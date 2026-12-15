@@ -14,6 +14,7 @@ using ConsoleRoguelike.Demo.Items.Instances.Potions;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Skills.Abilities.Events;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 
@@ -168,6 +169,20 @@ public class EventPresentersTests
     }
 
     [Fact]
+    public void EatingAnApple_LogsTheActualFoodRestored()
+    {
+        PlayerCharacter hero = _root.Session.Hero;
+        hero.AddItem(_apple);
+        hero.AlterResourceCurrentValue(CharacterResource.Food, -2, new EventBag());
+
+        _root.Session.SubmitAction(new UseItemOnSelfAction((UsableOnSelfItem)_apple));
+        GameLoop.Settle(_root);
+
+        Assert.Contains("You ate an Apple and restored 2", GameScreens.LogText(_root));
+        Assert.False(hero.HasItem(_apple));
+    }
+
+    [Fact]
     public void ConsumingBerriesAndPotions_LogsWhatWasRestored()
     {
         BaseBerry berry = (BaseBerry)DemoItemFactory.Create(typeof(RedBerry));
@@ -175,7 +190,7 @@ public class EventPresentersTests
 
         Assert.Contains("You ate a Red Berry", Present(new BerryConsumedEvent(_hero, berry, 3, 2, CharacterResource.RedMana)));
         Assert.Contains("and restored 3", GameScreens.LogText(_root));
-        Assert.Contains("You drank a Red Potion", Present(new PotionConsumedEvent(_hero, potion, 15, new List<CharacterResource> { CharacterResource.RedMana })));
+        Assert.Contains("You drank a Red Potion", Present(new PotionConsumedEvent(_hero, potion, new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 15 } })));
         Assert.Contains("and restored 15", GameScreens.LogText(_root));
     }
 
@@ -218,7 +233,7 @@ public class EventPresentersTests
         Present(new CharacterUnequippedItemEvent(_citizen, _sword, BodyPart.MainHand));
         Present(new CharacterReadSignpostEvent(_citizen, new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory)));
         Present(new BerryConsumedEvent(_citizen, (BaseBerry)DemoItemFactory.Create(typeof(RedBerry)), 3, 2, CharacterResource.RedMana));
-        Present(new PotionConsumedEvent(_citizen, (BaseManaPotion)DemoItemFactory.Create(typeof(RedPotion)), 15, new List<CharacterResource> { CharacterResource.RedMana }));
+        Present(new PotionConsumedEvent(_citizen, (BaseManaPotion)DemoItemFactory.Create(typeof(RedPotion)), new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 15 } }));
         Present(new BerrycraftAbilityEvent(_citizen, (BaseBerry)DemoItemFactory.Create(typeof(RedBerry))));
         Present(new MysticAugmentAbilityEvent(_citizen, _apple, 6));
         Present(new RottingFeastAbilityEvent(_citizen, _apple, 12));

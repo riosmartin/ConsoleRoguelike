@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Maps;
 
 namespace ConsoleRoguelike.Demo.Worlds.MapGenerators;
 
@@ -13,10 +13,10 @@ public class ForestMapGenerator : BaseMapGenerator
     private const double LargeNoiseWeight = 0.7;
     private const double ClearingMaxNoise = 0.45;
     private const double WoodsMaxNoise = 0.6;
-    private const double ClearingTreeChance = 0.02;
-    private const double WoodsTreeChance = 0.12;
-    private const double ThicketTreeChance = 0.34;
-    private const int TilesPerBoulderCluster = 110;
+    private const double ClearingTreeChance = 0.0083;
+    private const double WoodsTreeChance = 0.0498;
+    private const double ThicketTreeChance = 0.1411;
+    private const int TilesPerBoulderCluster = 550;
     private const int MaxBouldersPerCluster = 4;
 
     private readonly MapBorder[] _openBorders;

@@ -184,7 +184,7 @@ public class CharacterCreationScreenTests
         screen.ProcessKeyboard(KeyboardInput.Press(Keys.B));
         Assert.Equal(2, draft.Purchased.Count());
 
-        screen.ProcessKeyboard(KeyboardInput.Press(Keys.Q));
+        screen.ProcessKeyboard(KeyboardInput.Press(Keys.T));
         Assert.Contains("SELL STARTER EQUIPMENT", ScreenText.All(screen));
         TradeModeScreen mode = screen.ContainedScreen.Children.SelectMany(x => x.Children).OfType<TradeModeScreen>().Single();
         MouseInput.Click(mode.ContainedScreen, new Point(7, 1));
@@ -199,7 +199,7 @@ public class CharacterCreationScreenTests
         Assert.Empty(draft.Purchased);
         Assert.Contains("Nothing selected", ScreenText.All(screen));
         Assert.Equal(CharacterDraft.StartingGold, draft.Hero.Gold);
-        screen.ProcessKeyboard(KeyboardInput.Press(Keys.LeftShift, Keys.Q));
+        screen.ProcessKeyboard(KeyboardInput.Press(Keys.Q));
         Assert.Contains("Skill points remaining", ScreenText.All(screen));
     }
 

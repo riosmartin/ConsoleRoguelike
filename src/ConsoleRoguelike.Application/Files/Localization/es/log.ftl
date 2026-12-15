@@ -57,8 +57,12 @@ log-item-steal-failed = ¡[c:r f:AnsiRedBright]Fallaste[c:u] al robarle { log-it
 log-items-steal-failed = ¡[c:r f:AnsiRedBright]Fallaste[c:u] al robarle { $count } objetos { log-to-target }!
 log-item-equipped = Equipaste { $item } { log-on-body-part }
 log-item-unequipped = Desequipaste { $item } { log-off-body-part }
+log-food-eaten = Comiste { log-item-with-article } y recuperaste { $food }{ RESOURCE("Food") }
+log-food-eaten-by-character = { log-the-character } comió { log-item-with-article } y recuperó { $food }{ RESOURCE("Food") }
+log-food-eaten-without-restoration = Comiste { log-item-with-article }
+log-food-eaten-by-character-without-restoration = { log-the-character } comió { log-item-with-article }
 log-berry-eaten = Comiste { log-item-with-article } y recuperaste { $mana }{ $manaSymbol } y { $food }{ RESOURCE("Food") }
-log-potion-drunk = Tomaste { log-item-with-article } y recuperaste { $mana }{ $manaSymbols }
+log-potion-drunk = Tomaste { log-item-with-article } y recuperaste { $manaGains }
 
 ## Combate
 
@@ -102,6 +106,7 @@ log-action-invalid-movement = No podés ir ahí
 log-action-invalid-target = Ese no es un objetivo válido
 log-action-item-not-found = Ese objeto ya no está ahí
 log-action-nothing-equipped = No hay nada equipado ahí
+log-action-not-enough-skill = No tenés el nivel de skill requerido.
 log-action-not-enough-resources = No te alcanzan los recursos
 log-action-out-of-sight = No podés ver esa posición
 log-action-out-of-range = Eso está demasiado lejos

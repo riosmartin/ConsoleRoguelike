@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -23,6 +23,9 @@ public class CastTileTargetAbilityAction : CharacterAction
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (Ability is CharacterAbility characterAbility && !performer.HasEnoughSkill(characterAbility))
+            return new NotEnoughSkillResult();
+
         if (!world.CanSee(performer, TargetTile))
             return new OutOfLineOfSightResult();
 

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Columns;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.GameRules.Characters;
@@ -7,14 +7,14 @@ using ConsoleRoguelike.GameRules.Trades;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
-public class BuyListScreen : ListScreen<ItemStack, Item>
+public class BuyListScreen : TradeListScreen
 {
     private readonly BuyPriceColumn _buyPriceColumn;
 
     public BuyListScreen(int width,
                           int height,
                           PlayerCharacter hero,
-                          ListFooter<ItemStack> footer) : base(GameTexts.Instance.Get("ui-buy-title"), width, height, CreateColumns(hero), new ListOptions(true, false), footer)
+                          ListFooter<ItemStack> footer) : base(GameTexts.Instance.Get("ui-buy-title"), width, height, CreateColumns(hero), footer)
     {
         _buyPriceColumn = (BuyPriceColumn)_columns.Single(x => x is BuyPriceColumn);
     }
@@ -36,31 +36,6 @@ public class BuyListScreen : ListScreen<ItemStack, Item>
             new ValueColumn(10),
             new BuyPriceColumn(10, hero)
         };
-    }
-
-    private void SetItems(List<Item> items)
-    {
-        List<ItemStack> itemStacks = CreateItemStacks(items);
-        SetData(itemStacks);
-    }
-
-    private List<ItemStack> CreateItemStacks(List<Item> items)
-    {
-        List<ItemStack> itemStacks = new List<ItemStack>();
-        foreach (Item item in items)
-        {
-            ItemStack itemStack = itemStacks.SingleOrDefault(x => x.BaseItemType == item.GetType());
-            if (itemStack is null)
-            {
-                itemStack = new ItemStack(item);
-                itemStacks.Add(itemStack);
-            }
-            else
-            {
-                itemStack.AddItem(item);
-            }
-        }
-        return itemStacks;
     }
 
 }

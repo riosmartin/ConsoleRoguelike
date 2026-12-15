@@ -29,8 +29,12 @@ log-item-steal-failed = You [c:r f:AnsiRedBright]failed[c:u] to steal { log-item
 log-items-steal-failed = You [c:r f:AnsiRedBright]failed[c:u] to steal { $count } items from { $target }!
 log-item-equipped = You equipped { $item } on { $bodyPart }
 log-item-unequipped = You unequipped { $item } off { $bodyPart }
+log-food-eaten = You ate { log-item-with-article } and restored { $food }{ RESOURCE("Food") }
+log-food-eaten-by-character = { $character } ate { log-item-with-article } and restored { $food }{ RESOURCE("Food") }
+log-food-eaten-without-restoration = You ate { log-item-with-article }
+log-food-eaten-by-character-without-restoration = { $character } ate { log-item-with-article }
 log-berry-eaten = You ate { log-item-with-article } and restored { $mana }{ $manaSymbol } and { $food }{ RESOURCE("Food") }
-log-potion-drunk = You drank { log-item-with-article } and restored { $mana }{ $manaSymbols }
+log-potion-drunk = You drank { log-item-with-article } and restored { $manaGains }
 
 ## Combat
 
@@ -66,6 +70,7 @@ log-action-invalid-movement = You can't go there
 log-action-invalid-target = That isn't a valid target
 log-action-item-not-found = That item isn't there anymore
 log-action-nothing-equipped = There is nothing equipped there
+log-action-not-enough-skill = You do not have the required skill level.
 log-action-not-enough-resources = You don't have enough resources
 log-action-out-of-sight = You can't see that position
 log-action-out-of-range = That is too far away

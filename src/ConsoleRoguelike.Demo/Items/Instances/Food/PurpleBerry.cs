@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.Demo.Items.Events;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
@@ -22,7 +23,8 @@ public class PurpleBerry : BaseUsableOnSelfItem
 
     public override void Use(Humanoid user, World world, EventBag eventBag)
     {
-        return; //Cure Poison
+        //TODO : Cure poison.
+        eventBag.AddEvent(new FoodConsumedEvent(user, this, 0));
     }
 
     public override ActionResult ValidateUse(Humanoid user, World world)

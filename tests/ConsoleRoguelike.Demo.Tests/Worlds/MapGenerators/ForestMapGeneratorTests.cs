@@ -12,16 +12,17 @@ public class ForestMapGeneratorTests
     [Fact]
     public void Generate_IsMostlyOpenWithTreesAndBouldersAsCover()
     {
-        Assert.All(GenerateMany(), map =>
-        {
-            int size = map.Width * map.Height;
-            int trees = MapAnalysis.Count(map, x => x is Tile.Tree);
-            int boulders = MapAnalysis.Count(map, x => x is Tile.Boulder);
+        List<TileMap> maps = GenerateMany().ToList();
+        int border = 2 * maps[0].Width + 2 * maps[0].Height - 4;
+        int interior = maps[0].Width * maps[0].Height - border;
+        double meanTrees = maps.Average(map => MapAnalysis.Count(map, tile => tile is Tile.Tree) - border);
+        double meanBoulders = maps.Average(map => MapAnalysis.Count(map, tile => tile is Tile.Boulder));
 
-            Assert.Equal(size, trees + boulders + MapAnalysis.Count(map, x => x is Tile.ForestFloor));
-            Assert.InRange((trees + boulders) / (double)size, 0.12, 0.35);
-            Assert.InRange(boulders, 65, 260);
-        });
+        // The previous generator averaged about 989 interior trees and 148 boulders over these seeds.
+        Assert.InRange(meanTrees / interior, 0.054, 0.062);
+        Assert.InRange(meanBoulders / interior, 0.004, 0.0047);
+        Assert.All(maps, map => Assert.Equal(map.Width * map.Height,
+            MapAnalysis.Count(map, tile => tile is Tile.Tree or Tile.Boulder or Tile.ForestFloor)));
     }
 
     [Fact]

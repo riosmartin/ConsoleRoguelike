@@ -1,5 +1,7 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -9,7 +11,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 public class SellItemsAction : CharacterAction
 {
     private const float SellMultiplier = 0.5f;
-    private const int BaseSpCost = 25;
     public List<Item> Items { get; }
     public Trader Buyer { get; }
 
@@ -26,6 +27,15 @@ public class SellItemsAction : CharacterAction
         
         foreach (Item item in Items)
         {
+            if (seller is Equipper equipper && item is Equipment equipment)
+            {
+                foreach (BodyPart bodyPart in equipment.BodyParts)
+                {
+                    if (equipper.GetEquipment(bodyPart)?.Id == item.Id)
+                        equipper.UnequipItem(bodyPart, eventBag);
+                }
+            }
+
             seller.RemoveItem(item);
             Buyer.AddItem(item);
         }
@@ -57,7 +67,7 @@ public class SellItemsAction : CharacterAction
 
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 
     public static int CalculateSellPrice(Item item, Trader buyer, Trader seller)

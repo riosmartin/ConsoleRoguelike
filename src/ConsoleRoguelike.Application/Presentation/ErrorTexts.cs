@@ -24,6 +24,7 @@ public static class ErrorTexts
             ItemContainerNotFoundResult or ItemNotFoundResult => "log-action-item-not-found",
             NoItemEquippedResult => "log-action-nothing-equipped",
             NotEnoughResourcesResult => "log-action-not-enough-resources",
+            NotEnoughSkillResult => "log-action-not-enough-skill",
             OutOfLineOfSightResult => "log-action-out-of-sight",
             OutOfRangeResult => "log-action-out-of-range",
             UnableToEquipItemResult => "log-action-unable-to-equip",

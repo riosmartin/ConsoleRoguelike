@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Main.States;
+using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
@@ -95,7 +95,8 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
     public void OnTileClicked(Point tilePosition)
     {
-        State.OnTileClicked(tilePosition);
+        if (RootScreen.ActiveScreen == this)
+            State.OnTileClicked(tilePosition);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

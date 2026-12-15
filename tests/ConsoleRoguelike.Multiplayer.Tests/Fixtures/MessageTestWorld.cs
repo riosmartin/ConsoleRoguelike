@@ -61,6 +61,8 @@ public class MessageTestWorld
 
     public object ValueFor(Type type)
     {
+        if (type == typeof(Dictionary<CharacterResource, int>))
+            return new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 4 }, { CharacterResource.BlueMana, 2 } };
         if (type == typeof(string))
             return "text";
         if (type == typeof(int))

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Shared;
+using ConsoleRoguelike.Application.Shared;
 using ConsoleRoguelike.Application.Utils;
 using SadConsole.Input;
 using SadConsole.Quick;
@@ -143,6 +143,43 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         RedrawScreen();
     }
 
+    public bool ProcessNavigation(SadConsole.Input.Keyboard keyboard)
+    {
+        if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
+            MoveSelection(-1);
+        else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
+            MoveSelection(1);
+        else if (keyboard.IsKeyPressed(Keys.Space))
+            ExpandOrCollapseSelection();
+        else if (keyboard.IsKeyPressed(Keys.A) || keyboard.IsKeyPressed(Keys.Left))
+            NavigateGroup(expand: false);
+        else if (keyboard.IsKeyPressed(Keys.D) || keyboard.IsKeyPressed(Keys.Right))
+            NavigateGroup(expand: true);
+        else
+            return false;
+
+        return true;
+    }
+
+    private void NavigateGroup(bool expand)
+    {
+        int index = SelectedRowIndex;
+        if (index < 0)
+            return;
+
+        if (_rows[index] is ParentRow<ParentType, ChildType> parent)
+        {
+            if (!DisplaysChildRows(parent))
+                return;
+            if (parent.IsExpanded != expand)
+                ExpandOrCollapseSelection();
+            else if (expand)
+                SelectVisibleRow(index + 1);
+        }
+        else if (!expand)
+            SelectVisibleRow(GetParentRowIndex(index));
+    }
+
     public void MoveSelection(int delta)
     {
         int current = SelectedRowIndex;
@@ -255,7 +292,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         int rowIndex = state.CellPosition.Y + _topVisibleRow;
         if (state.IsOnScreenObject && rowIndex < _rows.Count)
         {
-            if (_rows[rowIndex] is ParentRow<ParentType, ChildType> parentRow && parentRow.Count > 0)
+            if (_rows[rowIndex] is ParentRow<ParentType, ChildType> parentRow && DisplaysChildRows(parentRow))
             {
                 ToggleCollapseRow(rowIndex);
                 UpdateSelectedRows();

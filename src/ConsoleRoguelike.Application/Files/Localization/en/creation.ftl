@@ -24,7 +24,7 @@ creation-trade-summary = Gold   ${ $gold }     Quantity   { $quantity }/{ $avail
 
 creation-keys-overview = [W/S] Select row   [A/D] Adjust attribute   [Tab] Switch table   [Q/E] Tabs
 creation-keys-skills = [W/S] Select row   [A/D] Adjust skill   [Space] Expand/collapse   [Q/E] Tabs
-creation-keys-equipment = [W/S] Select row   [A/D] Quantity   [Space] Expand/collapse   [Q] Switch trade mode   [Shift+Q/E] Tabs
+creation-keys-equipment = [W/S] Select row   [A/D] Quantity   [Space] Expand/collapse   [T] Switch trade mode   [Q/E] Tabs
 creation-keys-create = [Tab] Move focus   [Q/E] Tabs
 
 ## Overview

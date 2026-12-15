@@ -118,6 +118,8 @@ public class SparkAbilityTests
         _caster.AlterResourceCurrentValue(CharacterResource.RedMana, 5, _eventBag);
         CastTileTargetAbilityAction action = new CastTileTargetAbilityAction(_ability, new Point(3, 1));
 
+        Assert.IsType<NotEnoughSkillResult>(action.Validate(_caster, world));
+        _caster.AlterBonusSkill(CharacterSkill.RedMagic, 1, _eventBag);
         Assert.IsType<SuccessfulActionResult>(action.Validate(_caster, world));
         _caster.PerformAction(action, world, _eventBag);
 
@@ -137,6 +139,8 @@ public class SparkAbilityTests
                                             .WithTile(new Point(2, 1), obstacle)
                                             .Build();
 
+        _caster.AlterBonusSkill(CharacterSkill.RedMagic, 1, _eventBag);
+        _target.AlterBonusSkill(CharacterSkill.RedMagic, 1, _eventBag);
         Assert.IsType<OutOfLineOfSightResult>(new CastTileTargetAbilityAction(_ability, new Point(3, 1)).Validate(_caster, world));
         Assert.IsType<OutOfLineOfSightResult>(new CastTileTargetAbilityAction(_ability, new Point(1, 1)).Validate(_target, world));
     }
@@ -146,6 +150,7 @@ public class SparkAbilityTests
     {
         World world = CreateWorld(new Point(5, 1));
 
+        _caster.AlterBonusSkill(CharacterSkill.RedMagic, 1, _eventBag);
         Assert.IsType<OutOfRangeResult>(new CastTileTargetAbilityAction(_ability, new Point(5, 1)).Validate(_caster, world));
     }
 }

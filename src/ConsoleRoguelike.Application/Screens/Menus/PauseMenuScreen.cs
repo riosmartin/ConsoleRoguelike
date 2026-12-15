@@ -1,5 +1,7 @@
-﻿using ConsoleRoguelike.Application.Sessions;
+using ConsoleRoguelike.Application.Sessions;
 using SadConsole.Input;
+using SadConsole.UI;
+using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Screens.Menus;
 
@@ -11,7 +13,7 @@ namespace ConsoleRoguelike.Application.Screens.Menus;
 public class PauseMenuScreen : MarginContainer, TopLevelScreen
 {
     private const int MenuWidth = 64;
-    private const int MenuHeight = 9;
+    private const int MenuHeight = 13;
 
     public delegate void OnSignalEvent();
     public event OnSignalEvent OnResumeSignal;
@@ -19,6 +21,12 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
     public event OnSignalEvent OnSaveSignal;
 
     private readonly PlayerRole _role;
+    private readonly ControlHost _controls = new();
+    private readonly ButtonBox _resume;
+    private readonly ButtonBox _save;
+    private readonly ButtonBox _leave;
+    private readonly ButtonBox _yes;
+    private readonly ButtonBox _no;
 
     public bool IsConfirming { get; private set; }
 
@@ -31,7 +39,24 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
     {
         _role = role;
         Position = new Point(RootScreen.ScreenSize.X / 2 - MenuWidth / 2, RootScreen.ScreenSize.Y / 2 - MenuHeight / 2);
+        UseMouse = true;
+        ContainedScreen.UseMouse = true;
+        ContainedScreen.SadComponents.Add(_controls);
+
+        _resume = AddButton(GameTexts.Instance.Get("menu-pause-resume"), 40, 10, 0, Resume);
+        _save = AddButton(GameTexts.Instance.Get("menu-pause-save"), 40, 10, 4, Save);
+        _leave = AddButton(LeaveText, 40, 10, CanSave ? 8 : 4, Leave);
+        _yes = AddButton(GameTexts.Instance.Get("menu-pause-yes"), 24, 5, 6, Leave);
+        _no = AddButton(GameTexts.Instance.Get("menu-pause-no"), 24, 31, 6, Reset);
         Draw();
+    }
+
+    private ButtonBox AddButton(string text, int width, int x, int y, Action action)
+    {
+        ButtonBox button = new ButtonBox(width, 3) { Text = text, Position = (x, y) };
+        button.Click += (_, _) => action();
+        _controls.Add(button);
+        return button;
     }
 
     private string LeaveText => _role switch
@@ -55,18 +80,16 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
     private void Draw()
     {
         ContainedScreen.Clear();
+        _resume.IsVisible = !IsConfirming;
+        _save.IsVisible = !IsConfirming && CanSave;
+        _leave.IsVisible = !IsConfirming;
+        _yes.IsVisible = IsConfirming;
+        _no.IsVisible = IsConfirming;
+
         if (IsConfirming)
         {
             PrintCentered(1, ConfirmationText, Color.AnsiYellowBright);
             PrintCentered(3, GameTexts.Instance.Get("menu-pause-confirm"), Color.White);
-            PrintCentered(5, GameTexts.Instance.Get("menu-pause-confirm-keys"), Color.White);
-        }
-        else
-        {
-            PrintCentered(1, GameTexts.Instance.Get("menu-pause-resume"), Color.White);
-            if (CanSave)
-                PrintCentered(3, GameTexts.Instance.Get("menu-pause-save"), Color.White);
-            PrintCentered(CanSave ? 5 : 3, LeaveText, Color.White);
         }
     }
 
@@ -74,6 +97,9 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
     {
         ContainedScreen.Print(ContainedScreen.Width / 2 - text.Length / 2, y, text, color);
     }
+
+    private void Resume() => OnResumeSignal?.Invoke();
+    private void Save() => OnSaveSignal?.Invoke();
 
     private void Leave()
     {
@@ -101,11 +127,11 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
         }
 
         if (keyboard.IsKeyPressed(Keys.Escape))
-            OnResumeSignal?.Invoke();
+            Resume();
         else if (keyboard.IsKeyPressed(Keys.L))
             Leave();
         else if (keyboard.IsKeyPressed(Keys.S) && CanSave)
-            OnSaveSignal?.Invoke();
+            Save();
         else
             return false;
         return true;

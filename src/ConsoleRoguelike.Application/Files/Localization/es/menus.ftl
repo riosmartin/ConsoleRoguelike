@@ -124,12 +124,14 @@ menu-pause-main-menu = [L] Volver al menú principal
 menu-pause-end-warning = Todos van a volver al menú principal.
 menu-pause-lost-warning = Esta partida se va a perder.
 menu-pause-confirm = ¿Lo confirmás?
-menu-pause-confirm-keys = [Y] Sí    [N] No
+menu-pause-yes = [Y] Sí
+menu-pause-no = [N] No
 
 ## Guardar. 58 caracteres como máximo.
 
 menu-save-title = GUARDAR LA PARTIDA
-menu-save-keys = [Enter] Guardar    [Esc] Volver
+menu-save-submit = [Enter] Guardar
+menu-save-back = [Esc] Volver
 menu-saving = Guardando...
 menu-saved = Guardada como '{ $save }'
 menu-save-impossible = Esta partida no se puede guardar

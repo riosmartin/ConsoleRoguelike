@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Skills.Details;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Skills;
@@ -23,12 +23,14 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
     public event OnCloseSignalEvent OnCloseSignal;
 
     private readonly World _world;
+    private readonly PlayerCharacter _hero;
     private readonly SkillsListScreen _skillsListScreen;
     private readonly ListDetailsScreen<SkillWithAbilities, CharacterAbility> _skillsDetailsScreen;
     private CharacterAbility _selectedAbility;
     public SkillsScreen(World world, PlayerCharacter hero) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
+        _hero = hero;
         UseMouse = false;
 
         _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, hero);
@@ -84,19 +86,13 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
             Close();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
+        else if (_skillsListScreen.ProcessNavigation(keyboard))
         {
-            _skillsListScreen.ScrollUp();
-            return true;
-        }
-        else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
-        {
-            _skillsListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.F))
         {
-            if (_selectedAbility is not null && _selectedAbility is ActiveAbility)
+            if (_selectedAbility is ActiveAbility && _hero.HasEnoughSkill(_selectedAbility))
             {
                 if (_selectedAbility is TileTargetAbility tileTargetAbility)
                 {

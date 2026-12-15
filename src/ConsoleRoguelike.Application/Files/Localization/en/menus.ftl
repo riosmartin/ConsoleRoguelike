@@ -124,12 +124,14 @@ menu-pause-main-menu = [L] Back to the main menu
 menu-pause-end-warning = Everyone will be sent back to the main menu.
 menu-pause-lost-warning = This game will be lost.
 menu-pause-confirm = Are you sure?
-menu-pause-confirm-keys = [Y] Yes    [N] No
+menu-pause-yes = [Y] Yes
+menu-pause-no = [N] No
 
 ## Saving. 58 characters at most.
 
 menu-save-title = SAVE THE GAME
-menu-save-keys = [Enter] Save    [Esc] Back
+menu-save-submit = [Enter] Save
+menu-save-back = [Esc] Back
 menu-saving = Saving...
 menu-saved = Saved as '{ $save }'
 menu-save-impossible = This game can't be saved

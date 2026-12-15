@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared;
@@ -18,23 +18,12 @@ public class StealingState : MainScreenState
 
     public override void OnStateActivated()
     {
-        Point targetPosition = _mainScreen.MapScreen.WorldToScreenPosition(_mainScreen.MapScreen.GetInhabitantPosition(_rootScreen.Session.Hero));
-        ICellSurface[] surfaces = new ICellSurface[1];
-        ColoredGlyph targetGlyph = new ColoredGlyph(Color.Red, Color.Black, 'X');
-        surfaces[0] = new CellSurface(1, 1, new ColoredGlyphBase[] { targetGlyph });
-
-        _animation = new AnimatedScreenObject("Animation", surfaces);
-        _animation.Repeat = true;
-        _animation.Position = targetPosition;
-        _animation.AnimationDuration = TimeSpan.FromSeconds(1);
-        _animation.FontSize = _animation.FontSize * new Point(_mainScreen.MapScreen.CameraZoom, _mainScreen.MapScreen.CameraZoom);
-        _rootScreen.MainScreen.MapScreen.ContainedScreen.Children.Add(_animation);
-        _animation.Start();
+        _animation = StartTargetCursor();
     }
 
     public override void OnStateDeactivated()
     {
-        _animation.Dispose();
+        StopTargetCursor(_animation);
     }
 
     public override void OnTileMouseOver(Point tilePosition)
@@ -46,7 +35,7 @@ public class StealingState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(Keys.T))
+        if (keyboard.IsKeyPressed(Keys.T) || keyboard.IsKeyPressed(Keys.Escape))
         {
             _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
             return true;

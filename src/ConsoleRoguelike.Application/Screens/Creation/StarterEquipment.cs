@@ -30,8 +30,8 @@ internal class StarterEquipment : ScreenObject
         _draft = draft;
         _list = new ListScreen<ItemStack, Item>(GameTexts.Instance.Get("creation-buy-title"), 98, height,
             new() { new InventoryItemNameColumn(60, draft.Hero), new ConditionColumn(10), new QualityColumn(10), new ValueColumn(10) },
-            new ListOptions(false));
-        _mode = new TradeModeScreen(Buying);
+            new ListOptions(false, false));
+        _mode = new TradeModeScreen(Buying, "T");
         _mode.OnSwitchSignal += ToggleMode;
         _details = new ListDetailsScreen<ItemStack, Item>(49, height - _mode.Height,
             new(),

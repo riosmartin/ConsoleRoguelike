@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
@@ -102,14 +102,8 @@ public class LootScreen : MarginContainer, TopLevelScreen
             Close();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
+        else if (_lootingListScreen.ProcessNavigation(keyboard))
         {
-            _lootingListScreen.ScrollUp();
-            return true;
-        }
-        else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
-        {
-            _lootingListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.G)) //Grab

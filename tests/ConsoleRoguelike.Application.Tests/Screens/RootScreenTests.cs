@@ -153,6 +153,7 @@ public class RootScreenTests
     public void CastingATileTargetAbility_SwitchesToTileTargeting()
     {
         RootScreen root = GameScreens.Create(_builder.Build());
+        root.Session.Hero.AlterBonusSkill(CharacterSkill.RedMagic, 1, new EventBag());
         SkillsListScreen list = OpenSkillsAndExpand(root, 0);
         ListSurfaces.ClickRow(list, 1);
 
@@ -167,6 +168,7 @@ public class RootScreenTests
     {
         World world = _builder.Build();
         RootScreen root = GameScreens.Create(world);
+        root.Session.Hero.AlterBonusSkill(CharacterSkill.GreenMagic, 1, new EventBag());
         SkillsListScreen list = OpenSkillsAndExpand(root, 2);
         ListSurfaces.ClickRow(list, 3);
 
@@ -184,6 +186,7 @@ public class RootScreenTests
         World world = _builder.Build();
         world.Players[0].AddItem(apple);
         RootScreen root = GameScreens.Create(world);
+        root.Session.Hero.AlterBonusSkill(CharacterSkill.BlackMagic, 1, new EventBag());
         SkillsListScreen list = OpenSkillsAndExpand(root, 3);
         ListSurfaces.ClickRow(list, 4);
 

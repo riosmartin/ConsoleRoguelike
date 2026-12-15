@@ -310,7 +310,7 @@ public class CharacterCreationScreen : BaseMenuScreen
             return true;
         }
         bool previousTab = keyboard.IsKeyPressed(Keys.Q);
-        if (_tab == 2 && previousTab && !keyboard.IsKeyDown(Keys.LeftShift) && !keyboard.IsKeyDown(Keys.RightShift))
+        if (_tab == 2 && keyboard.IsKeyPressed(Keys.T))
         {
             _equipment.ToggleMode();
             return true;
