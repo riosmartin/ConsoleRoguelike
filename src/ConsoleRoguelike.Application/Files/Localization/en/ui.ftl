@@ -84,6 +84,7 @@ ui-item-average-condition = Avg. Condition :
 ui-item-average-quality = Avg. Quality :
 # With two body parts: "[Can be Equipped on Left Finger, Right Finger]"
 ui-item-equippable = [Can be Equipped on { $bodyParts }]
+ui-item-two-handed = [Two-handed]
 ui-item-defense = [Defense]
 ui-item-resistance = { $resistance } : { $value }
 ui-item-melee = [Melee]
@@ -108,6 +109,12 @@ ui-drop = [G] Drop
 ui-drop-all = [G] Drop All
 ui-equip = [E] Equip
 ui-unequip = [E] Unequip
+ui-equip-in = [E] Equip: { $bodyPart }
+ui-equip-in-second = [Shift+E] Equip: { $bodyPart }
+ui-move-to = [E] Move: { $bodyPart }
+ui-move-to-second = [Shift+E] Move: { $bodyPart }
+ui-unequip-second = [Shift+E] Unequip
+ui-equip-two-handed = [E] Equip: Both hands
 ui-use-on-self = [F] Use on self
 ui-use-on-tile = [F] Use on tile
 ui-use-on-item = [F] Use on item
@@ -131,3 +138,33 @@ ui-sell-price = Sell price : ${ $price }
 # The buttons have 38 characters at most
 ui-switch-to-sell = [{ $shortcut }] Switch to Sell menu
 ui-switch-to-buy = [{ $shortcut }] Switch to Buy menu
+
+## The bank
+
+ui-deposit-title = DEPOSIT
+ui-withdraw-title = WITHDRAW
+ui-deposit = [B] Deposit
+ui-withdraw = [B] Withdraw
+ui-deposit-gold = [G] Deposit gold
+ui-withdraw-gold = [G] Withdraw gold
+ui-gold-amount = Amount of gold
+ui-stash-footer = < Your Gold : [c:r f:AnsiYellowBright]${ $heroGold }[c:u] - Stash : [c:r f:AnsiYellowBright]${ $traderGold }[c:u] >
+# The buttons have 22 characters at most, and the one to confirm, 18
+ui-switch-to-withdraw = [{ $shortcut }] Withdraw
+ui-switch-to-deposit = [{ $shortcut }] Deposit
+ui-gold-confirm = [Enter] Confirm
+
+## The map board
+
+ui-map-board-title = Map of Lindernix
+ui-map-board-armory = Rickard's Armory
+ui-map-board-apothecary = Ilvana's Apothecary
+ui-map-board-emporium = Arbolo's Emporium
+ui-map-board-pantry = Crystalys' Pantry
+ui-map-board-jewellery = Voldo's Jewellery
+ui-map-board-inn = Inn
+ui-map-board-bank = Bank
+ui-map-board-castle = Castle and dungeon
+ui-map-board-crier = Town crier
+ui-map-board-park = Park
+ui-map-board-premises = For rent

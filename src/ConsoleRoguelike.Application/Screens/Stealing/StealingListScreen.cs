@@ -7,12 +7,12 @@ using ConsoleRoguelike.GameRules.Shared;
 
 namespace ConsoleRoguelike.Application.Screens.Stealing;
 
-public class StealingListScreen : ListScreen<ItemStack, Item>
+public class StealingListScreen : ItemListScreen
 {
     private readonly StealChanceColumn _stealChanceColumn;
     public StealingListScreen(int width,
                               int height,
-                              PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-steal-title"), width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
+                              PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-steal-title"), width, height, CreateColumns(hero), CreateFooter(hero))
     {
         _stealChanceColumn = (StealChanceColumn)_columns.First(x => x is StealChanceColumn);
     }
@@ -40,27 +40,6 @@ public class StealingListScreen : ListScreen<ItemStack, Item>
     {
         _stealChanceColumn.SetActors(stealer, target);
         ((StealingFooter)_footer).SetActors(stealer, target);
-        List<ItemStack> itemStacks = CreateItemStacks(target.GetItems());
-        SetData(itemStacks);
+        SetItems(target.GetStealableItems());
     }
-
-    private List<ItemStack> CreateItemStacks(List<Item> items)
-    {
-        List<ItemStack> itemStacks = new List<ItemStack>();
-        foreach (Item item in items)
-        {
-            ItemStack itemStack = itemStacks.SingleOrDefault(x => x.BaseItemType == item.GetType());
-            if (itemStack is null)
-            {
-                itemStack = new ItemStack(item);
-                itemStacks.Add(itemStack);
-            }
-            else
-            {
-                itemStack.AddItem(item);
-            }
-        }
-        return itemStacks;
-    }
-
 }

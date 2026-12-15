@@ -34,4 +34,30 @@ public class MaterialAndFabricTests
     {
         Assert.Throws<Exception>(() => ((Fabric)999).GetFabricMultiplier());
     }
+
+    public static TheoryData<Type> ItemTypesMadeOfSomething
+    {
+        get
+        {
+            TheoryData<Type> data = new TheoryData<Type>();
+            foreach (Type type in DemoItems.ConcreteTypes().Where(x => x.IsAssignableTo(typeof(MadeOfMaterial)) || x.IsAssignableTo(typeof(MadeOfFabric))))
+            {
+                data.Add(type);
+            }
+            return data;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(ItemTypesMadeOfSomething))]
+    public void BetterMaterialsAndFabrics_AreAlwaysMoreValuable(Type itemType)
+    {
+        List<object> madeOf = itemType.IsAssignableTo(typeof(MadeOfMaterial))
+            ? Enum.GetValues<Material>().OrderBy(x => x.GetMaterialMultiplier()).Cast<object>().ToList()
+            : Enum.GetValues<Fabric>().OrderBy(x => x.GetFabricMultiplier()).Cast<object>().ToList();
+
+        List<int> values = madeOf.Select(x => ((Item)Activator.CreateInstance(itemType, Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), x)).Value).ToList();
+
+        Assert.All(values.Zip(values.Skip(1)), x => Assert.True(x.First < x.Second, $"{itemType.Name} is worth {string.Join(", ", values)}"));
+    }
 }

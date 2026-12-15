@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Abilities;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
@@ -105,5 +106,32 @@ public class InventoryAbilityItemTargetScreenTests
         Assert.True(Press(key));
 
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void Reopened_AfterSelectingAnItem_HasNothingSelected()
+    {
+        InventoryListScreen list = _screen.ContainedScreen.Children.OfType<InventoryListScreen>().Single();
+        ListSurfaces.ToggleRow(list, 0);
+        list.SelectVisibleRow(1);
+
+        _screen.SetOwner(_root.Session.Hero, _ability);
+
+        Assert.False(Press(Keys.F));
+        Assert.Empty(_casts);
+    }
+
+    [Fact]
+    public void Refresh_WhenTheTargetIsGone_CannotCastOnIt()
+    {
+        InventoryListScreen list = _screen.ContainedScreen.Children.OfType<InventoryListScreen>().Single();
+        ListSurfaces.ToggleRow(list, 0);
+        list.SelectVisibleRow(1);
+
+        _root.Session.Hero.RemoveItem(_apple);
+        _root.MainScreen.UpdateUI();
+
+        Assert.False(Press(Keys.F));
+        Assert.Empty(_casts);
     }
 }

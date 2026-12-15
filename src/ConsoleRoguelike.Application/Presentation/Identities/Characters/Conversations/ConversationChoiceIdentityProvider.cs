@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Descriptors.Conversations;
+using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 
@@ -26,7 +27,8 @@ public class ConversationChoiceIdentityProvider
 
     public string GetText(Character character, Character interlocutor, ConversationChoice choice)
     {
-        ConversationDescriptor descriptor = new ConversationDescriptor(GetIdentity(choice).TextKey);
+        string textKey = GetIdentity(choice).TextKey;
+        ConversationDescriptor descriptor = choice is RestConversationChoice ? new RestChoiceDescriptor(textKey) : new ConversationDescriptor(textKey);
         return descriptor.GetDescription(character, interlocutor);
     }
 }

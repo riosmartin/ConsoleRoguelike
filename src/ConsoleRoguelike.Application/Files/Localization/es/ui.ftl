@@ -86,6 +86,7 @@ ui-item-average-condition = Estado prom. :
 ui-item-average-quality = Calidad prom. :
 # Con dos partes del cuerpo: "[Equipable en Mano principal, Mano secundaria]"
 ui-item-equippable = [Equipable en { $bodyParts }]
+ui-item-two-handed = [A dos manos]
 ui-item-defense = [Defensa]
 ui-item-resistance = { $resistance } : { $value }
 ui-item-melee = [Cuerpo a cuerpo]
@@ -110,6 +111,12 @@ ui-drop = [G] Soltar
 ui-drop-all = [G] Soltar todo
 ui-equip = [E] Equipar
 ui-unequip = [E] Desequipar
+ui-equip-in = [E] Equipar: { $bodyPart }
+ui-equip-in-second = [Shift+E] Equipar: { $bodyPart }
+ui-move-to = [E] Mover: { $bodyPart }
+ui-move-to-second = [Shift+E] Mover: { $bodyPart }
+ui-unequip-second = [Shift+E] Desequipar
+ui-equip-two-handed = [E] Equipar: Ambas manos
 ui-use-on-self = [F] Usar en vos
 ui-use-on-tile = [F] Usar en una casilla
 ui-use-on-item = [F] Usar en un objeto
@@ -133,3 +140,33 @@ ui-sell-price = Precio de venta : ${ $price }
 # Los botones tienen 38 caracteres como máximo
 ui-switch-to-sell = [{ $shortcut }] Cambiar a vender
 ui-switch-to-buy = [{ $shortcut }] Cambiar a comprar
+
+## El banco
+
+ui-deposit-title = DEPOSITAR
+ui-withdraw-title = RETIRAR
+ui-deposit = [B] Depositar
+ui-withdraw = [B] Retirar
+ui-deposit-gold = [G] Depositar oro
+ui-withdraw-gold = [G] Retirar oro
+ui-gold-amount = Cantidad de oro
+ui-stash-footer = < Tu oro : [c:r f:AnsiYellowBright]${ $heroGold }[c:u] - Depósito : [c:r f:AnsiYellowBright]${ $traderGold }[c:u] >
+# Los botones tienen 22 caracteres como máximo, y el de confirmar, 18
+ui-switch-to-withdraw = [{ $shortcut }] Retirar
+ui-switch-to-deposit = [{ $shortcut }] Depositar
+ui-gold-confirm = [Enter] Confirmar
+
+## El tablero con mapa
+
+ui-map-board-title = Mapa de Lindernix
+ui-map-board-armory = Armería de Rickard
+ui-map-board-apothecary = Botica de Ilvana
+ui-map-board-emporium = Emporio de Arbolo
+ui-map-board-pantry = Despensa de Crystalys
+ui-map-board-jewellery = Joyería de Voldo
+ui-map-board-inn = Posada
+ui-map-board-bank = Banco
+ui-map-board-castle = Castillo y mazmorra
+ui-map-board-crier = Pregonero
+ui-map-board-park = Parque
+ui-map-board-premises = Se alquila

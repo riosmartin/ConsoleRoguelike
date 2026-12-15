@@ -1,0 +1,35 @@
+{
+  "Armory": {
+    "TextKey": "ui-map-board-armory"
+  },
+  "Apothecary": {
+    "TextKey": "ui-map-board-apothecary"
+  },
+  "Emporium": {
+    "TextKey": "ui-map-board-emporium"
+  },
+  "Pantry": {
+    "TextKey": "ui-map-board-pantry"
+  },
+  "Jewellery": {
+    "TextKey": "ui-map-board-jewellery"
+  },
+  "Inn": {
+    "TextKey": "ui-map-board-inn"
+  },
+  "Bank": {
+    "TextKey": "ui-map-board-bank"
+  },
+  "Castle": {
+    "TextKey": "ui-map-board-castle"
+  },
+  "TownCrier": {
+    "TextKey": "ui-map-board-crier"
+  },
+  "Park": {
+    "TextKey": "ui-map-board-park"
+  },
+  "PremisesForRent": {
+    "TextKey": "ui-map-board-premises"
+  }
+}

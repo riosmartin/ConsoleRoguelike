@@ -102,4 +102,29 @@ public class LootScreenTests
 
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
     }
+
+    [Fact]
+    public void Refresh_WhenTheSelectedItemIsTaken_PicksUpWhatIsLeft()
+    {
+        _screen.ContainedScreen.Children.OfType<LootingListScreen>().Single().SelectVisibleRow(1);
+
+        _world.CurrentMap.RemoveItem(_sword, new Point(5, 5), new EventBag());
+        _root.MainScreen.UpdateUI();
+
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
+        Assert.True(Press(Keys.G));
+        Assert.Equal(new[] { _apple }, Assert.IsType<LootItemsFromTileAction>(_world.Players[0].GetAction(_world)).Items);
+    }
+
+    [Fact]
+    public void Refresh_OnAnotherMapWithAPileInTheSamePlace_Closes()
+    {
+        TileMap map = new TileMap(new Tile[20, 20]);
+        map.AddItem(DemoItemFactory.Create(typeof(Apple)), new Point(5, 5), new EventBag());
+
+        _world.ChangeMap(map, new Point(1, 1), _world.Players[0]);
+        _root.MainScreen.UpdateUI();
+
+        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+    }
 }

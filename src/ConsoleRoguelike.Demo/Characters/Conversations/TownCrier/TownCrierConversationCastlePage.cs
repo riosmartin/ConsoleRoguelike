@@ -1,0 +1,16 @@
+using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
+using ConsoleRoguelike.GameRules.Characters.Conversations;
+
+namespace ConsoleRoguelike.Demo.Characters.Conversations.TownCrier;
+
+public class TownCrierConversationCastlePage : ConversationPage
+{
+    private static readonly List<ConversationChoice> _choices = new List<ConversationChoice>()
+    {
+        new TownCrierBackChoice(),
+    };
+    public TownCrierConversationCastlePage() : base(_choices)
+    {
+
+    }
+}

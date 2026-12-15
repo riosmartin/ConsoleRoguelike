@@ -1,4 +1,8 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
+using ConsoleRoguelike.Application.Presentation.Identities.Announcements;
+using ConsoleRoguelike.Application.Presentation.Identities.Cities;
+using ConsoleRoguelike.Demo.Characters.Announcements;
+using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Bodies;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Conversations;
@@ -51,6 +55,8 @@ public class GameIdentities
     public ConversationPageIdentityProvider ConversationPageIdentityProvider { get; }
     public ConversationChoiceIdentityProvider ConversationChoiceIdentityProvider { get; }
     public SignpostMessageIdentityProvider SignpostMessageIdentityProvider { get; }
+    public CrierAnnouncementIdentityProvider CrierAnnouncementIdentityProvider { get; }
+    public CityPlaceIdentityProvider CityPlaceIdentityProvider { get; }
     public PlayerIdentityProvider PlayerIdentityProvider { get; }
     
     private GameIdentities()
@@ -76,7 +82,35 @@ public class GameIdentities
         ConversationPageIdentityProvider = CreateConversationPageIdentityProvider();
         ConversationChoiceIdentityProvider = CreateConversationChoiceIdentityProvider();
         SignpostMessageIdentityProvider = CreateSignpostMessageIdentityProvider();
+        CrierAnnouncementIdentityProvider = CreateCrierAnnouncementIdentityProvider();
+        CityPlaceIdentityProvider = CreateCityPlaceIdentityProvider();
         PlayerIdentityProvider = CreatePlayerIdentityProvider();
+    }
+
+    private CrierAnnouncementIdentityProvider CreateCrierAnnouncementIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.CrierAnnouncements.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<CrierAnnouncement, CrierAnnouncementIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CrierAnnouncement, CrierAnnouncementIdentity>>(identitiesString);
+        return new CrierAnnouncementIdentityProvider(identities);
+    }
+
+    private CityPlaceIdentityProvider CreateCityPlaceIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.CityPlaces.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<CityPlace, CityPlaceIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CityPlace, CityPlaceIdentity>>(identitiesString);
+        return new CityPlaceIdentityProvider(identities);
     }
 
     private PlayerIdentityProvider CreatePlayerIdentityProvider()

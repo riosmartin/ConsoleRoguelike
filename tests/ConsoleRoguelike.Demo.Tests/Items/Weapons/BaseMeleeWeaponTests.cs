@@ -49,7 +49,7 @@ public class BaseMeleeWeaponTests
         Assert.Equal(new[] { BodyPart.MainHand, BodyPart.OffHand }, sword.BodyParts);
         Assert.Equal(Material.Steel, sword.Material);
         Assert.Equal(1.6f, sword.Weight);
-        Assert.Equal(94, sword.BaseValue);
+        Assert.Equal(141, sword.BaseValue);
         Assert.Empty(sword.OnHitEffects);
     }
 

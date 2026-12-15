@@ -38,6 +38,14 @@ public abstract class MainScreenState
         cursor.Dispose();
     }
 
+    /// <summary>
+    /// Called as soon as the world changes, also while another screen is open. By default nothing has to change.
+    /// </summary>
+    public virtual void OnWorldUpdated()
+    {
+
+    }
+
     public abstract void OnStateActivated();
     public abstract void OnStateDeactivated();
     public abstract bool ProcessKeyboard(Keyboard keyboard);

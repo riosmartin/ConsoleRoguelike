@@ -388,10 +388,88 @@ item-InertWand = { $count ->
 }
     .description = A wand whose magic has been completely drained. It no longer reacts to any command, though its craftsmanship still holds some value
 
+item-Bread = Bread
+    .gender = plural
+    .description = A crusty loaf, baked this morning
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Cheese = Cheese
+    .gender = plural
+    .description = A wedge of hard cheese that keeps for weeks
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-CookedMeat = Cooked Meat
+    .gender = plural
+    .description = A piece of meat roasted over the fire
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Beer = { $count ->
+    [one] Beer
+   *[other] Beers
+}
+    .description = A foamy mug of local beer
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-MeatStew = { $count ->
+    [one] Meat Stew
+   *[other] Meat Stews
+}
+    .description = A hot stew of meat and vegetables
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Carrot = { $count ->
+    [one] Carrot
+   *[other] Carrots
+}
+    .description = A crunchy orange root, still with some soil on it
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Potato = { $count ->
+    [one] Potato
+   *[other] Potatoes
+}
+    .description = A humble tuber that fills the belly
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Cabbage = { $count ->
+    [one] Cabbage
+   *[other] Cabbages
+}
+    .description = A big head of tightly packed green leaves
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Tomato = { $count ->
+    [one] Tomato
+   *[other] Tomatoes
+}
+    .description = A ripe and juicy red tomato
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Onion = { $count ->
+    [one] Onion
+   *[other] Onions
+}
+    .description = It makes any cook cry, and any dish better
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Garlic = Garlic
+    .gender = plural
+    .description = A pungent bulb, said to keep evil things away
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-BlankScroll = { $count ->
+    [one] Blank Scroll
+   *[other] Blank Scrolls
+}
+    .description = A scroll without any writing on it
+
 ## Item categories
 
 item-category-ConsumablePotion = Consumable - Potion
-item-category-ConsumableFood = Consumable - Food
+item-category-ConsumableFoodIngredient = Food - Ingredient
+item-category-ConsumableFoodBasic = Food - Basic
+item-category-ConsumableDish = Food - Dish
+item-category-ConsumableDrink = Food - Drink
 item-category-ScrollRed = Scroll - Red
 item-category-ScrollGreen = Scroll - Green
 item-category-ScrollBlue = Scroll - Blue
@@ -413,6 +491,7 @@ item-category-Rotten = Rotten Matter
 item-category-Valuable = Valuable
 item-category-ValuableGold = Valuable - Gold
 item-category-Misc = Misc.
+item-category-ScrollBlank = Scroll - Blank
 
 ## Materials. The item name is the one of an item made of it.
 

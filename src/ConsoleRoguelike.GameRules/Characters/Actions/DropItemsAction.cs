@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -21,6 +22,7 @@ public class DropItemsAction : CharacterAction
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         foreach(Item item in Items)
         {
+            humanoid.UnequipIfEquipped(item, eventBag);
             humanoid.RemoveItem(item);
             world.CurrentMap.AddItem(item, performerPosition, eventBag);
         }

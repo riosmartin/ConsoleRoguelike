@@ -4,9 +4,24 @@
     "Symbol": 257,
     "SymbolColor": [ 123, 123, 123 ]
   },
-  "ConsumableFood": {
-    "NameKey": "item-category-ConsumableFood",
+  "ConsumableFoodIngredient": {
+    "NameKey": "item-category-ConsumableFoodIngredient",
     "Symbol": 258,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ConsumableFoodBasic": {
+    "NameKey": "item-category-ConsumableFoodBasic",
+    "Symbol": 258,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ConsumableDish": {
+    "NameKey": "item-category-ConsumableDish",
+    "Symbol": 258,
+    "SymbolColor": [ 123, 123, 123 ]
+  },
+  "ConsumableDrink": {
+    "NameKey": "item-category-ConsumableDrink",
+    "Symbol": 257,
     "SymbolColor": [ 123, 123, 123 ]
   },
   "ScrollRed": {
@@ -113,5 +128,10 @@
     "NameKey": "item-category-Misc",
     "Symbol": 5,
     "SymbolColor": [ 255, 255, 255 ]
+  },
+  "ScrollBlank": {
+    "NameKey": "item-category-ScrollBlank",
+    "Symbol": 256,
+    "SymbolColor": [ 123, 123, 123 ]
   }
 }

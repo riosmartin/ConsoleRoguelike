@@ -19,7 +19,7 @@ public class BaseBerryTests
     public void Berry_RestoresItsManaType(BaseBerry berry, CharacterResource expectedManaType)
     {
         Assert.Equal(expectedManaType, berry.ManaType);
-        Assert.Equal(ItemCategory.ConsumableFood, berry.Category);
+        Assert.Equal(ItemCategory.ConsumableFoodIngredient, berry.Category);
         Assert.Equal(0.05f, berry.Weight);
         Assert.Equal(5, berry.BaseValue);
         Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 25 } }, berry.UseCost);
@@ -81,7 +81,7 @@ public class BaseBerryTests
         berry.Use(_user, _world, _eventBag);
         berry.AfterUsed(_user, _world, _eventBag);
 
-        Assert.Equal(ItemCategory.ConsumableFood, berry.Category);
+        Assert.Equal(ItemCategory.ConsumableFoodIngredient, berry.Category);
         Assert.Equal(90, _user.GetResourceCurrentValue(CharacterResource.Food));
         Assert.Equal(new FoodConsumedEvent(_user, berry, 0), Assert.Single(_eventBag.Events.OfType<FoodConsumedEvent>()));
         Assert.False(_user.HasItem(berry));

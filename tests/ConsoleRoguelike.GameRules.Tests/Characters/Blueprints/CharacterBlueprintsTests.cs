@@ -94,4 +94,56 @@ public class CharacterBlueprintsTests
 
         Assert.Equal(id, Assert.IsType<BlueprintCreature>(creature).CreatedWithId);
     }
+
+    [Fact]
+    public void HumanoidBlueprint_Create_ATwoHandedKeepsBothHands()
+    {
+        TestTwoHandedEquipment twoHanded = new TestTwoHandedEquipment();
+        TestEquipment oneHanded = new TestEquipment(BodyPart.MainHand, BodyPart.OffHand);
+        TestHumanoidBlueprint blueprint = new TestHumanoidBlueprint(typeof(BlueprintHumanoid), new List<BlueprintExecutor> { Always(() => twoHanded), Always(() => oneHanded) });
+
+        Humanoid humanoid = blueprint.Create(Guid.NewGuid(), "Rick", _world);
+
+        Assert.Same(twoHanded, humanoid.GetEquipment(BodyPart.MainHand));
+        Assert.Null(humanoid.GetEquipment(BodyPart.OffHand));
+    }
+
+    [Theory]
+    [InlineData(BodyPart.MainHand)]
+    [InlineData(BodyPart.OffHand)]
+    public void HumanoidBlueprint_Create_ATwoHandedNeedsBothHandsFree(BodyPart occupiedHand)
+    {
+        TestEquipment held = new TestEquipment(occupiedHand);
+        TestTwoHandedEquipment twoHanded = new TestTwoHandedEquipment();
+        TestHumanoidBlueprint blueprint = new TestHumanoidBlueprint(typeof(BlueprintHumanoid), new List<BlueprintExecutor> { Always(() => held), Always(() => twoHanded) });
+
+        Humanoid humanoid = blueprint.Create(Guid.NewGuid(), "Rick", _world);
+
+        Assert.Same(held, humanoid.GetEquipment(occupiedHand));
+        Assert.Null(humanoid.LocateEquipment(twoHanded));
+        Assert.True(humanoid.HasItem(twoHanded));
+    }
+
+    [Fact]
+    public void HumanoidBlueprint_Create_CarriesTheStockWithoutEquippingIt()
+    {
+        TestEquipment worn = new TestEquipment(BodyPart.Head);
+        TestEquipment stockRing = new TestEquipment(BodyPart.LeftFinger, BodyPart.RightFinger);
+        Item stockItem = TestItems.Create();
+        TestHumanoidBlueprint blueprint = new TestHumanoidBlueprint(typeof(BlueprintHumanoid),
+                                                                    new List<BlueprintExecutor> { Always(() => worn) },
+                                                                    new List<BlueprintExecutor> { Always(() => stockRing), Always(() => stockItem) });
+
+        Humanoid humanoid = blueprint.Create(Guid.NewGuid(), "Rick", _world);
+
+        Assert.Equal(new Item[] { worn, stockRing, stockItem }, humanoid.GetItems());
+        Assert.Same(worn, humanoid.GetEquipment(BodyPart.Head));
+        Assert.Null(humanoid.LocateEquipment(stockRing));
+    }
+
+    [Fact]
+    public void HumanoidBlueprint_NullStock_Throws()
+    {
+        Assert.Throws<ArgumentNullException>(() => new TestHumanoidBlueprint(typeof(BlueprintHumanoid), new List<BlueprintExecutor>(), null));
+    }
 }

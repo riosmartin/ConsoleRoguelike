@@ -3,6 +3,7 @@ using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Trading;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.GameRules.Characters.Actions;
@@ -15,7 +16,7 @@ public class SellScreenTests
 {
     private readonly Blacksmith _buyer = new Blacksmith(Guid.NewGuid(), "Rickard");
     private readonly Item _sword = DemoItemFactory.Create(typeof(LongSword));
-    private readonly Item _apple = DemoItemFactory.Create(typeof(Apple));
+    private readonly Item _vest = DemoItemFactory.Create(typeof(Vest));
     private readonly World _world;
     private readonly RootScreen _root;
     private readonly SellScreen _screen;
@@ -24,7 +25,7 @@ public class SellScreenTests
     {
         _world = new TestWorldBuilder().WithInhabitant(_buyer, new Point(6, 5)).Build();
         _world.Players[0].AddItem(_sword);
-        _world.Players[0].AddItem(_apple);
+        _world.Players[0].AddItem(_vest);
         _root = GameScreens.Create(_world);
         _root.OpenSellScreen(_buyer);
         _screen = _root.SellScreen;
@@ -65,18 +66,18 @@ public class SellScreenTests
         Assert.Contains($"Sell price : ${Price(_sword)}", ScreenText.Lines(_screen));
         Assert.Contains("[B] Sell", ScreenText.Lines(_screen));
 
-        Select(_sword, _apple);
+        Select(_sword, _vest);
         Assert.Contains("[B] Sell all", ScreenText.Lines(_screen));
 
-        ItemStack stack = new ItemStack(_apple);
-        stack.AddItem(DemoItemFactory.Create(typeof(Apple)));
+        ItemStack stack = new ItemStack(_vest);
+        stack.AddItem(DemoItemFactory.Create(typeof(Vest)));
         _screen.OnSelectedItemsUpdated(new List<ItemStack> { stack }, new List<Item>());
         Assert.Contains("[B] Sell all", ScreenText.Lines(_screen));
 
         _buyer.AlterGold(-10000, new EventBag());
         _screen.OnSelectedItemsUpdated(new List<ItemStack> { stack }, new List<Item>());
         Assert.Contains("[B] Sell all (Trader lacks enough gold)", ScreenText.Lines(_screen));
-        Select(_sword, _apple);
+        Select(_sword, _vest);
         Assert.Contains("[B] Sell all (Trader lacks enough gold)", ScreenText.Lines(_screen));
 
         _screen.OnSelectedItemsUpdated(new List<ItemStack> { new ItemStack(_sword) }, new List<Item>());
@@ -155,13 +156,34 @@ public class SellScreenTests
     [Fact]
     public void ExpandingAStack_ShowsEachItemPrice()
     {
-        _world.Players[0].AddItem(DemoItemFactory.Create(typeof(Apple)));
+        _world.Players[0].AddItem(DemoItemFactory.Create(typeof(Vest)));
         _root.OpenSellScreen(_buyer);
         SellListScreen list = _screen.ContainedScreen.Children.OfType<SellListScreen>().Single();
-        int rowsBefore = ScreenText.Lines(list).Count(x => x.Contains($"${Price(_apple)}"));
+        int rowsBefore = ScreenText.Lines(list).Count(x => x.Contains($"${Price(_vest)}"));
 
-        ListSurfaces.ToggleRow(list, ScreenText.Lines(list).FindIndex(x => x.Contains("Apple")) - 2);
+        ListSurfaces.ToggleRow(list, ScreenText.Lines(list).FindIndex(x => x.Contains("Vest")) - 2);
 
-        Assert.True(ScreenText.Lines(list).Count(x => x.Contains($"${Price(_apple)}")) > rowsBefore);
+        Assert.True(ScreenText.Lines(list).Count(x => x.Contains($"${Price(_vest)}")) > rowsBefore);
+    }
+
+    [Fact]
+    public void SetBuyer_HidesWhatItDoesNotTrade()
+    {
+        _world.Players[0].AddItem(DemoItemFactory.Create(typeof(Apple)));
+
+        _root.OpenSellScreen(_buyer);
+
+        Assert.Contains(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Apple"));
+    }
+
+    [Fact]
+    public void Refresh_KeepsHidingWhatTheBuyerDoesNotTrade()
+    {
+        _world.Players[0].AddItem(DemoItemFactory.Create(typeof(Apple)));
+
+        _root.MainScreen.UpdateUI();
+
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Apple"));
     }
 }

@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Characters.Announcements;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Events;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
@@ -192,6 +193,29 @@ public class EventPresentersTests
         Assert.Contains("and restored 3", GameScreens.LogText(_root));
         Assert.Contains("You drank a Red Potion", Present(new PotionConsumedEvent(_hero, potion, new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 15 } })));
         Assert.Contains("and restored 15", GameScreens.LogText(_root));
+    }
+
+    [Fact]
+    public void Drinking_IsLoggedAsDrinking()
+    {
+        Item beer = DemoItemFactory.Create(typeof(Beer));
+
+        Assert.Contains("You drank a Beer and restored 4", Present(new FoodConsumedEvent(_hero, beer, 4)));
+        Assert.Contains("You drank a Beer", Present(new FoodConsumedEvent(_hero, beer, 0)));
+        Assert.Contains("drank a Beer and restored 6", Present(new FoodConsumedEvent(_citizen, beer, 6)));
+        Assert.Contains("drank a Beer", Present(new FoodConsumedEvent(_citizen, beer, 0)));
+        Assert.DoesNotContain("ate a Beer", GameScreens.LogText(_root));
+    }
+
+    [Theory]
+    [InlineData(typeof(Bread), "You ate Bread and restored 4")]
+    [InlineData(typeof(Cheese), "You ate Cheese and restored 4")]
+    [InlineData(typeof(CookedMeat), "You ate Cooked Meat and restored 4")]
+    [InlineData(typeof(Garlic), "You ate Garlic and restored 4")]
+    [InlineData(typeof(Onion), "You ate an Onion and restored 4")]
+    public void EatingTheNewFood_IsLoggedWithTheRightArticle(Type type, string expected)
+    {
+        Assert.Contains(expected, Present(new FoodConsumedEvent(_hero, DemoItemFactory.Create(type), 4)));
     }
 
     [Fact]
@@ -399,5 +423,36 @@ public class EventPresentersTests
 
         Assert.False(_root.MainScreen.MapScreen.IsOutOfScreen(_root.MainScreen.MapScreen.WorldToScreenPosition(new Point(20, 5))));
         Assert.Equal(before, Present(new MeleeAttackEvent(_hero, _citizen, new AttackResult(4))));
+    }
+
+    [Fact]
+    public void Announced_LogsTheLineOnlyForWhoHeardIt()
+    {
+        TownCrier crier = new TownCrier(Guid.NewGuid(), "Tobias");
+
+        Assert.DoesNotContain("announces", Present(new CharacterAnnouncedEvent(crier, CrierAnnouncement.WipeYourBoots, new List<PlayerCharacter>())));
+        Assert.Contains("Town Crier Tobias announces: 'Please wipe your boots",
+                        Present(new CharacterAnnouncedEvent(crier, CrierAnnouncement.WipeYourBoots, new List<PlayerCharacter> { (PlayerCharacter)_hero })));
+    }
+
+    [Fact]
+    public void StashMoves_LogTheItemTheCountOrTheGoldOfTheHero()
+    {
+        Assert.Matches("You deposited an +Apple", Present(new CharacterDepositedItemsEvent(_hero, Items(1))));
+        Assert.Contains("You deposited 3 items", Present(new CharacterDepositedItemsEvent(_hero, Items(3))));
+        Assert.Matches("You withdrew an +Apple", Present(new CharacterWithdrewItemsEvent(_hero, Items(1))));
+        Assert.Contains("You withdrew 2 items", Present(new CharacterWithdrewItemsEvent(_hero, Items(2))));
+        Assert.Contains("You deposited $70", Present(new CharacterDepositedGoldEvent(_hero, 70)));
+        Assert.Contains("You withdrew $80", Present(new CharacterWithdrewGoldEvent(_hero, 80)));
+    }
+
+    [Fact]
+    public void StashMovesAndRests_OfOthers_AreNotLogged()
+    {
+        Assert.DoesNotContain("deposited", Present(new CharacterDepositedItemsEvent(_citizen, Items(1))));
+        Assert.DoesNotContain("deposited", Present(new CharacterDepositedGoldEvent(_citizen, 70)));
+        Assert.DoesNotContain("withdrew", Present(new CharacterWithdrewItemsEvent(_citizen, Items(1))));
+        Assert.DoesNotContain("withdrew", Present(new CharacterWithdrewGoldEvent(_citizen, 80)));
+        Assert.DoesNotContain("rested", Present(new CharacterRestedEvent(_citizen, 50)));
     }
 }

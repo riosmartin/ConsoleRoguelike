@@ -9,4 +9,18 @@ public class TestEquipment : BaseEquipment
     {
 
     }
+
+}
+
+/// <summary>
+/// Equipment of the main hand that occupies both.
+/// </summary>
+public class TestTwoHandedEquipment : TestEquipment
+{
+    public override bool IsTwoHanded => true;
+
+    public TestTwoHandedEquipment() : base(BodyPart.MainHand)
+    {
+
+    }
 }

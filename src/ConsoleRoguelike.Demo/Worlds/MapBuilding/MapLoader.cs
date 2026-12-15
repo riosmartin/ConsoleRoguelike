@@ -1,10 +1,10 @@
-﻿using ConsoleRoguelike.Demo.Inhabitants.Signposts;
+﻿using ConsoleRoguelike.Demo.Inhabitants.Banking;
+using ConsoleRoguelike.Demo.Inhabitants.MapBoards;
+using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Worlds.MapBuilding.Ogmo;
 using ConsoleRoguelike.GameRules.Characters;
-using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
-using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using Newtonsoft.Json;
 using System.Reflection;
@@ -32,10 +32,10 @@ public class MapLoader
     {
         Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
         List<BaseMapObject<TileInhabitant>> inhabitants = new List<BaseMapObject<TileInhabitant>>();
-        List<Character> characters = new List<Character>();
-        IEnumerable<OgmoEntity> tradeStandEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "TradeStand");
         IEnumerable<OgmoEntity> humanoidEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "Humanoid");
         IEnumerable<OgmoEntity> signpostEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "Signpost");
+        IEnumerable<OgmoEntity> mapBoardEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "MapBoard");
+        IEnumerable<OgmoEntity> bankVaultEntities = tileInhabitantsLayer.Entities.Where(x => x.Name == "BankVault");
 
         foreach (OgmoEntity humanoidEntity in humanoidEntities)
         {
@@ -45,21 +45,6 @@ public class MapLoader
             Point position = new Point(humanoidEntity.X / 8, humanoidEntity.Y / 16);
             Humanoid humanoid = world.Properties.HumanoidBlueprints[type].Create(id, name, world);
             inhabitants.Add(new BaseMapObject<TileInhabitant>(position, humanoid));
-            characters.Add(humanoid);
-        }
-
-        foreach (OgmoEntity tradeStandEntity in tradeStandEntities)
-        {
-            Type tradeStandType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == tradeStandEntity.Values["TradeStandType"]);
-            Guid id = GenerateGuid(tradeStandEntity.Values["Id"]);
-            Point position = new Point(tradeStandEntity.X / 8, tradeStandEntity.Y / 16);
-
-            ItemContainer items = new ItemContainer();
-
-            Trader owner = characters.Single(x => x.Id == new Guid(tradeStandEntity.Values["OwnerId"])) as Trader;
-            TradeStand tradeStand = Activator.CreateInstance(tradeStandType, id, items, 100, owner) as TradeStand;
-
-            inhabitants.Add(new BaseMapObject<TileInhabitant>(position, tradeStand));
         }
 
         foreach (OgmoEntity signpostEntity in signpostEntities)
@@ -70,6 +55,24 @@ public class MapLoader
             Signpost signPost = new Signpost(id, signpostMessage);
 
             inhabitants.Add(new BaseMapObject<TileInhabitant>(position, signPost));
+        }
+
+        foreach (OgmoEntity mapBoardEntity in mapBoardEntities)
+        {
+            Guid id = GenerateGuid(mapBoardEntity.Values["Id"]);
+            Point position = new Point(mapBoardEntity.X / 8, mapBoardEntity.Y / 16);
+            MapBoard mapBoard = new MapBoard(id);
+
+            inhabitants.Add(new BaseMapObject<TileInhabitant>(position, mapBoard));
+        }
+
+        foreach (OgmoEntity bankVaultEntity in bankVaultEntities)
+        {
+            Guid id = GenerateGuid(bankVaultEntity.Values["Id"]);
+            Point position = new Point(bankVaultEntity.X / 8, bankVaultEntity.Y / 16);
+            BankVault bankVault = new BankVault(id);
+
+            inhabitants.Add(new BaseMapObject<TileInhabitant>(position, bankVault));
         }
 
         return inhabitants;

@@ -6,12 +6,12 @@ using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Screens.Inventories;
 
-public class InventoryListScreen : ListScreen<ItemStack, Item>
+public class InventoryListScreen : ItemListScreen
 {
     public InventoryListScreen(int width, 
                                int height,
                                ListFooter<ItemStack> footer,
-                               PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-inventory-title"), width, height, CreateColumns(hero), new ListOptions(true, false), footer)
+                               PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-inventory-title"), width, height, CreateColumns(hero), footer)
     {
         
     }
@@ -27,30 +27,4 @@ public class InventoryListScreen : ListScreen<ItemStack, Item>
             new ValueColumn(10)
         };
     }
-
-    public void SetItems(List<Item> items)
-    {
-        List<ItemStack> itemStacks = CreateItemStacks(items);
-        SetData(itemStacks);
-    }
-
-    private static List<ItemStack> CreateItemStacks(List<Item> items)
-    {
-        List<ItemStack> itemStacks = new List<ItemStack>();
-        foreach (Item item in items)
-        {
-            ItemStack itemStack = itemStacks.SingleOrDefault(x => x.BaseItemType == item.GetType());
-            if (itemStack is null)
-            {
-                itemStack = new ItemStack(item);
-                itemStacks.Add(itemStack);
-            }
-            else
-            {
-                itemStack.AddItem(item);
-            }
-        }
-        return itemStacks;
-    }
-
 }

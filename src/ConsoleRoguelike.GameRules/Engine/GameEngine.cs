@@ -29,13 +29,17 @@ public class GameEngine
     }
 
     /// <summary>
-    /// Plays turns until a player has to choose an action. Once every player is dead the game is over and nothing else is played.
+    /// Plays turns, however many they are, until a player has to choose an action or the map changes. Once every player is dead
+    /// the game is over and nothing else is played. Without a living player in the map to wait for, it plays one round.
     /// </summary>
     public void Next(EventBag eventBag)
     {
-        int iterations = 0;
-        while(!World.AllPlayersDead && iterations++ < 50)
+        int firstRound = World.CurrentRound;
+        while(!World.AllPlayersDead)
         {
+            if (World.CurrentRound > firstRound && !World.GetLivingPlayers().Any())
+                return;
+
             Character currentCharacter = World.CurrentCharacter();
 
             if (currentCharacter.TurnState is TurnState.WaitingForTurn)

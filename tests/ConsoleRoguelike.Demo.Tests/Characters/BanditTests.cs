@@ -66,7 +66,7 @@ public class BanditTests
         World world = new TestWorldBuilder().WithSize(9, 1)
                                             .WithInhabitant(_bandit, new Point(0, 0))
                                             .WithInhabitant(_hero, new Point(7, 0))
-                                            .WithTile(new Point(1, 0), Tile.GrassFloor)
+                                            .WithTile(new Point(1, 0), Tile.Water)
                                             .Build();
 
         Assert.IsType<PassAction>(_bandit.GetAction(world));
@@ -175,14 +175,14 @@ public class BanditTests
     [Fact]
     public void GetAction_TargetUnreachable_Roams()
     {
-        //The grass can't be walked on, but it doesn't block the view.
+        //The water can't be walked on, but it doesn't block the view.
         Point heroPosition = new Point(5, 8);
         World world = new TestWorldBuilder().WithInhabitant(_bandit, BanditPosition)
                                             .WithInhabitant(_hero, heroPosition)
-                                            .WithTile(heroPosition + new Point(1, 0), Tile.GrassFloor)
-                                            .WithTile(heroPosition + new Point(-1, 0), Tile.GrassFloor)
-                                            .WithTile(heroPosition + new Point(0, 1), Tile.GrassFloor)
-                                            .WithTile(heroPosition + new Point(0, -1), Tile.GrassFloor)
+                                            .WithTile(heroPosition + new Point(1, 0), Tile.Water)
+                                            .WithTile(heroPosition + new Point(-1, 0), Tile.Water)
+                                            .WithTile(heroPosition + new Point(0, 1), Tile.Water)
+                                            .WithTile(heroPosition + new Point(0, -1), Tile.Water)
                                             .Build();
 
         Assert.Contains(_hero, world.GetVisibleCharacters(_bandit));

@@ -57,7 +57,12 @@ public class GuardBlueprint : HumanoidBlueprint
         new BlueprintExecutor(new GoldPouchBlueprint(10, 50), 100)
     };
 
-    public GuardBlueprint() : base(typeof(Guard), _startingItems)
+    public GuardBlueprint() : this(typeof(Guard))
+    {
+
+    }
+
+    protected GuardBlueprint(Type guardType) : base(guardType, _startingItems)
     {
 
     }

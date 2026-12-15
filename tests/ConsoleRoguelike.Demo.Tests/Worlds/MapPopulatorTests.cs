@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.Demo.Worlds.MapGenerators;
 using ConsoleRoguelike.Shared;
+using RandomNameGeneratorLibrary;
 
 namespace ConsoleRoguelike.Demo.Tests.Worlds;
 
@@ -18,6 +19,10 @@ public class MapPopulatorTests
         {
             { typeof(Bandit), new BanditBlueprint() },
             { typeof(Guard), new GuardBlueprint() },
+            { typeof(PatrolGuard), new PatrolGuardBlueprint() },
+            { typeof(SentryGuard), new SentryGuardBlueprint() },
+            { typeof(Citizen), new CitizenBlueprint() },
+            { typeof(FemaleCitizen), new FemaleCitizenBlueprint() },
         };
         WorldProperties registries = new TestWorldBuilder().WithAllDemoItemTypes().WithAllDemoEnchantments().Build().Properties;
 
@@ -157,5 +162,85 @@ public class MapPopulatorTests
     public void PopulateWithGuards_NotEnoughRoom_Throws()
     {
         Assert.Throws<Exception>(() => new MapPopulator(CreateWorld(), new Random(1)).PopulateWithGuards(new TileMap(new Tile[3, 3])));
+    }
+
+    private static List<T> CharactersOf<T>(TileMap map)
+    {
+        return map.Inhabitants.Values.Select(x => x.Object).OfType<T>().ToList();
+    }
+
+    private static List<TileMap> CreateCities(int count)
+    {
+        return Enumerable.Range(0, count).Select(_ => new WorldGenerator().Generate().CurrentMap).ToList();
+    }
+
+    [Fact]
+    public void PopulateCity_PlacesPatrolsSentriesAndCitizens()
+    {
+        foreach (TileMap city in CreateCities(Seeds))
+        {
+            Assert.Equal(10, CharactersOf<PatrolGuard>(city).Count);
+            Assert.Equal(10, CharactersOf<SentryGuard>(city).Count);
+            Assert.Equal(20, CharactersOf<Guard>(city).Count);
+            Assert.Equal(15, CharactersOf<Citizen>(city).Count);
+        }
+    }
+
+    [Fact]
+    public void PopulateCity_PatrolsSpawnOutdoorsAwayFromWhereThePlayerArrives()
+    {
+        Tile[] outdoors = { Tile.StonePath, Tile.SlightRoad2, Tile.DirtRoad, Tile.GrassFloor, Tile.Bridge };
+        foreach (TileMap city in CreateCities(Seeds))
+        {
+            foreach (Point position in PositionsOf<PatrolGuard>(city))
+            {
+                Assert.Contains(city.GetTile(position), outdoors);
+                Assert.True(position.Distance(new Point(8, 34)) >= 10, $"{position} is next to the start");
+                Assert.True(position.Distance(new Point(63, 8)) >= 10, $"{position} is next to the castle's entrance");
+            }
+        }
+    }
+
+    [Fact]
+    public void PopulateCity_EachSentryIsAtItsOwnPost()
+    {
+        foreach (TileMap city in CreateCities(Seeds))
+        {
+            List<SentryGuard> sentries = CharactersOf<SentryGuard>(city);
+
+            Assert.Equal(Lindernix.GuardPosts.OrderBy(x => x.X).ThenBy(x => x.Y), sentries.Select(x => x.Post).OrderBy(x => x.X).ThenBy(x => x.Y));
+            Assert.All(sentries, x => Assert.Equal(x.Post, city.GetInhabitantPosition(x)));
+        }
+    }
+
+    [Fact]
+    public void PopulateCity_CitizensStartInTheirHomeInTheFourHouses()
+    {
+        HashSet<Type> types = new HashSet<Type>();
+        foreach (TileMap city in CreateCities(Seeds))
+        {
+            List<Citizen> citizens = CharactersOf<Citizen>(city);
+
+            Assert.All(citizens, x => Assert.Equal(x.Home, city.GetInhabitantPosition(x)));
+            Assert.Equal(new[] { 4, 4, 4, 3 }, Lindernix.Houses.Select(house => citizens.Count(x => house.Contains(x.Home))));
+            types.UnionWith(citizens.Select(x => x.GetType()));
+        }
+        Assert.Equal(new[] { typeof(Citizen), typeof(FemaleCitizen) }, types.OrderBy(x => x.Name));
+    }
+
+    [Fact]
+    public void Names_AreOfTheGenderOfEachCharacter()
+    {
+        PersonNameGenerator generator = new PersonNameGenerator(new Random(1));
+        //So many draws that every name of each list comes up.
+        HashSet<string> male = Enumerable.Range(0, 200000).Select(_ => generator.GenerateRandomMaleFirstName()).ToHashSet();
+        HashSet<string> female = Enumerable.Range(0, 200000).Select(_ => generator.GenerateRandomFemaleFirstName()).ToHashSet();
+        List<TileMap> maps = CreateCities(Seeds);
+        maps.AddRange(CreateOverworld(1).Forests);
+
+        foreach (Character character in maps.SelectMany(CharactersOf<Character>).Where(x => x is Guard or Bandit or Citizen))
+        {
+            Assert.Contains(character.Name, character is FemaleCitizen ? female : male);
+        }
     }
 }

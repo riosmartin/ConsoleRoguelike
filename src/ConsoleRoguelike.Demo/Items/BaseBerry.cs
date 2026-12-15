@@ -7,7 +7,7 @@ using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Items;
 
-public abstract class BaseBerry : BaseUsableOnSelfItem
+public abstract class BaseBerry : BaseUsableOnSelfItem, Berry
 {
     public CharacterResource ManaType { get; }
     public const int BaseManaRestoration = 3;
@@ -15,7 +15,7 @@ public abstract class BaseBerry : BaseUsableOnSelfItem
     public BaseBerry(Guid id,
                      ItemCondition condition,
                      ItemQuality quality,
-                     CharacterResource manaType) : base(id, ItemCategory.ConsumableFood, condition, quality, 0.05f, 5, 25, 0, 0)
+                     CharacterResource manaType) : base(id, ItemCategory.ConsumableFoodIngredient, condition, quality, 0.05f, 5, 25, 0, 0)
     {
         ManaType = manaType;
     }

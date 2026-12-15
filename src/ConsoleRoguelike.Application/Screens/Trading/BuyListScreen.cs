@@ -7,7 +7,7 @@ using ConsoleRoguelike.GameRules.Trades;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
-public class BuyListScreen : TradeListScreen
+public class BuyListScreen : ItemListScreen
 {
     private readonly BuyPriceColumn _buyPriceColumn;
 
@@ -22,7 +22,7 @@ public class BuyListScreen : TradeListScreen
     public void SetSeller(Trader seller)
     {
         _buyPriceColumn.SetSeller(seller);
-        SetItems(seller.GetItems());
+        SetItems(seller.GetItemsForSale());
     }
 
     private static List<ListColumn<ItemStack, Item>> CreateColumns(PlayerCharacter hero)

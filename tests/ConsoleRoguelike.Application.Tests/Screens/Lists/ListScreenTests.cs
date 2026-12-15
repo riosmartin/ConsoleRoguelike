@@ -277,4 +277,18 @@ public class ListScreenTests
 
         Assert.Empty(_selections);
     }
+
+    [Fact]
+    public void SetData_WithASelection_ClearsItAndNotifies()
+    {
+        TestListParent swords = new TestListParent("Swords", "Long", "Short");
+        ListScreen<TestListParent, string> list = Create(10, true, swords);
+        list.SelectVisibleRow(0);
+
+        list.SetData(new List<TestListParent> { swords });
+
+        Assert.Equal(-1, list.SelectedRowIndex);
+        Assert.Empty(_selections.Last().Parents);
+        Assert.Empty(_selections.Last().Children);
+    }
 }

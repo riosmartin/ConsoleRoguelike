@@ -15,12 +15,15 @@ public class AttackBehavior : AIBehavior
 
     private readonly CharacterDetector _targetDetector;
     private readonly bool _canMove;
+    private readonly bool _avoidsTransitions;
     private Character _target;
     private Point _lastKnownPosition;
     private int _blockedActions;
 
-    public AttackBehavior(CharacterDetector targetDetector, bool canMove = true)
+    /// <param name="avoidsTransitions">It never steps on a transition, so it can't close it by fighting on it.</param>
+    public AttackBehavior(CharacterDetector targetDetector, bool canMove = true, bool avoidsTransitions = false)
     {
+        _avoidsTransitions = avoidsTransitions;
         _targetDetector = targetDetector ?? throw new ArgumentNullException(nameof(targetDetector));
         _canMove = canMove;
     }
@@ -105,7 +108,7 @@ public class AttackBehavior : AIBehavior
 
     private CharacterAction WalkToLastKnownPosition(Point performerPosition, World world)
     {
-        List<Point> path = world.CurrentMap.FindPath(performerPosition, _lastKnownPosition, PathMargin);
+        List<Point> path = world.CurrentMap.FindPath(performerPosition, _lastKnownPosition, PathMargin, _avoidsTransitions);
 
         //The path can always end in an occupied tile, e.g. if someone else is now where the target was last seen.
         if (path.Any() && !world.CurrentMap.IsOccupied(path.First()))
@@ -127,6 +130,6 @@ public class AttackBehavior : AIBehavior
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         Point targetPosition = world.CurrentMap.GetInhabitantPosition(target);
 
-        return performerPosition.IsAdjacent(targetPosition) || (_canMove && world.CurrentMap.FindPath(performerPosition, targetPosition, PathMargin).Any());
+        return performerPosition.IsAdjacent(targetPosition) || (_canMove && world.CurrentMap.FindPath(performerPosition, targetPosition, PathMargin, _avoidsTransitions).Any());
     }
 }

@@ -106,4 +106,22 @@ public class RottingFeastAbilityTests
         Assert.Equal(99, _caster.GetResourceCurrentValue(CharacterResource.Sp));
         Assert.Equal(2, _caster.GetResourceCurrentValue(CharacterResource.BlackMana));
     }
+
+    [Fact]
+    public void ValidateTargetItem_DoesNotAcceptItsOwnRottenMatter()
+    {
+        Assert.False(_ability.ValidateTargetItem(new RottenMatter(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(100))));
+    }
+
+    [Theory]
+    [InlineData(typeof(Carrot), true)]
+    [InlineData(typeof(PurpleBerry), true)]
+    [InlineData(typeof(Bread), true)]
+    [InlineData(typeof(MeatStew), true)]
+    [InlineData(typeof(Beer), false)]
+    [InlineData(typeof(BlankScroll), false)]
+    public void ValidateTargetItem_AcceptsIngredientsBasicFoodAndDishes(Type type, bool expected)
+    {
+        Assert.Equal(expected, _ability.ValidateTargetItem(DemoItems.Create(type)));
+    }
 }

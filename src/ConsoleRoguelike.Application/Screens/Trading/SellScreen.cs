@@ -123,12 +123,17 @@ public class SellScreen : MarginContainer, TopLevelScreen
         _footer.SetTrader(_buyer);
 
         _sellListScreen.SetBuyer(buyer);
-        _sellListScreen.SetItems(_rootScreen.Session.Hero.GetItems());
+        _sellListScreen.SetItems(GetItemsTheBuyerTrades());
     }
 
     public void RefreshStock()
     {
-        _sellListScreen.SetItems(_rootScreen.Session.Hero.GetItems(), keepView: true);
+        _sellListScreen.SetItems(GetItemsTheBuyerTrades(), keepView: true);
+    }
+
+    private List<Item> GetItemsTheBuyerTrades()
+    {
+        return _rootScreen.Session.Hero.GetItems().Where(_buyer.Buys).ToList();
     }
 
     private void Close()

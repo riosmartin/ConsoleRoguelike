@@ -1,4 +1,5 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
@@ -25,6 +26,9 @@ public class BuyItemsAction : CharacterAction
         
         foreach (Item item in Items)
         {
+            if (Seller is Equipper equipper)
+                equipper.UnequipIfEquipped(item, eventBag);
+
             Seller.RemoveItem(item);
             buyer.AddItem(item);
         }
@@ -61,6 +65,6 @@ public class BuyItemsAction : CharacterAction
 
     public static int CalculateBuyPrice(Item item, Trader buyer, Trader seller)
     {
-        return (int)(item.Value * (BuyMultiplier - buyer.Bartering / 200f));
+        return (int)(item.Value * (BuyMultiplier - buyer.GetPriceBartering() / 200f));
     }
 }

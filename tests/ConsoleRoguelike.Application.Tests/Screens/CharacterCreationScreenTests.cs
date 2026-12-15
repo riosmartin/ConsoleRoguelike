@@ -216,6 +216,7 @@ public class CharacterCreationScreenTests
         MarginContainer list = screen.ContainedScreen.Children.SelectMany(x => x.Children).OfType<MarginContainer>()
             .Single(x => x.Title == "BUY STARTER EQUIPMENT");
         IScreenSurface contents = ListSurfaces.Contents(list);
+        int applesLeft = draft.InStock.Count(x => x.Item is ConsoleRoguelike.Demo.Items.Instances.Food.Apple) - 1;
         int applesRow = Enumerable.Range(0, contents.Surface.Height)
             .Single(row => contents.Surface.GetString(0, row, contents.Surface.Width).Contains("Apples"));
         ListSurfaces.ClickRow(list, applesRow);
@@ -224,7 +225,7 @@ public class CharacterCreationScreenTests
         Press(Keys.B);
 
         Assert.IsType<ConsoleRoguelike.Demo.Items.Instances.Food.Apple>(Assert.Single(draft.Purchased).Item);
-        Assert.Contains("4 Apples", contents.Surface.GetString(0, applesRow, contents.Surface.Width));
+        Assert.Contains(applesLeft > 1 ? $"{applesLeft} Apples" : "Apple", contents.Surface.GetString(0, applesRow, contents.Surface.Width));
         Assert.Contains("Apple", contents.Surface.GetString(0, applesRow + 1, contents.Surface.Width));
         Assert.Equal(Color.White.R, contents.Surface.GetBackground(2, applesRow + 1).R);
     }

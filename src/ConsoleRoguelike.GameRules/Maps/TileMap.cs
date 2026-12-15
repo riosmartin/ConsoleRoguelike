@@ -99,14 +99,14 @@ public class TileMap
         return Inhabitants.Values.SingleOrDefault(x => x.Position.Equals(position))?.Object;
     }
 
-    public List<Point> FindPath(Point origin, Point destination, int extraAreaSize = 200)
+    public List<Point> FindPath(Point origin, Point destination, int extraAreaSize = 200, bool avoidTransitions = false)
     {
         Point scanAreaTopLeftPoint = new Point(Math.Max(Math.Min(origin.X, destination.X) - extraAreaSize, 0), Math.Max(Math.Min(origin.Y, destination.Y) - extraAreaSize, 0));
         Point scanAreaBottomRightPoint = new Point(Math.Min(Math.Max(origin.X, destination.X) + extraAreaSize, Width - 1), Math.Min(Math.Max(origin.Y, destination.Y) + extraAreaSize, Height - 1));
 
         Tile[,] area = GetArea(scanAreaTopLeftPoint, scanAreaBottomRightPoint);
 
-        List<Point> path = _tileMapPathfinder.FindPath(origin - scanAreaTopLeftPoint, destination - scanAreaTopLeftPoint, area, scanAreaTopLeftPoint);
+        List<Point> path = _tileMapPathfinder.FindPath(origin - scanAreaTopLeftPoint, destination - scanAreaTopLeftPoint, area, scanAreaTopLeftPoint, avoidTransitions);
 
         return path.Select(x => new Point(x.X, x.Y) + scanAreaTopLeftPoint).ToList();
     }
@@ -273,6 +273,10 @@ public class TileMap
     public MapTransition GetBorderTransition(Point position, MapBorder border)
     {
         if (!BorderingMaps.ContainsKey(border) || IsOutOfBounds(position) || !IsOutOfBounds(position + border.GetDirection()) || IsCorner(position))
+            return null;
+
+        //Nobody can leave from a tile where nobody can stand, like a river's.
+        if (!IsWalkable(position))
             return null;
 
         TileMap destinationMap = BorderingMaps[border];

@@ -2,7 +2,6 @@
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
-using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
@@ -16,7 +15,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
     private readonly Dictionary<BodyPart, Item> _equipment;
     private readonly ItemContainer _inventory;
     public int Gold { get; private set; }
-    public float Bartering => GetSkill(CharacterSkill.Persuasion);
+    public float Bartering => GetStat(CharacterStat.Bartering);
     public int StealthDetection => (int)GetStat(CharacterStat.StealthDetection);
 
     protected BaseHumanoid(Guid id, string name, int maxHp, int maxSp, Conversation conversation) : base(id, name, maxHp, maxSp, conversation)
@@ -108,6 +107,26 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         return new List<Item>(_inventory.Items);
     }
 
+    public virtual List<Item> GetItemsForSale()
+    {
+        return GetItems();
+    }
+
+    public virtual List<Item> GetStealableItems()
+    {
+        return GetItems();
+    }
+
+    public virtual bool Buys(Item item)
+    {
+        return true;
+    }
+
+    public virtual bool RefusesService(Character customer, World world)
+    {
+        return false;
+    }
+
     public BodyPart? LocateEquipment(Equipment equipment)
     {
         foreach (BodyPart bodyPart in equipment.BodyParts)
@@ -130,6 +149,9 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         return _equipment[bodyPart];
     }
 
+    /// <summary>
+    /// An item that is equipped in another slot moves to this one, so it is never in two.
+    /// </summary>
     public void EquipItem(Item item, BodyPart bodyPart, EventBag eventBag)
     {
         if (item is not Equipment equippableItem)
@@ -138,8 +160,11 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         if (!equippableItem.BodyParts.Any(x => x == bodyPart))
             throw new Exception($"Tried equipping an item in an incompatible slot ({item.GetType()} in {bodyPart})");
 
-        if (_equipment[bodyPart] is not null)
-            UnequipItem(bodyPart, eventBag);
+        this.UnequipIfEquipped(item, eventBag);
+        foreach (BodyPart slot in this.GetSlotsInTheWay(equippableItem, bodyPart))
+        {
+            UnequipItem(slot, eventBag);
+        }
 
         equippableItem.OnEquipped(this, eventBag);
         _equipment[bodyPart] = item;

@@ -1,21 +1,21 @@
-﻿using ConsoleRoguelike.Demo.Characters.AI;
-using ConsoleRoguelike.Demo.Characters.Conversations.Blacksmith;
-using ConsoleRoguelike.GameRules.Characters.Factions;
+﻿using ConsoleRoguelike.Demo.Characters.Conversations.Blacksmith;
+using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
 /// <summary>
-/// Never leaves its place, but hits back whoever attacks it.
+/// Trades weapons and armor.
 /// </summary>
-public class Blacksmith : BaseNpc
+public class Blacksmith : BaseTrader
 {
-    public Blacksmith(Guid id, string name) : base(id, name, 100, 50, new BlacksmithConversation(), CreateAI())
+    public Blacksmith(Guid id, string name) : base(id, name, new BlacksmithConversation())
     {
-        AddFaction(CharacterFaction.Citizen);
+
     }
 
-    private static CharacterAI CreateAI()
+    public override bool Buys(Item item)
     {
-        return new CharacterAI(new AttackBehavior(new CharacterDetector(), false));
+        return ItemPool.WeaponsAndArmors.Contains(item.GetType());
     }
 }

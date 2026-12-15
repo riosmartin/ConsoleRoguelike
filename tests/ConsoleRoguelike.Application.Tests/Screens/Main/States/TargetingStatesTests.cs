@@ -343,4 +343,32 @@ public class TargetingStatesTests
         Assert.Equal(5, root.Session.Hero.GetResourceCurrentValue(CharacterResource.RedMana));
         Assert.Equal(condition, wand.Condition.CurrentValue);
     }
+
+    [Fact]
+    public void TileTargetItem_WhenTheItemIsGone_ReturnsToTheDefaultState()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+        root.Session.Hero.AddItem(wand);
+        Enter(root, new TileTargetItemState(root.MainScreen, root.World, root, wand));
+
+        root.Session.Hero.RemoveItem(wand);
+        root.MainScreen.UpdateUI();
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.Empty(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+    }
+
+    [Fact]
+    public void TileTargetItem_WhileTheItemIsOwned_StaysAfterTheWorldChanges()
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+        root.Session.Hero.AddItem(wand);
+        Enter(root, new TileTargetItemState(root.MainScreen, root.World, root, wand));
+
+        root.MainScreen.UpdateUI();
+
+        Assert.IsType<TileTargetItemState>(root.MainScreen.State);
+    }
 }

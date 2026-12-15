@@ -83,6 +83,18 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 64 | Necklace | **Collar** | masculine | Collares |  |
 | 65 | Wand of Sparks | **Varita de chispas** | feminine | Varitas de chispas |  |
 | 66 | Inert Wand | **Varita inerte** | feminine | Varitas inertes |  |
+| 247 | Bread | **Pan** | masculine | Panes |  |
+| 248 | Cheese | **Queso** | masculine | Quesos |  |
+| 249 | Cooked Meat | **Carne cocida** | feminine | Carnes cocidas |  |
+| 250 | Beer | **Cerveza** | feminine | Cervezas |  |
+| 251 | Meat Stew | **Guiso de carne** | masculine | Guisos de carne |  |
+| 252 | Carrot | **Zanahoria** | feminine | Zanahorias |  |
+| 253 | Potato | **Papa** | feminine | Papas | Not "Patata" |
+| 254 | Cabbage | **Repollo** | masculine | Repollos |  |
+| 255 | Tomato | **Tomate** | masculine | Tomates |  |
+| 256 | Onion | **Cebolla** | feminine | Cebollas |  |
+| 257 | Garlic | **Ajo** | masculine | Ajos |  |
+| 258 | Blank Scroll | **Pergamino en blanco** | masculine | Pergaminos en blanco |  |
 
 ## Materials and fabrics
 
@@ -230,15 +242,70 @@ The gender decides the articles and endings around the name ("una Espada larga a
 |---|---|---|
 | 162 | Bandit | **Bandido** |
 | 163 | Citizen | **Ciudadano** |
+| 309 | Citizen (a woman) | **Ciudadana** |
 | 164 | Blacksmith | **Herrero** |
 | 165 | Guard | **Guardia** |
 | 166 | Wolf | **Lobo** |
 | 167 | Bunny | **Conejo** |
 | 168 | Giant Rat | **Rata gigante** |
 | 169 | Hero | **Héroe** |
-| 170 | Weapon Rack | **Estante de armas** |
 | 171 | Signpost | **Cartel** |
 | 172 | Headstone | **Lápida** |
+| 267 | Alchemist | **Alquimista** (feminine, for Ilvana) |
+| 268 | Magic Merchant | **Comerciante de magia** (masculine, for Arbolo) |
+| 269 | Food Vendor | **Comerciante de comida** (feminine, for Crystalys) |
+| 270 | Jeweller | **Joyero** (not "Orfebre") |
+| 310 | Innkeeper | **Posadera** (feminine, for Marla) |
+| 311 | Banker | **Banquero** |
+| 312 | Town Crier | **Pregonero** |
+| 313 | Map Board | **Tablero con mapa** |
+| 314 | Bank Vault | **Caja fuerte del banco** |
+
+## Tiles and places of the city
+
+| # | English | Spanish |
+|---|---|---|
+| 271 | Wooden Wall | **Pared de madera** |
+| 272 | Wooden Door | **Puerta de madera** |
+| 273 | Brick Wall | **Pared de ladrillo** |
+| 274 | Castle Wall | **Muralla del castillo** |
+| 275 | Battlement | **Almena** |
+| 276 | Wooden Floor | **Piso de madera** |
+| 277 | Bridge | **Puente** |
+| 278 | Flowers | **Flores** |
+| 279 | Rug | **Alfombra** |
+| 280 | Crops | **Cultivos** |
+| 281 | Dirt Road | **Camino de tierra** |
+| 282 | Cobbled Floor | **Piso empedrado** |
+| 283 | Hedge | **Cerco vivo** |
+| 284 | Lamp Post | **Farol** |
+| 285 | Counter | **Mostrador** |
+| 286 | Table | **Mesa** |
+| 287 | Barrel | **Barril** |
+| 288 | Bed | **Cama** |
+| 289 | Anvil | **Yunque** |
+| 290 | Hearth | **Hogar** |
+| 291 | Cauldron | **Caldero** |
+| 292 | Statue | **Estatua** |
+| 293 | Banner | **Estandarte** |
+| 294 | Weapon Display | **Exhibidor de armas** |
+| 295 | Armor Display | **Exhibidor de armaduras** |
+| 296 | Potion Shelf | **Estante de pociones** |
+| 297 | Wand Display | **Exhibidor de varitas** |
+| 298 | Scroll Shelf | **Estante de pergaminos** |
+| 299 | Food Display | **Exhibidor de comida** |
+| 300 | Jewel Display | **Exhibidor de joyas** |
+| 301 | Crystal | **Cristal** |
+| 302 | Safe | **Caja fuerte** |
+| 303 | Rickard's Armory | **Armería de Rickard** |
+| 304 | Ilvana's Apothecary | **Botica de Ilvana** |
+| 305 | Arbolo's Emporium | **Emporio de Arbolo** |
+| 306 | Crystalys' Pantry | **Despensa de Crystalys** |
+| 307 | Voldo's Jewellery | **Joyería de Voldo** |
+| 308 | For rent | **Se alquila** |
+| 315 | Inn | **Posada** |
+| 316 | Bank | **Banco** |
+| 317 | Park | **Parque** |
 
 ## Body parts
 
@@ -260,11 +327,15 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | # | English | Spanish |
 |---|---|---|
 | 183 | Consumable - Potion | **Consumible - Poción** |
-| 184 | Consumable - Food | **Consumible - Comida** |
+| 184 | Food - Ingredient | **Comida - Ingrediente** |
+| 259 | Food - Basic | **Comida - Básica** |
+| 260 | Food - Dish | **Comida - Plato** |
+| 261 | Food - Drink | **Comida - Bebida** |
 | 185 | Scroll - Red | **Pergamino - Rojo** |
 | 186 | Scroll - Green | **Pergamino - Verde** |
 | 187 | Scroll - Blue | **Pergamino - Azul** |
 | 188 | Scroll - Black | **Pergamino - Negro** |
+| 262 | Scroll - Blank | **Pergamino - En blanco** |
 | 189 | Weapon - Sword | **Arma - Espada** |
 | 190 | Weapon - Axe | **Arma - Hacha** |
 | 191 | Weapon - Blunt | **Arma - Contundente** |
@@ -330,3 +401,12 @@ Titles in capitals in English are in capitals in Spanish too.
 | 244 | Ban, Unban | **Bloquear, Desbloquear** |  |
 | 245 | Save (a game) | **Partida guardada** |  |
 | 246 | Save (the action) | **Guardar** |  |
+| 263 | Move (equipment to another slot) | **Mover** |  |
+| 264 | Both hands | **Ambas manos** |  |
+| 265 | Two-handed | **A dos manos** |  |
+| 266 | Drink (the action) | **Tomar** | "Tomaste una Cerveza", as food uses "Comer" |
+| 318 | Stash | **Depósito** | The party's, in the bank |
+| 319 | Deposit | **Depositar** |  |
+| 320 | Withdraw | **Retirar** |  |
+| 321 | Rest | **Descansar** |  |
+| 322 | Announce | **Anunciar** |  |

@@ -218,12 +218,6 @@ public class DemoContentTests
     }
 
     [Fact]
-    public void EveryTradeStand_HasTheConstructorMapLoaderUses()
-    {
-        Assert.All(ConcreteDemoTypes<TradeStand>(), x => Assert.NotNull(x.GetConstructor(new[] { typeof(Guid), typeof(ItemContainer), typeof(int), typeof(Trader) })));
-    }
-
-    [Fact]
     public void EveryNpc_CanBeCreatedWithTheIdAndNameTheLevelGivesIt()
     {
         Assert.All(ConcreteDemoTypes<Character>().Where(x => x.GetConstructor(new[] { typeof(Guid), typeof(string) }) is not null), x =>

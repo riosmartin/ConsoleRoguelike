@@ -89,15 +89,24 @@ faction-Prey = Prey
 
 inhabitant-Bandit = Bandit
 inhabitant-Citizen = Citizen
+inhabitant-FemaleCitizen = Citizen
 inhabitant-Blacksmith = Blacksmith
+inhabitant-Alchemist = Alchemist
+inhabitant-MagicMerchant = Magic Merchant
+inhabitant-FoodVendor = Food Vendor
+inhabitant-Jeweller = Jeweller
 inhabitant-Guard = Guard
 inhabitant-Wolf = Wolf
 inhabitant-Bunny = Bunny
 inhabitant-GiantRat = Giant Rat
 inhabitant-Hero = Hero
-inhabitant-WeaponRack = Weapon Rack
 inhabitant-Signpost = Signpost
 inhabitant-Headstone = Headstone
+inhabitant-Innkeeper = Innkeeper
+inhabitant-Banker = Banker
+inhabitant-TownCrier = Town Crier
+inhabitant-MapBoard = Map Board
+inhabitant-BankVault = Bank Vault
 
 # A character with its own name: "Citizen Bob"
 inhabitant-with-name = { $inhabitant } { $name }

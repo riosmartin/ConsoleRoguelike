@@ -174,12 +174,12 @@ public class AttackBehaviorTests
     [Fact]
     public void GetAction_NearestTargetOutOfReach_ChoosesTheNextOne()
     {
-        //The grass can't be walked on, but it doesn't block the view.
+        //The water can't be walked on, but it doesn't block the view.
         World world = new TestWorldBuilder().WithSize(8, 1)
                                             .WithInhabitant(_performer, new Point(3, 0))
                                             .WithInhabitant(_target, new Point(1, 0))
                                             .WithInhabitant(_other, new Point(7, 0))
-                                            .WithTile(new Point(2, 0), Tile.GrassFloor)
+                                            .WithTile(new Point(2, 0), Tile.Water)
                                             .Build();
 
         AssertWalks(new Point(1, 0), world);

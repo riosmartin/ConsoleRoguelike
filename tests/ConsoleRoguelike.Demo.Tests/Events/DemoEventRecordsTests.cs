@@ -35,6 +35,10 @@ public class DemoEventRecordsTests
             return new DealDamageOnHitEffect(DamageType.Magical, 3);
         if (type == typeof(Dictionary<CharacterResource, int>))
             return new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 7 } };
+        if (type == typeof(List<Item>))
+            return new List<Item> { new Apple(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)) };
+        if (type == typeof(List<PlayerCharacter>))
+            return new List<PlayerCharacter> { TestCharacters.CreateHero() };
         if (type == typeof(int))
             return 7;
         if (type.IsEnum)
@@ -46,7 +50,7 @@ public class DemoEventRecordsTests
     [Fact]
     public void EveryDemoEventIsCovered()
     {
-        Assert.Equal(9, EventTypes().Count<object[]>());
+        Assert.Equal(15, EventTypes().Count<object[]>());
     }
 
     [Theory]

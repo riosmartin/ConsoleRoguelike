@@ -15,11 +15,14 @@ public class RoamBehavior : AIBehavior
     private const int MaxDistance = 15;
 
     private readonly Random _random;
+    private readonly bool _avoidsTransitions;
     private List<Point> _path = new List<Point>();
 
-    public RoamBehavior(Random random)
+    /// <param name="avoidsTransitions">It doesn't walk through transitions either.</param>
+    public RoamBehavior(Random random, bool avoidsTransitions = false)
     {
         _random = random ?? throw new ArgumentNullException(nameof(random));
+        _avoidsTransitions = avoidsTransitions;
     }
 
     public CharacterAction GetAction(Character performer, World world)
@@ -50,7 +53,7 @@ public class RoamBehavior : AIBehavior
 
     private List<Point> ChoosePath(Character performer, Point performerPosition, TileMap map)
     {
-        WalkingDistances distances = new WalkingDistances(map, new[] { performerPosition }, MaxDistance, performer);
+        WalkingDistances distances = new WalkingDistances(map, new[] { performerPosition }, MaxDistance, performer, _avoidsTransitions);
         List<Point> destinations = distances.Positions.Where(x => x != performerPosition && CanStopAt(x, map)).ToList();
         List<Point> farDestinations = destinations.Where(x => distances.Get(x) >= MinDistance).ToList();
 

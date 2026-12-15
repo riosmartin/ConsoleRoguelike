@@ -158,4 +158,18 @@ public class SkillsScreenTests
 
         Assert.Contains("Not enough resources to cast", ScreenText.Lines(_screen));
     }
+
+    [Fact]
+    public void Reopened_AfterSelectingAnAbility_DoesNotCastIt()
+    {
+        _world.Players[0].AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());
+        ListSurfaces.ToggleRow(_list, 2);
+        ListSurfaces.ClickRow(_list, 3);
+
+        _root.OpenSkillsScreen();
+
+        Press(Keys.F);
+        Assert.Same(_screen, _root.ActiveScreen);
+        Assert.Null(_root.Session.Hero.GetAction(_world));
+    }
 }

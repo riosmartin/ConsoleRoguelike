@@ -7,11 +7,11 @@ using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Application.Screens.Looting;
 
-public class LootingListScreen : ListScreen<ItemStack, Item>
+public class LootingListScreen : ItemListScreen
 {
     public LootingListScreen(int width,
                              int height,
-                             PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-loot-title"), width, height, CreateColumns(hero), new ListOptions(true, false), CreateFooter(hero))
+                             PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-loot-title"), width, height, CreateColumns(hero), CreateFooter(hero))
     {
 
     }
@@ -32,30 +32,4 @@ public class LootingListScreen : ListScreen<ItemStack, Item>
     {
         return new InventoryFooter(hero);
     }
-
-    public void SetItems(List<Item> items)
-    {
-        List<ItemStack> itemStacks = CreateItemStacks(items);
-        SetData(itemStacks);
-    }
-
-    private List<ItemStack> CreateItemStacks(List<Item> items)
-    {
-        List<ItemStack> itemStacks = new List<ItemStack>();
-        foreach (Item item in items)
-        {
-            ItemStack itemStack = itemStacks.SingleOrDefault(x => x.BaseItemType == item.GetType());
-            if (itemStack is null)
-            {
-                itemStack = new ItemStack(item);
-                itemStacks.Add(itemStack);
-            }
-            else
-            {
-                itemStack.AddItem(item);
-            }
-        }
-        return itemStacks;
-    }
-
 }

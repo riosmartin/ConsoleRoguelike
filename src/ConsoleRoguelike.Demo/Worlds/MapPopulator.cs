@@ -3,6 +3,7 @@ using ConsoleRoguelike.Demo.Characters.AI;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Blueprints;
 using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared;
 using RandomNameGeneratorLibrary;
@@ -11,6 +12,8 @@ namespace ConsoleRoguelike.Demo.Worlds;
 
 /// <summary>
 /// Places the NPCs of each kind of map in random tiles that can be reached from the rest of the map, away from where the player arrives.
+/// In the city the sentries go to their posts and the citizens to their houses, the patrols only start outdoors, and the post
+/// of the town crier is where the level has it.
 /// The maps must already be connected with each other.
 /// </summary>
 public class MapPopulator
@@ -18,6 +21,7 @@ public class MapPopulator
     private const int MinArrivalDistance = 10;
     private const int MinPreyDistance = 12;
     private const int GuardCount = 10;
+    private const int CitizenCount = 15;
 
     private readonly World _world;
     private readonly Random _random;
@@ -31,7 +35,21 @@ public class MapPopulator
     }
 
     /// <summary>
-    /// The city and its castle only have guards.
+    /// Lindernix, whose places are in <see cref="Lindernix"/>.
+    /// </summary>
+    public void PopulateCity(TileMap city)
+    {
+        AssignCrierPosts(city);
+        PlaceSentries(city);
+
+        List<Point> outdoorPositions = GetSpawnPositions(city).Where(x => IsOutdoors(city.GetTile(x))).ToList();
+        PlaceHumanoids(typeof(PatrolGuard), GuardCount, city, outdoorPositions);
+
+        PlaceCitizens(city);
+    }
+
+    /// <summary>
+    /// The castle's dungeon only has guards.
     /// </summary>
     public void PopulateWithGuards(TileMap map)
     {
@@ -57,6 +75,49 @@ public class MapPopulator
         PlaceCreatures(typeof(Wolf), GetRandomCount(2, 3), cavern, positions);
     }
 
+    private static void AssignCrierPosts(TileMap city)
+    {
+        foreach (MapObject<TileInhabitant> inhabitant in city.Inhabitants.Values)
+        {
+            if (inhabitant.Object is TownCrier crier)
+                crier.AssignPost(inhabitant.Position);
+        }
+    }
+
+    private void PlaceSentries(TileMap city)
+    {
+        foreach (Point post in Lindernix.GuardPosts)
+        {
+            SentryGuard sentry = (SentryGuard)CreateHumanoid(typeof(SentryGuard), _nameGenerator.GenerateRandomMaleFirstName());
+            sentry.AssignPost(post);
+            city.AddInhabitant(sentry, city.GetNearestFreePosition(post));
+        }
+    }
+
+    private void PlaceCitizens(TileMap city)
+    {
+        for (int i = 0; i < CitizenCount; i++)
+        {
+            Rectangle house = Lindernix.Houses[i % Lindernix.Houses.Count];
+            List<Point> positions = house.Positions().Where(x => city.IsWalkable(x) && !city.IsOccupied(x) && !StrollBehavior.IsNextToADoor(x, city)).ToList();
+            bool isWoman = _random.Next(2) == 0;
+            string name = isWoman ? _nameGenerator.GenerateRandomFemaleFirstName() : _nameGenerator.GenerateRandomMaleFirstName();
+            Citizen citizen = (Citizen)CreateHumanoid(isWoman ? typeof(FemaleCitizen) : typeof(Citizen), name);
+
+            citizen.AssignHome(Place(citizen, city, positions));
+        }
+    }
+
+    private Humanoid CreateHumanoid(Type humanoidType, string name)
+    {
+        return _world.Properties.HumanoidBlueprints[humanoidType].Create(Guid.NewGuid(), name, _world);
+    }
+
+    private static bool IsOutdoors(Tile tile)
+    {
+        return tile is Tile.StonePath or Tile.SlightRoad2 or Tile.DirtRoad or Tile.GrassFloor or Tile.Bridge;
+    }
+
     private int GetRandomCount(int min, int max)
     {
         return _random.Next(min, max + 1);
@@ -66,7 +127,8 @@ public class MapPopulator
     {
         for (int i = 0; i < count; i++)
         {
-            Place(_world.Properties.HumanoidBlueprints[humanoidType].Create(Guid.NewGuid(), _nameGenerator.GenerateRandomFirstName(), _world), map, positions);
+            //Guards and bandits, whose words are masculine in Spanish.
+            Place(CreateHumanoid(humanoidType, _nameGenerator.GenerateRandomMaleFirstName()), map, positions);
         }
     }
 

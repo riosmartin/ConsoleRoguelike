@@ -5,11 +5,16 @@ using ConsoleRoguelike.Application.Screens.Skills;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Potions;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
+using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Creation;
 using ConsoleRoguelike.Multiplayer.Server;
 using ConsoleRoguelike.Networking.Server;
+using ConsoleRoguelike.Shared.Logging;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Tests.Screens;
@@ -435,5 +440,85 @@ public class RootScreenTests
         MouseInput.Click(tiles, new Point(3, 3));
 
         Assert.Same(root.MainScreen, GameHost.Instance.FocusedScreenObjects.ScreenObject);
+    }
+
+    private static async Task<RootScreen> PlayWithAsync(OnlineGame game, Type itemType)
+    {
+        await game.JoinAsync(OnlineGame.SinglePlayerName);
+        Polling.Until(() => game.Client.Lobby?.CatalogSeed is not null, () => game.Client.Update(new EventBag()), "the shop");
+        CharacterDraft draft = StarterCharacters.CreateDraft(new WorldGenerator().CreateWorldProperties(), game.Client.Lobby.CatalogSeed.Value, game.PlayerName);
+        Assert.True(draft.TryTrade(new[] { draft.InStock.First(x => x.Item.GetType() == itemType && x.Item.Enchantment is null).Id }, true));
+        await StartOnlineGame.PlayAsync(game, draft.CaptureBuild());
+
+        RootScreen root = GameScreens.Create(game.GetSession());
+        Polling.Until(() => root.Session.IsMyTurn, () => GameLoop.Settle(root), "the hero's turn");
+        return root;
+    }
+
+    [Fact]
+    public async Task SinglePlayerServer_AUsedPotion_CannotBeUsedAgain()
+    {
+        await using OnlineGame game = OnlineGame.CreateSinglePlayer(new NullLogger());
+        RootScreen root = await PlayWithAsync(game, typeof(RedPotion));
+        GameScreens.Press(root, Keys.I);
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.S));
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.F));
+        Polling.Until(() => root.Session.IsMyTurn && !root.Session.Hero.GetItems().OfType<RedPotion>().Any(), () => GameLoop.Settle(root), "the potion to be used");
+
+        root.OpenInventory();
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.F));
+
+        Assert.Same(root.InventoryScreen, root.ActiveScreen);
+        Assert.True(root.Session.IsMyTurn);
+        Assert.Single(root.Session.Hero.GetItems().OfType<EmptyFlask>());
+    }
+
+    [Fact]
+    public async Task SinglePlayerServer_AnUpdate_KeepsTargetingWithAnItemStillOwned()
+    {
+        await using OnlineGame game = OnlineGame.CreateSinglePlayer(new NullLogger());
+        RootScreen root = await PlayWithAsync(game, typeof(SparkWand));
+        GameScreens.Press(root, Keys.I);
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.S));
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.F));
+        int round = root.World.CurrentRound;
+
+        root.Session.SubmitAction(new PassAction());
+        Polling.Until(() => root.World.CurrentRound > round && root.Session.IsMyTurn, () => GameLoop.Settle(root), "the update");
+
+        Assert.IsType<TileTargetItemState>(root.MainScreen.State);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ShopScreens_WhenThePartyBecomesWanted_CloseTellingWhy(bool buying)
+    {
+        Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+        World world = _builder.WithInhabitant(blacksmith, new Point(8, 8)).Build();
+        RootScreen root = GameScreens.Create(world);
+        if (buying)
+            root.OpenBuyScreen(blacksmith);
+        else
+            root.OpenSellScreen(blacksmith);
+
+        world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+        root.OnWorldUpdated();
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.Contains("Blacksmith Rickard doesn't want to trade with you", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void OpenBuyScreen_WhenThePartyIsWanted_DoesNotOpen()
+    {
+        Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+        World world = _builder.WithInhabitant(blacksmith, new Point(8, 8)).Build();
+        RootScreen root = GameScreens.Create(world);
+        world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+
+        root.OpenBuyScreen(blacksmith);
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Food;
 
-public class Apple : BaseFood
+public class Apple : BaseFoodIngredient
 {
     public Apple(Guid id,
                  ItemCondition condition,

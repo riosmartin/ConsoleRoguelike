@@ -191,7 +191,7 @@ public class TileMapTests
     public void AddItem_BeneathAnInhabitantThatDoesNotAllowIt_Throws()
     {
         TileMap map = CreateMap(5, 5);
-        map.AddInhabitant(new TestTradeStand(new TestHumanoid()), new Point(2, 2));
+        map.AddInhabitant(new StaticInhabitant(), new Point(2, 2));
 
         Assert.Throws<Exception>(() => map.AddItem(TestItems.Create(), new Point(2, 2), _eventBag));
         Assert.Null(map.GetItemContainerAt(new Point(2, 2)));
@@ -609,5 +609,41 @@ public class TileMapTests
         Assert.Throws<Exception>(() => CreateMap(6, 4).ConnectBorder(MapBorder.West, map));
         Assert.Throws<Exception>(() => map.ConnectBorder(MapBorder.West, CreateMap(6, 5)));
         Assert.Throws<Exception>(() => map.ConnectBorder(MapBorder.North, CreateMap(7, 4)));
+    }
+
+    [Fact]
+    public void FindPath_LongRouteAroundAWall_IsFound()
+    {
+        Point[] wall = Enumerable.Range(0, 63).Select(y => new Point(110, y)).ToArray();
+        TileMap map = CreateMap(128, 64, wall);
+        Point origin = new Point(2, 2);
+        Point destination = new Point(126, 2);
+
+        List<Point> path = map.FindPath(origin, destination);
+
+        AssertValidPath(map, origin, destination, path);
+    }
+
+    [Fact]
+    public void GetBorderTransition_FromATileThatCannotBeWalked_IsNull()
+    {
+        TileMap map = CreateMap(5, 5, new Point(2, 0));
+        map.ConnectBorder(MapBorder.North, CreateMap(5, 5));
+
+        Assert.Null(map.GetBorderTransition(new Point(2, 0), MapBorder.North));
+        Assert.NotNull(map.GetBorderTransition(new Point(1, 0), MapBorder.North));
+    }
+
+    [Fact]
+    public void FindPath_AvoidingTransitions_GoesAroundThem()
+    {
+        TileMap map = CreateMap(5, 3);
+        map.AddTransition(new Point(2, 1), new MapTransition(map, new Point(0, 0)));
+
+        List<Point> path = map.FindPath(new Point(0, 1), new Point(4, 1), avoidTransitions: true);
+
+        AssertValidPath(map, new Point(0, 1), new Point(4, 1), path);
+        Assert.DoesNotContain(new Point(2, 1), path);
+        Assert.Contains(new Point(2, 1), map.FindPath(new Point(0, 1), new Point(4, 1)));
     }
 }

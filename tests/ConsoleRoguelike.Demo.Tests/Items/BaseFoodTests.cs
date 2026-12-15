@@ -12,11 +12,11 @@ public class BaseFoodTests
     }
 
     [Fact]
-    public void Apple_IsAConsumableFoodUsedOnSelf()
+    public void Apple_IsAFoodIngredientUsedOnSelf()
     {
         Apple apple = CreateApple();
 
-        Assert.Equal(ItemCategory.ConsumableFood, apple.Category);
+        Assert.Equal(ItemCategory.ConsumableFoodIngredient, apple.Category);
         Assert.Equal(0.15f, apple.Weight);
         Assert.Equal(15, apple.BaseValue);
         Assert.Equal(5, apple.BaseFoodValue);

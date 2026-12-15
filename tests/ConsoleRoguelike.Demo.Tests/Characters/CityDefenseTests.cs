@@ -227,7 +227,12 @@ public class CityDefenseTests
                                             .WithInhabitant(bandit, new Point(6, 1))
                                             .Build();
 
-        new GameEngine(world).Next(_eventBag);
+        GameEngine engine = new GameEngine(world);
+        //Without players, each call plays one round.
+        for (int round = 0; round < 100 && world.CurrentMap.Inhabitants.Count > 1; round++)
+        {
+            engine.Next(_eventBag);
+        }
 
         Assert.Single(world.CurrentMap.Inhabitants);
         Assert.Contains(_eventBag.Events.OfType<MeleeAttackEvent>(), x => x.Attacker == guard && x.Target == bandit);

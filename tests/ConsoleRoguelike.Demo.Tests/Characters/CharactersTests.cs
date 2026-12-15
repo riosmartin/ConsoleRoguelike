@@ -55,7 +55,7 @@ public class CharactersTests
         World world = new TestWorldBuilder().WithInhabitant(blacksmith, new Point(1, 1)).WithInhabitant(TestCharacters.CreateHero(), new Point(1, 2)).Build();
 
         Assert.Equal("Rickard", blacksmith.Name);
-        Assert.Equal(100, blacksmith.GetResourceMaxValue(CharacterResource.Hp));
+        Assert.Equal(300, blacksmith.GetResourceMaxValue(CharacterResource.Hp));
         Assert.Equal(50, blacksmith.GetResourceMaxValue(CharacterResource.Sp));
         Assert.IsType<BlacksmithConversation>(blacksmith.Conversation);
         Assert.IsType<PassAction>(blacksmith.GetAction(world));

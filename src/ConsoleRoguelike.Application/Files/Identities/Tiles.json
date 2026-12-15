@@ -21,8 +21,8 @@
   },
   "GrassFloor": {
     "NameKey": "tile-GrassFloor",
-    "Color": [ 37, 134, 3 ],
-    "Symbol": 176
+    "Color": [ 48, 135, 42 ],
+    "Symbol": 292
   },
   "Tree": {
     "NameKey": "tile-Tree",
@@ -32,7 +32,8 @@
   "Water": {
     "NameKey": "tile-Water",
     "Color": [ 0, 212, 217 ],
-    "Symbol": 290
+    "Symbol": 290,
+    "Frames": [ 290, 302, 303 ]
   },
   "SlightRoad1": {
     "NameKey": "tile-SlightRoad",
@@ -118,5 +119,170 @@
     "NameKey": "tile-CastleEntrance",
     "Color": [ 120, 220, 255 ],
     "Symbol": 227
+  },
+  "WoodenWall": {
+    "NameKey": "tile-WoodenWall",
+    "Color": [ 125, 82, 40 ],
+    "Symbol": 219
+  },
+  "WoodenDoor": {
+    "NameKey": "tile-WoodenDoor",
+    "Color": [ 170, 120, 50 ],
+    "Symbol": 295
+  },
+  "BrickWall": {
+    "NameKey": "tile-BrickWall",
+    "Color": [ 140, 68, 48 ],
+    "Symbol": 219
+  },
+  "CastleWall": {
+    "NameKey": "tile-CastleWall",
+    "Color": [ 150, 152, 168 ],
+    "Symbol": 219
+  },
+  "Battlement": {
+    "NameKey": "tile-Battlement",
+    "Color": [ 176, 178, 194 ],
+    "Symbol": 178
+  },
+  "WoodenFloor": {
+    "NameKey": "tile-WoodenFloor",
+    "Color": [ 74, 50, 30 ],
+    "Symbol": 196
+  },
+  "Bridge": {
+    "NameKey": "tile-Bridge",
+    "Color": [ 150, 105, 55 ],
+    "Symbol": 240
+  },
+  "RedFlowers": {
+    "NameKey": "tile-Flowers",
+    "Color": [ 225, 80, 120 ],
+    "Symbol": 42
+  },
+  "YellowFlowers": {
+    "NameKey": "tile-Flowers",
+    "Color": [ 225, 200, 70 ],
+    "Symbol": 42
+  },
+  "Rug": {
+    "NameKey": "tile-Rug",
+    "Color": [ 105, 30, 45 ],
+    "Symbol": 177
+  },
+  "Crops": {
+    "NameKey": "tile-Crops",
+    "Color": [ 150, 170, 50 ],
+    "Symbol": 231
+  },
+  "DirtRoad": {
+    "NameKey": "tile-DirtRoad",
+    "Color": [ 150, 115, 75 ],
+    "Symbol": 293
+  },
+  "CobbledFloor": {
+    "NameKey": "tile-CobbledFloor",
+    "Color": [ 125, 125, 135 ],
+    "Symbol": 250
+  },
+  "Hedge": {
+    "NameKey": "tile-Hedge",
+    "Color": [ 35, 160, 60 ],
+    "Symbol": 177
+  },
+  "LampPost": {
+    "NameKey": "tile-LampPost",
+    "Color": [ 255, 215, 100 ],
+    "Symbol": 15
+  },
+  "Counter": {
+    "NameKey": "tile-Counter",
+    "Color": [ 190, 130, 65 ],
+    "Symbol": 205
+  },
+  "Table": {
+    "NameKey": "tile-Table",
+    "Color": [ 160, 110, 60 ],
+    "Symbol": 289
+  },
+  "Barrel": {
+    "NameKey": "tile-Barrel",
+    "Color": [ 160, 110, 60 ],
+    "Symbol": 9
+  },
+  "Bed": {
+    "NameKey": "tile-Bed",
+    "Color": [ 170, 60, 70 ],
+    "Symbol": 22
+  },
+  "Anvil": {
+    "NameKey": "tile-Anvil",
+    "Color": [ 175, 175, 185 ],
+    "Symbol": 194
+  },
+  "Hearth": {
+    "NameKey": "tile-Hearth",
+    "Color": [ 255, 120, 30 ],
+    "Symbol": 275
+  },
+  "Cauldron": {
+    "NameKey": "tile-Cauldron",
+    "Color": [ 100, 225, 130 ],
+    "Symbol": 233
+  },
+  "Statue": {
+    "NameKey": "tile-Statue",
+    "Color": [ 200, 205, 215 ],
+    "Symbol": 234
+  },
+  "Banner": {
+    "NameKey": "tile-Banner",
+    "Color": [ 200, 45, 55 ],
+    "Symbol": 20
+  },
+  "WeaponDisplay": {
+    "NameKey": "tile-WeaponDisplay",
+    "Color": [ 180, 190, 205 ],
+    "Symbol": 261
+  },
+  "ArmorDisplay": {
+    "NameKey": "tile-ArmorDisplay",
+    "Color": [ 180, 190, 205 ],
+    "Symbol": 284
+  },
+  "PotionShelf": {
+    "NameKey": "tile-PotionShelf",
+    "Color": [ 120, 210, 160 ],
+    "Symbol": 257
+  },
+  "WandDisplay": {
+    "NameKey": "tile-WandDisplay",
+    "Color": [ 175, 120, 255 ],
+    "Symbol": 265
+  },
+  "ScrollShelf": {
+    "NameKey": "tile-ScrollShelf",
+    "Color": [ 215, 195, 150 ],
+    "Symbol": 256
+  },
+  "FoodDisplay": {
+    "NameKey": "tile-FoodDisplay",
+    "Color": [ 230, 120, 70 ],
+    "Symbol": 258
+  },
+  "JewelDisplay": {
+    "NameKey": "tile-JewelDisplay",
+    "Color": [ 255, 220, 120 ],
+    "Symbol": 268
+  },
+  "Crystal": {
+    "NameKey": "tile-Crystal",
+    "Color": [ 100, 220, 255 ],
+    "Symbol": 4
+  },
+  "Safe": {
+    "NameKey": "tile-Safe",
+    "Color": [ 255, 210, 80 ],
+    "Symbol": 281
   }
 } 

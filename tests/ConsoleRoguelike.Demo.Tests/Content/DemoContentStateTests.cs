@@ -1,5 +1,4 @@
 using ConsoleRoguelike.Demo.Tests.Fixtures;
-using ConsoleRoguelike.Demo.Trading;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.GameRules.States;
@@ -171,18 +170,6 @@ public class DemoContentStateTests
         Hero restored = CapturedStates.AssertRoundTrip(hero);
 
         Assert.True(restored.IsDead);
-        Assert.Single(restored.GetItems());
-    }
-
-    [Fact]
-    public void WeaponRack_KeepsItsWaresHpAndOwner()
-    {
-        Blacksmith owner = new Blacksmith(Guid.NewGuid(), "Rickard");
-        WeaponRack rack = new WeaponRack(Guid.NewGuid(), new ItemContainer(new List<Item> { DemoItems.Create(typeof(LongSword)) }), 60, owner);
-
-        WeaponRack restored = CapturedStates.AssertRoundTrip(rack);
-
-        Assert.Equal(owner.Id, ((Character)restored.Owner).Id);
         Assert.Single(restored.GetItems());
     }
 

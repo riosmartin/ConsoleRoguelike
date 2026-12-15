@@ -7,7 +7,8 @@ namespace ConsoleRoguelike.Demo.Items.Instances.Weapons.Axes;
 
 public class Labrys : BaseAxe
 {
-    private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.MainHand, BodyPart.OffHand };
+    private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.MainHand };
+    public override bool IsTwoHanded => true;
 
     public Labrys(Guid id, 
                   ItemCondition condition, 

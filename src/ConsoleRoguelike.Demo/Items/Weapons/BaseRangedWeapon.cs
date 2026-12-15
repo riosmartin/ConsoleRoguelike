@@ -44,6 +44,7 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
         _baseSpCost = baseSpCost;
         CombatSkill = combatSkill;
         Material = material;
+        AlterBaseValue((int)(BaseValue * (Material.GetMaterialMultiplier() - 1f)));
     }
 
     public int GetHitChance(Humanoid attacker)

@@ -10,6 +10,12 @@ public class TestManaPotion : BaseManaPotion
 
     }
 
+    //The one every item has, since the pools find it among the item types of a generated world.
+    public TestManaPotion(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, CharacterResource.RedMana)
+    {
+
+    }
+
     public TestManaPotion(List<CharacterResource> manaTypes) : base(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), manaTypes)
     {
 

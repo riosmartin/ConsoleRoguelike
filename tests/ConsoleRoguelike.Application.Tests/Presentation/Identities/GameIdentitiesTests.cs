@@ -1,3 +1,5 @@
+using ConsoleRoguelike.Demo.Characters.Announcements;
+using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities;
 using ConsoleRoguelike.Application.Presentation.Identities.Abilities;
@@ -65,7 +67,7 @@ public class GameIdentitiesTests
 
     // ---- Enum-keyed identities ----
 
-    public static TheoryData<Tile> Tiles => ValuesOf(Tile.WoodenWall, Tile.WoodenDoor);
+    public static TheoryData<Tile> Tiles => ValuesOf<Tile>();
 
     [Theory]
     [MemberData(nameof(Tiles))]
@@ -77,12 +79,19 @@ public class GameIdentitiesTests
         Assert.InRange((int)identity.Symbol, 0, FontGlyphCount - 1);
     }
 
-    [Theory(Skip = "Known defect (docs/Architecture.md §9.4): Tiles.json has no identity for WoodenWall and WoodenDoor, so a map using them crashes when drawn.")]
+    [Theory]
     [InlineData(Tile.WoodenWall)]
     [InlineData(Tile.WoodenDoor)]
     public void WoodenTiles_HaveAnIdentity(Tile tile)
     {
         Assert.NotNull(Identities.TileIdentityProvider.Get(tile));
+    }
+
+    [Fact]
+    public void OnlyWaterIsAnimated_BetweenItsThreeWaves()
+    {
+        Assert.Equal(new[] { Tile.Water }, Enum.GetValues<Tile>().Where(x => Identities.TileIdentityProvider.Get(x).IsAnimated));
+        Assert.Equal(new[] { 290, 302, 303, 290 }, Enumerable.Range(0, 4).Select(x => Identities.TileIdentityProvider.Get(Tile.Water).GetGlyph(x).Glyph));
     }
 
     [Theory]
@@ -350,8 +359,28 @@ public class GameIdentitiesTests
     [MemberData(nameof(ConversationChoiceTypes))]
     public void EveryDemoConversationChoice_HasAText(Type choiceType)
     {
-        ConversationChoiceIdentity identity = Identities.ConversationChoiceIdentityProvider.GetIdentity(DemoTypes.CreateUninitialized<ConversationChoice>(choiceType));
+        ConversationChoice choice = DemoTypes.CreateUninitialized<ConversationChoice>(choiceType);
+        Character hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
 
-        Assert.False(string.IsNullOrWhiteSpace(identity.Text));
+        //Through the provider, as some choices have values, like the price of a bed.
+        Assert.False(string.IsNullOrWhiteSpace(Identities.ConversationChoiceIdentityProvider.GetText(hero, hero, choice)));
+    }
+
+    [Theory]
+    [InlineData(typeof(PatrolGuard), typeof(Guard))]
+    [InlineData(typeof(SentryGuard), typeof(Guard))]
+    public void KindsOfGuards_LookAndAreNamedAsAGuard(Type kind, Type guard)
+    {
+        TileInhabitantIdentity expected = Identities.TileInhabitantIdentityProvider.Get(DemoTypes.CreateUninitialized<TileInhabitant>(guard));
+        TileInhabitantIdentity actual = Identities.TileInhabitantIdentityProvider.Get(DemoTypes.CreateUninitialized<TileInhabitant>(kind));
+
+        Assert.Equal((expected.Name, expected.Symbol, expected.Color), (actual.Name, actual.Symbol, actual.Color));
+    }
+
+    [Fact]
+    public void EveryAnnouncementAndPlaceOfTheBoard_HasItsText()
+    {
+        Assert.All(Enum.GetValues<CrierAnnouncement>(), x => Assert.False(string.IsNullOrWhiteSpace(Identities.CrierAnnouncementIdentityProvider.Get(x).Text)));
+        Assert.All(Enum.GetValues<CityPlace>(), x => Assert.False(string.IsNullOrWhiteSpace(Identities.CityPlaceIdentityProvider.Get(x).Text)));
     }
 }

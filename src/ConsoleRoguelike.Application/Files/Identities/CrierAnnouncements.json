@@ -1,0 +1,62 @@
+{
+  "HisMajestyReceivesNoVisitors": {
+    "TextKey": "announcement-HisMajestyReceivesNoVisitors"
+  },
+  "LongLiveTheKing": {
+    "TextKey": "announcement-LongLiveTheKing"
+  },
+  "NoBathingInTheMoat": {
+    "TextKey": "announcement-NoBathingInTheMoat"
+  },
+  "ThievesAnswerToTheGuards": {
+    "TextKey": "announcement-ThievesAnswerToTheGuards"
+  },
+  "LostInTheDungeon": {
+    "TextKey": "announcement-LostInTheDungeon"
+  },
+  "NoisesUnderTheCastle": {
+    "TextKey": "announcement-NoisesUnderTheCastle"
+  },
+  "WipeYourBoots": {
+    "TextKey": "announcement-WipeYourBoots"
+  },
+  "AnotherFineDay": {
+    "TextKey": "announcement-AnotherFineDay"
+  },
+  "WolvesInTheForests": {
+    "TextKey": "announcement-WolvesInTheForests"
+  },
+  "PremisesToLet": {
+    "TextKey": "announcement-PremisesToLet"
+  },
+  "CoinsInTheFountain": {
+    "TextKey": "announcement-CoinsInTheFountain"
+  },
+  "FlowersOfThePark": {
+    "TextKey": "announcement-FlowersOfThePark"
+  },
+  "GreetTheGuards": {
+    "TextKey": "announcement-GreetTheGuards"
+  },
+  "HammeringAtDawn": {
+    "TextKey": "announcement-HammeringAtDawn"
+  },
+  "TastingPotions": {
+    "TextKey": "announcement-TastingPotions"
+  },
+  "SmokeAtTheEmporium": {
+    "TextKey": "announcement-SmokeAtTheEmporium"
+  },
+  "FreshVegetables": {
+    "TextKey": "announcement-FreshVegetables"
+  },
+  "RingsFreeOfCurses": {
+    "TextKey": "announcement-RingsFreeOfCurses"
+  },
+  "StewAndBeer": {
+    "TextKey": "announcement-StewAndBeer"
+  },
+  "CountedCoins": {
+    "TextKey": "announcement-CountedCoins"
+  }
+}

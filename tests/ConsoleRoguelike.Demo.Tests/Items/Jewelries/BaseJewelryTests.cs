@@ -65,4 +65,17 @@ public class BaseJewelryTests
 
         Assert.Equal(new[] { Resistance.Magical, Resistance.Phantasmal }, chosenResistances.OrderBy(x => x));
     }
+
+    [Theory]
+    [InlineData(Resistance.Magical, Resistance.Phantasmal)]
+    [InlineData(Resistance.Phantasmal, Resistance.Magical)]
+    public void SetResistance_ReplacesTheRandomOne(Resistance resistance, Resistance other)
+    {
+        Ring ring = CreateRing();
+
+        ring.SetResistance(resistance);
+
+        Assert.Equal(15, ring.GetResistance(resistance));
+        Assert.Equal(0, ring.GetResistance(other));
+    }
 }

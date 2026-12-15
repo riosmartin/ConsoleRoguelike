@@ -66,7 +66,17 @@ public class InventoryAbilityItemTargetScreen : MarginContainer, TopLevelScreen
         _owner = owner;
         _ability = ability;
         _footer.SetAbility(ability);
-        _inventoryListScreen.SetItems(owner.GetItems().Where(x => ability.ValidateTargetItem(x)).ToList());
+        _inventoryListScreen.SetItems(GetTargetableItems());
+    }
+
+    public void RefreshItems()
+    {
+        _inventoryListScreen.SetItems(GetTargetableItems(), keepView: true);
+    }
+
+    private List<Item> GetTargetableItems()
+    {
+        return _owner.GetItems().Where(x => _ability.ValidateTargetItem(x)).ToList();
     }
 
     public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)

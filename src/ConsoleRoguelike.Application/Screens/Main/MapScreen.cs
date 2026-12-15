@@ -15,6 +15,7 @@ public class MapScreen : MarginContainer
     public event OnTileMouseNotification OnTileMouseOver;
     public event OnTileMouseNotification OnTileClicked;
     
+    private static readonly TimeSpan _tileFrameDuration = TimeSpan.FromMilliseconds(400);
     private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
     private static readonly ColoredGlyph _emptyGlyph = new ColoredGlyph(Color.Transparent, Color.Transparent, 0);
     private TileMap _map;
@@ -27,6 +28,9 @@ public class MapScreen : MarginContainer
     private Point _cameraSize;
     private Dictionary<Guid, MapObject<TileInhabitant>> _inhabitants;
     private Dictionary<Point,ItemContainer> _itemContainers;
+    private readonly List<(Point Cell, TileIdentity Identity)> _animatedCells = new List<(Point, TileIdentity)>();
+    private TimeSpan _animationTime;
+    private int _tileFrame;
 
     public int CameraZoom { get; private set; }
 
@@ -160,8 +164,33 @@ public class MapScreen : MarginContainer
         return _map.GetVisibility(position) is TileVisibility.Visible;
     }
 
+    public override void Update(TimeSpan delta)
+    {
+        base.Update(delta);
+        _animationTime += delta;
+        int tileFrame = (int)(_animationTime.Ticks / _tileFrameDuration.Ticks);
+        if (tileFrame == _tileFrame)
+            return;
+
+        _tileFrame = tileFrame;
+        DrawAnimatedCells();
+    }
+
+    //Only the cells that were drawn animated, as the world can be ahead of what is shown while events are presented.
+    private void DrawAnimatedCells()
+    {
+        foreach ((Point cell, TileIdentity identity) in _animatedCells)
+        {
+            identity.GetGlyph(_tileFrame).CopyAppearanceTo(_tileMapScreen.Surface[cell]);
+        }
+
+        if (_animatedCells.Count > 0)
+            _tileMapScreen.IsDirty = true;
+    }
+
     public void DrawMap()
     {
+        _animatedCells.Clear();
         for (int col = 0; col < _cameraSize.X; col++)
         {
             for (int row = 0; row < _cameraSize.Y; row++)
@@ -181,7 +210,11 @@ public class MapScreen : MarginContainer
                 }
 
                 TileIdentity tileIdentity = GameIdentities.Instance.TileIdentityProvider.Get(_map.GetTile(mapPosition));
-                ColoredGlyph tileGlyph = IsTileVisible(mapPosition) ? tileIdentity.GetGlyph() : tileIdentity.GetExploredGlyph();
+                bool isVisible = IsTileVisible(mapPosition);
+                if (isVisible && tileIdentity.IsAnimated)
+                    _animatedCells.Add((new Point(col, row), tileIdentity));
+
+                ColoredGlyph tileGlyph = isVisible ? tileIdentity.GetGlyph(_tileFrame) : tileIdentity.GetExploredGlyph();
                 tileGlyph.CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
             }
         }

@@ -139,4 +139,17 @@ public class ItemNamesTests : IDisposable
         Assert.EndsWith("2 Hachas de mano", new InventoryItemNameColumn(42, hero).GetParentContent(stack).String.TrimEnd(' '));
         Assert.EndsWith("2 Hachas...", new InventoryItemNameColumn(13, hero).GetParentContent(stack).String);
     }
+
+    [Fact]
+    public void CitizensAndGuards_HaveTheWordsOfTheirGender()
+    {
+        string Article(TileInhabitant inhabitant)
+        {
+            return GameTexts.Instance.Get("log-character-in-the-way", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(inhabitant)));
+        }
+
+        Assert.StartsWith("La Ciudadana Ana", Article(new ConsoleRoguelike.Demo.Characters.FemaleCitizen(Guid.NewGuid(), "Ana")));
+        Assert.StartsWith("El Ciudadano Leo", Article(new ConsoleRoguelike.Demo.Characters.Citizen(Guid.NewGuid(), "Leo")));
+        Assert.StartsWith("El Guardia Tom", Article(new ConsoleRoguelike.Demo.Characters.SentryGuard(Guid.NewGuid(), "Tom")));
+    }
 }

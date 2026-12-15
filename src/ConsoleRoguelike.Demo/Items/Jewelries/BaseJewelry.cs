@@ -36,6 +36,14 @@ public abstract class BaseJewelry : BaseEquipment, MadeOfMaterial, Armor
         AlterBaseValue((int)(BaseValue * (Material.GetMaterialMultiplier() - 1f)));
     }
 
+    /// <summary>
+    /// Replaces the resistance chosen at random when it was created, for the items that have to be the same everywhere.
+    /// </summary>
+    public void SetResistance(Resistance resistance)
+    {
+        _resistance = resistance;
+    }
+
     public int GetResistance(Resistance resistance)
     {
         if (_resistance == resistance)

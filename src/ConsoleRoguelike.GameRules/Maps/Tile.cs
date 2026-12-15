@@ -21,6 +21,9 @@ public enum Tile
     StoneWall = 16,
     WoodenWall,
     CavernWall,
+    BrickWall,
+    CastleWall,
+    Battlement,
     WoodenDoor = 32,
     Tree = 48,
     Boulder,
@@ -28,17 +31,50 @@ public enum Tile
     CavernEntrance,
     ForestEntrance,
     CastleEntrance,
+    WoodenFloor = 80,
+    Bridge,
+    RedFlowers,
+    YellowFlowers,
+    Rug,
+    Crops,
+    DirtRoad,
+    CobbledFloor,
+    Hedge = 96,
+    LampPost,
+    Counter,
+    Table,
+    Barrel,
+    Bed,
+    Anvil,
+    Hearth,
+    Cauldron,
+    Statue,
+    Banner,
+    WeaponDisplay,
+    ArmorDisplay,
+    PotionShelf,
+    WandDisplay,
+    ScrollShelf,
+    FoodDisplay,
+    JewelDisplay,
+    Crystal,
+    Safe,
 }
 
 public static class TileExtensions
 {
     public static bool IsWalkable(this Tile tileType)
     {
-        return tileType != Tile.StoneWall && tileType != Tile.CavernWall && tileType != Tile.Tree && tileType != Tile.Boulder && tileType != Tile.GrassFloor;
+        return tileType is not (Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.BrickWall or Tile.CastleWall or Tile.Battlement
+                                or Tile.Tree or Tile.Boulder or Tile.Water
+                                or Tile.Hedge or Tile.LampPost or Tile.Counter or Tile.Table or Tile.Barrel or Tile.Bed or Tile.Anvil
+                                or Tile.Hearth or Tile.Cauldron or Tile.Statue or Tile.Banner or Tile.WeaponDisplay or Tile.ArmorDisplay
+                                or Tile.PotionShelf or Tile.WandDisplay or Tile.ScrollShelf or Tile.FoodDisplay or Tile.JewelDisplay
+                                or Tile.Crystal or Tile.Safe);
     }
 
     public static bool BlocksVision(this Tile tileType)
     {
-        return tileType is Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.Door or Tile.WoodenDoor or Tile.Tree or Tile.Boulder;
+        return tileType is Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.BrickWall or Tile.CastleWall or Tile.Battlement or Tile.Door or Tile.WoodenDoor or Tile.Tree or Tile.Boulder;
     }
 }

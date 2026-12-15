@@ -1,4 +1,5 @@
 using System.Net.Sockets;
+using ConsoleRoguelike.Demo.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.Multiplayer.Saves;
@@ -27,6 +28,7 @@ public static class ErrorTexts
             NotEnoughSkillResult => "log-action-not-enough-skill",
             OutOfLineOfSightResult => "log-action-out-of-sight",
             OutOfRangeResult => "log-action-out-of-range",
+            RestNotNeededResult => "log-rest-not-needed",
             UnableToEquipItemResult => "log-action-unable-to-equip",
             _ => "log-action-invalid"
         });

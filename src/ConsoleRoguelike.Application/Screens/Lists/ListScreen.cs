@@ -126,8 +126,12 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         return parentRow.GetChildren().Count > 1 || (parentRow.GetChildren().Count > 0 && _options.ExpandSingleItem);
     }
 
+    /// <summary>
+    /// Fills the list again. Nothing stays selected, and whoever follows the selection is told.
+    /// </summary>
     public void SetData(List<ParentType> data, Predicate<ParentType> shouldExpand = null)
     {
+        bool hadSelection = SelectedRowIndex >= 0;
         Clear();
         _data = data;
         CreateRows(data);
@@ -141,6 +145,8 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         }
         _topVisibleRow = Math.Clamp(_topVisibleRow, 0, Math.Max(0, _rows.Count - _visibleRowCount));
         RedrawScreen();
+        if (hadSelection)
+            UpdateSelectedRows();
     }
 
     public bool ProcessNavigation(SadConsole.Input.Keyboard keyboard)

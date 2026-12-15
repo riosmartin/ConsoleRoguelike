@@ -65,7 +65,11 @@ public class MainScreen : MarginContainer, TopLevelScreen
             EventBag eventBag = new EventBag();
             bool changed = RootScreen.Session.Update(eventBag);
             if (eventBag.HasEvents())
+            {
                 RootScreen.EventPresentationEngine.AddEvents(eventBag);
+                //The world has already changed, and the other screens take keys while the events are presented.
+                RootScreen.OnWorldUpdated();
+            }
             else if (changed)
                 UpdateUI();
         } 

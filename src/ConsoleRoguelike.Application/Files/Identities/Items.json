@@ -318,5 +318,97 @@
   "InertWand": {
     "NameKey": "item-InertWand",
     "DescriptionKey": "item-InertWand.description"
+  },
+  "Bread": {
+    "NameKey": "item-Bread",
+    "DescriptionKey": "item-Bread.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Bread.use"
+    }
+  },
+  "Cheese": {
+    "NameKey": "item-Cheese",
+    "DescriptionKey": "item-Cheese.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Cheese.use"
+    }
+  },
+  "CookedMeat": {
+    "NameKey": "item-CookedMeat",
+    "DescriptionKey": "item-CookedMeat.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-CookedMeat.use"
+    }
+  },
+  "Beer": {
+    "NameKey": "item-Beer",
+    "DescriptionKey": "item-Beer.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Beer.use"
+    }
+  },
+  "MeatStew": {
+    "NameKey": "item-MeatStew",
+    "DescriptionKey": "item-MeatStew.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-MeatStew.use"
+    }
+  },
+  "Carrot": {
+    "NameKey": "item-Carrot",
+    "DescriptionKey": "item-Carrot.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Carrot.use"
+    }
+  },
+  "Potato": {
+    "NameKey": "item-Potato",
+    "DescriptionKey": "item-Potato.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Potato.use"
+    }
+  },
+  "Cabbage": {
+    "NameKey": "item-Cabbage",
+    "DescriptionKey": "item-Cabbage.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Cabbage.use"
+    }
+  },
+  "Tomato": {
+    "NameKey": "item-Tomato",
+    "DescriptionKey": "item-Tomato.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Tomato.use"
+    }
+  },
+  "Onion": {
+    "NameKey": "item-Onion",
+    "DescriptionKey": "item-Onion.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Onion.use"
+    }
+  },
+  "Garlic": {
+    "NameKey": "item-Garlic",
+    "DescriptionKey": "item-Garlic.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Garlic.use"
+    }
+  },
+  "BlankScroll": {
+    "NameKey": "item-BlankScroll",
+    "DescriptionKey": "item-BlankScroll.description"
   }
 }

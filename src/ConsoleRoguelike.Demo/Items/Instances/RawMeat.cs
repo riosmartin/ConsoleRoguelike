@@ -5,7 +5,7 @@ using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Items.Instances;
 
-public class RawMeat : BaseFood
+public class RawMeat : BaseFoodIngredient
 {
     public RawMeat(Guid id,
                    ItemCondition condition,

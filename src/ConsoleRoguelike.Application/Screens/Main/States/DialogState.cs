@@ -1,4 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Screens.Conversations;
+using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Characters.Actions;
 using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
@@ -34,8 +36,15 @@ public class DialogState : MainScreenState
 
     private void OnChoiceSelected(ConversationChoice choice)
     {
-        //Saying bye and opening the shop change nothing in the world, so they don't wait for the hero's turn.
-        if (!_rootScreen.Session.IsMyTurn && (choice is ByeConversationChoice || choice is TradeConversationChoice))
+        //A choice doesn't know who chose it, so resting is an action of the hero instead of executing it.
+        if (choice is RestConversationChoice)
+        {
+            Rest();
+            return;
+        }
+
+        //Saying bye and opening the shop or the stash change nothing in the world, so they don't wait for the hero's turn.
+        if (!_rootScreen.Session.IsMyTurn && choice is ByeConversationChoice or TradeConversationChoice or StashConversationChoice)
         {
             AfterChoiceExecuted(choice);
             return;
@@ -68,12 +77,42 @@ public class DialogState : MainScreenState
             
             _rootScreen.OpenBuyScreen(trader);
         }
+        else if (choice is StashConversationChoice)
+        {
+            if (_dialog.Interlocutor is not Banker banker)
+                throw new Exception("Tried opening the stash with a character that isn't a banker");
+
+            _rootScreen.OpenStash(banker);
+        }
         _dialogScreen.DrawDialog();
+    }
+
+    private void Rest()
+    {
+        if (_dialog.Interlocutor is not Innkeeper innkeeper)
+            throw new Exception("Tried resting with a character that isn't an innkeeper");
+
+        if (innkeeper.RefusesService(_rootScreen.Session.Hero, _world))
+            _rootScreen.PrintTradeRefused(innkeeper);
+        else
+            _rootScreen.Session.SubmitAction(new RestAction(innkeeper));
     }
 
     private void CloseDialog()
     {
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
+    }
+
+    //The party changes map together, so the speaker can be left behind. It can also die, or stop talking to who is wanted.
+    public override void OnWorldUpdated()
+    {
+        if (!_world.CurrentMap.InhabitantExists(_dialog.Interlocutor))
+            CloseDialog();
+        else if (_dialog.Interlocutor is TownCrier crier && crier.RefusesToTalk(_rootScreen.Session.Hero, _world))
+        {
+            CloseDialog();
+            _rootScreen.PrintTalkRefused(crier);
+        }
     }
 
     public override void OnFinishedPresentingEvents()

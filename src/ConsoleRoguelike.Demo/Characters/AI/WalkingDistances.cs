@@ -12,9 +12,24 @@ public class WalkingDistances
     private readonly Dictionary<Point, int> _distances = new Dictionary<Point, int>();
     public IReadOnlyCollection<Point> Positions => _distances.Keys;
 
-    public WalkingDistances(TileMap map, IEnumerable<Point> origins, int maxDistance, Character ignoredCharacter = null)
+    /// <param name="avoidsTransitions">Transitions can't be walked through either, for who mustn't stand in them.</param>
+    public WalkingDistances(TileMap map, IEnumerable<Point> origins, int maxDistance, Character ignoredCharacter = null, bool avoidsTransitions = false)
+        : this(map, origins, maxDistance, map.Inhabitants.Values.Where(x => x.Object.Id != ignoredCharacter?.Id).Select(x => x.Position).ToHashSet(), avoidsTransitions)
     {
-        HashSet<Point> occupiedPositions = map.Inhabitants.Values.Where(x => x.Object.Id != ignoredCharacter?.Id).Select(x => x.Position).ToHashSet();
+
+    }
+
+    /// <summary>
+    /// The distances through everything that moves: only what stays where it is, like a signpost, and transitions are in the way.
+    /// </summary>
+    public static WalkingDistances IgnoringCharacters(TileMap map, IEnumerable<Point> origins)
+    {
+        HashSet<Point> occupiedPositions = map.Inhabitants.Values.Where(x => x.Object is not Character).Select(x => x.Position).ToHashSet();
+        return new WalkingDistances(map, origins, int.MaxValue, occupiedPositions, true);
+    }
+
+    private WalkingDistances(TileMap map, IEnumerable<Point> origins, int maxDistance, HashSet<Point> occupiedPositions, bool avoidsTransitions)
+    {
         Queue<Point> pendingPositions = new Queue<Point>();
 
         foreach (Point origin in origins)
@@ -31,6 +46,9 @@ public class WalkingDistances
 
             foreach (Point neighbor in PointExtensions.OrthogonalDirections.Select(x => position + x))
             {
+                if (avoidsTransitions && map.GetTransitionAt(neighbor) is not null)
+                    continue;
+
                 if (map.IsWalkable(neighbor) && !occupiedPositions.Contains(neighbor) && _distances.TryAdd(neighbor, _distances[position] + 1))
                     pendingPositions.Enqueue(neighbor);
             }

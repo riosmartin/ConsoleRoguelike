@@ -34,12 +34,10 @@ public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
 
         if (element is Equipment equipment)
         {
-
-            BodyPart? equippedBodyPart = _owner.LocateEquipment(equipment);
-            if (equippedBodyPart is null)
-                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-equip"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
-            else
-                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-unequip"), new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+            foreach (string text in GetEquipTexts(equipment))
+            {
+                actionLabels.Add(ListDetailsWriterUtils.CreateDefaultLabel(text, new Point(1, currentRow++), ColorExtensions.DetailsActionColor, null));
+            }
         }
 
         Panel panel = ListDetailsWriterUtils.CreatePanel(actionLabels.Count, new Point(0, row), controls);
@@ -50,5 +48,29 @@ public class InventoryActionsSingleItemWriter : ElementDetailsWriter<Item>
         }
 
         row++;
+    }
+
+    private List<string> GetEquipTexts(Equipment equipment)
+    {
+        BodyPart? equipped = _owner.LocateEquipment(equipment);
+        if (equipment.BodyParts.Length == 1)
+        {
+            if (equipped is not null)
+                return new List<string> { GameTexts.Instance.Get("ui-unequip") };
+
+            return new List<string> { equipment.IsTwoHanded ? GameTexts.Instance.Get("ui-equip-two-handed") : GameTexts.Instance.Get("ui-equip") };
+        }
+
+        BodyPart first = equipment.BodyParts[0];
+        BodyPart second = equipment.BodyParts[1];
+        (string, object) firstName = ("bodyPart", GameIdentities.Instance.BodyPartIdentityProvider.Get(first).Name);
+        (string, object) secondName = ("bodyPart", GameIdentities.Instance.BodyPartIdentityProvider.Get(second).Name);
+
+        if (equipped == first)
+            return new List<string> { GameTexts.Instance.Get("ui-unequip"), GameTexts.Instance.Get("ui-move-to-second", secondName) };
+        if (equipped == second)
+            return new List<string> { GameTexts.Instance.Get("ui-move-to", firstName), GameTexts.Instance.Get("ui-unequip-second") };
+
+        return new List<string> { GameTexts.Instance.Get("ui-equip-in", firstName), GameTexts.Instance.Get("ui-equip-in-second", secondName) };
     }
 }

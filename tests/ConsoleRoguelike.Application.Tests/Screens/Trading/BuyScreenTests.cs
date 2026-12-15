@@ -204,4 +204,17 @@ public class BuyScreenTests
 
         Assert.True(ScreenText.Lines(list).Count(x => x.Contains($"${Price(_apple)}")) > rowsBefore);
     }
+
+    [Fact]
+    public void WhatTheTraderWears_IsNotListed()
+    {
+        _seller.EquipItem(_sword, GameRules.Characters.Bodies.BodyPart.MainHand, new EventBag());
+
+        _root.OpenBuyScreen(_seller);
+
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
+        Assert.Contains(ScreenText.Lines(_screen), x => x.Contains("Apple"));
+        _root.MainScreen.UpdateUI();
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
+    }
 }

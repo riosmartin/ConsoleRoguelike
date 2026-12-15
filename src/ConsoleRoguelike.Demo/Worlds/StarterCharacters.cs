@@ -3,9 +3,11 @@ using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Armors;
 using ConsoleRoguelike.Demo.Items.Fabrics;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
+using ConsoleRoguelike.Demo.Items.Jewelries;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Creation;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -14,6 +16,9 @@ namespace ConsoleRoguelike.Demo.Worlds;
 
 public static class StarterCharacters
 {
+    private const int MinFoodQuantity = 2;
+    private const int MaxFoodQuantity = 4;
+
     public static CharacterDraft CreateDraft(WorldProperties properties, int seed, string name)
     {
         return new CharacterDraft(new Hero(Guid.NewGuid(), name, 100, 100), CreateOffers(properties, new Random(seed)));
@@ -26,7 +31,7 @@ public static class StarterCharacters
         foreach (Type type in properties.ItemTypes.Where(x => x.Assembly == typeof(StarterCharacters).Assembly)
                                                   .OrderBy(x => x.FullName, StringComparer.Ordinal))
         {
-            int quantity = StockQuantity(type);
+            int quantity = StockQuantity(type, random);
             if (quantity == 0)
                 continue;
             if (quantity == 1)
@@ -41,6 +46,10 @@ public static class StarterCharacters
 
         void AddOffer(Item item)
         {
+            //Each player's shop is created again from its seed by the server, so it can't have anything from the global Rng.
+            if (item is BaseJewelry jewelry)
+                jewelry.SetResistance(random.Next(2) == 0 ? Resistance.Magical : Resistance.Phantasmal);
+
             offers.Add(new StarterOffer(offers.Count, item, item.Value));
         }
 
@@ -64,14 +73,16 @@ public static class StarterCharacters
         }
     }
 
-    private static int StockQuantity(Type type)
+    private static int StockQuantity(Type type, Random random)
     {
-        if (typeof(BaseLightArmor).IsAssignableFrom(type) || typeof(BaseHeavyArmor).IsAssignableFrom(type) ||
+        if (typeof(BaseLightArmor).IsAssignableFrom(type) || typeof(BaseHeavyArmor).IsAssignableFrom(type) || typeof(BaseJewelry).IsAssignableFrom(type) ||
             typeof(BaseMeleeWeapon).IsAssignableFrom(type) || typeof(BaseRangedWeapon).IsAssignableFrom(type))
             return 1;
         if (typeof(BasePotion).IsAssignableFrom(type) || typeof(BaseMagicWand).IsAssignableFrom(type) || type == typeof(InertWand))
             return 3;
-        return typeof(BaseFood).IsAssignableFrom(type) ? 5 : 0;
+        if (typeof(FoodIngredient).IsAssignableFrom(type) || typeof(BaseFoodBasic).IsAssignableFrom(type))
+            return random.Next(MinFoodQuantity, MaxFoodQuantity + 1);
+        return 0;
     }
 
     private static Item CreateItem(Type type)
@@ -82,12 +93,6 @@ public static class StarterCharacters
         else if (typeof(MadeOfFabric).IsAssignableFrom(type))
             arguments.Add(Fabric.Cloth);
 
-        Item item = (Item)Activator.CreateInstance(type, arguments.ToArray());
-        if (item is BaseMeleeWeapon or BaseRangedWeapon)
-        {
-            Material material = ((MadeOfMaterial)item).Material;
-            item.AlterBaseValue((int)(item.BaseValue * (material.GetMaterialMultiplier() - 1f)));
-        }
-        return item;
+        return (Item)Activator.CreateInstance(type, arguments.ToArray());
     }
 }

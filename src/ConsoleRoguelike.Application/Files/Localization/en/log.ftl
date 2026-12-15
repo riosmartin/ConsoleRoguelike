@@ -33,6 +33,10 @@ log-food-eaten = You ate { log-item-with-article } and restored { $food }{ RESOU
 log-food-eaten-by-character = { $character } ate { log-item-with-article } and restored { $food }{ RESOURCE("Food") }
 log-food-eaten-without-restoration = You ate { log-item-with-article }
 log-food-eaten-by-character-without-restoration = { $character } ate { log-item-with-article }
+log-drink-drunk = You drank { log-item-with-article } and restored { $food }{ RESOURCE("Food") }
+log-drink-drunk-by-character = { $character } drank { log-item-with-article } and restored { $food }{ RESOURCE("Food") }
+log-drink-drunk-without-restoration = You drank { log-item-with-article }
+log-drink-drunk-by-character-without-restoration = { $character } drank { log-item-with-article }
 log-berry-eaten = You ate { log-item-with-article } and restored { $mana }{ $manaSymbol } and { $food }{ RESOURCE("Food") }
 log-potion-drunk = You drank { log-item-with-article } and restored { $manaGains }
 
@@ -76,6 +80,19 @@ log-action-out-of-sight = You can't see that position
 log-action-out-of-range = That is too far away
 log-action-resource-full = { $resource } is already full
 log-action-unable-to-equip = That item can't be equipped there
+
+## Services of the city
+
+log-announcement = { $character } announces: '{ $announcement }'
+log-talk-refused = { $character } doesn't want to talk to you
+log-rested = You rested for ${ $price } and recovered your HP and mana
+log-rest-not-needed = You don't need to rest
+log-item-deposited = You deposited { log-item-with-article }
+log-items-deposited = You deposited { $count } items
+log-item-withdrawn = You withdrew { log-item-with-article }
+log-items-withdrawn = You withdrew { $count } items
+log-gold-deposited = You deposited ${ $price }
+log-gold-withdrawn = You withdrew ${ $price }
 
 ## Players
 
