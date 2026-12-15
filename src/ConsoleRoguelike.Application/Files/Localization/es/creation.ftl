@@ -24,7 +24,7 @@ creation-trade-summary = Oro   ${ $gold }     Cantidad   { $quantity }/{ $availa
 
 creation-keys-overview = [W/S] Elegir fila   [A/D] Ajustar atributo   [Tab] Cambiar de tabla   [Q/E] Pestañas
 creation-keys-skills = [W/S] Elegir fila   [A/D] Ajustar skill   [Espacio] Expandir/contraer   [Q/E] Pestañas
-creation-keys-equipment = [W/S] Elegir fila   [A/D] Cantidad   [Espacio] Expandir/contraer   [Q] Comprar/vender   [Shift+Q/E] Pestañas
+creation-keys-equipment = [W/S] Elegir fila   [A/D] Cantidad   [Espacio] Expandir/contraer   [T] Comprar/vender   [Q/E] Pestañas
 creation-keys-create = [Tab] Mover el foco   [Q/E] Pestañas
 
 ## Resumen

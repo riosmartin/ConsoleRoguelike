@@ -27,6 +27,7 @@ public class GameOverScreenTests
     private static void KillHeroWithSpark(RootScreen root)
     {
         Hero hero = (Hero)root.Session.Hero;
+        hero.AlterBonusSkill(CharacterSkill.RedMagic, 1, new EventBag());
         hero.AlterResourceMaxValue(CharacterResource.RedMana, 1, new EventBag());
         hero.AlterResourceCurrentValue(CharacterResource.RedMana, 1, new EventBag());
         hero.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());

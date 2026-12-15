@@ -88,6 +88,36 @@ public class CityDefenseTests
         Assert.Single(_eventBag.Events.OfType<FactionBecameHostileEvent>());
     }
 
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void OnlyFailedTheftFromTheCitizenFactionAlertsTheGuards(bool citizenFaction, bool shouldFail)
+    {
+        Citizen victim = TestCharacters.CreateCitizen();
+        if (!citizenFaction)
+            victim.RemoveFaction(CharacterFaction.Citizen);
+        Item apple = new Apple(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0));
+        victim.AddItem(apple);
+
+        if (shouldFail)
+            victim.AlterStat(CharacterStat.StealthDetection, 100, _eventBag);
+        else
+            _hero.AlterStat(CharacterStat.Stealing, 100, _eventBag);
+
+        World world = new TestWorldBuilder().WithInhabitant(_hero, Center)
+                                            .WithInhabitant(victim, NextToCenter)
+                                            .WithInhabitant(_guard, new Point(0, 0))
+                                            .Build();
+        StealItemsAction action = new StealItemsAction(new List<Item> { apple }, victim);
+        Assert.IsType<SuccessfulActionResult>(action.Validate(_hero, world));
+        action.Perform(_hero, world, _eventBag);
+
+        Assert.Equal(shouldFail, victim.HasItem(apple));
+        Assert.Equal(citizenFaction && shouldFail, _guard.IsHostileTo(_hero, world));
+        Assert.Equal(citizenFaction && shouldFail, _eventBag.Events.Any(evt => evt is FactionBecameHostileEvent));
+    }
+
     [Fact]
     public void PlayerAttacksAGuard_EveryGuardOfEveryMapStaysHostileAfterLeaving()
     {

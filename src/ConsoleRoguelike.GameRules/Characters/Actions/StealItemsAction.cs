@@ -1,5 +1,6 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
@@ -26,9 +27,12 @@ public class StealItemsAction : CharacterAction
     public void Perform(Character performer, World world, EventBag eventBag)
     {
         Random rnd = new Random();
-        if (rnd.NextDouble() > GetStealChance(performer, Target, Items))
+        float chance = GetStealChance(performer, Target, Items);
+        if (chance == 0f || rnd.NextDouble() >= chance)
         {
             eventBag.AddEvent(new CharacterFailedToStealItemsEvent(performer, Target, Items));
+            if (Target is Character victim && victim.HasFaction(CharacterFaction.Citizen) && performer.HasFaction(CharacterFaction.Player))
+                world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, eventBag);
             return;
         }
 
@@ -47,7 +51,7 @@ public class StealItemsAction : CharacterAction
         if (performer is not Humanoid)
             return new InvalidPerformerResult(performer);
 
-        if (Target is not TileInhabitant tileInhabitant)
+        if (Items.Count == 0 || Target is not TileInhabitant tileInhabitant)
             return new InvalidTargetResult();
 
         if (world.CurrentMap.GetInhabitantPosition(tileInhabitant).Distance(world.CurrentMap.GetInhabitantPosition(performer)) > 1)

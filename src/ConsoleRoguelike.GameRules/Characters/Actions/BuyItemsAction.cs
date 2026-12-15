@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
@@ -9,7 +9,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 public class BuyItemsAction : CharacterAction
 {
     private const float BuyMultiplier = 2f;
-    private const int BaseSpCost = 20;
     public List<Item> Items { get; }
     public Trader Seller { get; }
 
@@ -57,7 +56,7 @@ public class BuyItemsAction : CharacterAction
 
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 
     public static int CalculateBuyPrice(Item item, Trader buyer, Trader seller)

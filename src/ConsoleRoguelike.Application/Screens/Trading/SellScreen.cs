@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
@@ -126,6 +126,11 @@ public class SellScreen : MarginContainer, TopLevelScreen
         _sellListScreen.SetItems(_rootScreen.Session.Hero.GetItems());
     }
 
+    public void RefreshStock()
+    {
+        _sellListScreen.SetItems(_rootScreen.Session.Hero.GetItems(), keepView: true);
+    }
+
     private void Close()
     {
         OnCloseSignal.Invoke();
@@ -138,31 +143,27 @@ public class SellScreen : MarginContainer, TopLevelScreen
             Close();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
+        else if (_sellListScreen.ProcessNavigation(keyboard))
         {
-            _sellListScreen.ScrollUp();
-            return true;
-        }
-        else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
-        {
-            _sellListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.B))
         {
+            if (_rootScreen.EventPresentationEngine.IsPresenting)
+                return true;
             if (_selectedItems.Sum(x => SellItemsAction.CalculateSellPrice(x, _buyer, _rootScreen.Session.Hero)) > _buyer.Gold)
                 return true;
 
             if (_selectedItems.Count > 0)
             {
                 _rootScreen.Session.SubmitAction(new SellItemsAction(_selectedItems, _buyer));
-                Close();
                 return true;
             }
         }
         else if (keyboard.IsKeyPressed(Keys.Q))
         {
             _rootScreen.OpenBuyScreen(_buyer);
+            return true;
         }
 
         return false;

@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.Demo.Items.Events;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
@@ -32,7 +33,9 @@ public abstract class BaseFood : BaseUsableOnSelfItem
 
     public override void Use(Humanoid user, World world, EventBag eventBag)
     {
+        int previousFood = user.GetResourceCurrentValue(CharacterResource.Food);
         user.AlterResourceCurrentValue(CharacterResource.Food, GetAdjustedFoodValue(user), eventBag);
+        eventBag.AddEvent(new FoodConsumedEvent(user, this, user.GetResourceCurrentValue(CharacterResource.Food) - previousFood));
     }
 
     public override ActionResult ValidateUse(Humanoid user, World world)

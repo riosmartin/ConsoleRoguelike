@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
@@ -19,7 +19,6 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     private readonly BuyListScreen _buyListScreen;
     private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
     private readonly TradeModeScreen _tradeModeScreen;
-    private readonly BuyPriceColumn _buyPriceColumn;
     private readonly BuyPriceSingleItemDetailsWriter _buyPriceSingleItemDetailsWriter;
     private readonly BuyPriceItemStackDetailsWriter _buyPriceItemStackDetailsWriter;
     private readonly BuyPriceMultipleItemDetailsWriter _buyPriceMultipleItemDetailsWriter;
@@ -40,7 +39,6 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         UseMouse = true;
         ContainedScreen.UseMouse = true;
 
-        _buyPriceColumn = new BuyPriceColumn(10, rootScreen.Session.Hero);
         _buyPriceSingleItemDetailsWriter = new BuyPriceSingleItemDetailsWriter(rootScreen.Session.Hero);
         _buyPriceItemStackDetailsWriter = new BuyPriceItemStackDetailsWriter(rootScreen.Session.Hero);
         _buyPriceMultipleItemDetailsWriter = new BuyPriceMultipleItemDetailsWriter(rootScreen.Session.Hero);
@@ -118,7 +116,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
     {
         _seller = seller;
 
-        _buyPriceColumn.SetSeller(seller);
+        _buyPriceItemStackDetailsWriter.SetSeller(seller);
         _buyPriceSingleItemDetailsWriter.SetSeller(seller);
         _buyPriceMultipleItemDetailsWriter.SetSeller(seller);
         _buyActionsSingleItemWriter.SetSeller(seller);
@@ -129,6 +127,11 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         _buyListScreen.SetSeller(seller);
     }
 
+
+    public void RefreshStock()
+    {
+        _buyListScreen.SetItems(_seller.GetItems(), keepView: true);
+    }
 
     private void Close()
     {
@@ -142,18 +145,14 @@ public class BuyScreen : MarginContainer, TopLevelScreen
             Close();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
+        else if (_buyListScreen.ProcessNavigation(keyboard))
         {
-            _buyListScreen.ScrollUp();
-            return true;
-        }
-        else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
-        {
-            _buyListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.B))
         {
+            if (_rootScreen.EventPresentationEngine.IsPresenting)
+                return true;
             
             if (_selectedItems.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _rootScreen.Session.Hero, _seller)) > _rootScreen.Session.Hero.Gold)
                 return true;
@@ -161,13 +160,13 @@ public class BuyScreen : MarginContainer, TopLevelScreen
             if (_selectedItems.Count > 0)
             {
                 _rootScreen.Session.SubmitAction(new BuyItemsAction(_selectedItems, _seller));
-                Close();
                 return true;
             }
         }
         else if (keyboard.IsKeyPressed(Keys.Q))
         {
             _rootScreen.OpenSellScreen(_seller);
+            return true;
         }
 
         return false;

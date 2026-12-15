@@ -2,6 +2,8 @@ using ConsoleRoguelike.Application.Screens.Menus;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using SadConsole.Input;
+using SadConsole.UI;
+using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Tests.Screens.Menus;
 
@@ -30,6 +32,36 @@ public class PauseMenuScreenTests
 
         Assert.Contains("[Esc] Resume", ScreenText.All(screen));
         Assert.Contains(leaveText, ScreenText.All(screen));
+    }
+
+    [Fact]
+    public void Mouse_ResumesSavesAndConfirmsOrCancelsLeaving()
+    {
+        PauseMenuScreen screen = Create(PlayerRole.SinglePlayer);
+        int saves = 0;
+        screen.OnSaveSignal += () => saves++;
+        ControlHost controls = screen.ContainedScreen.SadComponents.OfType<ControlHost>().Single();
+
+        void Click(string prefix)
+        {
+            ButtonBox button = controls.OfType<ButtonBox>().Single(x => x.IsVisible && x.Text.StartsWith(prefix));
+            MouseInput.Click(screen.ContainedScreen, button.Position + new Point(button.Width / 2, 1));
+        }
+
+        Click("[Esc]");
+        Click("[S]");
+        Click("[L]");
+        Assert.True(screen.IsConfirming);
+
+        Click("[N]");
+        Assert.False(screen.IsConfirming);
+        Assert.Equal(0, _leaves);
+        Click("[L]");
+        Click("[Y]");
+
+        Assert.Equal(1, _resumes);
+        Assert.Equal(1, saves);
+        Assert.Equal(1, _leaves);
     }
 
     [Fact]

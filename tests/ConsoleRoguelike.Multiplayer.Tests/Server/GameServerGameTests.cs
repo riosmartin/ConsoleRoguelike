@@ -1,3 +1,4 @@
+using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.Multiplayer.Client;
@@ -149,6 +150,36 @@ public class GameServerGameTests : IAsyncDisposable
         Assert.Equal(itemsBefore + 1, clients[1].World.Players[0].GetItems().Count);
         Assert.Contains(_game.Events[clients[1]], x => x.GetType().Name == "BerrycraftAbilityEvent");
         await _game.AssertInSyncAsync(clients.ToArray());
+    }
+
+    [Fact]
+    public async Task SuccessiveTrades_UpdateBothClientsWithoutSpendingSp()
+    {
+        Blacksmith merchant = new Blacksmith(Guid.NewGuid(), "Merchant");
+        List<GameClient> clients = await StartAsync(world =>
+        {
+            merchant.AddItem(new Apple(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+            merchant.AddItem(new Apple(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+            world.CurrentMap.AddInhabitant(merchant, new Point(1, 2));
+            world.Players[0].AlterGold(100, new EventBag());
+        }, "Ana", "Bo");
+        GameClient ana = clients[0];
+        GameClient bo = clients[1];
+        Blacksmith seller = (Blacksmith)ana.World.CurrentMap.GetInhabitantAt(new Point(1, 2));
+        int startingSp = ana.Hero.GetResourceCurrentValue(CharacterResource.Sp);
+
+        for (int purchase = 0; purchase < 2; purchase++)
+            await ActAsync(ana, new BuyItemsAction(new List<Item> { seller.GetItems().First() }, seller), ana, bo);
+
+        Assert.Empty(seller.GetItems());
+        Assert.Equal(2, bo.World.Players[0].GetItems().OfType<Apple>().Count());
+        await ActAsync(ana, new SellItemsAction(new List<Item> { ana.Hero.GetItems().OfType<Apple>().First() }, seller), ana, bo);
+
+        Assert.Single(seller.GetItems());
+        Assert.Single(bo.World.Players[0].GetItems().OfType<Apple>());
+        Assert.Equal(startingSp, ana.Hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.True(ana.IsMyTurn);
+        await _game.AssertInSyncAsync(ana, bo);
     }
 
     [Fact]

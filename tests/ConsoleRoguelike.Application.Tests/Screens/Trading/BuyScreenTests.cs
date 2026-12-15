@@ -104,7 +104,7 @@ public class BuyScreenTests
     }
 
     [Fact]
-    public void B_WithEnoughGold_QueuesTheBuyAndCloses()
+    public void B_WithEnoughGold_QueuesTheBuyAndKeepsTheShopOpen()
     {
         _world.Players[0].AlterGold(10000, new EventBag());
         Select(_sword);
@@ -114,7 +114,28 @@ public class BuyScreenTests
         BuyItemsAction buy = Assert.IsType<BuyItemsAction>(_world.Players[0].GetAction(_world));
         Assert.Equal(new[] { _sword }, buy.Items);
         Assert.Same(_seller, buy.Seller);
-        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+        Assert.Same(_screen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void BuyingTwoItemsInSequence_RefreshesStockAndKeepsTheLastSp()
+    {
+        PlayerCharacter hero = _root.Session.Hero;
+        hero.AlterGold(Price(_sword, _apple), new EventBag());
+        hero.AlterResourceCurrentValue(CharacterResource.Sp, 1 - hero.GetResourceCurrentValue(CharacterResource.Sp), new EventBag());
+        GameScreens.Press(_root, Keys.S);
+        GameScreens.Press(_root, Keys.B);
+
+        Assert.True(hero.HasItem(_sword));
+        Assert.DoesNotContain(ScreenText.Lines(_screen), line => line.Contains("Long Sword"));
+        Assert.Same(_screen, _root.ActiveScreen);
+
+        GameScreens.Press(_root, Keys.S);
+        GameScreens.Press(_root, Keys.B);
+
+        Assert.True(hero.HasItem(_apple));
+        Assert.Equal(1, hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Same(_screen, _root.ActiveScreen);
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.EventPresentation;
+using ConsoleRoguelike.Application.EventPresentation;
 using ConsoleRoguelike.Application.Screens.GameOver;
 using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Abilities;
@@ -301,6 +301,10 @@ public class RootScreen : ScreenObject
                            || (ActiveScreen == StealingScreen && !World.CurrentMap.InhabitantExists(StealingScreen.Target));
         if (subjectGone)
             OpenMainScreen();
+        else if (ActiveScreen == BuyScreen)
+            BuyScreen.RefreshStock();
+        else if (ActiveScreen == SellScreen)
+            SellScreen.RefreshStock();
     }
 
     public override void Update(TimeSpan delta)

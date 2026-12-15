@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
@@ -24,6 +24,9 @@ public class CastItemTargetAbilityAction : CharacterAction
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (Ability is CharacterAbility characterAbility && !performer.HasEnoughSkill(characterAbility))
+            return new NotEnoughSkillResult();
+
         return Ability.ValidateCasting(performer, TargetItem, world);
     }
 

@@ -86,7 +86,7 @@ public class SellScreenTests
     }
 
     [Fact]
-    public void B_WhenTheBuyerCanPay_QueuesTheSaleAndCloses()
+    public void B_WhenTheBuyerCanPay_QueuesTheSaleAndKeepsTheShopOpen()
     {
         _buyer.AlterGold(10000, new EventBag());
         Select(_sword);
@@ -96,7 +96,7 @@ public class SellScreenTests
         SellItemsAction sell = Assert.IsType<SellItemsAction>(_world.Players[0].GetAction(_world));
         Assert.Equal(new[] { _sword }, sell.Items);
         Assert.Same(_buyer, sell.Buyer);
-        Assert.Same(_root.MainScreen, _root.ActiveScreen);
+        Assert.Same(_screen, _root.ActiveScreen);
     }
 
     [Fact]

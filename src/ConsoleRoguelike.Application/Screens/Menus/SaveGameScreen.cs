@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Multiplayer.Saves;
+using ConsoleRoguelike.Multiplayer.Saves;
 using SadConsole.Input;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
@@ -28,6 +28,8 @@ public class SaveGameScreen : MarginContainer, TopLevelScreen
     public SaveGameScreen() : base(GameTexts.Instance.Get("menu-save-title"), new ScreenSurface(MenuWidth - 4, MenuHeight - 2))
     {
         Position = new Point(RootScreen.ScreenSize.X / 2 - MenuWidth / 2, RootScreen.ScreenSize.Y / 2 - MenuHeight / 2);
+        UseMouse = true;
+        ContainedScreen.UseMouse = true;
         _controls = new ControlHost();
         ContainedScreen.SadComponents.Add(_controls);
 
@@ -47,8 +49,13 @@ public class SaveGameScreen : MarginContainer, TopLevelScreen
         _statusLabel.DisplayText = string.Empty;
         _controls.Add(_statusLabel);
 
-        string keys = GameTexts.Instance.Get("menu-save-keys");
-        ContainedScreen.Print(ContainedScreen.Width / 2 - keys.Length / 2, 6, keys, Color.White);
+        ButtonBox save = new ButtonBox(24, 3) { Text = GameTexts.Instance.Get("menu-save-submit"), Position = (5, 5) };
+        save.Click += (_, _) => Save();
+        _controls.Add(save);
+
+        ButtonBox back = new ButtonBox(24, 3) { Text = GameTexts.Instance.Get("menu-save-back"), Position = (31, 5) };
+        back.Click += (_, _) => Back();
+        _controls.Add(back);
         Reset();
     }
 
@@ -81,12 +88,14 @@ public class SaveGameScreen : MarginContainer, TopLevelScreen
         OnSaveSignal?.Invoke(NameField.Text.Trim());
     }
 
+    private void Back() => OnBackSignal?.Invoke();
+
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
         if (keyboard.IsKeyPressed(Keys.Enter))
             Save();
         else if (keyboard.IsKeyPressed(Keys.Escape))
-            OnBackSignal?.Invoke();
+            Back();
         else
             return NameField.ProcessKeyboard(keyboard);
 

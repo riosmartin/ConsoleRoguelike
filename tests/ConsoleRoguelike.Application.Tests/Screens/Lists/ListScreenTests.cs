@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
+using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Tests.Screens.Lists;
 
@@ -94,7 +95,28 @@ public class ListScreenTests
         ListSurfaces.ToggleRow(list, 0);
         ListSurfaces.ToggleRow(list, 0);
 
+        list.ProcessNavigation(KeyboardInput.Press(Keys.W));
+        list.ProcessNavigation(KeyboardInput.Press(Keys.Space));
+        Assert.Empty(list.ExpandedParents);
         Assert.Equal(new[] { "Lonely", "Axes" }, Rows(list).Take(2));
+    }
+
+    [Fact]
+    public void Keyboard_SelectsExpandsAndNavigatesGroups()
+    {
+        TestListParent swords = new TestListParent("Swords", "Long", "Short");
+        ListScreen<TestListParent, string> list = Create(10, false, swords, new TestListParent("Axes", "Big", "Small"));
+
+        list.ProcessNavigation(KeyboardInput.Press(Keys.S));
+        Assert.Same(swords, Assert.Single(_selections.Last().Parents));
+        list.ProcessNavigation(KeyboardInput.Press(Keys.Space));
+        Assert.Same(swords, Assert.Single(list.ExpandedParents));
+        list.ProcessNavigation(KeyboardInput.Press(Keys.D));
+        Assert.Equal("Long", Assert.Single(_selections.Last().Children));
+        list.ProcessNavigation(KeyboardInput.Press(Keys.A));
+        Assert.Same(swords, Assert.Single(_selections.Last().Parents));
+        list.ProcessNavigation(KeyboardInput.Press(Keys.A));
+        Assert.Empty(list.ExpandedParents);
     }
 
     [Fact]

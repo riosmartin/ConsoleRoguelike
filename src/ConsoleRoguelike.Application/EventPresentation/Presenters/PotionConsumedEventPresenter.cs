@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Demo.Items.Events;
 using ConsoleRoguelike.GameRules.Characters;
@@ -30,15 +30,15 @@ public class PotionConsumedEventPresenter : EventPresenter<PotionConsumedEvent>
         if (_evt.Consumer == _rootScreen.Session.Hero)
         {
             ItemIdentity potionIdentity = GameIdentities.Instance.ItemIdentityProvider.Get(_evt.Potion);
-            string resourceString = "";
+            List<string> gains = new();
 
-            foreach (CharacterResource manaType in _evt.ManaTypes)
+            foreach ((CharacterResource manaType, int amount) in _evt.ManaRestored)
             {
                 CharacterResourceIdentity manaTypeIdentity = GameIdentities.Instance.CharacterResourceIdentityProvider.Get(manaType);
-                resourceString += $"{manaTypeIdentity.GetColoredSymbolString()}";
+                gains.Add($"{amount}{manaTypeIdentity.GetColoredSymbolString()}");
             }
 
-            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-potion-drunk", ("item", potionIdentity.GetLocalizedName()), ("mana", _evt.ManaRestored), ("manaSymbols", resourceString)));
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-potion-drunk", ("item", potionIdentity.GetLocalizedName()), ("manaGains", string.Join(", ", gains))));
         }
             
     }

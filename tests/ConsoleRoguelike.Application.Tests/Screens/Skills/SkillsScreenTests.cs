@@ -60,6 +60,21 @@ public class SkillsScreenTests
         Assert.Contains(lines, x => x.Contains("Berrycraft") || x.Contains("[F] Cast on self") || x.Contains("Not enough resources to cast"));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void F_CannotCastAnAbilityBelowItsSkillRequirement(int skillRow)
+    {
+        ListSurfaces.ToggleRow(_list, skillRow);
+        ListSurfaces.ClickRow(_list, skillRow + 1);
+
+        Press(Keys.F);
+
+        Assert.Same(_screen, _root.ActiveScreen);
+        Assert.Null(_root.Session.Hero.GetAction(_world));
+    }
+
     [Fact]
     public void SelectingAnAbilityTheHeroCanCast_OffersToCastIt()
     {

@@ -76,7 +76,6 @@ public class BaseBerryTests
         PurpleBerry berry = new PurpleBerry(Guid.NewGuid(), new ItemCondition(50), new ItemQuality(50));
         _user.AddItem(berry);
         _user.AlterResourceCurrentValue(CharacterResource.Food, -10, _eventBag);
-        int eventCount = _eventBag.Events.Count;
 
         Assert.IsType<SuccessfulActionResult>(berry.ValidateUse(_user, _world));
         berry.Use(_user, _world, _eventBag);
@@ -84,7 +83,7 @@ public class BaseBerryTests
 
         Assert.Equal(ItemCategory.ConsumableFood, berry.Category);
         Assert.Equal(90, _user.GetResourceCurrentValue(CharacterResource.Food));
-        Assert.Equal(eventCount, _eventBag.Events.Count);
+        Assert.Equal(new FoodConsumedEvent(_user, berry, 0), Assert.Single(_eventBag.Events.OfType<FoodConsumedEvent>()));
         Assert.False(_user.HasItem(berry));
     }
 }

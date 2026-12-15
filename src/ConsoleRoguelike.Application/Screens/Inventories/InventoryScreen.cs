@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
+using ConsoleRoguelike.Application.Screens.Inventories.ItemDetails;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists.Footers;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
@@ -105,14 +105,8 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             Close();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.W) || keyboard.IsKeyPressed(Keys.Up))
+        else if (_inventoryListScreen.ProcessNavigation(keyboard))
         {
-            _inventoryListScreen.ScrollUp();
-            return true;
-        }
-        else if (keyboard.IsKeyPressed(Keys.S) || keyboard.IsKeyPressed(Keys.Down))
-        {
-            _inventoryListScreen.ScrollDown();
             return true;
         }
         else if (keyboard.IsKeyPressed(Keys.G)) //Drop

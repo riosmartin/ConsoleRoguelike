@@ -11,10 +11,10 @@ public class TradeActionsTests
     private readonly World _world = new TestWorldBuilder().Build();
 
     [Fact]
-    public void Costs_MatchEachAction()
+    public void BuyAndSell_HaveNoActionCosts()
     {
-        Assert.Equal(20, new BuyItemsAction(new List<Item>(), _merchant).GetActionCosts(_customer)[CharacterResource.Sp]);
-        Assert.Equal(25, new SellItemsAction(new List<Item>(), _merchant).GetActionCosts(_customer)[CharacterResource.Sp]);
+        Assert.Empty(new BuyItemsAction(new List<Item>(), _merchant).GetActionCosts(_customer));
+        Assert.Empty(new SellItemsAction(new List<Item>(), _merchant).GetActionCosts(_customer));
     }
 
     [Fact]
@@ -99,6 +99,32 @@ public class TradeActionsTests
         Assert.Equal(50, _customer.Gold);
         Assert.Equal(0, _merchant.Gold);
         Assert.Equal(50, Assert.IsType<CharacterSoldItemsEvent>(eventBag.Events.Last()).TotalSellPrice);
+    }
+
+    [Fact]
+    public void Sell_UnequipsTheSoldItemAndLeavesTheOtherItemEquipped()
+    {
+        TestEquipment sold = new TestEquipment(BodyPart.MainHand, BodyPart.OffHand);
+        TestEquipment kept = new TestEquipment(BodyPart.MainHand, BodyPart.OffHand);
+        _customer.AddItem(sold);
+        _customer.AddItem(kept);
+        _customer.EquipItem(sold, BodyPart.MainHand, _eventBag);
+        _customer.EquipItem(kept, BodyPart.OffHand, _eventBag);
+        Item ordinaryItem = TestItems.Create(baseValue: 20);
+        _customer.AddItem(ordinaryItem);
+        SellItemsAction sale = new SellItemsAction(new List<Item> { sold, ordinaryItem }, _merchant);
+
+        Assert.IsType<InsufficientGoldResult>(sale.Validate(_customer, _world));
+        Assert.Same(sold, _customer.GetEquipment(BodyPart.MainHand));
+
+        _merchant.AlterGold(100, _eventBag);
+        Assert.IsType<SuccessfulActionResult>(sale.Validate(_customer, _world));
+        sale.Perform(_customer, _world, _eventBag);
+
+        Assert.Null(_customer.GetEquipment(BodyPart.MainHand));
+        Assert.Same(kept, _customer.GetEquipment(BodyPart.OffHand));
+        Assert.Equal(new Item[] { sold, ordinaryItem }, _merchant.GetItems());
+        Assert.Same(sold, Assert.Single(_eventBag.Events.OfType<CharacterUnequippedItemEvent>()).Item);
     }
 
     [Fact]

@@ -97,6 +97,8 @@ public class RottingFeastAbilityTests
         _caster.AlterResourceCurrentValue(CharacterResource.BlackMana, 3, _eventBag);
         CastItemTargetAbilityAction action = new CastItemTargetAbilityAction(_ability, apple);
 
+        Assert.IsType<NotEnoughSkillResult>(action.Validate(_caster, _world));
+        _caster.AlterBonusSkill(CharacterSkill.BlackMagic, 1, _eventBag);
         Assert.IsType<SuccessfulActionResult>(action.Validate(_caster, _world));
         _caster.PerformAction(action, _world, _eventBag);
 

@@ -39,6 +39,26 @@ public class TargetingStatesTests
         Assert.IsType<DefaultState>(root.MainScreen.State);
     }
 
+    [Theory]
+    [InlineData(Keys.L)]
+    [InlineData(Keys.T)]
+    public void Escape_ClearsTargetingBeforeItCanOpenThePauseMenu(Keys targetingKey)
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        GameScreens.Press(root, targetingKey);
+        AnimatedScreenObject cursor = Assert.Single(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.Equal(9, cursor.Frames[0][0].Glyph);
+        Assert.Equal(Color.Transparent, cursor.Frames[0][0].Background);
+
+        GameScreens.Press(root, Keys.Escape);
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.DoesNotContain(cursor, root.MainScreen.MapScreen.ContainedScreen.Children);
+        GameScreens.Press(root, Keys.Escape);
+        Assert.Same(root.PauseMenuScreen, root.ActiveScreen);
+    }
+
     [Fact]
     public void LookAt_OtherKeys_AreNotHandled()
     {
@@ -304,6 +324,7 @@ public class TargetingStatesTests
         Point behindTheWall = new Point(7, 5);
         _builder.WithTile(new Point(6, 5), Tile.StoneWall);
         RootScreen root = CreateRoot(behindTheWall);
+        root.Session.Hero.AlterBonusSkill(CharacterSkill.RedMagic, 1, new EventBag());
         root.Session.Hero.AlterResourceMaxValue(CharacterResource.RedMana, 5, new EventBag());
         root.Session.Hero.AlterResourceCurrentValue(CharacterResource.RedMana, 5, new EventBag());
         SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));

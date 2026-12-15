@@ -3,6 +3,8 @@ using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Multiplayer.Saves;
 using SadConsole.Input;
+using SadConsole.UI;
+using SadConsole.UI.Controls;
 
 namespace ConsoleRoguelike.Application.Tests.Screens.Menus;
 
@@ -31,6 +33,34 @@ public class SaveAndLoadScreensTests
         screen.ProcessKeyboard(KeyboardInput.Press(Keys.Enter));
 
         Assert.Equal(new[] { "Camp 1" }, saved);
+    }
+
+    [Fact]
+    public void SaveGameScreen_MouseUsesTheSameSaveAndBackActions()
+    {
+        SaveGameScreen screen = new SaveGameScreen();
+        List<string> saved = new();
+        int backs = 0;
+        screen.OnSaveSignal += saved.Add;
+        screen.OnBackSignal += () => backs++;
+        ControlHost controls = screen.ContainedScreen.SadComponents.OfType<ControlHost>().Single();
+
+        void Click(string prefix)
+        {
+            ButtonBox button = controls.OfType<ButtonBox>().Single(x => x.Text.StartsWith(prefix));
+            MouseInput.Click(screen.ContainedScreen, button.Position + new Point(button.Width / 2, 1));
+        }
+
+        screen.NameField.Text = "a/b";
+        Click("[Enter]");
+        Assert.Empty(saved);
+        Assert.NotEmpty(screen.Status);
+
+        screen.NameField.Text = "Camp";
+        Click("[Enter]");
+        Click("[Esc]");
+        Assert.Equal("Camp", Assert.Single(saved));
+        Assert.Equal(1, backs);
     }
 
     [Fact]

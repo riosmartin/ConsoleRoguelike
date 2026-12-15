@@ -129,5 +129,5 @@ ui-sell-all = [B] Sell all
 ui-sell-all-not-enough-gold = [B] Sell all (Trader lacks enough gold)
 ui-sell-price = Sell price : ${ $price }
 # The buttons have 38 characters at most
-ui-switch-to-sell = [Q] Switch to Sell menu
-ui-switch-to-buy = [Q] Switch to Buy menu
+ui-switch-to-sell = [{ $shortcut }] Switch to Sell menu
+ui-switch-to-buy = [{ $shortcut }] Switch to Buy menu

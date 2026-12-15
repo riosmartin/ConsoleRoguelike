@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Items.Events;
+using ConsoleRoguelike.Demo.Items.Events;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
@@ -37,10 +37,12 @@ public abstract class BaseBerry : BaseUsableOnSelfItem
 
     public override void Use(Humanoid user, World world, EventBag eventBag)
     {
-        int manaRestored = GetManaRestoration();
-        int foodRestored = GetFoodRestoration();
-        user.AlterResourceCurrentValue(ManaType, manaRestored, eventBag);
-        user.AlterResourceCurrentValue(CharacterResource.Food, foodRestored, eventBag);
+        int previousMana = user.GetResourceCurrentValue(ManaType);
+        int previousFood = user.GetResourceCurrentValue(CharacterResource.Food);
+        user.AlterResourceCurrentValue(ManaType, GetManaRestoration(), eventBag);
+        user.AlterResourceCurrentValue(CharacterResource.Food, GetFoodRestoration(), eventBag);
+        int manaRestored = user.GetResourceCurrentValue(ManaType) - previousMana;
+        int foodRestored = user.GetResourceCurrentValue(CharacterResource.Food) - previousFood;
         eventBag.AddEvent(new BerryConsumedEvent(user, this, manaRestored, foodRestored, ManaType));
     }
 

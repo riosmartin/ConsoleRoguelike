@@ -69,6 +69,7 @@ public class BaseFoodTests
         CreateApple().Use(_user, _world, _eventBag);
 
         Assert.Equal(100, _user.GetResourceCurrentValue(CharacterResource.Food));
+        Assert.Equal(2, Assert.Single(_eventBag.Events.OfType<FoodConsumedEvent>()).FoodRestored);
     }
 
     public static TheoryData<BaseFood> Foods => new TheoryData<BaseFood>

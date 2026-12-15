@@ -88,18 +88,21 @@ public class BaseManaPotionTests
     }
 
     [Fact]
-    public void Use_EmitsAPotionConsumedEventWithACopyOfTheManaTypes()
+    public void Use_EmitsTheActualRestorationForEachManaType()
     {
-        RedPotion potion = new RedPotion(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0));
+        MulticolorPotion potion = new MulticolorPotion(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0));
+        _user.AlterResourceCurrentValue(CharacterResource.RedMana, 48, _eventBag);
+        _user.AlterResourceCurrentValue(CharacterResource.GreenMana, 50, _eventBag);
 
         potion.Use(_user, _world, _eventBag);
 
         PotionConsumedEvent consumedEvent = Assert.IsType<PotionConsumedEvent>(_eventBag.Events.Last());
         Assert.Same(_user, consumedEvent.Consumer);
         Assert.Same(potion, consumedEvent.Potion);
-        Assert.Equal(15, consumedEvent.ManaRestored);
-        Assert.Equal(potion.ManaTypes, consumedEvent.ManaTypes);
-        Assert.NotSame(potion.ManaTypes, consumedEvent.ManaTypes);
+        Assert.Equal(15, consumedEvent.ManaRestored[CharacterResource.BlackMana]);
+        Assert.Equal(15, consumedEvent.ManaRestored[CharacterResource.BlueMana]);
+        Assert.Equal(2, consumedEvent.ManaRestored[CharacterResource.RedMana]);
+        Assert.Equal(0, consumedEvent.ManaRestored[CharacterResource.GreenMana]);
     }
 
     [Fact]
