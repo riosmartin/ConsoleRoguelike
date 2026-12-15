@@ -5,6 +5,7 @@ using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.Input;
 
@@ -22,8 +23,10 @@ public class LootScreen : MarginContainer, TopLevelScreen
     private readonly ListDetailsScreen<ItemStack, Item> _itemDetailsScreen;
     private List<Item> _selectedItems = new List<Item>();
     private Point _tilePosition;
+    private TileMap _map;
 
     public Point TilePosition => _tilePosition;
+    public TileMap Map => _map;
 
     public LootScreen(World world, GameSession session) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
@@ -67,9 +70,16 @@ public class LootScreen : MarginContainer, TopLevelScreen
     public void SetTilePosition(Point position)
     {
         _tilePosition = position;
+        _map = _world.CurrentMap;
         _itemsToLoot = _world.CurrentMap.GetItemContainerAt(position).Items;
         _lootingListScreen.SetItems(_itemsToLoot);
         _itemDetailsScreen.PrintNullSelection();
+    }
+
+    public void RefreshItems()
+    {
+        _itemsToLoot = _map.GetItemContainerAt(_tilePosition).Items;
+        _lootingListScreen.SetItems(_itemsToLoot, keepView: true);
     }
 
     public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)

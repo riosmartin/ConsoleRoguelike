@@ -122,4 +122,16 @@ public class StealingScreenTests
 
         Assert.Equal(rowsBefore + 2, ScreenText.Lines(list).Count(x => x.Contains("Apple")));
     }
+
+    [Fact]
+    public void Refresh_WhenTheSelectedItemIsGone_CannotStealIt()
+    {
+        _screen.ContainedScreen.Children.OfType<StealingListScreen>().Single().SelectVisibleRow(0);
+
+        _victim.RemoveItem(_sword);
+        _root.MainScreen.UpdateUI();
+
+        Assert.False(Press(Keys.T));
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
+    }
 }

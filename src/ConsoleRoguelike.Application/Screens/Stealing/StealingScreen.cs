@@ -82,6 +82,11 @@ public class StealingScreen : MarginContainer, TopLevelScreen
         _itemDetailsScreen.PrintNullSelection();
     }
 
+    public void RefreshItems()
+    {
+        _stealingListScreen.SetItems(_target.GetItems(), keepView: true);
+    }
+
     public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)
     {
         if (selectedItemStacks.Count == 0 && selectedItems.Count == 0)

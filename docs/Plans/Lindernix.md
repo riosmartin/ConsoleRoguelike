@@ -1,8 +1,8 @@
 # Plan – Lindernix, the city and its traders
 
-**Status: map and decisions 1–90 approved. Waiting for the answers to questions 91–96 ([§15](#15-open-questions)), the last ones found in a full audit of the plan.** The game's code hasn't been changed. Done so far, as asked: the old save games were deleted and `.gitignore` was fixed (decision 63).
+**Status: final and approved, ready to implement from stage 1 ([§13](#13-implementation-and-tests)). Decisions 1–99 are made and no questions are open.** Already done, as asked: the old save games were deleted, `.gitignore` was fixed, the rule about modified clients was added to CLAUDE.md, and the bug of the reused items (§12, 22) was fixed.
 
-Questions 1–90 are answered ([§14](#14-decisions-made)). New questions continue from 91, so a number always means one thing. Where a section depends on an open question it says so, and assumes the recommended answer.
+The decisions are in [§14](#14-decisions-made), by the number of their question. A later decision replaces an earlier one where it says so, and the sections always have the current one. If a new question comes up it continues from 100.
 
 The folder `Plans/Lindernix` only supports this plan and is **deleted when the plan is completed** (§13).
 
@@ -26,7 +26,10 @@ Code paths are relative to `src/`. See [Architecture.md](../Architecture.md) for
 | 12 | Town crier, with sparse announcements | Approved | §10 |
 | 13 | Animated water | Approved | §3 |
 | 14 | Trade stand code deleted | Approved | §5 |
-| 15 | [E] and [Shift+E] to choose the slot | Approved, details open (92–94) | §6 |
+| 15 | [E] and [Shift+E] to choose the slot, and two-handed weapons | Approved | §6 |
+| 16 | Bartering in both buying and selling | Approved | §7 |
+| 17 | Turns without a fixed limit | Approved | §13 |
+| 18 | Items that are gone can't be used again | **Done** | §12 |
 
 ## 2. The map
 
@@ -59,8 +62,8 @@ Walls, streets, water and buildings stay as approved.
 | 4 | Crystalys' pantry | 80, 42 | 85 | |
 | 5 | Voldo's jewellery | 104, 27 | 108 | |
 | 6 | Castle entrance | 63, 8 | 81 | Arrival at 63, 9 |
-| 7 | Inn, in premises 11 | 105, 42 (innkeeper) | | Tables, hearth, beds, barrels |
-| 8 | Bank, in premises 9 | 79, 54 (banker) | | Safes at 74, 56 and 84, 56 |
+| 7 | Inn, in premises 11 | 105, 42 (Marla) | | Tables, hearth, beds, barrels |
+| 8 | Bank, in premises 9 | 79, 54 (Aldric) | | Safe at 74, 56, vault at 84, 56 |
 | 9 | Map board | 63, 28 | | In the central plaza, north of the fountain, facing the castle's bridge |
 | 10 | Town crier | 63, 38 | | In the central plaza, south of the fountain |
 | 11 | Premises 6, 7, 8 and 10 | | | Still for rent |
@@ -76,6 +79,68 @@ The hero starts at 8, 34, inside the west gate.
 | 3 | North gate | 89, 6 and 94, 6 |
 | 4 | South gate | 60, 57 and 67, 57 |
 | 5 | Drawbridge | 61, 21 and 66, 21 |
+
+### Signposts
+
+| # | Position | `SignpostMessage` | Text in §11 |
+|---|---|---|---|
+| 1 | 50, 36 | `RickardsArmory` | 9 |
+| 2 | 50, 32 | `IlvanasApothecary` | 10 |
+| 3 | 77, 32 | `ArbolosEmporium` | 11 |
+| 4 | 77, 36 | `CrystalysPantry` | 12 |
+| 5 | 106, 32 | `VoldosJewellery` | 13 |
+| 6 | 103, 36 | `LindernixInn` (`PremisesForRent` until stage 4) | 17 |
+| 7 | 17, 32 | `PremisesForRent` | 14 |
+| 8 | 17, 36 | `PremisesForRent` | 14 |
+| 9 | 50, 49 | `PremisesForRent` | 14 |
+| 10 | 77, 49 | `BankOfLindernix` (`PremisesForRent` until stage 4) | 18 |
+| 11 | 106, 49 | `PremisesForRent` | 14 |
+| 12 | 60, 24 | `LindernixCastle` | 15 |
+| 13 | 8, 32 | `WelcomeToLindernix` | 16 |
+
+### Furniture added to the approved layout
+
+These change `layout.txt`, the rest of the tiles are as in it.
+
+| # | Where | Tile | Positions | Stage |
+|---|---|---|---|---|
+| 1 | Inn | `Table` | 99, 39; 100, 39; 110, 39; 111, 39 | 4 |
+| 2 | Inn | `Bed` | 114, 43; 114, 44; 112, 44 | 4 |
+| 3 | Inn | `Hearth` | 97, 38 | 4 |
+| 4 | Inn | `Barrel` | 102, 44; 103, 44 | 4 |
+| 5 | Bank | `Banner` | 75, 51; 84, 51 | 4 |
+| 6 | Bank | `Safe` | 74, 56 | 4 |
+
+### How the entities are placed
+
+| # | Entity | Placed by | Notes |
+|---|---|---|---|
+| 1 | Traders, crier | `Humanoid` entities of the level | Rickard keeps the id `4aeaf7a4-3399-4762-bb89-84d878259039`. Marla, Aldric and Tobias arrive in stage 4 |
+| 2 | Signposts | `Signpost` entities of the level | |
+| 3 | Map board, bank vault | New `MapBoard` and `BankVault` entities of the level and of `MapLoader` | They stand on walkable tiles |
+| 4 | Guards at posts | `MapPopulator`, at the positions above | Random male names |
+| 5 | Patrolling guards | `MapPopulator`, on random outdoor tiles | `StonePath`, `SlightRoad2`, `DirtRoad`, `GrassFloor` and `Bridge`, with its current distances to arrivals |
+| 6 | Citizens | `MapPopulator`, in the houses | Each one saves its house as its home |
+
+### Houses and destinations of the walks
+
+| # | Place | Position | Used by |
+|---|---|---|---|
+| 1 | House 1 | inside 10–14, 7–10, door at 12, 11 | Citizens |
+| 2 | House 2 | inside 18–23, 8–10, door at 20, 11 | Citizens |
+| 3 | House 3 | inside 10–14, 17–19, door at 12, 16 | Citizens |
+| 4 | House 4 | inside 18–23, 17–21, door at 20, 16 | Citizens |
+| 5 | Residential street | 20, 13 | Patrols, citizens |
+| 6 | Plaza | 64, 29 | Patrols, citizens |
+| 7 | Park | 106, 9 | Patrols, citizens |
+| 8 | South street | 60, 47 | Patrols, citizens |
+| 9 | West gate | 9, 34 | Patrols |
+| 10 | East gate | 117, 34 | Patrols |
+| 11 | North gate | 91, 7 | Patrols |
+| 12 | South gate | 63, 56 | Patrols |
+| 13 | Castle courtyard | 63, 17 | Patrols |
+
+A patrol walks to a random destination of the list, waits a little and chooses another.
 
 ### Rules the layout follows
 
@@ -101,9 +166,7 @@ Two tests (`AttackBehaviorTests`, `BanditTests`) use grass as an obstacle that c
 
 ### New tiles
 
-Their values follow the rows of the Ogmo tileset, so no existing value changes.
-
-There are 31.
+There are 31. Their values follow the rows of the Ogmo tileset, so no existing value changes.
 
 | # | Tile | Value | Text | Glyph | Colour | Walkable | Blocks vision | English | Spanish |
 |---|---|---|---|---|---|---|---|---|---|
@@ -172,13 +235,15 @@ Each needs its identity, its name in both languages and the glossary, and its ce
 [The frames](Lindernix/water-frames.png): three, 400 ms each.
 
 1. `TileIdentity` gets an optional list of frames. Only `Water` uses it for now.
-2. Two new glyphs, 302 and 303, are the current wave shifted sideways. **They are the last free places in the font.**
+2. Two new glyphs, 302 and 303, are the current wave (290) shifted 3 and 6 pixels to the right, wrapping around. **They are the last free places in the font.**
 3. `MapScreen` changes the frame on a timer and redraws only those tiles. Only water in sight moves, and explored water stays still.
 4. It is only presentation: turns, saves and multiplayer are unaffected.
 
 ## 4. Stock generation
 
 ### The rule
+
+The two items that a trader is asked to have by name are Arbolo's Inert Wands and the Empty Flasks that Ilvana buys. Apart from them:
 
 **Every pool is found by kind among all the item types of the game (`world.Properties.ItemTypes`) when the stock is created. No trader has a list of item types, and no pool excludes an item by name.** A new potion, weapon, armor, wand, scroll, food, dish, drink, berry or jewel enters its trader's stock without touching the trader. The same goes for enchantments, which are found by rarity and by what they can be applied to.
 
@@ -240,11 +305,20 @@ Every draw is independent, so types can repeat. There is no restocking for now.
 | 6 | Marla | `Innkeeper` | Female | Innkeeper | Posadera | la Posadera | 255, 120, 120 |
 | 7 | Aldric | `Banker` | Male | Banker | Banquero | el Banquero | 120, 160, 255 |
 
-All have the Citizen faction, never leave their place and hit back. Each has a blueprint, an identity (glyph 288) and a conversation.
+All have the Citizen faction, never leave their place and hit back. Each has a blueprint, an identity (glyph 288) and a conversation:
+
+| # | Who | Choices of the first page |
+|---|---|---|
+| 1 | Rickard, Ilvana, Arbolo, Crystalys, Voldo | Trade, story, Bye |
+| 2 | Marla | Trade, rest, story, Bye |
+| 3 | Aldric | Stash, story, Bye |
+| 4 | Tobias | §10 |
+
+Every story choice is a class of its own with the existing text "Tell me your story" / "Contame tu historia".
 
 ### Toughness
 
-"200% tougher" is read as three times as tough as today's Rickard, measured over 5,000 generated Rickards:
+"200% tougher" is three times as tough as today's Rickard, measured over 5,000 generated Rickards:
 
 | # | Trader | HP | Average physical resistance | Physical damage to kill | Damage when hitting back |
 |---|---|---|---|---|---|
@@ -252,7 +326,7 @@ All have the Citizen faction, never leave their place and hit back. Each has a b
 | 2 | Only 300 HP, no personal gear | 300 | 0 | 300 (1.9 times) | 1 |
 | 3 | **Chosen: 300 HP, keeping personal gear** | 300 | 56.5 | 470 (3 times) | 45 |
 
-The first version of this plan removed the personal gear, which would have left every trader hitting for 1. Instead, each trader wears a personal set with Rickard's current odds. What a trader wears is never listed for sale or for stealing, and neither are there personal apples.
+Without personal gear every trader would hit for 1, so each wears a personal set with Rickard's current odds. What a trader wears is never listed for sale or for stealing, and neither are there personal apples.
 
 ### Carrying capacity
 
@@ -279,7 +353,7 @@ Displays are decorative tiles: they hold nothing and can't be robbed or attacked
 
 ### Categories
 
-`ConsumableFood` is removed, and its place in the enum is taken by the four new food categories.
+`ConsumableFood` is removed, and its place in the enum is taken by the four new food categories. `ScrollBlank` goes at the end.
 
 | # | Category | English | Spanish | Glyph | Colour | Items |
 |---|---|---|---|---|---|---|
@@ -334,7 +408,7 @@ A test requires the price of every basic food and drink to be higher than that o
 
 1. The Blank Scroll does nothing.
 2. Beer and Meat Stew only restore food. Dishes will add buffs later: `Buff` is an empty class today, so that needs a buff system.
-3. `BaseFood` receives its category. `BaseFoodIngredient`, `BaseFoodBasic`, `BaseDish` and `BaseDrink` derive from it and set it. `BaseBerry` and `PurpleBerry` change theirs.
+3. `BaseFood` receives its category, and Rotten Matter passes `Rotten`. `BaseFoodIngredient`, `BaseFoodBasic`, `BaseDish` and `BaseDrink` derive from it and set it. `BaseBerry` and `PurpleBerry` change theirs.
 4. Cooking doesn't exist yet, so nothing turns ingredients into other food for now.
 5. Drinking has its own log text ("You drank", "Tomaste"), as the food one says "ate".
 
@@ -351,30 +425,48 @@ A test requires the price of every basic food and drink to be higher than that o
 
 `BaseJewelry` rolls its magical or phantasmal resistance with the global `Rng` when it is created: 104 of 200 pairs of identical rings differed. The server rebuilds each shop from its seed, so players would receive a different ring from the one they bought. `StarterCharacters` therefore sets the resistance from the draft's seeded `Random`, and a test compares two drafts of the same seed.
 
-### Choosing the slot (questions 92–94)
+### Choosing the slot
 
 | # | The item | [E] | [Shift+E] |
 |---|---|---|---|
-| 1 | Has one slot (armor, necklace, bows, crossbows, staves) | Equips or unequips, as today | Nothing, and isn't shown |
-| 2 | Has two slots and isn't equipped | Equips in the first: main hand or left finger | Equips in the second: off hand or right finger |
-| 3 | Is in its first slot | Unequips | Moves it to the second (question 93) |
-| 4 | Is in its second slot | Moves it to the first (question 93) | Unequips |
+| 1 | Has one slot and isn't two-handed (armor, necklace, Hand Crossbow) | Equips or unequips, as today | Nothing, and isn't shown |
+| 2 | Is two-handed | Equips in both hands, or unequips | Nothing, and isn't shown |
+| 3 | Has two slots and isn't equipped | Equips in the first: main hand or left finger | Equips in the second: off hand or right finger |
+| 4 | Is in its first slot | Unequips | Moves it to the second, for 50 SP |
+| 5 | Is in its second slot | Moves it to the first, for 50 SP | Unequips |
 
-1. Equipping in an occupied slot replaces what is there, as today.
+1. Equipping or moving to an occupied slot unequips what was there.
 2. The details show both keys with the slot of each, in both languages: "[Shift+E] Equip: Off Hand", "[Shift+E] Equipar: Mano secundaria".
 3. Either Shift key works. It is read from the screen's `Keyboard`, as in character creation, so it can be tested headless.
-4. `EquipItemAction` validates that the slot is one of the item's, and never leaves an item in two slots.
+4. `EquipItem` moves an item that is already equipped, so it is never in two slots.
 5. A stack of several items is expanded to choose one, as today.
 
-This makes dual wielding reachable from the UI for the first time. I tested it:
+### Two-handed weapons
 
-| # | Weapon | Damage in the first turn, with one / two | Damage a turn over 1,000 turns, with one / two |
+There are 18 (decisions 94 and 98):
+
+| # | Kind | Two-handed | One-handed |
 |---|---|---|---|
-| 1 | Stiletto | 72 / 72 | 69 / 69 |
-| 2 | Long Sword | 122 / 122 | 87 / 87 |
-| 3 | Great Sword | 108 / 216 | 90 / 90 |
+| 1 | Great weapons | Claymore, Great Sword, Great Hammer, Great Flail, Labrys, Lochaber Axe | |
+| 2 | Bows | All 5: Short, Long, Recurve, Compound, Crab | |
+| 3 | Crossbows | Arbalest, Lever, Light, Windlass | Hand Crossbow, only in the main hand |
+| 4 | Staves | All 3: Quarterstaff, Gnarled, Great | |
+| 5 | Other melee weapons | | All, in either hand |
 
-Each weapon adds its SP cost, so two of them don't do more damage over time. They do double the burst of the great weapons. Killing with the first of the two hits is presented correctly.
+`BaseBow`, `BaseCrossbow` and `BaseStaff` are two-handed unless the weapon says otherwise, so new ones are too.
+
+
+| # | When | What happens |
+|---|---|---|
+| 1 | Equipping a two-handed weapon | Both hands are unequipped, and the weapon occupies both |
+| 2 | Equipping a one-handed weapon in either hand, or anything in the off hand, while holding one | The two-handed weapon is unequipped, freeing the other hand |
+| 3 | Unequipping, selling, dropping, depositing or having one stolen | Both hands are free |
+
+1. `Equipment` gets `IsTwoHanded`. The weapon is stored only in the main hand and blocks the off hand. Storing it in both would attack twice and apply its mutators twice.
+2. `HumanoidBlueprint` treats the blocked hand as taken. Otherwise the next weapon of an NPC would go to the off hand and unequip its two-handed one.
+3. The details say "Two-handed" / "A dos manos", and the key "[E] Equip: Both hands" / "[E] Equipar: Ambas manos".
+
+I measured dual wielding for every melee weapon. Damage over time is the same with one or two, as each adds its SP cost. With the six great weapons two-handed, the burst of the first turn only grows for three light weapons, by a third: Cinquedea (81 to 108), Main Gauche (90 to 120) and Short Sword (111 to 148). Without it, the great weapons would have doubled theirs, up to 338.
 
 ## 7. Trading
 
@@ -392,7 +484,7 @@ Each weapon adds its SP cost, so two of them don't do more damage over time. The
 
 What a trader doesn't buy is hidden in the sell screen. Nobody buys Rotten Matter.
 
-It uses the pools of §4, so new items are accepted too. `Trader` gets `Buys(item)`, `SellItemsAction` validates it and the sell screen applies it.
+It uses the pools of §4, so new items are accepted too. `Trader` gets `Buys(item)` and the sell screen applies it. The action doesn't validate it, as only a modified client could send something else (decision 96).
 
 ### Prices by material and fabric
 
@@ -407,6 +499,19 @@ Better materials and fabrics are always more valuable: wood or cloth ×0.5, iron
 | 5 | Jewelry | Both scale (Necklace 225 / 450 / 675) | None |
 
 `StarterCharacters.CreateItem` corrects weapon prices by itself today. That correction is removed, so it isn't applied twice. A test requires every type to be strictly more valuable with each better material or fabric.
+
+### Bartering
+
+1. **Persuasion only raises the `Bartering` stat**, which its leveling handler already does. Today `BaseHumanoid.Bartering` ignores that stat and returns the skill, so it changes to `GetStat(CharacterStat.Bartering)`. Anything else that raises the stat will then work too.
+2. Both prices use the **player's** bartering. The trader's isn't used.
+
+| # | Player's bartering | Buys at | Sells at (today always 50%) |
+|---|---|---|---|
+| 1 | 0 | 200% of the value | 50% |
+| 2 | 40 | 180% | 60% |
+| 3 | 100 | 150% | 75% |
+
+**Prices count the bartering only from 0 to 100** (decision 99): below or above, they are those of rows 1 and 3. The stat itself isn't limited. The limit is applied in `CalculateBuyPrice` and `CalculateSellPrice`, which the screens already use, so buying to resell never profits.
 
 ## 8. Guards and crime
 
@@ -433,7 +538,7 @@ Today hostile guards only attack who they see. I measured what hunting changes o
 
 ### Crime
 
-**Correction to the first version of this plan:** it said that hostility ends on leaving the map. That is only true of personal hostility. I have now tested it:
+Personal hostility ends on leaving the map, and the one between factions doesn't:
 
 | # | After attacking Rickard | Right away | After leaving and returning | After saving and loading |
 |---|---|---|---|---|
@@ -443,7 +548,7 @@ Today hostile guards only attack who they see. I measured what hunting changes o
 
 So crime already persists for guards, and what is missing is the traders:
 
-1. While the Citizen faction is hostile to the players, every trader, the innkeeper and the banker refuse service. The check is in the actions and in the UI, with the existing "doesn't want to trade with you" message.
+1. While the Citizen faction is hostile to the players, every trader, the innkeeper and the banker refuse service, with the existing "doesn't want to trade with you" message. Their screens don't open, and the open ones close in `OnWorldUpdated` when the party becomes wanted, as another player can cause it. The actions don't need to check it.
 2. The hostility is permanent for now. Crime will be redesigned in a later stage of the game.
 3. Refusing isn't hostility. Making traders hostile would make bumping into them attack them, and make them attack any player next to them.
 
@@ -460,16 +565,16 @@ So crime already persists for guards, and what is missing is the traders:
 
 1. Marla's conversation has Trade, Rest, her story and Bye.
 2. Rest costs 50 gold per player and restores all HP and mana at once. Food doesn't change and no time passes.
-3. It is a new action instead of logic in the conversation choice, because choices don't know which player chose them.
+3. It is a new action instead of logic in the conversation choice, because choices don't know which player chose them. It validates the gold, and that there is something to recover.
 
 ### Bank
 
 1. The party has one stash of items and gold, without limit or fees, opened by talking to Aldric.
 2. The stash is a `BankVault`, an inhabitant that takes the place of the safe at 84, 56, with its look. It can't be attacked or robbed. Being on the map, it is saved and synchronized like any other.
-3. New deposit and withdraw actions, and a screen built on the trading lists.
+3. New deposit and withdraw actions, and a screen built on `ItemListScreen`, as the trading ones: [B] moves the selected items, [Q] switches between depositing and withdrawing, and [G] asks for an amount of gold in a text field, as naming a save does. `OnWorldUpdated` refreshes it, as other players share the stash.
 4. It isn't part of Aldric's inventory, so killing or robbing him doesn't drop or expose it.
 5. If Aldric dies, bumping into the vault opens the stash, unless the party is wanted.
-6. The deposit and withdraw actions check that the player is on the bank's map. Purchases don't, as decided.
+6. Like purchases, deposits and withdrawals don't check distances or maps: only a modified client could do it from afar (decision 96).
 7. Depositing an equipped item unequips it first.
 
 ### Map board
@@ -616,6 +721,53 @@ The longest is 105 characters in the log, which has room for 151.
 | 72 | Aldric | Aldric has counted every coin in the bank. Twice! | ¡Aldric contó cada moneda del banco. Dos veces! |
 | 73 | The line in the log | `{ $character } announces: '{ $announcement }'` | `{ log-the-character } anuncia: '{ $announcement }'` |
 
+### Interface
+
+They follow from the decisions above. I checked that they fit with the localization tests in a copy of the repository.
+
+| # | Key | English | Spanish |
+|---|---|---|---|
+| 74 | `inhabitant-FemaleCitizen` | `Citizen` | `Ciudadana` (feminine) |
+| 75 | `inhabitant-MapBoard` | `Map Board` | `Tablero con mapa` (masculine) |
+| 76 | `inhabitant-BankVault` | `Bank Vault` | `Caja fuerte del banco` (feminine) |
+| 77 | `ui-equip-in` | `[E] Equip: { $bodyPart }` | `[E] Equipar: { $bodyPart }` |
+| 78 | `ui-equip-in-second` | `[Shift+E] Equip: { $bodyPart }` | `[Shift+E] Equipar: { $bodyPart }` |
+| 79 | `ui-move-to` | `[E] Move: { $bodyPart }` | `[E] Mover: { $bodyPart }` |
+| 80 | `ui-move-to-second` | `[Shift+E] Move: { $bodyPart }` | `[Shift+E] Mover: { $bodyPart }` |
+| 81 | `ui-unequip-second` | `[Shift+E] Unequip` | `[Shift+E] Desequipar` |
+| 82 | `ui-equip-two-handed` | `[E] Equip: Both hands` | `[E] Equipar: Ambas manos` |
+| 83 | `ui-item-two-handed` | `[Two-handed]` | `[A dos manos]` |
+| 84 | `ui-map-board-armory` | `Rickard's Armory` | `Armería de Rickard` |
+| 85 | `ui-map-board-apothecary` | `Ilvana's Apothecary` | `Botica de Ilvana` |
+| 86 | `ui-map-board-emporium` | `Arbolo's Emporium` | `Emporio de Arbolo` |
+| 87 | `ui-map-board-pantry` | `Crystalys' Pantry` | `Despensa de Crystalys` |
+| 88 | `ui-map-board-jewellery` | `Voldo's Jewellery` | `Joyería de Voldo` |
+| 89 | `ui-map-board-inn` | `Inn` | `Posada` |
+| 90 | `ui-map-board-bank` | `Bank` | `Banco` |
+| 91 | `ui-map-board-castle` | `Castle and dungeon` | `Castillo y mazmorra` |
+| 92 | `ui-map-board-crier` | `Town crier` | `Pregonero` |
+| 93 | `ui-map-board-park` | `Park` | `Parque` |
+| 94 | `ui-map-board-premises` | `For rent` | `Se alquila` |
+| 95 | `ui-deposit-title` | `DEPOSIT` | `DEPOSITAR` |
+| 96 | `ui-withdraw-title` | `WITHDRAW` | `RETIRAR` |
+| 97 | `ui-deposit` | `[B] Deposit` | `[B] Depositar` |
+| 98 | `ui-withdraw` | `[B] Withdraw` | `[B] Retirar` |
+| 99 | `ui-deposit-gold` | `[G] Deposit gold` | `[G] Depositar oro` |
+| 100 | `ui-withdraw-gold` | `[G] Withdraw gold` | `[G] Retirar oro` |
+| 101 | `ui-gold-amount` | `Amount of gold` | `Cantidad de oro` |
+| 102 | `ui-stash-footer` | `< Your Gold : [c:r f:AnsiYellowBright]${ $heroGold }[c:u] - Stash : [c:r f:AnsiYellowBright]${ $traderGold }[c:u] >` | `< Tu oro : [c:r f:AnsiYellowBright]${ $heroGold }[c:u] - Depósito : [c:r f:AnsiYellowBright]${ $traderGold }[c:u] >` |
+| 103 | `log-drink-drunk` | `You drank { log-item-with-article } and restored { $food }{ RESOURCE("Food") }` | `Tomaste { log-item-with-article } y recuperaste { $food }{ RESOURCE("Food") }` |
+| 104 | `log-drink-drunk-by-character` | `{ $character } drank { log-item-with-article } and restored { $food }{ RESOURCE("Food") }` | `{ log-the-character } tomó { log-item-with-article } y recuperó { $food }{ RESOURCE("Food") }` |
+| 105 | `log-drink-drunk-without-restoration` | `You drank { log-item-with-article }` | `Tomaste { log-item-with-article }` |
+| 106 | `log-drink-drunk-by-character-without-restoration` | `{ $character } drank { log-item-with-article }` | `{ log-the-character } tomó { log-item-with-article }` |
+| 107 | `log-talk-refused` | `{ $character } doesn't want to talk to you` | `{ log-the-character } no quiere hablar con vos` |
+| 108 | `log-rested` | `You rested for ${ $price } and recovered your HP and mana` | `Descansaste por ${ $price } y recuperaste tu HP y tu maná` |
+| 109 | `log-rest-not-needed` | `You don't need to rest` | `No necesitás descansar` |
+| 110 | `log-item-deposited` | `You deposited { log-item-with-article }` | `Depositaste { log-item-with-article }` |
+| 111 | `log-item-withdrawn` | `You withdrew { log-item-with-article }` | `Retiraste { log-item-with-article }` |
+| 112 | `log-gold-deposited` | `You deposited ${ $price }` | `Depositaste ${ $price }` |
+| 113 | `log-gold-withdrawn` | `You withdrew ${ $price }` | `Retiraste ${ $price }` |
+
 ## 12. Problems found
 
 All were reproduced in a copy of the repository, except 7, which follows from the code.
@@ -623,7 +775,7 @@ All were reproduced in a copy of the repository, except 7, which follows from th
 | # | Problem | Resolution |
 |---|---|---|
 | 1 | Buying an equipped item leaves it equipped on the seller | **Fix** |
-| 2 | Purchases have no distance check, and also accept buying from another map | **Not required**, as decided. Only the bank checks the map |
+| 2 | Purchases have no distance check, and also accept buying from another map | **Not required**: only a modified client can do it |
 | 3 | Weapon prices ignore the material | **Fix**, §7 |
 | 4 | A failed steal from a trade stand has no consequence | **Solved**: trade stands are deleted |
 | 5 | Destroying a trade stand has no consequence | **Solved**: the same |
@@ -635,14 +787,16 @@ All were reproduced in a copy of the repository, except 7, which follows from th
 | 11 | `AttackBehavior` searches only 8 tiles around the straight line, which fails in 13% of the routes in the city because of the river and the moat | **Solved** by `HuntBehavior` and by patrols using the whole map |
 | 12 | Rotting Feast accepts its own Rotten Matter, so one piece of food heals again and again, limited only by mana and cooldown (8 HP a cast in my test) | **Fix**: the `Rotten` category |
 | 13 | [E] always equips in the first slot of an item, so the second ring replaces the first and the right finger can never be used | **Fix**: [E] and [Shift+E], §6 |
-| 14 | `EquipItemAction` accepts an item that is already equipped in another slot: one Scouting ring on both fingers gave +2 vision. Only a modified client can do it | **Fix**: the action moves it or refuses it (question 93) |
-| 15 | Abilities cast on items check the target only in the UI. The action accepted Rotting Feast on an equipped sword (destroyed, healing, and still equipped) and on an apple the hero didn't own. Only a modified client can do it | **Fix**: the action checks the owner and the target |
+| 14 | An item can be equipped in two slots at once | **Fix**: equipping it in the other slot moves it, which [Shift+E] needs |
+| 15 | Abilities cast on items check the target only in the UI | **Not required**: only a modified client can do it. Out of date targets are 22 |
 | 16 | The dialog hides every choice after the sixth | **Avoided**: the crier's pages never have more, and a test checks it for every page |
 | 17 | The fix first proposed for 13 ("first free slot") would have turned swapping weapons into dual wielding | **Solved**: the player chooses the slot |
-| 18 | **The game freezes for good.** `GameEngine.Next` stops after 50 turns and `GameServer` calls it once per action, single player included. Through real clients, nobody could act again with 49 NPCs on the map, and with the city's 43 after one attack with two Great Swords (its SP debt makes the player skip a round) | New, question 91 |
-| 19 | Persuasion doesn't affect selling: from 0 to 100, a ring's buy price goes from 600 to 450 and its sell price stays at 150. `SellItemsAction` uses the trader's bartering | New, question 95 |
-| 20 | Actions accept the same item several times: selling one Apple twice paid twice and left two copies, and dropping it three times left three. Only a modified client can do it | New, question 96 |
-| 21 | Actions accept items the player doesn't own: a trader's Great Sword was equipped and a trader's potion was drunk, without paying. Looting also worked from 27 tiles away. Only a modified client can do it | New, question 96 |
+| 18 | **The game freezes for good.** `GameEngine.Next` stops after 50 turns and `GameServer` calls it once per action, single player included. Through real clients, nobody could act again with 49 NPCs on the map, and with the city's 43 after an SP debt of more than a round | **Fix**: no fixed limit (§13) |
+| 19 | Persuasion doesn't affect selling, and prices read the skill instead of the Bartering stat | **Fix**, §7 |
+| 20 | Actions accept the same item several times | **Not required**: the UI never repeats items, so only a modified client can do it |
+| 21 | Actions accept items the player doesn't own, and looting doesn't check the distance | **Not required** by itself: only a modified client can send those on purpose. The UI sends some by mistake, which is 22 |
+| 22 | **The inventory reused items that were gone, with an unmodified client**: one potion could be drunk without end, a dropped sword was equipped from the floor and a stolen item could be used by its victim | **Fixed before stage 1** (decision 97, Architecture.md §9.3) |
+| 23 | A conversation stays open when the party changes map and its speaker stays behind | **Fix**: it closes, as the trading screens do |
 
 ## 13. Implementation and tests
 
@@ -652,13 +806,29 @@ Each stage ends with the game working and the tests passing.
 
 | # | Stage | Content |
 |---|---|---|
-| 1 | Rules and items | The freeze first (18), then fixes 1, 3, 8, 9, 10, 12, 13, 14, 15 and the ones accepted in questions 95 and 96, [E] and [Shift+E], food categories, items and vegetables, Rotting Feast, the creation shop with its jewelry, pools, stock executors |
-| 2 | City and traders | Tiles, animated water, `Lindernix.json`, `ConsoleRoguelike.ogmo`, hero start, castle exit, the five traders, selling by kind, refusal of service, deleting trade stands. **The new map becomes the default here** |
+| 1 | Rules and items | The freeze (18) first. Then fixes 1, 3, 8, 9, 10, 12, 13, 14, 19 and 23, bartering with its limits, [E] and [Shift+E], two-handed weapons, food categories, items and vegetables, Rotting Feast, the creation shop with its jewelry, pools, stock executors |
+| 2 | City and traders | Tiles, animated water, `Lindernix.json` with the approved layout, `ConsoleRoguelike.ogmo`, hero start, castle exit, the five traders, selling by kind, refusal of service, deleting trade stands. The inn and the bank are still premises for rent. **The new map becomes the default here** |
 | 3 | City life and crime | Outdoor spawn, patrols, posts, citizens, hunting, male names for guards and bandits |
-| 4 | Services | Inn, bank, map board, town crier and his announcements |
+| 4 | Services | Inn and bank with their furniture and signposts, map board, town crier and his announcements |
 | 5 | Completion | Delete the `docs/Plans/Lindernix` folder, remove its pictures and links from this plan, and move the plan to `Plans/Completed` |
 
+Item reuse (22) is already fixed. A screen added later that holds items gets a `RefreshItems()` called from `RootScreen.OnWorldUpdated`, as does `InventoryItemTargetScreen` when the first item usable on another exists, since nothing opens it today.
+
 Each stage updates Architecture.md, Testing.md and the glossary, and is checked with every test and the game with the window hidden. Stages 2 and 4 also get a full-window pass for their visuals.
+
+### Turns without a fixed limit
+
+`GameEngine.Next` plays until a player has to choose an action, the map changes or every player is dead.
+
+Just deleting the limit isn't enough: I tried it and two test projects hung forever, in worlds without a player to wait for. So **with no living player on the map, `Next` plays one round and returns**. In the game there always is one while the party is alive.
+
+I tested that in a copy of the repository:
+
+1. Every case that froze gives the turn back, up to 63 NPCs and with SP debts.
+2. `Next_NoPlayerToWaitFor_StopsAfterFiftyTurns` becomes a test of one round.
+3. `CityDefenseTests.GuardAndBandit_PlayingTheirTurns_FightUntilOneOfThemDies` calls `Next` until one dies.
+4. Every other test of the turn loop and of the rest of the game passes.
+5. Presenting 5,000 events in one frame works, so long turns aren't a problem for the screens.
 
 ### Existing tests that change
 
@@ -672,6 +842,8 @@ With the prototype map and walkable grass, 41 tests fail, in five classes:
 | 4 | `AttackBehaviorTests` | 1 | `Water` as the obstacle instead of grass |
 | 5 | `BanditTests` | 1 | The same |
 
+Bartering also changes three tests of `TradePriceTests` that pin the old sell price, and `BaseHumanoidTests.Bartering_IsThePersuasionSkill`.
+
 `Generate_CreatesTheForestsTheirCavernsAndTheCastle` also changes: the city now has `TiledFloor` too, and when that assertion fails xUnit overflows the stack and aborts the Demo test run. The count above has it corrected. The changes to prices, toughness, food categories and the creation shop, and deleting trade stands (§5), will change more tests, not counted here.
 
 ### New tests
@@ -679,7 +851,7 @@ With the prototype map and walkable grass, 41 tests fail, in five classes:
 1. **Pools**: an item type registered only in the test appears in the stock of its trader, for every pool.
 2. Counts, ranges and rarities of every stock, over many repetitions, with none of it equipped.
 3. Every material and fabric has odds, and is more valuable than the worse ones, for every type.
-4. One regression test for each fix.
+4. One regression test for each fix that is left.
 5. Traders: HP, capacity, gear never for sale, what each buys, refusing service.
 6. Guards: never spawn indoors, return to their post, always find a reachable hostile player, stay within the time of a turn.
 7. Citizens never stop in doors, gates or shops.
@@ -691,23 +863,28 @@ With the prototype map and walkable grass, 41 tests fail, in five classes:
 13. The crier reaches a page for each of the seven people and the castle, and no page of the game has more than 6 choices.
 14. The crier flees and returns to his post. His announcements respect every rule of §10, reach only the players in range, and survive saving and loading.
 15. Equipping: every row of the [E] and [Shift+E] table, for hands, fingers and items of one slot.
-16. The server always gives the turn back to a player: with 60 NPCs, and after actions that leave an SP debt of several rounds.
+16. The server always gives the turn back to a player: with 60 NPCs, and after actions that leave an SP debt of several rounds. A world without players plays one round per call.
 17. The creation shop has the same jewelry, resistance included, for the same seed.
+18. Two-handed weapons: every row of their table, and NPCs created with one keep it.
+19. Bartering: prices follow the stat, raised by Persuasion or by anything else, in buying and selling, between 0 and 100.
+20. The bank screen follows the stash when another player changes it. The other screens with items are already tested.
 
 ### Details settled in the audit
 
 These follow from the decisions, so they don't need an answer:
 
 1. Resting with full HP and mana is refused without charging.
-2. Deposits and withdrawals of gold must be above 0 and no more than there is.
+2. The bank screen only takes amounts of gold above 0 and no more than there is.
 3. Hunting and patrolling guards never stop on a transition, or they would close the castle's entrance.
 4. Resting and opening the stash get their branches in `DialogState`, next to Trade.
-5. Architecture.md §9.2 is updated for the confirmed behaviours that these decisions change.
+5. Architecture.md is updated for what these decisions change: the turn loop (§2.2), equipping, bartering and §9.2.
+6. Actions aren't validated against modified clients (decision 96), so two earlier decisions are dropped: the bank's map check (61) and the checks of item ability targets (81). For the same reason, selling by kind (46) and refusing service (47) are applied by the screens.
+7. The map board's legend, the keys of the bank screen and the texts of §11, 74 onwards are the interface of features already decided.
 
 ### Compatibility
 
 1. **There is no compatibility with older saves.** The four save games were sent to the Recycle Bin on 2026-12-15, and the content they used (trade stands, the old map) goes away.
-2. Saves made during the stages may not load in the following ones. The game already reports those as saves from another version of the game, without crashing.
+2. Saves made during the stages may not load in the following ones. The game already says that such a save can't be loaded by this version, without crashing.
 3. Clients of other builds are already refused by the build fingerprint.
 
 ## 14. Decisions made
@@ -717,12 +894,12 @@ These follow from the decisions, so they don't need an answer:
 | 1 | Map format | Replace the level, keep the Ogmo format |
 | 2 | Water | Not walkable |
 | 3 | Fog of war | Unchanged |
-| 4 | Stock | In the traders' inventories. Stands are decorative. Capacity for all their items |
+| 4 | Stock | In the traders' inventories. Stands are decorative (deleted by 62). Capacity for all their items |
 | 5 | Rickard's armor | 8–12 plain armors, as the weapons |
 | 6 | Rare item | 50% chance of one |
 | 7 | Materials and condition | As recommended, with quality 20–80 |
 | 8 | Purple Berry | Included |
-| 9 | Crystalys | Apple and Raw Meat, plus 3–5 berries |
+| 9 | Crystalys | Apple and Raw Meat, plus 3–5 berries (replaced by 40, 68 and 83) |
 | 10 | More food | Bread, Cheese, Cooked Meat, and Raw Meat in the mix |
 | 11 | Trader gold | As recommended |
 | 12 | Restocking | None, until time is handled |
@@ -751,13 +928,13 @@ These follow from the decisions, so they don't need an answer:
 | 35 | Voldo | Male |
 | 36 | Innkeeper | Marla, female |
 | 37 | Banker | Aldric, male |
-| 38 | Citizens | 15, men and women with matching names. Male names for guards |
+| 38 | Citizens | 15, men and women with matching names. Male names for guards (and bandits, by 78) |
 | 39 | Fabric odds | 60% / 37.5% / 2.5% |
-| 40 | Crystalys | 3–5 berries on top. She only sells food that isn't a dish. New categories `ConsumableFoodIngredient`, `ConsumableFoodBasic` and `ConsumableDish`, and `ConsumableFood` is removed |
-| 41 | Food values | As proposed (two adjustments in question 65, for the new tiers) |
+| 40 | Crystalys | She only sells food that isn't a dish, with berries on top (replaced by 68 and 83). New categories `ConsumableFoodIngredient`, `ConsumableFoodBasic` and `ConsumableDish`, and `ConsumableFood` is removed |
+| 41 | Food values | As proposed (Bread and Beer changed by 65) |
 | 42 | Creation shop | Only ingredients and basic food, 2–4 of each |
 | 43 | Rotting Feast | Accepts ingredients, basic food and dishes |
-| 44 | Innkeeper's stock | 10–15 drinks, 5–10 dishes, 500 gold |
+| 44 | Innkeeper's stock | 10–15 drinks, 5–10 dishes, 500 gold (basic food added by 84) |
 | 45 | Carrying capacity | 10,000 for traders, not enforced yet |
 | 46 | Items a trader doesn't trade | Refused and hidden |
 | 47 | Refusing service | Every trader, the innkeeper and the banker |
@@ -774,14 +951,14 @@ These follow from the decisions, so they don't need an answer:
 | 58 | New texts | As written |
 | 59 | Additions to the map | Approved as drawn |
 | 60 | Equipped items | Fix them all |
-| 61 | Bank from afar | Only the bank checks the map |
+| 61 | Bank from afar | **Dropped by decision 96**: only a modified client could do it |
 | 62 | Trade stand code | Delete it, and delete the existing save games |
-| 63 | Ignore rule | **Done**: `/saves/` and `*.save`. Save games stay ignored and the six source files are visible to git. They still have to be committed |
+| 63 | Ignore rule | **Done and committed**: `/saves/` and `*.save`. Save games stay ignored and the six source files are in the repository |
 | 64 | Rotten Matter | The `Rotten` category |
 | 65 | Prices | Bread and Beer at 20 |
 | 66 | Berries | Ingredients, also in the creation shop |
 | 67 | Drinks category | `ConsumableDrink` |
-| 68 | Crystalys | Only food ingredients, with her stock numbers doubled |
+| 68 | Crystalys | Only food ingredients, with her stock numbers doubled (numbers replaced by 83) |
 | 69 | Rest of the creation shop | Stays. It should provide a wide array of items to start with |
 | 70 | Vegetables | Carrot, Potato, Cabbage, Tomato, Onion and Garlic |
 | 71 | Look of the categories | Grey for now |
@@ -792,9 +969,9 @@ These follow from the decisions, so they don't need an answer:
 | 76 | Crier's position | South of the fountain |
 | 77 | Crier's texts | As written |
 | 78 | Bandits | Male names |
-| 79 | Second ring | Fix (see decision 82) |
+| 79 | Second ring | Fix (by choosing the slot, 82) |
 | 80 | One item in two slots | Fix |
-| 81 | Targets of item abilities | Fix |
+| 81 | Targets of item abilities | **Dropped by decision 96**: only a modified client could do it |
 | 82 | Slot when equipping | [E] for the left slot and [Shift+E] for the right one, in hands and fingers. Items of one slot only use [E] |
 | 83 | Crystalys' stock | 30–45 ingredients in total, berries mixed among them |
 | 84 | Basic food | Marla also sells and buys it |
@@ -804,24 +981,18 @@ These follow from the decisions, so they don't need an answer:
 | 88 | The king | An unnamed King, never seen |
 | 89 | Announcements | 12 tiles, 100 rounds of wait, 10% |
 | 90 | New and changed texts | As written |
+| 91 | The freeze | Fix it, removing the fixed limit of 50 |
+| 92 | Keys and slots | [E] is the main hand and left finger, [Shift+E] the off hand and right finger |
+| 93 | The other key on an equipped item | Moves it to that slot, for 50 SP |
+| 94 | Great weapons | Two-handed: they occupy both hands, unequip both when equipped, and leave when a one-handed or off hand item is equipped |
+| 95 | Bartering | It affects buying and selling. Persuasion only raises Bartering and isn't used directly when trading |
+| 96 | Modified clients | Not a concern, as the game is played with friends. Added to CLAUDE.md |
+| 97 | Items that are gone | **Done**: fixed in the UI, without validations |
+| 98 | Other two-handed weapons | Bows, staves and crossbows, except the Hand Crossbow |
+| 99 | Limits of bartering | Prices count it from 0 to 100 |
 
 Also decided: stock pools always come from the complete lists of items, guards patrol the city, hostile guards hunt the players, save games stay out of the repository, and the files in `Plans/Lindernix` are removed when the plan is completed.
 
 ## 15. Open questions
 
-Answer by number, or "all recommended" and the exceptions.
-
-### Must be fixed before the city
-
-91. **The freeze** (§12, 18). The city would have 43 NPCs and the game freezes at 49, or sooner when a player owes SP. (a) *Recommended:* fix it first in stage 1: the server keeps advancing until a player can act, the map changes or everyone is dead. I tested this in a copy: every frozen case was solved and the Multiplayer and Server tests pass. (b) Don't fix it, and keep the city and future content under that limit.
-
-### [E] and [Shift+E]
-
-92. **Which hand is the left one.** The hands are called "Main Hand" and "Off Hand", and fingers "Left" and "Right". (a) *Recommended:* keep the names. [E] is the main hand and left finger, which is what it does today, and [Shift+E] the off hand and right finger. (b) Rename the hands to "Left Hand" and "Right Hand", with the left one as the main hand.
-93. **The other key on an equipped item.** (a) *Recommended:* it moves the item to that slot for the cost of equipping (50 SP), and what was there is unequipped. (b) It does nothing until the item is unequipped.
-94. **Great weapons.** The descriptions of Claymore, Great Sword and Great Hammer say two-handed, and Great Flail, Labrys and Lochaber Axe are as big. All could now go in the off hand. (a) *Recommended:* those six only go in the main hand, so they only use [E]. The off hand can still hold a smaller weapon. (b) Make them truly two-handed: they take both hands. (c) Allow any of them in either hand.
-
-### Found in the audit
-
-95. **Persuasion when selling** (§12, 19). A test pins today's behaviour, so it may be on purpose. (a) *Recommended:* use the player's bartering, so Persuasion improves both prices: from 50% of the value up to 75%. Buying stays at 150% or more, so buying to resell never profits. (b) Leave it.
-96. **Forged actions** (§12, 20 and 21). They matter more with shops full of stock and a shared bank. (a) *Recommended:* every action with items refuses repeated items and items that the player can't use because they aren't theirs. This changes "a character may equip something it doesn't own yet", which you had confirmed as intended (Architecture.md §9.2, 10). Distances stay unchecked, as you decided for purchases. (b) Only refuse repeated items, which stops the duplication. (c) Leave them.
+None. Every question up to 99 is answered in §14.

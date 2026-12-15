@@ -5,6 +5,7 @@ using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Potions;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
@@ -43,6 +44,12 @@ public class InventoryScreenTests
     private bool Press(Keys key)
     {
         return _screen.ProcessKeyboard(KeyboardInput.Press(key));
+    }
+
+    private void SelectRowOf(Item item)
+    {
+        List<Type> stacks = _world.Players[0].GetItems().Select(x => x.GetType()).Distinct().ToList();
+        _screen.ContainedScreen.Children.OfType<InventoryListScreen>().Single().SelectVisibleRow(stacks.IndexOf(item.GetType()));
     }
 
     [Fact]
@@ -287,5 +294,82 @@ public class InventoryScreenTests
         ListSurfaces.ToggleRow(list, 0);
 
         Assert.Equal(applesBefore + 2, ScreenText.Lines(list).Count(x => x.Contains("Apple")));
+    }
+
+    [Fact]
+    public void Reopened_AfterUsingTheSelectedItem_CannotUseItAgain()
+    {
+        Item potion = DemoItemFactory.Create(typeof(RedPotion));
+        _world.Players[0].AddItem(potion);
+        _root.OpenInventory();
+        SelectRowOf(potion);
+        Press(Keys.F);
+        GameLoop.Settle(_root);
+
+        _root.OpenInventory();
+
+        Assert.False(Press(Keys.F));
+        Assert.Null(_world.Players[0].GetAction(_world));
+        Assert.Contains("No Item selected", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
+    public void Reopened_AfterDroppingTheSelectedItem_CannotEquipIt()
+    {
+        SelectRowOf(_sword);
+        Press(Keys.G);
+        GameLoop.Settle(_root);
+
+        _root.OpenInventory();
+
+        Assert.False(Press(Keys.E));
+        Assert.Null(_world.Players[0].GetAction(_world));
+    }
+
+    [Fact]
+    public void Refresh_WhenTheSelectedItemIsGone_ClearsItAndListsTheOthers()
+    {
+        SelectRowOf(_sword);
+
+        _world.Players[0].RemoveItem(_sword);
+        _root.MainScreen.UpdateUI();
+
+        Assert.False(Press(Keys.E));
+        Assert.DoesNotContain(ScreenText.Lines(_screen), x => x.Contains("Long Sword"));
+        Assert.Same(_screen, _root.ActiveScreen);
+    }
+
+    [Fact]
+    public void Refresh_WhenOtherItemsChange_KeepsTheSelectionAndTheExpandedStacks()
+    {
+        InventoryListScreen list = _screen.ContainedScreen.Children.OfType<InventoryListScreen>().Single();
+        ListSurfaces.ToggleRow(list, 0);
+        list.SelectVisibleRow(2);
+
+        _world.Players[0].AddItem(DemoItemFactory.Create(typeof(Vest)));
+        _root.MainScreen.UpdateUI();
+
+        Assert.Single(list.ExpandedParents);
+        Assert.Contains(ScreenText.Lines(_screen), x => x.Contains("Vest"));
+        Assert.True(Press(Keys.F));
+        Assert.Same(_secondApple, Assert.IsType<UseItemOnSelfAction>(_world.Players[0].GetAction(_world)).Item);
+    }
+
+    [Fact]
+    public void Refresh_WhileTheEventsOfTheChangeArePresented_DoesNotOfferTheUsedItem()
+    {
+        Item potion = DemoItemFactory.Create(typeof(RedPotion));
+        _world.Players[0].AddItem(potion);
+        _root.OpenInventory();
+        SelectRowOf(potion);
+        Press(Keys.F);
+        //Opened again and selected before the world was updated, as while waiting for the server.
+        _root.OpenInventory();
+        SelectRowOf(potion);
+
+        _root.MainScreen.Update(TimeSpan.FromMilliseconds(16));
+
+        Assert.True(_root.EventPresentationEngine.IsPresenting);
+        Assert.False(Press(Keys.F));
     }
 }

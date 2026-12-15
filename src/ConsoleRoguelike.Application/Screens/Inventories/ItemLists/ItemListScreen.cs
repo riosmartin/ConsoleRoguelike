@@ -1,14 +1,16 @@
-using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.GameRules.Items;
 
-namespace ConsoleRoguelike.Application.Screens.Trading;
+namespace ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 
-public abstract class TradeListScreen : ListScreen<ItemStack, Item>
+/// <summary>
+/// A list of items grouped by type. With keepView, filling it again keeps expanded what was expanded and selected what is still there.
+/// </summary>
+public abstract class ItemListScreen : ListScreen<ItemStack, Item>
 {
     private List<Item> _items = new();
 
-    protected TradeListScreen(string title, int width, int height, List<ListColumn<ItemStack, Item>> columns, ListFooter<ItemStack> footer)
+    protected ItemListScreen(string title, int width, int height, List<ListColumn<ItemStack, Item>> columns, ListFooter<ItemStack> footer)
         : base(title, width, height, columns, new ListOptions(true, false), footer)
     {
     }
@@ -34,7 +36,8 @@ public abstract class TradeListScreen : ListScreen<ItemStack, Item>
             }
         }
 
-        _items = items;
+        //Copied, because a pile gives its own list, which would never differ from itself.
+        _items = new List<Item>(items);
         List<ItemStack> stacks = new();
         foreach (IGrouping<Type, Item> group in items.GroupBy(item => item.GetType()))
         {

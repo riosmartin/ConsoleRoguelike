@@ -7,7 +7,7 @@ using ConsoleRoguelike.GameRules.Trades;
 
 namespace ConsoleRoguelike.Application.Screens.Trading;
 
-public class BuyListScreen : TradeListScreen
+public class BuyListScreen : ItemListScreen
 {
     private readonly BuyPriceColumn _buyPriceColumn;
 

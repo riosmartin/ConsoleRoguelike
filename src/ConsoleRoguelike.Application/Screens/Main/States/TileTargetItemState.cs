@@ -42,6 +42,12 @@ public class TileTargetItemState : MainScreenState
         
     }
 
+    public override void OnWorldUpdated()
+    {
+        if (!_rootScreen.Session.Hero.HasItem((Item)_item))
+            _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
+    }
+
     public override void OnTileClicked(Point tilePosition)
     {
         _rootScreen.Session.SubmitAction(new UseItemOnTileAction(_item, tilePosition));

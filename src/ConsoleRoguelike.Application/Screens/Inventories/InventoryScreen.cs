@@ -74,6 +74,11 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
         _inventoryListScreen.SetItems(owner.GetItems());
     }
 
+    public void RefreshItems()
+    {
+        _inventoryListScreen.SetItems(_owner.GetItems(), keepView: true);
+    }
+
     public void OnSelectedItemsUpdated(List<ItemStack> selectedItemStacks, List<Item> selectedItems)
     {
         if (selectedItemStacks.Count == 0 && selectedItems.Count == 0)

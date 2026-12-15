@@ -286,16 +286,20 @@ public class RootScreen : ScreenObject
     }
 
     /// <summary>
-    /// After the world changed, closes the open screen if what it shows is gone: a pile someone else took, a trader or a target
-    /// that left the map, or anything at all when the hero died. Others play outside this player's turn, so this can happen any time.
+    /// After the world changed, closes the open screen if what it shows is gone: a pile someone else took or left in another map,
+    /// a trader or a target that left the map, or anything at all when the hero died. Otherwise the screen lists the items that
+    /// there are now, and targeting with an item that is gone is cancelled.
+    /// Others play outside this player's turn, so this can happen any time.
     /// </summary>
     public void OnWorldUpdated()
     {
+        MainScreen.State.OnWorldUpdated();
+
         if (ActiveScreen == MainScreen || ActiveScreen == GameOverScreen || ActiveScreen == PauseMenuScreen || ActiveScreen == SaveGameScreen)
             return;
 
         bool subjectGone = !World.CurrentMap.InhabitantExists(Session.Hero)
-                           || (ActiveScreen == LootScreen && World.CurrentMap.GetItemContainerAt(LootScreen.TilePosition) is null)
+                           || (ActiveScreen == LootScreen && (LootScreen.Map != World.CurrentMap || World.CurrentMap.GetItemContainerAt(LootScreen.TilePosition) is null))
                            || (ActiveScreen == BuyScreen && !World.CurrentMap.InhabitantExists(BuyScreen.Seller))
                            || (ActiveScreen == SellScreen && !World.CurrentMap.InhabitantExists(SellScreen.Buyer))
                            || (ActiveScreen == StealingScreen && !World.CurrentMap.InhabitantExists(StealingScreen.Target));
@@ -305,6 +309,14 @@ public class RootScreen : ScreenObject
             BuyScreen.RefreshStock();
         else if (ActiveScreen == SellScreen)
             SellScreen.RefreshStock();
+        else if (ActiveScreen == InventoryScreen)
+            InventoryScreen.RefreshItems();
+        else if (ActiveScreen == LootScreen)
+            LootScreen.RefreshItems();
+        else if (ActiveScreen == StealingScreen)
+            StealingScreen.RefreshItems();
+        else if (ActiveScreen == InventoryAbilityItemTargetScreen)
+            InventoryAbilityItemTargetScreen.RefreshItems();
     }
 
     public override void Update(TimeSpan delta)
