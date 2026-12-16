@@ -19,7 +19,6 @@ public class MorningStar : BaseBluntWeapon
                                                    1.3f,
                                                    77,
                                                    _bodyParts,
-                                                   73,
                                                    43)
     {
 

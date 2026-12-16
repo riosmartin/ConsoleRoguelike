@@ -14,13 +14,14 @@ namespace ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
 public class BerrycraftAbility : SelfTargetAbility, CharacterAbility
 {
     public int Cooldown => 5;
+    public bool ConsumesTurn => true;
     public Dictionary<CharacterResource, int> AbilityCosts { get; private set; }
     public CharacterSkill ParentSkill { get; private set; }
     public int MinimumSkillRequired { get; private set; }
 
     public BerrycraftAbility()
     {
-        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1 }, { CharacterResource.GreenMana, 1 } };
+        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.GreenMana, 1 } };
         ParentSkill = CharacterSkill.GreenMagic;
         MinimumSkillRequired = 1;
     }

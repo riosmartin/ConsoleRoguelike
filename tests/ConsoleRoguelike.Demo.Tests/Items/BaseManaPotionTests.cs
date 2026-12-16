@@ -35,7 +35,8 @@ public class BaseManaPotionTests
         Assert.Equal(ItemCategory.ConsumablePotion, potion.Category);
         Assert.Equal(0.2f, potion.Weight);
         Assert.Equal(35, potion.BaseValue);
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 25 } }, potion.UseCost);
+        Assert.Empty(potion.UseCost);
+        Assert.True(potion.ConsumesTurn);
     }
 
     public static TheoryData<BaseManaPotion, CharacterResource[]> PotionsAndManaTypes => new TheoryData<BaseManaPotion, CharacterResource[]>
@@ -56,7 +57,6 @@ public class BaseManaPotionTests
 
     [Theory]
     [InlineData(CharacterResource.Hp)]
-    [InlineData(CharacterResource.Sp)]
     [InlineData(CharacterResource.Food)]
     public void Constructor_NonManaResource_Throws(CharacterResource resource)
     {

@@ -29,7 +29,7 @@ public class LocalGameSessionTests
     [Fact]
     public void Constructor_WorldWithSeveralPlayers_Throws()
     {
-        World world = new World(new List<PlayerCharacter> { new Hero(Guid.NewGuid(), "Ana", 100, 100), new Hero(Guid.NewGuid(), "Bo", 100, 100) }, null);
+        World world = new World(new List<PlayerCharacter> { new Hero(Guid.NewGuid(), "Ana", 100), new Hero(Guid.NewGuid(), "Bo", 100) }, null);
 
         Assert.Throws<ArgumentException>(() => new LocalGameSession(world, new NullLogger()));
     }

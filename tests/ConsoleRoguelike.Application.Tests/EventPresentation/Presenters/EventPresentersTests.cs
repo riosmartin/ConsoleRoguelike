@@ -321,7 +321,7 @@ public class EventPresentersTests
     [Fact]
     public void HeadstoneRaised_AddsItToTheMapScreen()
     {
-        Headstone headstone = new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Friend", 100, 100));
+        Headstone headstone = new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Friend", 100));
 
         Present(new HeadstoneRaisedEvent(headstone, new Point(7, 5)));
 
@@ -331,7 +331,7 @@ public class EventPresentersTests
     [Fact]
     public void PlayerCharacterResurrected_ReplacesTheHeadstoneWithThePlayerAndLogsIt()
     {
-        Hero friend = new Hero(Guid.NewGuid(), "Friend", 100, 100);
+        Hero friend = new Hero(Guid.NewGuid(), "Friend", 100);
         Headstone headstone = new Headstone(Guid.NewGuid(), friend);
         Present(new HeadstoneRaisedEvent(headstone, new Point(7, 5)));
 
@@ -352,7 +352,7 @@ public class EventPresentersTests
     [Fact]
     public void PlayerCharacterDied_OfAnotherPlayer_IsNotLogged()
     {
-        Assert.DoesNotContain("resurrect", Present(new PlayerCharacterDiedEvent(new Hero(Guid.NewGuid(), "Friend", 100, 100))));
+        Assert.DoesNotContain("resurrect", Present(new PlayerCharacterDiedEvent(new Hero(Guid.NewGuid(), "Friend", 100))));
         Assert.Same(_root.MainScreen, _root.ActiveScreen);
     }
 

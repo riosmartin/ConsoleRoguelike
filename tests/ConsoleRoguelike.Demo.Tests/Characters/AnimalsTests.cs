@@ -5,10 +5,10 @@ namespace ConsoleRoguelike.Demo.Tests.Characters;
 /// </summary>
 public class AnimalsTests
 {
-    public static TheoryData<Type, int, int, int, int> Stats => new TheoryData<Type, int, int, int, int>
+    public static TheoryData<Type, int, int> Stats => new TheoryData<Type, int, int>
     {
-        { typeof(Wolf), 40, 100, 10, 75 },
-        { typeof(GiantRat), 20, 60, 5, 50 },
+        { typeof(Wolf), 40, 10 },
+        { typeof(GiantRat), 20, 5 },
     };
 
     private static Creature Create(Type animalType)
@@ -18,14 +18,11 @@ public class AnimalsTests
 
     [Theory]
     [MemberData(nameof(Stats))]
-    public void AttackingAnimals_HaveTheirStatsAndAPhysicalMeleeAttack(Type animalType, int hp, int sp, int damage, int attackCost)
+    public void AttackingAnimals_HaveTheirStatsAndAPhysicalMeleeAttack(Type animalType, int hp, int damage)
     {
         Creature animal = Create(animalType);
 
         Assert.Equal(hp, animal.GetResourceMaxValue(CharacterResource.Hp));
-        Assert.Equal(sp, animal.GetResourceMaxValue(CharacterResource.Sp));
-        Assert.Equal(50, animal.GetWalkCost());
-        Assert.Equal(attackCost, animal.GetMeleeAttacksCost());
         Attack attack = Assert.Single(animal.GetMeleeAttacks(TestCharacters.CreateHero()));
         Assert.Equal(damage, attack.Damage);
         Assert.Equal(DamageType.Physical, attack.DamageType);
@@ -33,14 +30,11 @@ public class AnimalsTests
     }
 
     [Fact]
-    public void Bunny_WalksForHalfTheCostAndHasNoAttacks()
+    public void Bunny_HasNoAttacks()
     {
         Creature bunny = Create(typeof(Bunny));
 
         Assert.Equal(10, bunny.GetResourceMaxValue(CharacterResource.Hp));
-        Assert.Equal(75, bunny.GetResourceMaxValue(CharacterResource.Sp));
-        Assert.Equal(25, bunny.GetWalkCost());
-        Assert.Equal(0, bunny.GetMeleeAttacksCost());
         Assert.Empty(bunny.GetMeleeAttacks(TestCharacters.CreateHero()));
     }
 
@@ -55,7 +49,6 @@ public class AnimalsTests
         Assert.Empty(animal.Name);
         Assert.Null(animal.Conversation);
         Assert.Empty(animal.GetRangedAttacks(TestCharacters.CreateHero()));
-        Assert.Equal(0, animal.GetRangedAttacksCost());
     }
 
     [Theory]

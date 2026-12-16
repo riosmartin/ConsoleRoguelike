@@ -6,6 +6,8 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class PassAction : CharacterAction
 {
+    public bool ConsumesTurn => false;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
         return new Dictionary<CharacterResource, int>();

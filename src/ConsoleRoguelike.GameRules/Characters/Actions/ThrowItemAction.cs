@@ -62,8 +62,10 @@ public class ThrowItemAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => true;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> () { { CharacterResource.Sp, Item.GetThrowSpCost() } };
+        return new Dictionary<CharacterResource, int>();
     }
 }

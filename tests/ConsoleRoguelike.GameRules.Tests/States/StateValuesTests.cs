@@ -128,11 +128,11 @@ public class StateValuesTests
     [Fact]
     public void ListsAndDictionaries_AreRestoredAsTheRequestedCollections()
     {
-        Dictionary<CharacterResource, int> dictionary = new Dictionary<CharacterResource, int> { { CharacterResource.Hp, 1 }, { CharacterResource.Sp, 2 } };
+        Dictionary<CharacterResource, int> dictionary = new Dictionary<CharacterResource, int> { { CharacterResource.Hp, 1 }, { CharacterResource.Food, 2 } };
 
         Dictionary<string, object> captured = Assert.IsType<Dictionary<string, object>>(StateValues.Capture(dictionary));
 
-        Assert.Equal(new[] { "Hp", "Sp" }, captured.Keys);
+        Assert.Equal(new[] { "Hp", "Food" }, captured.Keys);
         Assert.Equal(dictionary, RoundTrip(dictionary, typeof(Dictionary<CharacterResource, int>)));
         Assert.Equal(new[] { 1, 2 }, RoundTrip(new List<int> { 1, 2 }, typeof(int[])));
         Assert.Equal(new[] { _player }, RoundTrip(new List<PlayerCharacter> { _player }, typeof(IReadOnlyList<Character>)));
@@ -147,7 +147,7 @@ public class StateValuesTests
 
         Assert.Equal(7, StateValues.Restore(7L, typeof(int), _resolver));
         Assert.Equal(2.5f, StateValues.Restore(2.5d, typeof(float), _resolver));
-        Assert.Equal(CharacterResource.Sp, StateValues.Restore("Sp", typeof(CharacterResource), _resolver));
+        Assert.Equal(CharacterResource.Food, StateValues.Restore("Food", typeof(CharacterResource), _resolver));
         Assert.Equal(id, StateValues.Restore(id.ToString(), typeof(Guid), _resolver));
         Assert.Equal(3, ((Dictionary<CharacterResource, int>)StateValues.Restore(dictionary, typeof(Dictionary<CharacterResource, int>), _resolver))[CharacterResource.Hp]);
         Assert.Equal(new List<int> { 1, 2 }, StateValues.Restore(new List<object> { 1L, 2L }, typeof(List<int>), _resolver));

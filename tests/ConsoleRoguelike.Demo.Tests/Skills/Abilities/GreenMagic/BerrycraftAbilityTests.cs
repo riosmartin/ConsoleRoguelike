@@ -24,7 +24,8 @@ public class BerrycraftAbilityTests
         Assert.Equal(CharacterSkill.GreenMagic, _ability.ParentSkill);
         Assert.Equal(1, _ability.MinimumSkillRequired);
         Assert.Equal(5, _ability.Cooldown);
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 1 }, { CharacterResource.GreenMana, 1 } }, _ability.AbilityCosts);
+        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.GreenMana, 1 } }, _ability.AbilityCosts);
+        Assert.True(_ability.ConsumesTurn);
     }
 
     [Fact]

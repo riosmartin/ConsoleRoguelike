@@ -339,7 +339,7 @@ public class TargetingStatesTests
         Assert.Equal(2, ScreenText.Lines(root.MainScreen.LogScreen).Count(x => x.Contains("You can't see that position")));
 
         Assert.Equal(100, _citizen.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(100, root.Session.Hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Equal(TurnState.PlayingTurn, root.Session.Hero.TurnState);
         Assert.Equal(5, root.Session.Hero.GetResourceCurrentValue(CharacterResource.RedMana));
         Assert.Equal(condition, wand.Condition.CurrentValue);
     }

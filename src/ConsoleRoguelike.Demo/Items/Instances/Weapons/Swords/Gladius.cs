@@ -18,8 +18,7 @@ public class Gladius : BaseSword
                                                material,
                                                1.2f,
                                                68, 
-                                               _bodyParts, 
-                                               51,
+                                               _bodyParts,
                                                29)
     {
 

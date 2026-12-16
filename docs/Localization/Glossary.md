@@ -169,7 +169,6 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | # | English | Spanish | Note |
 |---|---|---|---|
 | 110 | Hp | **HP** | In capitals, as you decided to keep them |
-| 111 | Sp | **SP** |  |
 | 112 | Food | **Comida** |  |
 | 113 | Red Mana | **Maná rojo** |  |
 | 114 | Black Mana | **Maná negro** |  |
@@ -193,9 +192,7 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 127 | Disease Resistance | **Resistencia a enfermedades** |
 | 128 | Melee Hit chance | **Precisión cuerpo a cuerpo** |
 | 129 | Melee Crit chance | **Crítico cuerpo a cuerpo** |
-| 130 | Melee Attack speed | **Velocidad cuerpo a cuerpo** |
 | 131 | Ranged Hit chance | **Precisión a distancia** |
-| 132 | Ranged Attack speed | **Velocidad a distancia** |
 | 133 | Ranged Crit chance | **Crítico a distancia** |
 | 134 | Throwing Power | **Potencia al arrojar** |
 | 135 | Throwing precision | **Precisión al arrojar** |

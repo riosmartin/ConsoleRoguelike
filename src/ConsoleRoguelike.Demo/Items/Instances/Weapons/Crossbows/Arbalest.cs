@@ -15,7 +15,6 @@ public class Arbalest : BaseCrossbow
                                                 material,
                                                 6f,
                                                 279,
-                                                170,
                                                 79,
                                                 10)
     {

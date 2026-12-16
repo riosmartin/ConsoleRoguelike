@@ -19,7 +19,6 @@ public class Rondel : BaseDagger
                                               0.4f,
                                               19,
                                               _bodyParts,
-                                              29,
                                               14)
     {
 

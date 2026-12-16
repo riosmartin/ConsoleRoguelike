@@ -138,7 +138,7 @@ public class DialogStateTests
 
     private (RootScreen Root, TestGameSession Session) TalkToTheBlacksmithWithOthers()
     {
-        TestGameSession session = new TestGameSession(new TestWorldBuilder().WithInhabitant(_blacksmith, new Point(6, 5)).WithPlayer(new Hero(Guid.NewGuid(), "Bo", 100, 100), new Point(8, 8)).Build());
+        TestGameSession session = new TestGameSession(new TestWorldBuilder().WithInhabitant(_blacksmith, new Point(6, 5)).WithPlayer(new Hero(Guid.NewGuid(), "Bo", 100), new Point(8, 8)).Build());
         RootScreen root = GameScreens.Create(session);
         GameScreens.Press(root, Keys.D);
         Assert.IsType<DialogState>(root.MainScreen.State);

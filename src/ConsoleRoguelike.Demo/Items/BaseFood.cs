@@ -16,8 +16,7 @@ public abstract class BaseFood : BaseUsableOnSelfItem
                     ItemQuality quality,
                     float weight,
                     int baseValue,
-                    int spCost,
-                    int baseFoodValue) : base(id, category, condition, quality, weight, baseValue, spCost, 0, 0)
+                    int baseFoodValue) : base(id, category, condition, quality, weight, baseValue, 0, 0)
     {
         BaseFoodValue = baseFoodValue;
     }

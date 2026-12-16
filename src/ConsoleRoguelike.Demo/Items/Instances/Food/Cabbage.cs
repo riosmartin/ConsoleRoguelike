@@ -6,7 +6,7 @@ public class Cabbage : BaseFoodIngredient
 {
     public Cabbage(Guid id,
                    ItemCondition condition,
-                   ItemQuality quality) : base(id, condition, quality, 0.5f, 12, 25, 5)
+                   ItemQuality quality) : base(id, condition, quality, 0.5f, 12, 5)
     {
 
     }

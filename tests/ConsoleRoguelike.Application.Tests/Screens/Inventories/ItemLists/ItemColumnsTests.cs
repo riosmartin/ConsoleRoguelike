@@ -11,7 +11,7 @@ namespace ConsoleRoguelike.Application.Tests.Screens.Inventories.ItemLists;
 
 public class ItemColumnsTests
 {
-    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100);
 
     private static ItemStack CreateStack(Type itemType, int count)
     {

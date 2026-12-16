@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.Application.Tests.Presentation.Descriptors.OnHitEffec
 
 public class DealDamageOnHitEffectDescriptorTests
 {
-    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100);
 
     [Theory]
     [InlineData(DamageType.Magical)]

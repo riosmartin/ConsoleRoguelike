@@ -18,7 +18,8 @@ public class MysticAugmentAbilityTests
         Assert.Equal(CharacterSkill.BlueMagic, _ability.ParentSkill);
         Assert.Equal(1, _ability.MinimumSkillRequired);
         Assert.Equal(60, _ability.Cooldown);
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 1 }, { CharacterResource.BlueMana, 1 } }, _ability.AbilityCosts);
+        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.BlueMana, 1 } }, _ability.AbilityCosts);
+        Assert.True(_ability.ConsumesTurn);
     }
 
     [Theory]

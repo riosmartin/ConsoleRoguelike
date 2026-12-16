@@ -28,6 +28,8 @@ public class UseItemOnSelfAction : CharacterAction
         return Item.ValidateUse(humanoid, world);
     }
 
+    public bool ConsumesTurn => Item.ConsumesTurn;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
         return new Dictionary<CharacterResource, int>(Item.UseCost);

@@ -20,7 +20,6 @@ public class LochaberAxe : BaseAxe
                                                    2.7f,
                                                    162,
                                                    _bodyParts,
-                                                   140,
                                                    84)
     {
 

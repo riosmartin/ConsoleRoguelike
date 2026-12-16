@@ -11,7 +11,7 @@ public class GiantRat : BaseAnimal
     private const int AggroDistance = 2;
     private const int StepChance = 20;
 
-    public GiantRat(Guid id) : base(id, 20, 60, 5, 50, 0, 1, CreateAI())
+    public GiantRat(Guid id) : base(id, 20, 5, 0, 1, CreateAI())
     {
         AddFaction(CharacterFaction.Wilderness);
     }

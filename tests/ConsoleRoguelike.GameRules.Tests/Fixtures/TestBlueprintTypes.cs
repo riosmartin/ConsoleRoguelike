@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.GameRules.Tests.Fixtures;
 /// </summary>
 public class BlueprintHumanoid : BaseHumanoid
 {
-    public BlueprintHumanoid(Guid id, string name) : base(id, name, 50, 50, null)
+    public BlueprintHumanoid(Guid id, string name) : base(id, name, 50, null)
     {
 
     }

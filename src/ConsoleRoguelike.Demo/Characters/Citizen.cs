@@ -18,7 +18,7 @@ public class Citizen : BaseNpc
     /// </summary>
     public Point Home { get; private set; } = Point.None;
 
-    public Citizen(Guid id, string name) : base(id, name, 100, 50, null, CreateAI())
+    public Citizen(Guid id, string name) : base(id, name, 100, null, CreateAI())
     {
         AddFaction(CharacterFaction.Citizen);
     }

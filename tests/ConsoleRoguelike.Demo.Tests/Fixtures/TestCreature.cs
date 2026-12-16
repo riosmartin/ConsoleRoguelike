@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.Demo.Tests.Fixtures;
 /// </summary>
 public class TestCreature : Creature
 {
-    public TestCreature() : base(Guid.NewGuid(), "Test Creature", 100, 100)
+    public TestCreature() : base(Guid.NewGuid(), "Test Creature", 100)
     {
 
     }
@@ -15,19 +15,9 @@ public class TestCreature : Creature
         return null;
     }
 
-    public override int GetMeleeAttacksCost()
-    {
-        return 0;
-    }
-
     public override List<Attack> GetMeleeAttacks(Attackable target)
     {
         return new List<Attack>();
-    }
-
-    public override int GetRangedAttacksCost()
-    {
-        return 0;
     }
 
     public override List<Attack> GetRangedAttacks(Attackable target)

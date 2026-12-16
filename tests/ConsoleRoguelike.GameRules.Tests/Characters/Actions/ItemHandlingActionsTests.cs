@@ -16,14 +16,19 @@ public class ItemHandlingActionsTests
     }
 
     [Fact]
-    public void Costs_MatchEachAction()
+    public void Costs_EachActionConsumesTheTurnWithoutOtherCosts()
     {
         Item item = TestItems.Create();
+        List<CharacterAction> actions = new List<CharacterAction>
+        {
+            new DropItemsAction(new List<Item> { item }),
+            new LootItemsFromTileAction(new List<Item> { item }, _position),
+            new EquipItemAction(item, BodyPart.Head),
+            new UnequipItemAction(BodyPart.Head),
+        };
 
-        Assert.Equal(20, new DropItemsAction(new List<Item> { item }).GetActionCosts(_humanoid)[CharacterResource.Sp]);
-        Assert.Equal(25, new LootItemsFromTileAction(new List<Item> { item }, _position).GetActionCosts(_humanoid)[CharacterResource.Sp]);
-        Assert.Equal(50, new EquipItemAction(item, BodyPart.Head).GetActionCosts(_humanoid)[CharacterResource.Sp]);
-        Assert.Equal(25, new UnequipItemAction(BodyPart.Head).GetActionCosts(_humanoid)[CharacterResource.Sp]);
+        Assert.All(actions, x => Assert.True(x.ConsumesTurn));
+        Assert.All(actions, x => Assert.Empty(x.GetActionCosts(_humanoid)));
     }
 
     [Fact]

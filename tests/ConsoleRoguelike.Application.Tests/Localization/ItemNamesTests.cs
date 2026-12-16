@@ -111,7 +111,7 @@ public class ItemNamesTests : IDisposable
     [InlineData(60)]
     public void Lists_ShortenOnlyTheNamesLongerThanTheirCell(int width)
     {
-        InventoryItemNameColumn column = new InventoryItemNameColumn(width, new Hero(Guid.NewGuid(), "Hero", 100, 100));
+        InventoryItemNameColumn column = new InventoryItemNameColumn(width, new Hero(Guid.NewGuid(), "Hero", 100));
 
         //Each name has the symbol of its category and a space before.
         foreach ((Item item, string name) in CreateAll())
@@ -134,7 +134,7 @@ public class ItemNamesTests : IDisposable
     {
         ItemStack stack = new ItemStack(DemoItemFactory.Create(typeof(HandAxe)));
         stack.AddItem(DemoItemFactory.Create(typeof(HandAxe)));
-        Hero hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+        Hero hero = new Hero(Guid.NewGuid(), "Hero", 100);
 
         Assert.EndsWith("2 Hachas de mano", new InventoryItemNameColumn(42, hero).GetParentContent(stack).String.TrimEnd(' '));
         Assert.EndsWith("2 Hachas...", new InventoryItemNameColumn(13, hero).GetParentContent(stack).String);

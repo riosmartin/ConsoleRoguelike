@@ -31,7 +31,7 @@ public class PlayerIdentityProviderTests
     [Fact]
     public void Glyph_IsTheCharactersInTheSlotColour_DimmedOutOfSight()
     {
-        TileInhabitantIdentity heroIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(new Hero(Guid.NewGuid(), "Bo", 100, 100));
+        TileInhabitantIdentity heroIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(new Hero(Guid.NewGuid(), "Bo", 100));
 
         ColoredGlyph inSight = _provider.GetGlyph(heroIdentity, 1, true);
         ColoredGlyph explored = _provider.GetGlyph(heroIdentity, 1, false);
@@ -45,13 +45,13 @@ public class PlayerIdentityProviderTests
     [Fact]
     public void GetSlot_IsThePlaceInTheWorldsPlayers()
     {
-        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100);
         TestWorldBuilder builder = new TestWorldBuilder().WithPlayer(bo, new Point(6, 5));
         World world = builder.Build();
 
         Assert.Equal(0, PlayerIdentityProvider.GetSlot(world, builder.Hero));
         Assert.Equal(1, PlayerIdentityProvider.GetSlot(world, bo));
-        Assert.Equal(-1, PlayerIdentityProvider.GetSlot(world, new Hero(Guid.NewGuid(), "Cy", 100, 100)));
+        Assert.Equal(-1, PlayerIdentityProvider.GetSlot(world, new Hero(Guid.NewGuid(), "Cy", 100)));
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public abstract class BaseMagicWand : BaseUsableOnTileItem
                          ItemCondition condition, 
                          ItemQuality quality, 
                          int baseValue, 
-                         TileTargetAbility ability) : base(id, ItemCategory.Wand, condition, quality, 0.2f, baseValue, ability.AbilityCosts.Single(x => x.Key == CharacterResource.Sp).Value, ability.Range, ability.Cooldown, 0)
+                         TileTargetAbility ability) : base(id, ItemCategory.Wand, condition, quality, 0.2f, baseValue, ability.Range, ability.Cooldown, 0)
     {
         Ability = ability;
     }

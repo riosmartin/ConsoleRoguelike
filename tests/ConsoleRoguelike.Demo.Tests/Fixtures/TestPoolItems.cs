@@ -4,7 +4,7 @@ namespace ConsoleRoguelike.Demo.Tests.Fixtures;
 
 public class TestPoolWeapon : BaseStaff
 {
-    public TestPoolWeapon(Guid id, ItemCondition condition, ItemQuality quality, Material material) : base(id, condition, quality, material, 1f, 10, 50, 5)
+    public TestPoolWeapon(Guid id, ItemCondition condition, ItemQuality quality, Material material) : base(id, condition, quality, material, 1f, 10, 5)
     {
 
     }
@@ -15,7 +15,7 @@ public class TestPoolWeapon : BaseStaff
 /// </summary>
 public class TestPoolWeaponArmor : BaseStaff, Armor
 {
-    public TestPoolWeaponArmor(Guid id, ItemCondition condition, ItemQuality quality, Material material) : base(id, condition, quality, material, 1f, 10, 50, 5)
+    public TestPoolWeaponArmor(Guid id, ItemCondition condition, ItemQuality quality, Material material) : base(id, condition, quality, material, 1f, 10, 5)
     {
 
     }
@@ -68,7 +68,7 @@ public class TestPoolScroll : BaseScroll
 
 public class TestPoolIngredient : BaseFoodIngredient
 {
-    public TestPoolIngredient(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, 1f, 10, 25, 1)
+    public TestPoolIngredient(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, 1f, 10, 1)
     {
 
     }
@@ -76,7 +76,7 @@ public class TestPoolIngredient : BaseFoodIngredient
 
 public class TestPoolBasicFood : BaseFoodBasic
 {
-    public TestPoolBasicFood(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, 1f, 20, 25, 2)
+    public TestPoolBasicFood(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, 1f, 20, 2)
     {
 
     }
@@ -84,7 +84,7 @@ public class TestPoolBasicFood : BaseFoodBasic
 
 public class TestPoolDish : BaseDish
 {
-    public TestPoolDish(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, 1f, 60, 25, 40)
+    public TestPoolDish(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, 1f, 60, 40)
     {
 
     }
@@ -92,7 +92,7 @@ public class TestPoolDish : BaseDish
 
 public class TestPoolDrink : BaseDrink
 {
-    public TestPoolDrink(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, 1f, 20, 25, 2)
+    public TestPoolDrink(Guid id, ItemCondition condition, ItemQuality quality) : base(id, condition, quality, 1f, 20, 2)
     {
 
     }

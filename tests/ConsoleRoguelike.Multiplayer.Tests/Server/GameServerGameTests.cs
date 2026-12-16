@@ -162,7 +162,7 @@ public class GameServerGameTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task SuccessiveTrades_UpdateBothClientsWithoutSpendingSp()
+    public async Task SuccessiveTrades_UpdateBothClientsWithoutEndingTheTurn()
     {
         Blacksmith merchant = new Blacksmith(Guid.NewGuid(), "Merchant");
         List<GameClient> clients = await StartAsync(world =>
@@ -175,7 +175,7 @@ public class GameServerGameTests : IAsyncDisposable
         GameClient ana = clients[0];
         GameClient bo = clients[1];
         Blacksmith seller = (Blacksmith)ana.World.CurrentMap.GetInhabitantAt(new Point(1, 2));
-        int startingSp = ana.Hero.GetResourceCurrentValue(CharacterResource.Sp);
+        int round = ana.World.CurrentRound;
 
         for (int purchase = 0; purchase < 2; purchase++)
             await ActAsync(ana, new BuyItemsAction(new List<Item> { seller.GetItems().First() }, seller), ana, bo);
@@ -186,7 +186,7 @@ public class GameServerGameTests : IAsyncDisposable
 
         Assert.Single(seller.GetItems());
         Assert.Single(bo.World.Players[0].GetItems().OfType<Apple>());
-        Assert.Equal(startingSp, ana.Hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Equal(round, ana.World.CurrentRound);
         Assert.True(ana.IsMyTurn);
         await _game.AssertInSyncAsync(ana, bo);
     }
@@ -234,6 +234,46 @@ public class GameServerGameTests : IAsyncDisposable
         Assert.All(clients, x => Assert.Equal(other.Id, x.World.CurrentMap.Id));
         Assert.All(clients, x => Assert.True(x.World.CurrentMap.InhabitantExists(x.Hero)));
         await _game.AssertInSyncAsync(clients.ToArray());
+    }
+
+    [Fact]
+    public async Task ChangingMap_TheNextPlayerGetsTheTurnAndTheTravellerAfterThem()
+    {
+        List<GameClient> clients = await StartAsync(world =>
+        {
+            TileMap other = new TileMap(new Tile[10, 10]);
+            world.CurrentMap.AddTransition(new Point(1, 2), new MapTransition(other, new Point(5, 5)));
+        }, "Ana", "Bo");
+        GameClient ana = clients[0];
+        GameClient bo = clients[1];
+
+        await ActAsync(ana, new WalkAction(South), ana, bo);
+
+        //The step that changed map consumed Ana's turn, so nobody would act if the server waited for an action.
+        await _game.UntilAsync(() => bo.IsMyTurn, ana, bo);
+        Assert.False(ana.IsMyTurn);
+        await ActAsync(bo, new PassAction(), ana, bo);
+        await _game.UntilAsync(() => ana.IsMyTurn, ana, bo);
+        await _game.AssertInSyncAsync(ana, bo);
+    }
+
+    [Fact]
+    public async Task ChangingMapAlone_TheTurnComesBackToThePlayer()
+    {
+        TileMap other = null;
+        List<GameClient> clients = await StartAsync(world =>
+        {
+            other = new TileMap(new Tile[10, 10]);
+            other.AddInhabitant(new Citizen(Guid.NewGuid(), "Local"), new Point(1, 1));
+            world.CurrentMap.AddTransition(new Point(1, 2), new MapTransition(other, new Point(5, 5)));
+        }, "Ana");
+        GameClient ana = clients[0];
+
+        await ActAsync(ana, new WalkAction(South), ana);
+
+        await _game.UntilAsync(() => ana.IsMyTurn, ana);
+        Assert.Equal(other.Id, ana.World.CurrentMap.Id);
+        await _game.AssertInSyncAsync(ana);
     }
 
     [Fact]
@@ -339,32 +379,6 @@ public class GameServerGameTests : IAsyncDisposable
         }
 
         await _game.UntilAsync(() => ana.IsMyTurn, ana);
-        await _game.AssertInSyncAsync(ana);
-    }
-
-    [Fact]
-    public async Task ActionWithASpDebtOfSeveralRounds_GivesTheTurnBackToThePlayer()
-    {
-        List<GameClient> clients = await StartAsync(world =>
-        {
-            AddCitizens(world, 20);
-            world.CurrentMap.AddInhabitant(new Citizen(Guid.NewGuid(), "Victim"), new Point(1, 2));
-            Hero hero = (Hero)world.Players[0];
-            EventBag eventBag = new EventBag();
-            Claymore claymore = new Claymore(Guid.NewGuid(), new ItemCondition(50), new ItemQuality(50), Material.Iron);
-            hero.AddItem(claymore);
-            hero.EquipItem(claymore, BodyPart.MainHand, eventBag);
-            //So slow that one attack takes more than four rounds to pay.
-            hero.AlterStat(CharacterStat.MeleeAS, 25 - hero.GetStat(CharacterStat.MeleeAS), eventBag);
-            world.Initialize();
-        }, "Ana");
-        GameClient ana = clients[0];
-        await _game.UntilAsync(() => ana.IsMyTurn, ana);
-        int round = ana.World.CurrentRound;
-
-        await ActAsync(ana, new MeleeAttackAction(new Point(1, 2)), ana);
-
-        await _game.UntilAsync(() => ana.IsMyTurn && ana.World.CurrentRound > round + 3, ana);
         await _game.AssertInSyncAsync(ana);
     }
 

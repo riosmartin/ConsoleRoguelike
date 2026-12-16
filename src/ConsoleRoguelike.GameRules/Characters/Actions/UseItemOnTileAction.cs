@@ -33,6 +33,8 @@ public class UseItemOnTileAction : CharacterAction
         return Item.ValidateUse(humanoid, TargetTile, world);
     }
 
+    public bool ConsumesTurn => Item.ConsumesTurn;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
         return new Dictionary<CharacterResource, int>(Item.UseCost);

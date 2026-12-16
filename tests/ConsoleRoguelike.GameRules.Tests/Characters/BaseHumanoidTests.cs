@@ -194,19 +194,17 @@ public class BaseHumanoidTests
         Assert.Equal(AttackType.Melee, attack.AttackType);
         Assert.Equal(DamageType.Physical, attack.DamageType);
         Assert.Equal(1, attack.Damage);
-        Assert.Equal(25, _humanoid.GetMeleeAttacksCost());
     }
 
     [Fact]
     public void GetMeleeAttacks_OneAttackPerEquippedMeleeWeapon()
     {
-        _humanoid.EquipItem(new TestMeleeWeapon(damage: 10, spCost: 40), BodyPart.MainHand, _eventBag);
-        _humanoid.EquipItem(new TestMeleeWeapon(damage: 4, spCost: 15), BodyPart.OffHand, _eventBag);
+        _humanoid.EquipItem(new TestMeleeWeapon(damage: 10), BodyPart.MainHand, _eventBag);
+        _humanoid.EquipItem(new TestMeleeWeapon(damage: 4), BodyPart.OffHand, _eventBag);
 
         List<Attack> attacks = _humanoid.GetMeleeAttacks(new TestCreature());
 
         Assert.Equal(new[] { 10, 4 }, attacks.Select(x => x.Damage));
-        Assert.Equal(55, _humanoid.GetMeleeAttacksCost());
     }
 
     [Fact]
@@ -215,36 +213,32 @@ public class BaseHumanoidTests
         _humanoid.EquipItem(new TestRangedWeapon(), BodyPart.MainHand, _eventBag);
 
         Assert.Equal(1, Assert.Single(_humanoid.GetMeleeAttacks(new TestCreature())).Damage);
-        Assert.Equal(25, _humanoid.GetMeleeAttacksCost());
     }
 
     [Fact]
     public void GetRangedAttacks_OneAttackPerEquippedRangedWeapon()
     {
-        _humanoid.EquipItem(new TestRangedWeapon(damage: 8, spCost: 30), BodyPart.MainHand, _eventBag);
+        _humanoid.EquipItem(new TestRangedWeapon(damage: 8), BodyPart.MainHand, _eventBag);
         _humanoid.EquipItem(new TestMeleeWeapon(), BodyPart.OffHand, _eventBag);
 
         Attack attack = Assert.Single(_humanoid.GetRangedAttacks(new TestCreature()));
 
         Assert.Equal(8, attack.Damage);
-        Assert.Equal(30, _humanoid.GetRangedAttacksCost());
     }
 
     [Fact]
     public void GetRangedAttacks_RangedWeaponsInBothHands_AttackWithBoth()
     {
-        _humanoid.EquipItem(new TestRangedWeapon(damage: 8, spCost: 30), BodyPart.MainHand, _eventBag);
-        _humanoid.EquipItem(new TestRangedWeapon(damage: 3, spCost: 10), BodyPart.OffHand, _eventBag);
+        _humanoid.EquipItem(new TestRangedWeapon(damage: 8), BodyPart.MainHand, _eventBag);
+        _humanoid.EquipItem(new TestRangedWeapon(damage: 3), BodyPart.OffHand, _eventBag);
 
         Assert.Equal(new[] { 8, 3 }, _humanoid.GetRangedAttacks(new TestCreature()).Select(x => x.Damage));
-        Assert.Equal(40, _humanoid.GetRangedAttacksCost());
     }
 
     [Fact]
-    public void GetRangedAttacks_NoRangedWeapon_ReturnsNoAttacksAtNoCost()
+    public void GetRangedAttacks_NoRangedWeapon_ReturnsNoAttacks()
     {
         Assert.Empty(_humanoid.GetRangedAttacks(new TestCreature()));
-        Assert.Equal(0, _humanoid.GetRangedAttacksCost());
     }
 
     [Fact]

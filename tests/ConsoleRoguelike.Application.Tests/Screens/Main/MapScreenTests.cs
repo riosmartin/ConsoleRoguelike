@@ -96,7 +96,7 @@ public class MapScreenTests
     [Fact]
     public void Camera_WithAnotherPlayerOnTheMap_FollowsTheHero()
     {
-        World world = new TestWorldBuilder().WithHeroAt(new Point(100, 30)).WithInhabitant(new Hero(Guid.NewGuid(), "Friend", 100, 100), new Point(20, 10)).Build();
+        World world = new TestWorldBuilder().WithHeroAt(new Point(100, 30)).WithInhabitant(new Hero(Guid.NewGuid(), "Friend", 100), new Point(20, 10)).Build();
         MapScreen map = GameScreens.Create(world).MainScreen.MapScreen;
         Point cameraSize = CameraSize(map);
 
@@ -106,7 +106,7 @@ public class MapScreenTests
     [Fact]
     public void Camera_WhileTheHeroIsDead_FollowsAnotherPlayer()
     {
-        World world = new TestWorldBuilder().WithHeroAt(new Point(100, 30)).WithInhabitant(new Hero(Guid.NewGuid(), "Friend", 100, 100), new Point(60, 20)).Build();
+        World world = new TestWorldBuilder().WithHeroAt(new Point(100, 30)).WithInhabitant(new Hero(Guid.NewGuid(), "Friend", 100), new Point(60, 20)).Build();
         RootScreen root = GameScreens.Create(world);
         MapScreen map = root.MainScreen.MapScreen;
         Point cameraSize = CameraSize(map);
@@ -498,7 +498,7 @@ public class MapScreenTests
 
         Walk(root, SadConsole.Input.Keys.A, 1);
 
-        Assert.Same(otherMap, root.World.CurrentMap);
+        Assert.Equal(otherMap.Id, root.World.CurrentMap.Id);
         Assert.Equal(new Point(10, 10), map.GetInhabitantPosition(root.Session.Hero));
         Assert.True(map.InhabitantExists(foreigner));
         Assert.False(map.InhabitantExists(_citizen));
@@ -530,7 +530,6 @@ public class MapScreenTests
         otherMap.AddInhabitant(victim, new Point(10, 16));
         otherMap.AddInhabitant(new Bandit(Guid.NewGuid(), "Killer"), new Point(10, 17));
         root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(otherMap, new Point(10, 10)));
-        root.Session.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
 
         //The bandit kills it on the same frames in which the hero arrives, dropping its items on a map that was just loaded.
         Walk(root, SadConsole.Input.Keys.A, 1);
@@ -552,7 +551,6 @@ public class MapScreenTests
         MapScreen map = root.MainScreen.MapScreen;
         root.World.CurrentMap.AddTransition(new Point(4, 5), new MapTransition(root.World.CurrentMap, new Point(100, 30)));
         LeaveWithOneHp(victim);
-        root.Session.Hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, new EventBag());
 
         //The bandit kills the citizen in the same engine step as the teleport, dropping its items.
         Walk(root, SadConsole.Input.Keys.A, 1);
@@ -637,20 +635,20 @@ public class MapScreenTests
 
         Walk(root, SadConsole.Input.Keys.A, 1);
 
-        Assert.Same(firstMap.BorderingMaps[MapBorder.West], root.World.CurrentMap);
+        Assert.Equal(firstMap.BorderingMaps[MapBorder.West].Id, root.World.CurrentMap.Id);
         Assert.Equal(new Point(199, 5), map.GetInhabitantPosition(root.Session.Hero));
         Assert.Equal(Arrow(MapBorder.East), GlyphAt(map, new Point(200, 5)));
 
         Walk(root, SadConsole.Input.Keys.D, 1);
 
-        Assert.Same(firstMap, root.World.CurrentMap);
+        Assert.Equal(firstMap.Id, root.World.CurrentMap.Id);
         Assert.Equal(new Point(0, 5), map.GetInhabitantPosition(root.Session.Hero));
     }
 
     [Fact]
     public void Players_AreDrawnInTheColourOfTheirSlot()
     {
-        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100);
         RootScreen root = GameScreens.Create(new TestGameSession(new TestWorldBuilder().WithPlayer(bo, new Point(6, 5)).Build()));
         MapScreen map = root.MainScreen.MapScreen;
         PlayerIdentityProvider players = GameIdentities.Instance.PlayerIdentityProvider;
@@ -666,7 +664,7 @@ public class MapScreenTests
     [Fact]
     public void AwayPlayers_HaveTheAwayMarker_UntilTheyComeBack()
     {
-        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100);
         TestGameSession session = new TestGameSession(new TestWorldBuilder().WithPlayer(bo, new Point(6, 5)).Build());
         RootScreen root = GameScreens.Create(session);
         MapScreen map = root.MainScreen.MapScreen;

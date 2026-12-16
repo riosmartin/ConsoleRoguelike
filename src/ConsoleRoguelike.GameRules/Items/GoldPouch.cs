@@ -62,11 +62,6 @@ public class GoldPouch : Item, Restorable
         throw new NotImplementedException();
     }
 
-    public int GetThrowSpCost()
-    {
-        throw new NotImplementedException();
-    }
-
     public void SetEnchantment(ItemEnchantment enchantment)
     {
         throw new NotImplementedException();

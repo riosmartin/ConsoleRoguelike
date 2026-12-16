@@ -11,7 +11,7 @@ public class PurpleBerry : BaseUsableOnSelfItem, Berry
 {
     public PurpleBerry(Guid id,
                        ItemCondition condition,
-                       ItemQuality quality) : base(id, ItemCategory.ConsumableFoodIngredient, condition, quality, 0.05f, 5, 25, 0, 0)
+                       ItemQuality quality) : base(id, ItemCategory.ConsumableFoodIngredient, condition, quality, 0.05f, 5, 0, 0)
     {
 
     }

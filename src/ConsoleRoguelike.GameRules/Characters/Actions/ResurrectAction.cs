@@ -7,12 +7,10 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 /// <summary>
 /// A living player brings a dead one back, standing next to their headstone. The dead player comes back at once, on the headstone's
-/// tile, with 1 HP. The ritual's cost leaves the performer's SP deep in negative, so it passes its next turns: 5 turns spent in total
-/// for a performer with 100 max SP.
+/// tile, with 1 HP. The ritual takes the performer's turn.
 /// </summary>
 public class ResurrectAction : CharacterAction
 {
-    public const int SpCost = 500;
     public Headstone Headstone { get; }
 
     public ResurrectAction(Headstone headstone)
@@ -47,8 +45,10 @@ public class ResurrectAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => true;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, SpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 }

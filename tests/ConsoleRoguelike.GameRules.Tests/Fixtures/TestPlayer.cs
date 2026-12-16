@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.GameRules.Tests.Fixtures;
 /// </summary>
 public class TestPlayer : PlayerCharacter
 {
-    public TestPlayer(string name = "Test Player", int maxHp = 100, int maxSp = 100) : base(Guid.NewGuid(), name, maxHp, maxSp)
+    public TestPlayer(string name = "Test Player", int maxHp = 100) : base(Guid.NewGuid(), name, maxHp)
     {
 
     }

@@ -19,22 +19,18 @@ public abstract class BaseAnimal : Creature
     private const int CritChance = 10;
 
     private readonly int _meleeDamage;
-    private readonly int _meleeSpCost;
     private readonly int _minMeat;
     private readonly int _maxMeat;
     private readonly CharacterAI _ai;
 
     protected BaseAnimal(Guid id,
                          int maxHp,
-                         int maxSp,
                          int meleeDamage,
-                         int meleeSpCost,
                          int minMeat,
                          int maxMeat,
-                         CharacterAI ai) : base(id, string.Empty, maxHp, maxSp)
+                         CharacterAI ai) : base(id, string.Empty, maxHp)
     {
         _meleeDamage = meleeDamage;
-        _meleeSpCost = meleeSpCost;
         _minMeat = minMeat;
         _maxMeat = maxMeat;
         _ai = ai ?? throw new ArgumentNullException(nameof(ai));
@@ -60,19 +56,9 @@ public abstract class BaseAnimal : Creature
         return new List<Attack>() { attack };
     }
 
-    public override int GetMeleeAttacksCost()
-    {
-        return _meleeSpCost;
-    }
-
     public override List<Attack> GetRangedAttacks(Attackable attackable)
     {
         return new List<Attack>();
-    }
-
-    public override int GetRangedAttacksCost()
-    {
-        return 0;
     }
 
     protected override void OnBeforeDying(World world, EventBag eventBag)

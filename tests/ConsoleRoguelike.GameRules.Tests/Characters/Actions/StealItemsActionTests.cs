@@ -21,9 +21,12 @@ public class StealItemsActionTests
     }
 
     [Fact]
-    public void GetActionCosts_Costs20Sp()
+    public void Costs_ConsumesTheTurnWithoutOtherCosts()
     {
-        Assert.Equal(20, new StealItemsAction(new List<Item> { _item }, _victim).GetActionCosts(_thief)[CharacterResource.Sp]);
+        StealItemsAction action = new StealItemsAction(new List<Item> { _item }, _victim);
+
+        Assert.True(action.ConsumesTurn);
+        Assert.Empty(action.GetActionCosts(_thief));
     }
 
     [Fact]

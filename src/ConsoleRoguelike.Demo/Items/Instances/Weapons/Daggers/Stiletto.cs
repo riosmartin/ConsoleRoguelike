@@ -19,7 +19,6 @@ public class Stiletto : BaseDagger
                                                 0.25f,
                                                 12,
                                                 _bodyParts,
-                                                26,
                                                 12)
     {
 

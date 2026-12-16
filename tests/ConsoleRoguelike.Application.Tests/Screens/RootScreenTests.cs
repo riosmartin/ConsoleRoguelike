@@ -208,7 +208,7 @@ public class RootScreenTests
 
     private static (TestGameSession Session, Hero Bo) TwoPlayers(TestWorldBuilder builder)
     {
-        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100);
         return (new TestGameSession(builder.WithPlayer(bo, new Point(7, 5)).Build()), bo);
     }
 

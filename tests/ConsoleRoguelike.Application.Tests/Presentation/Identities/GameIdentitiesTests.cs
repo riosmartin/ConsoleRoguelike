@@ -9,6 +9,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Misc;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
@@ -63,6 +64,7 @@ public class GameIdentitiesTests
         Assert.NotNull(Identities.ConversationPageIdentityProvider);
         Assert.NotNull(Identities.ConversationChoiceIdentityProvider);
         Assert.NotNull(Identities.SignpostMessageIdentityProvider);
+        Assert.NotNull(Identities.MiscIdentityProvider);
     }
 
     // ---- Enum-keyed identities ----
@@ -161,6 +163,28 @@ public class GameIdentitiesTests
     {
         Assert.False(string.IsNullOrWhiteSpace(Identities.CharacterAttributeIdentityProvider.Get(attribute).Name));
         Assert.False(string.IsNullOrWhiteSpace(Identities.CharacterAttributeIdentityProvider.Get(attribute).Description));
+    }
+
+    public static TheoryData<MiscElement> MiscElements => ValuesOf<MiscElement>();
+
+    [Theory]
+    [MemberData(nameof(MiscElements))]
+    public void EveryMiscElement_HasANamedAndDescribedIdentityWithAValidGlyph(MiscElement element)
+    {
+        MiscIdentity identity = Identities.MiscIdentityProvider.Get(element);
+
+        Assert.False(string.IsNullOrWhiteSpace(identity.Name));
+        Assert.False(string.IsNullOrWhiteSpace(identity.Description));
+        Assert.InRange((int)identity.Symbol, 0, FontGlyphCount - 1);
+    }
+
+    [Fact]
+    public void Turn_IsTheYellowLightning()
+    {
+        MiscIdentity identity = Identities.MiscIdentityProvider.Get(MiscElement.Turn);
+
+        Assert.Equal(274, identity.Symbol);
+        Assert.Equal(new Color(247, 255, 3), identity.Color);
     }
 
     [Theory]
@@ -324,7 +348,7 @@ public class GameIdentitiesTests
     [Fact]
     public void Headstone_IsABrightPurpleGlyph158()
     {
-        TileInhabitantIdentity identity = Identities.TileInhabitantIdentityProvider.Get(new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Ana", 100, 100)));
+        TileInhabitantIdentity identity = Identities.TileInhabitantIdentityProvider.Get(new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Ana", 100)));
 
         Assert.Equal("Headstone", identity.Name);
         Assert.Equal(158, (int)identity.Symbol);
@@ -360,7 +384,7 @@ public class GameIdentitiesTests
     public void EveryDemoConversationChoice_HasAText(Type choiceType)
     {
         ConversationChoice choice = DemoTypes.CreateUninitialized<ConversationChoice>(choiceType);
-        Character hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+        Character hero = new Hero(Guid.NewGuid(), "Hero", 100);
 
         //Through the provider, as some choices have values, like the price of a bed.
         Assert.False(string.IsNullOrWhiteSpace(Identities.ConversationChoiceIdentityProvider.GetText(hero, hero, choice)));

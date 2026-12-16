@@ -15,7 +15,6 @@ public class Quarterstaff : BaseStaff
                                                     material,
                                                     0.9f, 
                                                     14, 
-                                                    80, 
                                                     12)
     {
 

@@ -19,7 +19,6 @@ public class Pugio : BaseDagger
                                              0.55f,
                                              27,
                                              _bodyParts,
-                                             32,
                                              16)
     {
 

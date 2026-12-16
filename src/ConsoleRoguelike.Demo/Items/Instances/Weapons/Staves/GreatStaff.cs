@@ -15,7 +15,6 @@ public class GreatStaff : BaseStaff
                                                   material,
                                                   1.5f, 
                                                   40, 
-                                                  120, 
                                                   20)
     {
 

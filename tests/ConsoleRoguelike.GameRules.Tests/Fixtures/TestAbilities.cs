@@ -26,7 +26,8 @@ public class OtherTestAbility : TestAbility
 public class TestSelfTargetAbility : SelfTargetAbility
 {
     public int Cooldown => 0;
-    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 5 }, { CharacterResource.GreenMana, 1 } };
+    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.GreenMana, 1 } };
+    public bool ConsumesTurn { get; set; } = true;
     public ActionResult ValidationResult { get; set; } = new SuccessfulActionResult();
     public List<Character> Casters { get; } = new List<Character>();
 
@@ -45,7 +46,8 @@ public class TestTileTargetAbility : TileTargetAbility
 {
     public int Range => 3;
     public int Cooldown => 0;
-    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 2 }, { CharacterResource.RedMana, 1 } };
+    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 1 } };
+    public bool ConsumesTurn { get; set; } = true;
     public ActionResult ValidationResult { get; set; } = new SuccessfulActionResult();
     public List<(Character Caster, Point Tile)> Casts { get; } = new List<(Character, Point)>();
 
@@ -63,7 +65,8 @@ public class TestTileTargetAbility : TileTargetAbility
 public class TestItemTargetAbility : ItemTargetAbility
 {
     public int Cooldown => 0;
-    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 1 }, { CharacterResource.BlueMana, 1 } };
+    public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.BlueMana, 1 } };
+    public bool ConsumesTurn { get; set; } = true;
     public ActionResult ValidationResult { get; set; } = new SuccessfulActionResult();
     public List<(Character Caster, Item Target)> Casts { get; } = new List<(Character, Item)>();
 
@@ -90,6 +93,7 @@ public class LethalAbility : SelfTargetAbility
 {
     public int Cooldown => 0;
     public Dictionary<CharacterResource, int> AbilityCosts { get; } = new Dictionary<CharacterResource, int>();
+    public bool ConsumesTurn => true;
 
     public void Cast(Character caster, World world, EventBag eventBag)
     {

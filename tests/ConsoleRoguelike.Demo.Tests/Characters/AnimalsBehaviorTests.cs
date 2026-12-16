@@ -118,13 +118,13 @@ public class AnimalsBehaviorTests
     [Theory]
     [InlineData(1)]
     [InlineData(3)]
-    public void Bunny_SomeoneNearby_RunsAwayThreeStepsPerTurn(int distance)
+    public void Bunny_SomeoneNearby_RunsAwayOneStepPerTurn(int distance)
     {
         World world = new TestWorldBuilder().WithSize(31, 1).WithInhabitant(_bunny, new Point(15, 0)).WithInhabitant(_hero, new Point(15 - distance, 0)).Build();
 
         new GameEngine(world).Next(_eventBag);
 
-        Assert.Equal(new Point(18, 0), world.CurrentMap.GetInhabitantPosition(_bunny));
+        Assert.Equal(new Point(16, 0), world.CurrentMap.GetInhabitantPosition(_bunny));
     }
 
     [Fact]

@@ -18,8 +18,7 @@ public class Tomahawk : BaseAxe
                                                 material,
                                                 0.9f,
                                                 50, 
-                                                _bodyParts, 
-                                                50,
+                                                _bodyParts,
                                                 28)
     {
 

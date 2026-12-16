@@ -12,7 +12,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class StealItemsAction : CharacterAction
 {
-    private const int BaseSpCost = 20;
     private const int BaseStealChance = 50;
     private const float SkillRatio = 2.5f;
     private const float WeightPenalty = 10f;
@@ -90,8 +89,10 @@ public class StealItemsAction : CharacterAction
         return stealChance;
     }
 
+    public bool ConsumesTurn => true;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 }

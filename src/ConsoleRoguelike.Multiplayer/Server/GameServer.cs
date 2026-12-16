@@ -583,8 +583,25 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _rejections.Clear();
 
         await BroadcastUpdateAsync(eventBag, previousMap);
+        await PlayTheTurnLeftByTravellingAsync(previousMap);
         if (_world.AllPlayersDead)
             await EndGameAsync();
+    }
+
+    /// <summary>
+    /// The engine stops when the party changes map, so the new map is presented before anyone acts on it. The traveller's step already
+    /// consumed its turn, so nobody would send the next action: the rest is played here and sent in an update of its own.
+    /// </summary>
+    private async Task PlayTheTurnLeftByTravellingAsync(TileMap previousMap)
+    {
+        if (_world.AllPlayersDead || _world.CurrentMap == previousMap || _world.CurrentCharacter().TurnState == TurnState.PlayingTurn)
+            return;
+
+        EventBag eventBag = new EventBag();
+        TileMap arrivalMap = _world.CurrentMap;
+        _engine.Next(eventBag);
+        PassTurnsOfAwayPlayers(eventBag);
+        await BroadcastUpdateAsync(eventBag, arrivalMap);
     }
 
     private void OnInvalidActionResult(Character performer, CharacterAction action, ActionResult result)

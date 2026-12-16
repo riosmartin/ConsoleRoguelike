@@ -98,7 +98,7 @@ public class IdentitiesTests
     {
         TileInhabitantIdentity identity = new TileInhabitantIdentity("inhabitant-Headstone", Color.Purple, 'H');
 
-        Assert.Equal("Headstone of Ana", identity.GetFullName(new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Ana", 100, 100))));
+        Assert.Equal("Headstone of Ana", identity.GetFullName(new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Ana", 100))));
     }
 
     [Fact]

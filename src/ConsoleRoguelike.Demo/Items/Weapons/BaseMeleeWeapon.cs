@@ -15,13 +15,11 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
 {
     private const float CombatSkillHitFactor = 1f;
     private const float CombatSkillCritFactor = 0.25f;
-    private const float CombatSkillASFactor = 1f;
     public CharacterSkill CombatSkill { get; }
     public List<OnHitEffect> OnHitEffects { get; }
 
     public Material Material { get; private set; }
 
-    private readonly int _baseSpCost;
     private int _baseMeleeDamage;
     protected BaseMeleeWeapon(Guid id, 
                               ItemCategory itemCategory, 
@@ -31,14 +29,12 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
                               float weight, 
                               int baseValue, 
                               BodyPart[] bodyParts,
-                              int baseSpCost,
                               int baseMeleeDamage,
                               List<OnHitEffect> onHitEffects,
                               CharacterSkill combatSkill) : base(id, itemCategory, condition, quality, weight, baseValue, bodyParts)
     {
         OnHitEffects = onHitEffects ?? new List<OnHitEffect>();
         _baseMeleeDamage = baseMeleeDamage;
-        _baseSpCost = baseSpCost;
         CombatSkill = combatSkill;
         Material = material;
         AlterBaseValue((int)(BaseValue * (Material.GetMaterialMultiplier() - 1f)));
@@ -52,13 +48,6 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
     public int GetCritChance(Humanoid attacker)
     {
         return (int)(attacker.GetStat(CharacterStat.MeleeCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor);
-    }
-
-    public int GetMeleeSpCost(Humanoid attacker)
-    {
-        float totalAS = (int) (attacker.GetStat(CharacterStat.MeleeAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor);
-        float asRatio = totalAS / 100f;
-        return (int)(_baseSpCost / (asRatio == 0 ? 1 : asRatio));
     }
 
     public int GetMeleeDamage(Humanoid attacker)

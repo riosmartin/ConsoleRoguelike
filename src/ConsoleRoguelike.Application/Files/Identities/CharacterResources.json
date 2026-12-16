@@ -4,11 +4,6 @@
     "Symbol": 273,
     "Color": [ 200, 0, 0 ]
   },
-  "Sp": {
-    "NameKey": "resource-Sp",
-    "Symbol": 274,
-    "Color": [ 247, 255, 3 ]
-  },
   "Food": {
     "NameKey": "resource-Food",
     "Symbol": 258,

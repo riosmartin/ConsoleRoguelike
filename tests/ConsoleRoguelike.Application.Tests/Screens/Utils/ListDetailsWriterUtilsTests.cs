@@ -1,3 +1,5 @@
+using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Presentation.Identities.Misc;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Shared;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
@@ -78,11 +80,34 @@ public class ListDetailsWriterUtilsTests
     }
 
     [Fact]
-    public void CreateResourceCostString_ListsEveryCost()
+    public void CreateResourceCostString_ConsumingTheTurn_ShowsTheTurnSymbolBeforeEveryCost()
     {
-        ColoredString cost = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 2 }, { CharacterResource.RedMana, 1 } });
+        ColoredString cost = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 1 }, { CharacterResource.Hp, 3 } }, true);
 
-        Assert.StartsWith("Pay 2", cost.String);
-        Assert.Contains("+1", cost.String);
+        Assert.Equal($"Pay {TurnSymbol}+1{ResourceSymbol(CharacterResource.RedMana)}+3{ResourceSymbol(CharacterResource.Hp)}", cost.String);
+        Assert.Equal(GameIdentities.Instance.MiscIdentityProvider.Get(MiscElement.Turn).Color, cost[4].Foreground);
+    }
+
+    [Fact]
+    public void CreateResourceCostString_OnlyTheTurn_ShowsOnlyItsSymbol()
+    {
+        ColoredString cost = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int>(), true);
+
+        Assert.Equal($"Pay {TurnSymbol}", cost.String);
+    }
+
+    [Fact]
+    public void CreateResourceCostString_NotConsumingTheTurn_ListsOnlyTheResources()
+    {
+        ColoredString cost = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 1 } }, false);
+
+        Assert.Equal($"Pay 1{ResourceSymbol(CharacterResource.RedMana)}", cost.String);
+    }
+
+    private static char TurnSymbol => GameIdentities.Instance.MiscIdentityProvider.Get(MiscElement.Turn).Symbol;
+
+    private static char ResourceSymbol(CharacterResource resource)
+    {
+        return GameIdentities.Instance.CharacterResourceIdentityProvider.Get(resource).Symbol;
     }
 }

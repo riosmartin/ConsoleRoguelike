@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.GameRules.Tests.Fixtures;
 /// </summary>
 public class TestHumanoid : BaseHumanoid
 {
-    public TestHumanoid(string name = "Test Humanoid", int maxHp = 100, int maxSp = 100, Conversation conversation = null) : base(Guid.NewGuid(), name, maxHp, maxSp, conversation)
+    public TestHumanoid(string name = "Test Humanoid", int maxHp = 100, Conversation conversation = null) : base(Guid.NewGuid(), name, maxHp, conversation)
     {
 
     }

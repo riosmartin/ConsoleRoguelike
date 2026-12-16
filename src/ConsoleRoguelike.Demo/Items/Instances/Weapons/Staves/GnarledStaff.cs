@@ -15,7 +15,6 @@ public class GnarledStaff : BaseStaff
                                                     material,
                                                     1.2f, 
                                                     20, 
-                                                    100, 
                                                     16)
     {
 

@@ -15,8 +15,8 @@ namespace ConsoleRoguelike.Multiplayer.Tests.Fixtures;
 public class MessageTestWorld
 {
     public World World { get; }
-    public Hero Hero { get; } = new Hero(Guid.NewGuid(), "Ana", 100, 100);
-    public Hero DeadFriend { get; } = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+    public Hero Hero { get; } = new Hero(Guid.NewGuid(), "Ana", 100);
+    public Hero DeadFriend { get; } = new Hero(Guid.NewGuid(), "Bo", 100);
     public Blacksmith Blacksmith { get; } = new Blacksmith(Guid.NewGuid(), "Rickard");
     public Bandit Bandit { get; } = new Bandit(Guid.NewGuid(), "Bad");
     public Wolf Wolf { get; } = new Wolf(Guid.NewGuid());

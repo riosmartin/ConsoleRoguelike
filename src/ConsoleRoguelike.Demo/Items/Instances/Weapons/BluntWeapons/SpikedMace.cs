@@ -19,7 +19,6 @@ public class SpikedMace : BaseBluntWeapon
                                                   1.4f,
                                                   83,
                                                   _bodyParts,
-                                                  78,
                                                   46)
     {
 

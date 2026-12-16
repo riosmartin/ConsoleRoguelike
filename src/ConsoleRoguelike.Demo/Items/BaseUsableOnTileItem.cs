@@ -11,6 +11,7 @@ public abstract class BaseUsableOnTileItem : BaseItem, UsableOnTileItem
 {
     public int Range { get; }
     public Dictionary<CharacterResource, int> UseCost { get; }
+    public bool ConsumesTurn => true;
     public int Cooldown { get; }
     public int RemainingCooldown { get; private set; }
 
@@ -20,12 +21,11 @@ public abstract class BaseUsableOnTileItem : BaseItem, UsableOnTileItem
                                 ItemQuality quality,
                                 float weight,
                                 int baseValue,
-                                int spCost,
                                 int range,
                                 int cooldown,
                                 int remainingCooldown) : base(id, category, condition, quality, weight, baseValue)
     {
-        UseCost = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, spCost } };
+        UseCost = new Dictionary<CharacterResource, int>();
         Cooldown = cooldown;
         RemainingCooldown = remainingCooldown;
         Range = range;

@@ -15,10 +15,14 @@ public static class GameLoop
     /// </summary>
     public static void Settle(RootScreen rootScreen, int maxFrames = 200)
     {
-        rootScreen.MainScreen.Update(Frame);
-        for (int i = 0; i < maxFrames && rootScreen.EventPresentationEngine.IsPresenting; i++)
+        //A frame that starts and ends without presenting anything found nothing to play: the engine stops after a change of map, for
+        //example, and the frames that follow play the rest.
+        for (int i = 0; i < maxFrames; i++)
         {
+            bool wasPresenting = rootScreen.EventPresentationEngine.IsPresenting;
             rootScreen.MainScreen.Update(Frame);
+            if (!wasPresenting && !rootScreen.EventPresentationEngine.IsPresenting)
+                return;
         }
 
         Assert.False(rootScreen.EventPresentationEngine.IsPresenting, $"Events were still being presented after {maxFrames} frames");

@@ -19,7 +19,6 @@ public class HandAxe : BaseAxe
                                                1.2f,
                                                68,
                                                _bodyParts,
-                                               56,
                                                32)
     {
 

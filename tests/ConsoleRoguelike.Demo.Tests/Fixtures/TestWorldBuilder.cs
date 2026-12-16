@@ -73,7 +73,7 @@ public class TestWorldBuilder
 
     public World Build()
     {
-        PlayerCharacter hero = _hero ?? new Hero(Guid.NewGuid(), "Hero", 100, 100);
+        PlayerCharacter hero = _hero ?? new Hero(Guid.NewGuid(), "Hero", 100);
         WorldProperties properties = new WorldProperties(new CharacterAbilities(new Dictionary<Type, CharacterAbility>()),
                                                          new ItemEnchantments(_enchantments),
                                                          _itemTypes,

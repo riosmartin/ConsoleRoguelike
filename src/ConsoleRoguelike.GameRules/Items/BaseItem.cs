@@ -106,11 +106,6 @@ public class BaseItem : Item, Restorable
         throw new NotImplementedException();
     }
 
-    public int GetThrowSpCost()
-    {
-        throw new NotImplementedException();
-    }
-
     public void SetEnchantment(ItemEnchantment enchantment)
     {
         if (Enchantment is not null)

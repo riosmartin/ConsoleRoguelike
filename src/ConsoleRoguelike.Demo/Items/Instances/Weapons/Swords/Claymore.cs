@@ -20,7 +20,6 @@ public class Claymore : BaseSword
                                                 3.2f,
                                                 192,
                                                 _bodyParts,
-                                                140,
                                                 87)
     {
 

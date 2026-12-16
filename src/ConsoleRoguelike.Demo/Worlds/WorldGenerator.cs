@@ -181,7 +181,7 @@ public class WorldGenerator
 
     private PlayerCharacter CreateHero(string name)
     {
-        PlayerCharacter hero = new Hero(Guid.NewGuid(), name, 100, 100);
+        PlayerCharacter hero = new Hero(Guid.NewGuid(), name, 100);
         hero.AlterGold(500, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.RedMagic, 10, new EventBag());

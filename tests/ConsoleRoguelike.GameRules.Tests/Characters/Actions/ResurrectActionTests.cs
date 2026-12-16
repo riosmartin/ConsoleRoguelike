@@ -20,9 +20,12 @@ public class ResurrectActionTests
     }
 
     [Fact]
-    public void GetActionCosts_Is500Sp()
+    public void Costs_ConsumesTheTurnWithoutOtherCosts()
     {
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 500 } }, new ResurrectAction(null).GetActionCosts(_hero));
+        ResurrectAction action = new ResurrectAction(null);
+
+        Assert.True(action.ConsumesTurn);
+        Assert.Empty(action.GetActionCosts(_hero));
     }
 
     [Fact]
@@ -106,7 +109,7 @@ public class ResurrectActionTests
     }
 
     [Fact]
-    public void Ritual_ThePerformerWith100MaxSpSpendsFiveTurns()
+    public void Ritual_ThePerformerOnlySpendsItsTurn()
     {
         (World world, Headstone headstone) = CreateWorldWithDeadFriend(NextToTheHeadstone);
         GameEngine engine = new GameEngine(world);
@@ -122,9 +125,7 @@ public class ResurrectActionTests
             friendTurns++;
         }
 
-        //The ritual's turn plus 4 turns passed with negative SP: the friend plays 5 turns before the hero acts again.
-        Assert.Equal(5, friendTurns);
+        Assert.Equal(1, friendTurns);
         Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
-        Assert.Equal(100, _hero.GetResourceCurrentValue(CharacterResource.Sp));
     }
 }

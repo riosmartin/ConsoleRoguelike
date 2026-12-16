@@ -19,7 +19,6 @@ public class BeardedAxe : BaseAxe
                                                   1.3f,
                                                   75,
                                                   _bodyParts,
-                                                  62,
                                                   36)
     {
 

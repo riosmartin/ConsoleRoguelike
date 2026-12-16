@@ -14,7 +14,6 @@ public abstract class BaseBluntWeapon : BaseMeleeWeapon
                            float weight,
                            int baseValue,
                            BodyPart[] bodyParts,
-                           int baseSpCost,
                            int meleeDamage) : base(id, 
                                                    ItemCategory.WeaponBlunt, 
                                                    condition, 
@@ -23,7 +22,6 @@ public abstract class BaseBluntWeapon : BaseMeleeWeapon
                                                    weight, 
                                                    baseValue, 
                                                    bodyParts, 
-                                                   baseSpCost, 
                                                    meleeDamage,
                                                    null,
                                                    CharacterSkill.BluntWeapons)

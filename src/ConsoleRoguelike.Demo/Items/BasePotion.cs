@@ -11,7 +11,7 @@ public abstract class BasePotion : BaseUsableOnSelfItem
     public BasePotion(Guid id,
                       ItemCondition condition, 
                       ItemQuality quality, 
-                      int baseValue) : base(id,ItemCategory.ConsumablePotion, condition, quality, 0.2f, baseValue, 25, 0, 0)
+                      int baseValue) : base(id,ItemCategory.ConsumablePotion, condition, quality, 0.2f, baseValue, 0, 0)
     {
 
     }

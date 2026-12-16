@@ -30,13 +30,13 @@ public class CapturedValuesTests
     [Fact]
     public void Diff_OnlyHasWhatChangedByPathIntoNestedDictionaries()
     {
-        Dictionary<string, object> before = Values(("gold", 10), ("resources", Values(("Hp", 100), ("Sp", 50))), ("factions", new List<object> { "Player" }));
-        Dictionary<string, object> after = Values(("gold", 10), ("resources", Values(("Hp", 100), ("Sp", 30))), ("factions", new List<object> { "Player", "Hunter" }));
+        Dictionary<string, object> before = Values(("gold", 10), ("resources", Values(("Hp", 100), ("Food", 50))), ("factions", new List<object> { "Player" }));
+        Dictionary<string, object> after = Values(("gold", 10), ("resources", Values(("Hp", 100), ("Food", 30))), ("factions", new List<object> { "Player", "Hunter" }));
 
         Dictionary<string, object> changes = CapturedValues.Diff(before, after);
 
-        Assert.Equal(new[] { "resources.Sp", "factions" }, changes.Keys);
-        Assert.Equal(30, changes["resources.Sp"]);
+        Assert.Equal(new[] { "resources.Food", "factions" }, changes.Keys);
+        Assert.Equal(30, changes["resources.Food"]);
     }
 
     [Fact]
@@ -51,8 +51,8 @@ public class CapturedValuesTests
     [Fact]
     public void Apply_SetsEachChangeAtItsPath()
     {
-        Dictionary<string, object> values = Values(("gold", 10), ("resources", Values(("Hp", 100), ("Sp", 50))));
-        Dictionary<string, object> after = Values(("gold", 15), ("resources", Values(("Hp", 100), ("Sp", 30))));
+        Dictionary<string, object> values = Values(("gold", 10), ("resources", Values(("Hp", 100), ("Food", 50))));
+        Dictionary<string, object> after = Values(("gold", 15), ("resources", Values(("Hp", 100), ("Food", 30))));
 
         CapturedValues.Apply(values, CapturedValues.Diff(values, after));
 
@@ -88,7 +88,7 @@ public class CapturedValuesTests
     [Fact]
     public void StateHash_MatchesTheOriginalDigest()
     {
-        Hero hero = new Hero(Guid.Parse("00000000-0000-0000-0000-000000000002"), "Ána 🍎", 100, 100);
+        Hero hero = new Hero(Guid.Parse("00000000-0000-0000-0000-000000000002"), "Ána 🍎", 100);
         Citizen citizen = new Citizen(Guid.Parse("00000000-0000-0000-0000-000000000001"), "Bo");
         TileMap map = new TileMap(Guid.Parse("00000000-0000-0000-0000-000000000003"),
                                  new[,] { { Tile.StoneFloor, Tile.StoneWall }, { Tile.StoneFloor, Tile.StoneFloor } });
@@ -101,6 +101,6 @@ public class CapturedValuesTests
 
         string hash = StateHash.Compute(SyncScope.Capture(world, null, null), world.CaptureProgress(), serializer);
 
-        Assert.Equal("75674BC05EB61FA4", hash);
+        Assert.Equal("3801174FC055FA67", hash);
     }
 }

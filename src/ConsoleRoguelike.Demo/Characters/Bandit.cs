@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.Demo.Characters;
 
 public class Bandit : BaseNpc
 {
-    public Bandit(Guid id, string name) : base(id, name, 100, 60, null, CreateAI())
+    public Bandit(Guid id, string name) : base(id, name, 100, null, CreateAI())
     {
         AddFaction(CharacterFaction.Criminal);
         AddEnemyFaction(CharacterFaction.Player);

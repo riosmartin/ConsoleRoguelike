@@ -30,7 +30,8 @@ public class BaseMagicWandTests
         Assert.Equal(ItemCategory.Wand, wand.Category);
         Assert.Equal(150, wand.BaseValue);
         Assert.Equal(0.2f, wand.Weight);
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 2 } }, wand.UseCost);
+        Assert.Empty(wand.UseCost);
+        Assert.True(wand.ConsumesTurn);
         Assert.Equal(3, wand.Range);
         Assert.Equal(0, wand.Cooldown);
     }
@@ -106,7 +107,6 @@ public class BaseMagicWandTests
 
         Assert.Equal(80, _target.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Equal(40, wand.Condition.CurrentValue);
-        Assert.Equal(98, _user.GetResourceCurrentValue(CharacterResource.Sp));
     }
 
     [Fact]

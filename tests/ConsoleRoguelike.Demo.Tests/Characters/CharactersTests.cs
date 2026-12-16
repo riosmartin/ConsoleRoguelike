@@ -12,12 +12,11 @@ public class CharactersTests
     {
         Guid id = Guid.NewGuid();
 
-        Hero hero = new Hero(id, "Potamia", 120, 80);
+        Hero hero = new Hero(id, "Potamia", 120);
 
         Assert.Equal(id, hero.Id);
         Assert.Equal("Potamia", hero.Name);
         Assert.Equal(120, hero.GetResourceMaxValue(CharacterResource.Hp));
-        Assert.Equal(80, hero.GetResourceMaxValue(CharacterResource.Sp));
         Assert.Null(hero.Conversation);
     }
 
@@ -43,7 +42,6 @@ public class CharactersTests
         Assert.Equal(id, citizen.Id);
         Assert.Equal("Anna", citizen.Name);
         Assert.Equal(100, citizen.GetResourceMaxValue(CharacterResource.Hp));
-        Assert.Equal(50, citizen.GetResourceMaxValue(CharacterResource.Sp));
         Assert.Null(citizen.Conversation);
         Assert.IsType<PassAction>(citizen.GetAction(world));
     }
@@ -56,7 +54,6 @@ public class CharactersTests
 
         Assert.Equal("Rickard", blacksmith.Name);
         Assert.Equal(300, blacksmith.GetResourceMaxValue(CharacterResource.Hp));
-        Assert.Equal(50, blacksmith.GetResourceMaxValue(CharacterResource.Sp));
         Assert.IsType<BlacksmithConversation>(blacksmith.Conversation);
         Assert.IsType<PassAction>(blacksmith.GetAction(world));
     }

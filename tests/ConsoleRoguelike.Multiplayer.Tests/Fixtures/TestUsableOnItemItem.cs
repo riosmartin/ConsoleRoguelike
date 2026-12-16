@@ -8,6 +8,7 @@ namespace ConsoleRoguelike.Multiplayer.Tests.Fixtures;
 public class TestUsableOnItemItem : BaseItem, UsableOnItemItem
 {
     public Dictionary<CharacterResource, int> UseCost => new Dictionary<CharacterResource, int>();
+    public bool ConsumesTurn => true;
     public int Cooldown => 0;
     public int RemainingCooldown => 0;
 

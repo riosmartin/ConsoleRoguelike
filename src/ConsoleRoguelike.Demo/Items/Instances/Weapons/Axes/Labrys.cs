@@ -20,7 +20,6 @@ public class Labrys : BaseAxe
                                               3.5f,
                                               219,
                                               _bodyParts,
-                                              160,
                                               100)
     {
 

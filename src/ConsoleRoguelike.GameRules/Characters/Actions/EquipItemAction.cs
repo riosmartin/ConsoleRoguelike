@@ -8,7 +8,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class EquipItemAction : CharacterAction
 {
-    private const int BaseSpCost = 50;
     public Item Item { get; }
     public BodyPart BodyPart { get; }
 
@@ -35,8 +34,10 @@ public class EquipItemAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => true;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 }

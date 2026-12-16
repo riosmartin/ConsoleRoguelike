@@ -14,7 +14,7 @@ namespace ConsoleRoguelike.Application.Tests.Presentation.Descriptors;
 /// </summary>
 public class DescriptorTests
 {
-    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100);
 
     [Fact]
     public void Constructor_NullTemplateKey_Throws()

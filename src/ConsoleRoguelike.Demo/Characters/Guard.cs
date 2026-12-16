@@ -17,7 +17,7 @@ public class Guard : BaseNpc
 
     }
 
-    protected Guard(Guid id, string name, AIBehavior peacefulBehavior) : base(id, name, 120, 80, new GuardConversation(), CreateAI(peacefulBehavior))
+    protected Guard(Guid id, string name, AIBehavior peacefulBehavior) : base(id, name, 120, new GuardConversation(), CreateAI(peacefulBehavior))
     {
         AddFaction(CharacterFaction.Citizen);
         AddEnemyFaction(CharacterFaction.Criminal);

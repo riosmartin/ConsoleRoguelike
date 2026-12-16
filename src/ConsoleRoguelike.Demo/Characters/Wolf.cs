@@ -10,7 +10,7 @@ public class Wolf : BaseAnimal
 {
     private const int AggroDistance = 5;
 
-    public Wolf(Guid id) : base(id, 40, 100, 10, 75, 3, 5, CreateAI())
+    public Wolf(Guid id) : base(id, 40, 10, 3, 5, CreateAI())
     {
         AddFaction(CharacterFaction.Wilderness);
         AddFaction(CharacterFaction.Hunter);

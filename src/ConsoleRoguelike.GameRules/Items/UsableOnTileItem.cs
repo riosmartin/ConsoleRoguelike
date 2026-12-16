@@ -8,6 +8,7 @@ namespace ConsoleRoguelike.GameRules.Items;
 public interface UsableOnTileItem
 {
     public Dictionary<CharacterResource, int> UseCost { get; }
+    public bool ConsumesTurn { get; }
     public int Range { get; }
     public int Cooldown { get; }
     public int RemainingCooldown { get; }

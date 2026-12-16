@@ -13,7 +13,7 @@ public abstract class BaseNpc : BaseHumanoid
 {
     private readonly CharacterAI _ai;
 
-    protected BaseNpc(Guid id, string name, int maxHp, int maxSp, Conversation conversation, CharacterAI ai) : base(id, name, maxHp, maxSp, conversation)
+    protected BaseNpc(Guid id, string name, int maxHp, Conversation conversation, CharacterAI ai) : base(id, name, maxHp, conversation)
     {
         _ai = ai ?? throw new ArgumentNullException(nameof(ai));
     }

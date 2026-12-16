@@ -31,7 +31,7 @@ public class AbilityDetailsWriter : ElementDetailsWriter<CharacterAbility>
         {
             ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-ability-cast"), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
             row++;
-            ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(activeAbility.AbilityCosts);
+            ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(activeAbility.AbilityCosts, activeAbility.ConsumesTurn);
             screenSurface.Print(screenSurface.Width / 2 - costMessage.Length / 2, row++, costMessage);
         }
 

@@ -15,7 +15,7 @@ namespace ConsoleRoguelike.Application.Tests.Presentation.Descriptors.Items;
 /// </summary>
 public class ItemDescriptorsTests
 {
-    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100);
 
     private static string ResourceSymbol(CharacterResource resource)
     {

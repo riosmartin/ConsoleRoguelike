@@ -23,7 +23,8 @@ public class RottingFeastAbilityTests
         Assert.Equal(CharacterSkill.BlackMagic, _ability.ParentSkill);
         Assert.Equal(1, _ability.MinimumSkillRequired);
         Assert.Equal(5, _ability.Cooldown);
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 1 }, { CharacterResource.BlackMana, 1 } }, _ability.AbilityCosts);
+        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.BlackMana, 1 } }, _ability.AbilityCosts);
+        Assert.True(_ability.ConsumesTurn);
     }
 
     [Theory]
@@ -103,7 +104,6 @@ public class RottingFeastAbilityTests
         _caster.PerformAction(action, _world, _eventBag);
 
         Assert.False(_caster.HasItem(apple));
-        Assert.Equal(99, _caster.GetResourceCurrentValue(CharacterResource.Sp));
         Assert.Equal(2, _caster.GetResourceCurrentValue(CharacterResource.BlackMana));
     }
 

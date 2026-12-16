@@ -159,7 +159,7 @@ public class CommandsTests
     [Fact]
     public void Walk_IntoAnotherPlayer_IsBlocked()
     {
-        (World world, RootScreen root) = Create(new Hero(Guid.NewGuid(), "Friend", 100, 100));
+        (World world, RootScreen root) = Create(new Hero(Guid.NewGuid(), "Friend", 100));
 
         new WalkCommand(East).Execute(world, root);
 
@@ -170,7 +170,7 @@ public class CommandsTests
     [Fact]
     public void Walk_IntoAHeadstone_QueuesResurrectingItsPlayer()
     {
-        Headstone headstone = new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Friend", 100, 100));
+        Headstone headstone = new Headstone(Guid.NewGuid(), new Hero(Guid.NewGuid(), "Friend", 100));
         (World world, RootScreen root) = Create(headstone);
 
         new WalkCommand(East).Execute(world, root);

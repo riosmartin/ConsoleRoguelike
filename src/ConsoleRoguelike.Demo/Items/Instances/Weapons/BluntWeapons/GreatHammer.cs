@@ -20,7 +20,6 @@ public class GreatHammer : BaseBluntWeapon
                                                    3f,
                                                    186,
                                                    _bodyParts,
-                                                   150,
                                                    93)
     {
 

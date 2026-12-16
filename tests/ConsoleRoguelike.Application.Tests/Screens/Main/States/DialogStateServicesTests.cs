@@ -99,7 +99,7 @@ public class DialogStateServicesTests
     [Fact]
     public void Stash_OutsideTheTurn_OpensWithoutWaiting()
     {
-        Hero other = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        Hero other = new Hero(Guid.NewGuid(), "Bo", 100);
         World world = new TestWorldBuilder().WithPlayer(other, new Point(8, 8)).WithInhabitant(_banker, new Point(6, 5)).WithInhabitant(new BankVault(Guid.NewGuid()), new Point(20, 20)).Build();
         TestGameSession session = new TestGameSession(world);
         RootScreen root = GameScreens.Create(session);

@@ -14,13 +14,14 @@ public class MysticAugmentAbility : ItemTargetAbility, CharacterAbility
 {
     public const int BaseQualityImprovement = 5;
     public int Cooldown => 60;
+    public bool ConsumesTurn => true;
     public Dictionary<CharacterResource, int> AbilityCosts { get; private set; }
     public CharacterSkill ParentSkill { get; private set; }
     public int MinimumSkillRequired { get; private set; }
 
     public MysticAugmentAbility()
     {
-        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1 }, { CharacterResource.BlueMana, 1 } };
+        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.BlueMana, 1 } };
         ParentSkill = CharacterSkill.BlueMagic;
         MinimumSkillRequired = 1;
     }

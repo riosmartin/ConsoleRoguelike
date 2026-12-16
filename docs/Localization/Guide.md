@@ -17,6 +17,7 @@ The texts are in `src/ConsoleRoguelike.Application/Files/Localization/`, with a 
 | 9 | `combat.ftl` | Damage types, resistances, on hit effects |
 | 10 | `world.ftl` | Tiles, borders, signposts |
 | 11 | `conversations.ftl` | Pages and choices of the conversations |
+| 12 | `misc.ftl` | What has an identity in `Misc.json`, like the turn |
 
 The format is [Fluent](https://projectfluent.org/fluent/guide/).
 

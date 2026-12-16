@@ -16,12 +16,10 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
 {
     private const float CombatSkillHitFactor = 1f;
     private const float CombatSkillCritFactor = 0.25f;
-    private const float CombatSkillASFactor = 1f;
     public CharacterSkill CombatSkill { get; }
     public List<OnHitEffect> OnHitEffects { get; }
     public Material Material { get; private set; }
 
-    private readonly int _baseSpCost;
     private int _baseRangedDamage;
     private int _baseRange;
     protected BaseRangedWeapon(Guid id, 
@@ -32,7 +30,6 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
                                float weight, 
                                int baseValue, 
                                BodyPart[] bodyParts,
-                               int baseSpCost,
                                int baseRangedDamage,
                                int baseRange,
                                List<OnHitEffect> onHitEffects,
@@ -41,7 +38,6 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
         OnHitEffects = onHitEffects ?? new List<OnHitEffect>();
         _baseRangedDamage = baseRangedDamage;
         _baseRange = baseRange;
-        _baseSpCost = baseSpCost;
         CombatSkill = combatSkill;
         Material = material;
         AlterBaseValue((int)(BaseValue * (Material.GetMaterialMultiplier() - 1f)));
@@ -65,13 +61,6 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
     public void RemoveOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag)
     {
         OnHitEffects.Remove(onHitEffect);
-    }
-
-    public int GetRangedSpCost(Humanoid attacker)
-    {
-        float totalAS = attacker.GetStat(CharacterStat.RangedAS) + attacker.GetSkill(CombatSkill) * CombatSkillASFactor;
-        float asRatio = totalAS / 100f;
-        return (int)(_baseSpCost / (asRatio == 0 ? 1 : asRatio));
     }
 
     public Attack GetRangedAttack(Humanoid attacker, Attackable defender)

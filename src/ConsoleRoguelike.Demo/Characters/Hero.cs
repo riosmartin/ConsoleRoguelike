@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.Demo.Characters;
 
 public class Hero : PlayerCharacter
 {
-    public Hero(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp)
+    public Hero(Guid id, string name, int maxHp) : base(id, name, maxHp)
     {
         AddFaction(CharacterFaction.Player);
         AddEnemyFaction(CharacterFaction.Criminal);
