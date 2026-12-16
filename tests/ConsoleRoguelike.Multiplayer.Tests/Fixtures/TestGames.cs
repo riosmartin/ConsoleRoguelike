@@ -28,7 +28,7 @@ public static class TestGames
         List<PlayerCharacter> heroes = new List<PlayerCharacter>();
         for (int i = 0; i < playerNames.Count; i++)
         {
-            Hero hero = new Hero(Guid.NewGuid(), playerNames[i], 100, 100);
+            Hero hero = new Hero(Guid.NewGuid(), playerNames[i], 100);
             hero.AlterResourceMaxValue(CharacterResource.GreenMana, 5, new EventBag());
             hero.AlterResourceCurrentValue(CharacterResource.GreenMana, 5, new EventBag());
             hero.AlterBonusSkill(CharacterSkill.GreenMagic, 10, new EventBag());

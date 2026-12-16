@@ -20,7 +20,8 @@ public class BaseFoodTests
         Assert.Equal(0.15f, apple.Weight);
         Assert.Equal(15, apple.BaseValue);
         Assert.Equal(5, apple.BaseFoodValue);
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 25 } }, apple.UseCost);
+        Assert.Empty(apple.UseCost);
+        Assert.True(apple.ConsumesTurn);
         Assert.Equal(0, apple.Cooldown);
         Assert.Equal(0, apple.RemainingCooldown);
     }
@@ -113,6 +114,5 @@ public class BaseFoodTests
 
         Assert.Equal(60, _user.GetResourceCurrentValue(CharacterResource.Food));
         Assert.False(_user.HasItem(apple));
-        Assert.Equal(75, _user.GetResourceCurrentValue(CharacterResource.Sp));
     }
 }

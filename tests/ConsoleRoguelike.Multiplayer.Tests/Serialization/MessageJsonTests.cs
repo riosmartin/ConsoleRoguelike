@@ -99,7 +99,7 @@ public class MessageJsonTests
     [Fact]
     public void AMessageReferringToAnEntityWithoutNetworkId_CantBeSent()
     {
-        Hero stranger = new Hero(Guid.NewGuid(), "Stranger", 100, 100);
+        Hero stranger = new Hero(Guid.NewGuid(), "Stranger", 100);
 
         Assert.Throws<KeyNotFoundException>(() => _serializer.SerializeMessage(new CharacterDiedEvent(stranger), _serverIds));
     }

@@ -19,7 +19,7 @@ public class TownCrier : BaseNpc
     public int? LastAnnouncementRound { get; private set; }
     public CrierAnnouncement? LastAnnouncement { get; private set; }
 
-    public TownCrier(Guid id, string name) : base(id, name, 100, 50, new TownCrierConversation(), CreateAI())
+    public TownCrier(Guid id, string name) : base(id, name, 100, new TownCrierConversation(), CreateAI())
     {
         AddFaction(CharacterFaction.Citizen);
     }

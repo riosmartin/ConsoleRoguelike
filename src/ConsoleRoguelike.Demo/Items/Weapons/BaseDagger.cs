@@ -14,7 +14,6 @@ public abstract class BaseDagger : BaseMeleeWeapon
                       float weight,
                       int baseValue,
                       BodyPart[] bodyParts,
-                      int baseSpCost,
                       int meleeDamage) : base(id, 
                                               ItemCategory.WeaponDagger, 
                                               condition, 
@@ -23,7 +22,6 @@ public abstract class BaseDagger : BaseMeleeWeapon
                                               weight, 
                                               baseValue, 
                                               bodyParts, 
-                                              baseSpCost, 
                                               meleeDamage,
                                               null,
                                               CharacterSkill.Daggers)

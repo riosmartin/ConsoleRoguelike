@@ -34,7 +34,6 @@ public class CityDefenseTests
         Assert.Equal(id, guard.Id);
         Assert.Equal("Tom", guard.Name);
         Assert.Equal(120, guard.GetResourceMaxValue(CharacterResource.Hp));
-        Assert.Equal(80, guard.GetResourceMaxValue(CharacterResource.Sp));
         Assert.IsType<GuardConversation>(guard.Conversation);
     }
 

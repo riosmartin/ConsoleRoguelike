@@ -17,11 +17,10 @@ namespace ConsoleRoguelike.Demo.Characters;
 public abstract class BaseTrader : BaseNpc
 {
     private const int TraderMaxHp = 300;
-    private const int TraderMaxSp = 50;
     //Enough for all its stock and what it buys. The capacity isn't enforced yet.
     private const int TraderCarryingCapacity = 10000;
 
-    protected BaseTrader(Guid id, string name, Conversation conversation) : base(id, name, TraderMaxHp, TraderMaxSp, conversation, CreateAI())
+    protected BaseTrader(Guid id, string name, Conversation conversation) : base(id, name, TraderMaxHp, conversation, CreateAI())
     {
         AddFaction(CharacterFaction.Citizen);
         AlterStat(CharacterStat.CarryingCapacity, TraderCarryingCapacity, new EventBag());

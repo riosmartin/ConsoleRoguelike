@@ -10,6 +10,7 @@ namespace ConsoleRoguelike.Demo.Items;
 public abstract class BaseUsableOnSelfItem : BaseItem, UsableOnSelfItem
 {
     public Dictionary<CharacterResource, int> UseCost { get; }
+    public bool ConsumesTurn => true;
     public int ConditionCost { get; }
     public int Cooldown { get; }
     public int RemainingCooldown { get; private set; }
@@ -20,11 +21,10 @@ public abstract class BaseUsableOnSelfItem : BaseItem, UsableOnSelfItem
                                 ItemQuality quality,
                                 float weight,
                                 int baseValue,
-                                int spCost,
                                 int cooldown,
                                 int remainingCooldown) : base(id, category, condition, quality, weight, baseValue)
     {
-        UseCost = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, spCost } };
+        UseCost = new Dictionary<CharacterResource, int>();
         Cooldown = cooldown;
         RemainingCooldown = remainingCooldown;
     }

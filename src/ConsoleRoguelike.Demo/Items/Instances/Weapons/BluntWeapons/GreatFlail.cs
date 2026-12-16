@@ -20,7 +20,6 @@ public class GreatFlail : BaseBluntWeapon
                                                   4.2f,
                                                   271,
                                                   _bodyParts,
-                                                  175,
                                                   113)
     {
 

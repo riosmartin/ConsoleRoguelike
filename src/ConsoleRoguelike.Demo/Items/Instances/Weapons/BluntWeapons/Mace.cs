@@ -19,7 +19,6 @@ public class Mace : BaseBluntWeapon
                                             1.2f,
                                             69,
                                             _bodyParts,
-                                            66,
                                             38)
     {
 

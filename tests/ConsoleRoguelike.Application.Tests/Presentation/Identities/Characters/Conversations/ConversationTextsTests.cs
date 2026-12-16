@@ -12,7 +12,7 @@ namespace ConsoleRoguelike.Application.Tests.Presentation.Identities.Characters.
 /// </summary>
 public class ConversationTextsTests
 {
-    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100);
     private readonly Blacksmith _blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
 
     [Fact]

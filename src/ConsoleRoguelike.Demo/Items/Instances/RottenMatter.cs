@@ -9,7 +9,7 @@ public class RottenMatter : BaseFood
 {
     public RottenMatter(Guid id,
                         ItemCondition condition,
-                        ItemQuality quality) : base(id, ItemCategory.Rotten, condition, quality, 0.25f, 5, 25, 3)
+                        ItemQuality quality) : base(id, ItemCategory.Rotten, condition, quality, 0.25f, 5, 3)
     {
 
     }

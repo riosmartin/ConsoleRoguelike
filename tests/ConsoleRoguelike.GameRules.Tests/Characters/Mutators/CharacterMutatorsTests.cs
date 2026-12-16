@@ -22,7 +22,7 @@ public class CharacterMutatorsTests
         BonusSkillMutator bonusSkillMutator = new BonusSkillMutator(CharacterSkill.Bows, 4);
         StatMutator statMutator = new StatMutator(CharacterStat.MeleeHit, 3);
         CurrentResourceValueMutator currentResourceMutator = new CurrentResourceValueMutator(CharacterResource.Food, 5);
-        MaxResourceValueMutator maxResourceMutator = new MaxResourceValueMutator(CharacterResource.Sp, 6);
+        MaxResourceValueMutator maxResourceMutator = new MaxResourceValueMutator(CharacterResource.RedMana, 6);
 
         Assert.Equal(CharacterAttribute.Agility, attributeMutator.Attribute);
         Assert.Equal(-2, attributeMutator.Value);
@@ -32,7 +32,7 @@ public class CharacterMutatorsTests
         Assert.Equal(3, statMutator.Value);
         Assert.Equal(CharacterResource.Food, currentResourceMutator.Resource);
         Assert.Equal(5, currentResourceMutator.Value);
-        Assert.Equal(CharacterResource.Sp, maxResourceMutator.Resource);
+        Assert.Equal(CharacterResource.RedMana, maxResourceMutator.Resource);
         Assert.Equal(6, maxResourceMutator.Value);
     }
 
@@ -141,7 +141,7 @@ public class CharacterMutatorsTests
     public void Mutators_EmitEventsForEveryChange()
     {
         new StatMutator(CharacterStat.Dodge, 1).Mutate(_character, _eventBag);
-        new MaxResourceValueMutator(CharacterResource.Sp, 1).Mutate(_character, _eventBag);
+        new MaxResourceValueMutator(CharacterResource.RedMana, 1).Mutate(_character, _eventBag);
         new CurrentResourceValueMutator(CharacterResource.Hp, -1).Mutate(_character, _eventBag);
 
         Assert.Collection(_eventBag.Events,

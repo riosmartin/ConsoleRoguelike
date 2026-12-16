@@ -7,7 +7,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class ExecuteConversationChoiceAction : CharacterAction
 {
-    private const int BaseSpCost = 0;
     public Dialog Dialog { get; }
     public ConversationChoice Choice { get; }
 
@@ -31,9 +30,11 @@ public class ExecuteConversationChoiceAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => false;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 
 }

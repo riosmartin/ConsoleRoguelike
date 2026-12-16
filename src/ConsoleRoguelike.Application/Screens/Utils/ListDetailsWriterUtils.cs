@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Application.Utils;
+﻿using ConsoleRoguelike.Application.Presentation.Identities.Misc;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
@@ -90,10 +91,17 @@ public static class ListDetailsWriterUtils
         return panel;
     }
 
-    public static ColoredString CreateResourceCostString(Dictionary<CharacterResource, int> useCost)
+    /// <summary>
+    /// What an action costs: the turn's symbol first when it consumes the turn, then the amount of every resource.
+    /// </summary>
+    public static ColoredString CreateResourceCostString(Dictionary<CharacterResource, int> useCost, bool consumesTurn)
     {
-        string costs = string.Join(StringParsing.SetColor(Color.AnsiWhiteBright, "+"), useCost.Select(x =>
-            $"{x.Value}{GameIdentities.Instance.CharacterResourceIdentityProvider.Get(x.Key).GetColoredSymbolString()}"));
+        List<string> costParts = new List<string>();
+        if (consumesTurn)
+            costParts.Add(GameIdentities.Instance.MiscIdentityProvider.Get(MiscElement.Turn).GetColoredSymbolString());
+
+        costParts.AddRange(useCost.Select(x => $"{x.Value}{GameIdentities.Instance.CharacterResourceIdentityProvider.Get(x.Key).GetColoredSymbolString()}"));
+        string costs = string.Join(StringParsing.SetColor(Color.AnsiWhiteBright, "+"), costParts);
 
         return StringParsing.Parse(StringParsing.SetColor(Color.AnsiWhite, GameTexts.Instance.Get("ui-cost", ("cost", costs))));
     }

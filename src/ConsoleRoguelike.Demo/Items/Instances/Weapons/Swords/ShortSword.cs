@@ -18,8 +18,7 @@ public class ShortSword : BaseSword
                                                   material,
                                                   1.1f, 
                                                   61, 
-                                                  _bodyParts, 
-                                                  45,
+                                                  _bodyParts,
                                                   25)
     {
 

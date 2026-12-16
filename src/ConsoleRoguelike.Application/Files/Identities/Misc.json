@@ -1,0 +1,8 @@
+{
+  "Turn": {
+    "NameKey": "misc-Turn",
+    "DescriptionKey": "misc-Turn.description",
+    "Symbol": 274,
+    "Color": [ 247, 255, 3 ]
+  }
+}

@@ -118,11 +118,10 @@ public class BuyScreenTests
     }
 
     [Fact]
-    public void BuyingTwoItemsInSequence_RefreshesStockAndKeepsTheLastSp()
+    public void BuyingTwoItemsInSequence_RefreshesStockAndKeepsTheTurn()
     {
         PlayerCharacter hero = _root.Session.Hero;
         hero.AlterGold(Price(_sword, _apple), new EventBag());
-        hero.AlterResourceCurrentValue(CharacterResource.Sp, 1 - hero.GetResourceCurrentValue(CharacterResource.Sp), new EventBag());
         GameScreens.Press(_root, Keys.S);
         GameScreens.Press(_root, Keys.B);
 
@@ -134,7 +133,8 @@ public class BuyScreenTests
         GameScreens.Press(_root, Keys.B);
 
         Assert.True(hero.HasItem(_apple));
-        Assert.Equal(1, hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Equal(TurnState.PlayingTurn, hero.TurnState);
+        Assert.Same(hero, _root.World.CurrentCharacter());
         Assert.Same(_screen, _root.ActiveScreen);
     }
 

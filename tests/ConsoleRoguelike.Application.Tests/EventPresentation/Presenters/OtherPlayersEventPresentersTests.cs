@@ -12,7 +12,7 @@ namespace ConsoleRoguelike.Application.Tests.EventPresentation.Presenters;
 [Collection(SadConsoleCollection.Name)]
 public class OtherPlayersEventPresentersTests
 {
-    private readonly Hero _bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+    private readonly Hero _bo = new Hero(Guid.NewGuid(), "Bo", 100);
     private readonly RootScreen _root;
     private readonly Item _apple = DemoItemFactory.Create(typeof(Apple));
 

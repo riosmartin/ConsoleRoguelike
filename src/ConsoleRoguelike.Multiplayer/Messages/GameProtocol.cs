@@ -9,9 +9,10 @@ namespace ConsoleRoguelike.Multiplayer.Messages;
 public static class GameProtocol
 {
     /// <summary>
-    /// Changes whenever the game's messages change, so different versions don't play together.
+    /// Changes whenever the game's messages or the state of its worlds change, so different versions don't play together and saves
+    /// of another version aren't loaded.
     /// </summary>
-    public const int Version = 2;
+    public const int Version = 3;
 
     public static MessageTypes CreateMessageTypes()
     {

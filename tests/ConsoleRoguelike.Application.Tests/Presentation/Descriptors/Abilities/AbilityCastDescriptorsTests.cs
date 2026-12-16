@@ -13,7 +13,7 @@ namespace ConsoleRoguelike.Application.Tests.Presentation.Descriptors.Abilities;
 /// </summary>
 public class AbilityCastDescriptorsTests
 {
-    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Hero", 100);
 
     public AbilityCastDescriptorsTests()
     {
@@ -38,7 +38,7 @@ public class AbilityCastDescriptorsTests
     public void Spark_ScalesWithTheCaster()
     {
         SparkAbility spark = new SparkAbility();
-        Hero weakHero = new Hero(Guid.NewGuid(), "Weak", 100, 100);
+        Hero weakHero = new Hero(Guid.NewGuid(), "Weak", 100);
         SparkAbilityCastDescriptor descriptor = new SparkAbilityCastDescriptor("ability-SparkAbility.cast");
 
         Assert.True(spark.GetScaledDamage(_hero) > spark.GetScaledDamage(weakHero));

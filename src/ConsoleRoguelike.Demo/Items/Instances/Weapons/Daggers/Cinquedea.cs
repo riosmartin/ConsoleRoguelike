@@ -19,7 +19,6 @@ public class Cinquedea : BaseDagger
                                                  0.75f,
                                                  39,
                                                  _bodyParts,
-                                                 35,
                                                  18)
     {
 

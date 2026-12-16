@@ -16,6 +16,7 @@ public class SparkAbility : TileTargetAbility, CharacterAbility
 {
     public int Range => 3;
     public int Cooldown => 0;
+    public bool ConsumesTurn => true;
     public Dictionary<CharacterResource, int> AbilityCosts { get; private set; }
     public Dictionary<CharacterSkill, int> RequiredSkills { get; private set; }
     public CharacterSkill ParentSkill { get; private set; }
@@ -23,7 +24,7 @@ public class SparkAbility : TileTargetAbility, CharacterAbility
 
     public SparkAbility()
     {
-        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 2 }, { CharacterResource.RedMana, 1 } };
+        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.RedMana, 1 } };
         ParentSkill = CharacterSkill.RedMagic;
         MinimumSkillRequired = 1;
     }

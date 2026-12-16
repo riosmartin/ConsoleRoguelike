@@ -23,7 +23,9 @@ public class MainScreenTests
         root.MainScreen.Update(TimeSpan.FromMilliseconds(16));
 
         Assert.Equal(TurnState.PlayingTurn, world.Players[0].TurnState);
-        Assert.True(root.EventPresentationEngine.IsPresenting);
+        Assert.Same(world.Players[0], world.CurrentCharacter());
+        //Starting a turn has nothing to present.
+        Assert.False(root.EventPresentationEngine.IsPresenting);
     }
 
     [Fact]
@@ -32,6 +34,9 @@ public class MainScreenTests
         World world = _builder.Build();
         RootScreen root = new RootScreen(new LocalGameSession(world, new NullLogger()));
         root.MainScreen.Update(TimeSpan.FromMilliseconds(16));
+        root.MainScreen.ProcessKeyboard(KeyboardInput.Press(Keys.D));
+        root.MainScreen.Update(TimeSpan.FromMilliseconds(16));
+        Assert.True(root.EventPresentationEngine.IsPresenting);
 
         bool handled = root.MainScreen.ProcessKeyboard(KeyboardInput.Press(Keys.D));
 

@@ -8,7 +8,7 @@ namespace ConsoleRoguelike.Application.Tests.Screens.Main;
 [Collection(SadConsoleCollection.Name)]
 public class InhabitantInfoScreenTests
 {
-    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Potamia", 100, 50);
+    private readonly Hero _hero = new Hero(Guid.NewGuid(), "Potamia", 100);
     private readonly World _world;
 
     public InhabitantInfoScreenTests()
@@ -46,9 +46,8 @@ public class InhabitantInfoScreenTests
         List<string> lines = ScreenText.Lines(screen);
         Assert.Contains(lines, x => x.EndsWith("Potamia"));
         Assert.Contains("90/100", lines);
-        Assert.Contains("50/50", lines);
         Assert.Contains("100/100", lines);
-        Assert.Equal(3, lines.Count(x => x.Contains('/')));
+        Assert.Equal(2, lines.Count(x => x.Contains('/')));
     }
 
     [Fact]
@@ -58,7 +57,7 @@ public class InhabitantInfoScreenTests
 
         screen.SetInhabitant(new Citizen(Guid.NewGuid(), "Bob"));
 
-        Assert.Equal(new[] { "100/100", "50/50" }, ScreenText.Lines(screen).Where(x => x.Contains('/')));
+        Assert.Equal(new[] { "100/100" }, ScreenText.Lines(screen).Where(x => x.Contains('/')));
     }
 
     [Fact]
@@ -186,7 +185,7 @@ public class InhabitantInfoScreenTests
     [Fact]
     public void Turn_WithOtherPlayers_SaysWhoseTurnItIs()
     {
-        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100);
         TestWorldBuilder builder = new TestWorldBuilder().WithPlayer(bo, new Point(6, 5));
         World world = builder.Build();
         InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, builder.Hero, builder.Hero, world);
@@ -214,7 +213,7 @@ public class InhabitantInfoScreenTests
     [Fact]
     public void Player_AwayAndDead_IsMarked()
     {
-        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100, 100);
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100);
         TestWorldBuilder builder = new TestWorldBuilder().WithPlayer(bo, new Point(6, 5));
         World world = builder.Build();
         InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, bo, builder.Hero, world, x => x == bo);

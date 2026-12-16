@@ -20,7 +20,6 @@ public class GreatSword : BaseSword
                                                   2.4f,
                                                   142,
                                                   _bodyParts,
-                                                  120,
                                                   72)
     {
 

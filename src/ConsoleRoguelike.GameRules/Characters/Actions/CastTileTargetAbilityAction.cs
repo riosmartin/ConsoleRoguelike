@@ -32,6 +32,8 @@ public class CastTileTargetAbilityAction : CharacterAction
         return Ability.ValidateCasting(performer, TargetTile, world);
     }
 
+    public bool ConsumesTurn => Ability.ConsumesTurn;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
         return new Dictionary<CharacterResource, int>(Ability.AbilityCosts);

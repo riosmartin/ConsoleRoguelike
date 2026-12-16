@@ -18,7 +18,6 @@ public class LongSword : BaseSword
                                                  1.6f,
                                                  94,
                                                  _bodyParts,
-                                                 70,
                                                  41)
     {
 

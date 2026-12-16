@@ -20,9 +20,12 @@ public class ExecuteConversationChoiceActionTests
     }
 
     [Fact]
-    public void GetActionCosts_IsFreeOfSp()
+    public void Costs_IsFreeAndDoesNotConsumeTheTurn()
     {
-        Assert.Equal(0, new ExecuteConversationChoiceAction(_dialog, _choice).GetActionCosts(_player)[CharacterResource.Sp]);
+        ExecuteConversationChoiceAction action = new ExecuteConversationChoiceAction(_dialog, _choice);
+
+        Assert.Empty(action.GetActionCosts(_player));
+        Assert.False(action.ConsumesTurn);
     }
 
     [Fact]

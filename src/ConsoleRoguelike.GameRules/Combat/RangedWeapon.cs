@@ -11,7 +11,6 @@ public interface RangedWeapon
     public List<OnHitEffect> OnHitEffects { get; }
     public int GetHitChance(Humanoid attacker, int distance);
     public int GetCritChance(Humanoid attacker);
-    public int GetRangedSpCost(Humanoid attacker);
     public int GetRangedDamage(Humanoid attacker);
     public int GetRange(Humanoid attacker);
     public Attack GetRangedAttack(Humanoid attacker, Attackable defender);

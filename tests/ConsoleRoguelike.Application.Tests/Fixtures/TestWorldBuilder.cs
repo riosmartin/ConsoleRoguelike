@@ -17,7 +17,7 @@ public class TestWorldBuilder
     private int _width = 200;
     private int _height = 60;
 
-    public Hero Hero { get; } = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+    public Hero Hero { get; } = new Hero(Guid.NewGuid(), "Hero", 100);
     public Point HeroPosition { get; private set; } = new Point(5, 5);
 
     public TestWorldBuilder WithSize(int width, int height)

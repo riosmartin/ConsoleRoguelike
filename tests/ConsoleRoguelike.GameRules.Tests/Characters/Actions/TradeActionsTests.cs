@@ -18,6 +18,13 @@ public class TradeActionsTests
     }
 
     [Fact]
+    public void BuyAndSell_DoNotConsumeTheTurn()
+    {
+        Assert.False(new BuyItemsAction(new List<Item>(), _merchant).ConsumesTurn);
+        Assert.False(new SellItemsAction(new List<Item>(), _merchant).ConsumesTurn);
+    }
+
+    [Fact]
     public void Buy_Validate_NonTraderPerformer_ReturnsInvalidPerformer()
     {
         Assert.IsType<InvalidPerformerResult>(new BuyItemsAction(new List<Item>(), _merchant).Validate(new TestCreature(), _world));

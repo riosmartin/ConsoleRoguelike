@@ -19,7 +19,6 @@ public class BattleAxe : BaseAxe
                                                  1.8f,
                                                  107,
                                                  _bodyParts,
-                                                 74,
                                                  44)
     {
 

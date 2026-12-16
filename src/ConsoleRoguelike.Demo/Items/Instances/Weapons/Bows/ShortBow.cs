@@ -15,7 +15,6 @@ public class ShortBow : BaseBow
                                                 material,
                                                 0.5f,
                                                 22,
-                                                60,
                                                 26,
                                                 6)
     {

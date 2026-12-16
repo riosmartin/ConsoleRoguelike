@@ -21,7 +21,8 @@ public class SparkAbilityTests
         Assert.Equal(1, _ability.MinimumSkillRequired);
         Assert.Equal(3, _ability.Range);
         Assert.Equal(0, _ability.Cooldown);
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 2 }, { CharacterResource.RedMana, 1 } }, _ability.AbilityCosts);
+        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 1 } }, _ability.AbilityCosts);
+        Assert.True(_ability.ConsumesTurn);
     }
 
     [Theory]
@@ -124,7 +125,6 @@ public class SparkAbilityTests
         _caster.PerformAction(action, world, _eventBag);
 
         Assert.Equal(80, _target.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(98, _caster.GetResourceCurrentValue(CharacterResource.Sp));
         Assert.Equal(4, _caster.GetResourceCurrentValue(CharacterResource.RedMana));
     }
 

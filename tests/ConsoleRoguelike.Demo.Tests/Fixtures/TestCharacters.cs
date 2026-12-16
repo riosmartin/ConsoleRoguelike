@@ -2,9 +2,9 @@ namespace ConsoleRoguelike.Demo.Tests.Fixtures;
 
 public static class TestCharacters
 {
-    public static Hero CreateHero(int maxHp = 100, int maxSp = 100)
+    public static Hero CreateHero(int maxHp = 100)
     {
-        return new Hero(Guid.NewGuid(), "Hero", maxHp, maxSp);
+        return new Hero(Guid.NewGuid(), "Hero", maxHp);
     }
 
     public static Citizen CreateCitizen(string name = "Citizen")

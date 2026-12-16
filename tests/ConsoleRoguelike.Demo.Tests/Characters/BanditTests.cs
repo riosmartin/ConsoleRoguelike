@@ -17,7 +17,6 @@ public class BanditTests
         Assert.Equal(id, bandit.Id);
         Assert.Equal("Bob", bandit.Name);
         Assert.Equal(100, bandit.GetResourceMaxValue(CharacterResource.Hp));
-        Assert.Equal(60, bandit.GetResourceMaxValue(CharacterResource.Sp));
         Assert.Null(bandit.Conversation);
     }
 

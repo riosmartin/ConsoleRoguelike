@@ -18,7 +18,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
     public float Bartering => GetStat(CharacterStat.Bartering);
     public int StealthDetection => (int)GetStat(CharacterStat.StealthDetection);
 
-    protected BaseHumanoid(Guid id, string name, int maxHp, int maxSp, Conversation conversation) : base(id, name, maxHp, maxSp, conversation)
+    protected BaseHumanoid(Guid id, string name, int maxHp, Conversation conversation) : base(id, name, maxHp, conversation)
     {
         _equipment = new Dictionary<BodyPart, Item>();
         foreach (BodyPart bodyPart in Enum.GetValues(typeof(BodyPart)))
@@ -229,35 +229,6 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
             attacks.Add(offHandWeapon.GetRangedAttack(this, target));
 
         return attacks;
-    }
-
-    public override int GetRangedAttacksCost()
-    {
-        int spCost = 0;
-
-        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is RangedWeapon mainHandWeapon)
-            spCost += mainHandWeapon.GetRangedSpCost(this);
-
-        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is RangedWeapon offHandWeapon)
-            spCost += offHandWeapon.GetRangedSpCost(this);
-
-        return spCost;
-    }
-
-    public override int GetMeleeAttacksCost()
-    {
-        int spCost = 0;
-
-        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is MeleeWeapon mainHandWeapon)
-            spCost += mainHandWeapon.GetMeleeSpCost(this);
-
-        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is MeleeWeapon offHandWeapon)
-            spCost += offHandWeapon.GetMeleeSpCost(this);
-
-        if (spCost == 0)
-            spCost = 25;
-
-        return spCost;
     }
 
     private Attack GetUnarmedAttack(Attackable target)

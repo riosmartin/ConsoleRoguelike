@@ -21,7 +21,6 @@ public interface Item : Entity
     public int GetThrowDistance(int throwingPower);
     public int GetThrowDamage(int throwingPower);
     public int GetThrowPrecision(int throwingPower, int distance);
-    public int GetThrowSpCost();
     public void SetEnchantment(ItemEnchantment enchantment);
     public void SetRarity(ItemRarity rarity);
     public void AddMutator(ItemMutator mutator);

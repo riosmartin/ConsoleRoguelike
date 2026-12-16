@@ -30,7 +30,8 @@ public class FoodTiersTests
         Assert.Equal(weight, item.Weight);
         Assert.Equal(value, item.BaseValue);
         Assert.Equal(food, item.BaseFoodValue);
-        Assert.Equal(25, item.UseCost[CharacterResource.Sp]);
+        Assert.Empty(item.UseCost);
+        Assert.True(item.ConsumesTurn);
     }
 
     [Fact]

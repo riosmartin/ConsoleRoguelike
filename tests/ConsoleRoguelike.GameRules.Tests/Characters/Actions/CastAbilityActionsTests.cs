@@ -32,9 +32,19 @@ public class CastAbilityActionsTests
         Dictionary<CharacterResource, int> selfCosts = new CastSelfTargetAbilityAction(selfAbility).GetActionCosts(_caster);
         selfCosts.Clear();
 
-        Assert.Equal(2, selfAbility.AbilityCosts.Count);
+        Assert.Single(selfAbility.AbilityCosts);
         Assert.Equal(tileAbility.AbilityCosts, new CastTileTargetAbilityAction(tileAbility, new Point(0, 0)).GetActionCosts(_caster));
         Assert.Equal(itemAbility.AbilityCosts, new CastItemTargetAbilityAction(itemAbility, TestItems.Create()).GetActionCosts(_caster));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ConsumesTurn_FollowsTheAbility(bool consumesTurn)
+    {
+        Assert.Equal(consumesTurn, new CastSelfTargetAbilityAction(new TestSelfTargetAbility { ConsumesTurn = consumesTurn }).ConsumesTurn);
+        Assert.Equal(consumesTurn, new CastTileTargetAbilityAction(new TestTileTargetAbility { ConsumesTurn = consumesTurn }, new Point(0, 0)).ConsumesTurn);
+        Assert.Equal(consumesTurn, new CastItemTargetAbilityAction(new TestItemTargetAbility { ConsumesTurn = consumesTurn }, TestItems.Create()).ConsumesTurn);
     }
 
     [Fact]

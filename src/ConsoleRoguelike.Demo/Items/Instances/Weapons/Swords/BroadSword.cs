@@ -18,8 +18,7 @@ public class BroadSword : BaseSword
                                                   material,
                                                   1.4f,
                                                   81, 
-                                                  _bodyParts, 
-                                                  64,
+                                                  _bodyParts,
                                                   37)
     {
 

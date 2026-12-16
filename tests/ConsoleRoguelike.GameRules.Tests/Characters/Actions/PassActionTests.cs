@@ -9,6 +9,12 @@ public class PassActionTests
     }
 
     [Fact]
+    public void ConsumesTurn_IsFalseAsItEndsTheTurnItself()
+    {
+        Assert.False(new PassAction().ConsumesTurn);
+    }
+
+    [Fact]
     public void Validate_AlwaysSucceeds()
     {
         Assert.IsType<SuccessfulActionResult>(new PassAction().Validate(new TestCreature(), new TestWorldBuilder().Build()));

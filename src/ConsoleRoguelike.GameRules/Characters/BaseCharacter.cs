@@ -19,7 +19,6 @@ public abstract class BaseCharacter : Character, Restorable
 {
     public const int BaseVisionRange = 6;
     private const int MinimumVisionRange = 1;
-    private const int BaseWalkCost = 50;
 
     private static readonly Dictionary<CharacterAttribute, AttributeLevelingHandler> _attributeLevelingHandlers = new Dictionary<CharacterAttribute, AttributeLevelingHandler>
     {
@@ -88,7 +87,7 @@ public abstract class BaseCharacter : Character, Restorable
     //Rounded before truncating, so a value that should be whole isn't lowered by float precision errors.
     public int VisionRange => Math.Max(MinimumVisionRange, (int)Math.Round(GetStat(CharacterStat.VisionRange), 2));
 
-    public BaseCharacter(Guid id, string name, int maxHp, int maxSp, Conversation conversation)
+    public BaseCharacter(Guid id, string name, int maxHp, Conversation conversation)
     {
         Id = id;
         Name = name;
@@ -107,7 +106,6 @@ public abstract class BaseCharacter : Character, Restorable
         _hostileCharacters = new HashSet<Guid>();
 
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
-        _resources[CharacterResource.Sp] = new ResourceI(maxSp, maxSp, true);
         _resources[CharacterResource.Food] = new ResourceI(100, 100, false);
         _resources[CharacterResource.Hp] = new ResourceI(maxHp, maxHp, false);
         _resources[CharacterResource.RedMana] = new ResourceI(0, 0, false);
@@ -453,7 +451,7 @@ public abstract class BaseCharacter : Character, Restorable
     {
         foreach (KeyValuePair<CharacterResource, int> resource in resources)
         {
-            if (resource.Key != CharacterResource.Sp && GetResourceCurrentValue(resource.Key) < resource.Value)
+            if (GetResourceCurrentValue(resource.Key) < resource.Value)
                 return false;
         }
         return true;
@@ -463,7 +461,7 @@ public abstract class BaseCharacter : Character, Restorable
     {
         foreach (KeyValuePair<CharacterResource, int> actionCost in action.GetActionCosts(this))
         {
-            if (actionCost.Key != CharacterResource.Sp && _resources[actionCost.Key].CurrentValue < actionCost.Value)
+            if (_resources[actionCost.Key].CurrentValue < actionCost.Value)
                 throw new Exception($"Tried to execute an action without any enough resources! (Required {actionCost.Key}: {actionCost.Value}. Current: {_resources[actionCost.Key]}");
         }
 
@@ -473,12 +471,15 @@ public abstract class BaseCharacter : Character, Restorable
         }
 
         action.Perform(this, world, eventBag);
+
+        //A character killed by its own action has no turn left to end.
+        if (action.ConsumesTurn && world.CurrentMap.InhabitantExists(this))
+            Pass(world, eventBag);
     }
 
     public void StartTurn(World world, EventBag eventBag)
     {
         //Trigger start of turn buffs & effects
-        AlterResourceCurrentValue(CharacterResource.Sp, _resources[CharacterResource.Sp].MaxValue, eventBag);
         TurnState = TurnState.PlayingTurn;
     }
 
@@ -493,15 +494,8 @@ public abstract class BaseCharacter : Character, Restorable
         TurnState = TurnState.WaitingForTurn;
     }
 
-    public virtual int GetWalkCost()
-    {
-        return BaseWalkCost;
-    }
-
     public abstract CharacterAction GetAction(World world);
-    public abstract int GetMeleeAttacksCost();
     public abstract List<Attack> GetMeleeAttacks(Attackable attackable);
-    public abstract int GetRangedAttacksCost();
     public abstract List<Attack> GetRangedAttacks(Attackable attackable);
 
     public bool CanBeAttacked()

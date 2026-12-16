@@ -21,7 +21,7 @@ public static class StarterCharacters
 
     public static CharacterDraft CreateDraft(WorldProperties properties, int seed, string name)
     {
-        return new CharacterDraft(new Hero(Guid.NewGuid(), name, 100, 100), CreateOffers(properties, new Random(seed)));
+        return new CharacterDraft(new Hero(Guid.NewGuid(), name, 100), CreateOffers(properties, new Random(seed)));
     }
 
     private static List<StarterOffer> CreateOffers(WorldProperties properties, Random random)

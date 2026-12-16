@@ -17,7 +17,7 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     /// </summary>
     public bool IsDead { get; private set; }
 
-    protected PlayerCharacter(Guid id, string name, int maxHp, int maxSp) : base(id, name, maxHp, maxSp, null)
+    protected PlayerCharacter(Guid id, string name, int maxHp) : base(id, name, maxHp, null)
     {
         _nextAction = null;
     }

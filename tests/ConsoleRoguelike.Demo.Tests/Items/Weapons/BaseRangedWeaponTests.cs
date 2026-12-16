@@ -9,15 +9,13 @@ public class BaseRangedWeaponTests
         return new LongBow(Guid.NewGuid(), new ItemCondition(condition), new ItemQuality(quality), material);
     }
 
-    private Hero CreateAttacker(float rangedHit = 0, float rangedCrit = 0, float rangedAS = 0, int bowsSkill = 0)
+    private Hero CreateAttacker(float rangedHit = 0, float rangedCrit = 0, int bowsSkill = 0)
     {
         Hero attacker = TestCharacters.CreateHero();
         if (rangedHit != 0)
             attacker.AlterStat(CharacterStat.RangedHit, rangedHit, _eventBag);
         if (rangedCrit != 0)
             attacker.AlterStat(CharacterStat.RangedCrit, rangedCrit, _eventBag);
-        if (rangedAS != 0)
-            attacker.AlterStat(CharacterStat.RangedAS, rangedAS, _eventBag);
         if (bowsSkill != 0)
             attacker.AlterBonusSkill(CharacterSkill.Bows, bowsSkill, _eventBag);
         return attacker;
@@ -87,18 +85,6 @@ public class BaseRangedWeaponTests
         Assert.Equal(10, CreateLongBow().GetCritChance(CreateAttacker(rangedCrit: 5, bowsSkill: 20)));
     }
 
-    [Theory]
-    [InlineData(0, 0, 100)]
-    [InlineData(100, 0, 100)]
-    [InlineData(200, 0, 50)]
-    [InlineData(50, 0, 200)]
-    [InlineData(40, 10, 200)]
-    [InlineData(25, 0, 400)]
-    public void GetRangedSpCost_DividesTheBaseCostByTheAttackSpeedRatio(float rangedAS, int bowsSkill, int expected)
-    {
-        Assert.Equal(expected, CreateLongBow().GetRangedSpCost(CreateAttacker(rangedAS: rangedAS, bowsSkill: bowsSkill)));
-    }
-
     [Fact]
     public void GetRangedAttack_BuildsAPhysicalRangedAttackFromTheWeaponFormulas()
     {
@@ -155,12 +141,11 @@ public class BaseRangedWeaponTests
     [Fact]
     public void EquippedBow_IsUsedForTheWielderRangedAttacks()
     {
-        Hero attacker = CreateAttacker(rangedAS: 200);
+        Hero attacker = CreateAttacker();
         attacker.EquipItem(CreateLongBow(), BodyPart.MainHand, _eventBag);
 
         Attack attack = Assert.Single(attacker.GetRangedAttacks(TestCharacters.CreateCitizen()));
 
         Assert.Equal(AttackType.Ranged, attack.AttackType);
-        Assert.Equal(50, attacker.GetRangedAttacksCost());
     }
 }

@@ -23,8 +23,6 @@ public class AnnounceAction : CharacterAction
     {
         ((TownCrier)performer).RememberAnnouncement(Announcement, world.CurrentRound);
         eventBag.AddEvent(new CharacterAnnouncedEvent(performer, Announcement, Listeners));
-        //It costs nothing, so it has to end the turn by itself.
-        performer.Pass(world, eventBag);
     }
 
     public ActionResult Validate(Character performer, World world)
@@ -34,6 +32,8 @@ public class AnnounceAction : CharacterAction
 
         return new SuccessfulActionResult();
     }
+
+    public bool ConsumesTurn => true;
 
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {

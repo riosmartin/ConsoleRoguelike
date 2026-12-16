@@ -6,7 +6,7 @@ public class Garlic : BaseFoodIngredient
 {
     public Garlic(Guid id,
                   ItemCondition condition,
-                  ItemQuality quality) : base(id, condition, quality, 0.05f, 8, 25, 1)
+                  ItemQuality quality) : base(id, condition, quality, 0.05f, 8, 1)
     {
 
     }

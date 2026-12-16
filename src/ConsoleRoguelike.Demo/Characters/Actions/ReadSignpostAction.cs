@@ -10,7 +10,6 @@ namespace ConsoleRoguelike.Demo.Characters.Actions;
 
 public class ReadSignpostAction : CharacterAction
 {
-    private const int BaseSpCost = 0;
     public Signpost Signpost { get; }
 
     public ReadSignpostAction(Signpost signpost)
@@ -28,8 +27,10 @@ public class ReadSignpostAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => false;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 }

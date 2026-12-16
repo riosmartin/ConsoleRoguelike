@@ -18,9 +18,12 @@ public class ReadSignpostActionTests
     }
 
     [Fact]
-    public void GetActionCosts_IsFree()
+    public void Costs_IsFreeAndDoesNotConsumeTheTurn()
     {
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 0 } }, new ReadSignpostAction(_signpost).GetActionCosts(_reader));
+        ReadSignpostAction action = new ReadSignpostAction(_signpost);
+
+        Assert.Empty(action.GetActionCosts(_reader));
+        Assert.False(action.ConsumesTurn);
     }
 
     [Fact]
@@ -40,6 +43,5 @@ public class ReadSignpostActionTests
         _reader.PerformAction(new ReadSignpostAction(_signpost), world, eventBag);
 
         Assert.Equal(new CharacterReadSignpostEvent(_reader, _signpost), eventBag.Events.Last());
-        Assert.Equal(100, _reader.GetResourceCurrentValue(CharacterResource.Sp));
     }
 }

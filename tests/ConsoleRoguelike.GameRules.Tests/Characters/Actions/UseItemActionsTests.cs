@@ -29,11 +29,21 @@ public class UseItemActionsTests
         TestUsableOnSelfItem item = new TestUsableOnSelfItem();
 
         Dictionary<CharacterResource, int> costs = new UseItemOnSelfAction(item).GetActionCosts(_user);
-        costs[CharacterResource.Sp] = 999;
+        costs[CharacterResource.Food] = 999;
 
-        Assert.Equal(15, item.UseCost[CharacterResource.Sp]);
-        Assert.Equal(20, new UseItemOnTileAction(new TestUsableOnTileItem(), new Point(0, 0)).GetActionCosts(_user)[CharacterResource.Sp]);
-        Assert.Equal(25, new UseItemOnItemAction(new TestUsableOnItemItem(), TestItems.Create()).GetActionCosts(_user)[CharacterResource.Sp]);
+        Assert.Equal(15, item.UseCost[CharacterResource.Food]);
+        Assert.Equal(20, new UseItemOnTileAction(new TestUsableOnTileItem(), new Point(0, 0)).GetActionCosts(_user)[CharacterResource.Food]);
+        Assert.Equal(25, new UseItemOnItemAction(new TestUsableOnItemItem(), TestItems.Create()).GetActionCosts(_user)[CharacterResource.Food]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ConsumesTurn_FollowsTheItem(bool consumesTurn)
+    {
+        Assert.Equal(consumesTurn, new UseItemOnSelfAction(new TestUsableOnSelfItem { ConsumesTurn = consumesTurn }).ConsumesTurn);
+        Assert.Equal(consumesTurn, new UseItemOnTileAction(new TestUsableOnTileItem { ConsumesTurn = consumesTurn }, new Point(0, 0)).ConsumesTurn);
+        Assert.Equal(consumesTurn, new UseItemOnItemAction(new TestUsableOnItemItem { ConsumesTurn = consumesTurn }, TestItems.Create()).ConsumesTurn);
     }
 
     [Fact]

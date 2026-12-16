@@ -15,7 +15,6 @@ public class WindlassCrossbow : BaseCrossbow
                                                         material,
                                                         4.5f,
                                                         204,
-                                                        150,
                                                         68,
                                                         9)
     {

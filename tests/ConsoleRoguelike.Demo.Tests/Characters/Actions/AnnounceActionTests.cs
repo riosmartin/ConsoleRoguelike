@@ -13,7 +13,8 @@ public class AnnounceActionTests
         AnnounceAction action = new AnnounceAction(CrierAnnouncement.WipeYourBoots, new List<PlayerCharacter> { hero });
 
         Assert.IsType<SuccessfulActionResult>(action.Validate(crier, world));
-        action.Perform(crier, world, eventBag);
+        Assert.True(action.ConsumesTurn);
+        crier.PerformAction(action, world, eventBag);
 
         Assert.Equal(CrierAnnouncement.WipeYourBoots, crier.LastAnnouncement);
         Assert.Equal(world.CurrentRound, crier.LastAnnouncementRound);

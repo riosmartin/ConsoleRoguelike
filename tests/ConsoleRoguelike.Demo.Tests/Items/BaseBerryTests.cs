@@ -22,7 +22,8 @@ public class BaseBerryTests
         Assert.Equal(ItemCategory.ConsumableFoodIngredient, berry.Category);
         Assert.Equal(0.05f, berry.Weight);
         Assert.Equal(5, berry.BaseValue);
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 25 } }, berry.UseCost);
+        Assert.Empty(berry.UseCost);
+        Assert.True(berry.ConsumesTurn);
     }
 
     [Theory]

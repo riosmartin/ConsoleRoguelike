@@ -3,14 +3,12 @@ namespace ConsoleRoguelike.GameRules.Tests.Fixtures;
 public class TestMeleeWeapon : BaseEquipment, MeleeWeapon
 {
     public int Damage { get; private set; }
-    public int SpCost { get; }
     public CharacterSkill CombatSkill => CharacterSkill.Swords;
     public List<OnHitEffect> OnHitEffects { get; } = new List<OnHitEffect>();
 
-    public TestMeleeWeapon(int damage = 10, int spCost = 40) : base(Guid.NewGuid(), ItemCategory.WeaponSword, new ItemCondition(50), new ItemQuality(50), 1f, 10, new[] { BodyPart.MainHand, BodyPart.OffHand })
+    public TestMeleeWeapon(int damage = 10) : base(Guid.NewGuid(), ItemCategory.WeaponSword, new ItemCondition(50), new ItemQuality(50), 1f, 10, new[] { BodyPart.MainHand, BodyPart.OffHand })
     {
         Damage = damage;
-        SpCost = spCost;
     }
 
     public int GetHitChance(Humanoid attacker)
@@ -21,11 +19,6 @@ public class TestMeleeWeapon : BaseEquipment, MeleeWeapon
     public int GetCritChance(Humanoid attacker)
     {
         return 0;
-    }
-
-    public int GetMeleeSpCost(Humanoid attacker)
-    {
-        return SpCost;
     }
 
     public int GetMeleeDamage(Humanoid attacker)
@@ -57,15 +50,13 @@ public class TestMeleeWeapon : BaseEquipment, MeleeWeapon
 public class TestRangedWeapon : BaseEquipment, RangedWeapon
 {
     public int Damage { get; private set; }
-    public int SpCost { get; }
     public int Range { get; private set; } = 5;
     public CharacterSkill CombatSkill => CharacterSkill.Bows;
     public List<OnHitEffect> OnHitEffects { get; } = new List<OnHitEffect>();
 
-    public TestRangedWeapon(int damage = 8, int spCost = 30) : base(Guid.NewGuid(), ItemCategory.WeaponBow, new ItemCondition(50), new ItemQuality(50), 1f, 10, new[] { BodyPart.MainHand, BodyPart.OffHand })
+    public TestRangedWeapon(int damage = 8) : base(Guid.NewGuid(), ItemCategory.WeaponBow, new ItemCondition(50), new ItemQuality(50), 1f, 10, new[] { BodyPart.MainHand, BodyPart.OffHand })
     {
         Damage = damage;
-        SpCost = spCost;
     }
 
     public int GetHitChance(Humanoid attacker, int distance)
@@ -76,11 +67,6 @@ public class TestRangedWeapon : BaseEquipment, RangedWeapon
     public int GetCritChance(Humanoid attacker)
     {
         return 0;
-    }
-
-    public int GetRangedSpCost(Humanoid attacker)
-    {
-        return SpCost;
     }
 
     public int GetRangedDamage(Humanoid attacker)

@@ -12,8 +12,7 @@ public abstract class BaseFoodIngredient : BaseFood, FoodIngredient
                               ItemQuality quality,
                               float weight,
                               int baseValue,
-                              int spCost,
-                              int baseFoodValue) : base(id, ItemCategory.ConsumableFoodIngredient, condition, quality, weight, baseValue, spCost, baseFoodValue)
+                              int baseFoodValue) : base(id, ItemCategory.ConsumableFoodIngredient, condition, quality, weight, baseValue, baseFoodValue)
     {
 
     }

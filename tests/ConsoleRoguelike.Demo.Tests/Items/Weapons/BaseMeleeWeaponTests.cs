@@ -9,15 +9,13 @@ public class BaseMeleeWeaponTests
         return new LongSword(Guid.NewGuid(), new ItemCondition(condition), new ItemQuality(quality), material);
     }
 
-    private Hero CreateAttacker(float meleeHit = 0, float meleeCrit = 0, float meleeAS = 0, int swordsSkill = 0)
+    private Hero CreateAttacker(float meleeHit = 0, float meleeCrit = 0, int swordsSkill = 0)
     {
         Hero attacker = TestCharacters.CreateHero();
         if (meleeHit != 0)
             attacker.AlterStat(CharacterStat.MeleeHit, meleeHit, _eventBag);
         if (meleeCrit != 0)
             attacker.AlterStat(CharacterStat.MeleeCrit, meleeCrit, _eventBag);
-        if (meleeAS != 0)
-            attacker.AlterStat(CharacterStat.MeleeAS, meleeAS, _eventBag);
         if (swordsSkill != 0)
             attacker.AlterBonusSkill(CharacterSkill.Swords, swordsSkill, _eventBag);
         return attacker;
@@ -80,17 +78,6 @@ public class BaseMeleeWeaponTests
     public void GetCritChance_AddsMeleeCritAndAQuarterOfTheCombatSkill()
     {
         Assert.Equal(10, CreateLongSword().GetCritChance(CreateAttacker(meleeCrit: 5, swordsSkill: 20)));
-    }
-
-    [Theory]
-    [InlineData(0, 0, 70)]
-    [InlineData(100, 0, 70)]
-    [InlineData(200, 0, 35)]
-    [InlineData(50, 0, 140)]
-    [InlineData(40, 10, 140)]
-    public void GetMeleeSpCost_DividesTheBaseCostByTheAttackSpeedRatio(float meleeAS, int swordsSkill, int expected)
-    {
-        Assert.Equal(expected, CreateLongSword().GetMeleeSpCost(CreateAttacker(meleeAS: meleeAS, swordsSkill: swordsSkill)));
     }
 
     [Theory]
@@ -168,6 +155,5 @@ public class BaseMeleeWeaponTests
 
         Attack attack = Assert.Single(attacks);
         Assert.Equal(41, attack.Damage);
-        Assert.Equal(70, attacker.GetMeleeAttacksCost());
     }
 }

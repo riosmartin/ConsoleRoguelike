@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.Demo.Tests.Fixtures;
 /// </summary>
 public class TestUsableOnSelfItem : BaseUsableOnSelfItem
 {
-    public TestUsableOnSelfItem(int spCost, int cooldown, int remainingCooldown) : base(Guid.NewGuid(), ItemCategory.Misc, new ItemCondition(50), new ItemQuality(50), 1f, 10, spCost, cooldown, remainingCooldown)
+    public TestUsableOnSelfItem(int cooldown, int remainingCooldown) : base(Guid.NewGuid(), ItemCategory.Misc, new ItemCondition(50), new ItemQuality(50), 1f, 10, cooldown, remainingCooldown)
     {
 
     }
@@ -31,7 +31,7 @@ public class TestUsableOnSelfItem : BaseUsableOnSelfItem
 /// </summary>
 public class TestUsableOnTileItem : BaseUsableOnTileItem
 {
-    public TestUsableOnTileItem(int spCost, int range, int cooldown, int remainingCooldown) : base(Guid.NewGuid(), ItemCategory.Misc, new ItemCondition(50), new ItemQuality(50), 1f, 10, spCost, range, cooldown, remainingCooldown)
+    public TestUsableOnTileItem(int range, int cooldown, int remainingCooldown) : base(Guid.NewGuid(), ItemCategory.Misc, new ItemCondition(50), new ItemQuality(50), 1f, 10, range, cooldown, remainingCooldown)
     {
 
     }

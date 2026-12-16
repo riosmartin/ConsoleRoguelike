@@ -5,7 +5,7 @@ namespace ConsoleRoguelike.Multiplayer.Sync;
 
 /// <summary>
 /// Compares captured values (<see cref="StateValues"/>), finds what changed between two captures of an entity, and applies those changes.
-/// A change is a path of dictionary keys joined by dots (<c>"resources.Sp"</c>) and the new value there. Nested dictionaries with
+/// A change is a path of dictionary keys joined by dots (<c>"resources.Hp"</c>) and the new value there. Nested dictionaries with
 /// the same keys are compared entry by entry; anything else that differs is replaced whole.
 /// </summary>
 public static class CapturedValues

@@ -19,7 +19,6 @@ public class Hatchet : BaseAxe
                                                1.5f,
                                                88,
                                                _bodyParts,
-                                               68,
                                                40)
     {
 

@@ -19,7 +19,6 @@ public class MainGauche : BaseDagger
                                                   0.95f,
                                                   50,
                                                   _bodyParts,
-                                                  38,
                                                   20)
     {
 

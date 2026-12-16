@@ -62,6 +62,8 @@ public class RestAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => false;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
         return new Dictionary<CharacterResource, int>();

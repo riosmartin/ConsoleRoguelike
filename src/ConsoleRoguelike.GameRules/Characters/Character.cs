@@ -54,10 +54,7 @@ public interface Character : Entity,
     public int GetSkill(CharacterSkill skill);
     public float GetStat(CharacterStat stat);
     public void AlterStat(CharacterStat stat, float delta, EventBag eventBag);
-    public int GetWalkCost();
-    public int GetMeleeAttacksCost();
     public List<Attack> GetMeleeAttacks(Attackable target);
-    public int GetRangedAttacksCost();
     public List<Attack> GetRangedAttacks(Attackable target);
     public bool HasEnoughSkill(CharacterAbility ability);
     public bool HasEnoughResources(Dictionary<CharacterResource, int> resources);

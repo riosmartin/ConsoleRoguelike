@@ -12,7 +12,7 @@ public class Scimitar : BaseSword
     public Scimitar(Guid id, 
                     ItemCondition condition, 
                     ItemQuality quality,
-                    Material material) : base(id, condition, quality, material, 1.3f, 74, _bodyParts, 56, 32)
+                    Material material) : base(id, condition, quality, material, 1.3f, 74, _bodyParts, 32)
     {
 
     }

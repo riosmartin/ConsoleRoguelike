@@ -13,6 +13,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Misc;
 using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
@@ -58,6 +59,7 @@ public class GameIdentities
     public CrierAnnouncementIdentityProvider CrierAnnouncementIdentityProvider { get; }
     public CityPlaceIdentityProvider CityPlaceIdentityProvider { get; }
     public PlayerIdentityProvider PlayerIdentityProvider { get; }
+    public MiscIdentityProvider MiscIdentityProvider { get; }
     
     private GameIdentities()
     {
@@ -85,6 +87,7 @@ public class GameIdentities
         CrierAnnouncementIdentityProvider = CreateCrierAnnouncementIdentityProvider();
         CityPlaceIdentityProvider = CreateCityPlaceIdentityProvider();
         PlayerIdentityProvider = CreatePlayerIdentityProvider();
+        MiscIdentityProvider = CreateMiscIdentityProvider();
     }
 
     private CrierAnnouncementIdentityProvider CreateCrierAnnouncementIdentityProvider()
@@ -123,6 +126,19 @@ public class GameIdentities
         string identityString = reader.ReadToEnd();
 
         return new PlayerIdentityProvider(JsonConvert.DeserializeObject<PlayerIdentity>(identityString));
+    }
+
+    private MiscIdentityProvider CreateMiscIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Misc.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<MiscElement, MiscIdentity> identities = JsonConvert.DeserializeObject<Dictionary<MiscElement, MiscIdentity>>(identitiesString);
+        return new MiscIdentityProvider(identities);
     }
 
 

@@ -41,11 +41,11 @@ public class AttributeLevelingHandlersTests
     }
 
     [Fact]
-    public void Agility_IncreasesMaxSpDodgeAndTrapAvoiding()
+    public void Agility_IncreasesDodgeAndTrapAvoiding()
     {
         AssertLevelingChanges(new AgilityLevelingHandler(),
                               new Dictionary<CharacterStat, float> { { CharacterStat.Dodge, Delta }, { CharacterStat.TrapAvoiding, Delta } },
-                              new Dictionary<CharacterResource, int> { { CharacterResource.Sp, Delta } });
+                              new Dictionary<CharacterResource, int>());
     }
 
     [Fact]

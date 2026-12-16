@@ -15,13 +15,14 @@ public class RottingFeastAbility : ItemTargetAbility, CharacterAbility
 {
     public const int BaseHealing = 4;
     public int Cooldown => 5;
+    public bool ConsumesTurn => true;
     public Dictionary<CharacterResource, int> AbilityCosts { get; private set; }
     public CharacterSkill ParentSkill { get; private set; }
     public int MinimumSkillRequired { get; private set; }
 
     public RottingFeastAbility()
     {
-        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.Sp, 1 }, { CharacterResource.BlackMana, 1 } };
+        AbilityCosts = new Dictionary<CharacterResource, int>() { { CharacterResource.BlackMana, 1 } };
         ParentSkill = CharacterSkill.BlackMagic;
         MinimumSkillRequired = 1;
     }

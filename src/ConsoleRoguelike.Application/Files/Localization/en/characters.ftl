@@ -7,7 +7,7 @@ attribute-Dexterity = Dexterity
     .description = Improves melee and ranged accuracy and throwing precision.
 
 attribute-Agility = Agility
-    .description = Increases maximum SP, dodge, and trap avoidance.
+    .description = Increases dodge and trap avoidance.
 
 attribute-Vitality = Vitality
     .description = Increases maximum HP and resistance to poison, disease, and bleeding.
@@ -18,7 +18,6 @@ attribute-Intelligence = Intelligence
 ## Resources
 
 resource-Hp = Hp
-resource-Sp = Sp
 resource-Food = Food
 resource-RedMana = Red Mana
 resource-BlackMana = Black Mana
@@ -40,9 +39,7 @@ stat-BleedingResistance = Bleeding Resistance
 stat-DiseaseResistance = Disease Resistance
 stat-MeleeHit = Melee Hit chance
 stat-MeleeCrit = Melee Crit chance
-stat-MeleeAS = Melee Attack speed
 stat-RangedHit = Ranged Hit chance
-stat-RangedAS = Ranged Attack speed
 stat-RangedCrit = Ranged Crit chance
 stat-ThrowingPower = Throwing Power
 stat-ThrowingPrecision = Throwing precision

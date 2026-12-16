@@ -22,19 +22,26 @@ public class BanditTurnsTests
         GameEngine engine = new GameEngine(world);
 
         engine.Next(_eventBag);
-        Assert.Equal(new Point(2, 4), world.CurrentMap.GetInhabitantPosition(_bandit));
+        Assert.Equal(new Point(2, 3), world.CurrentMap.GetInhabitantPosition(_bandit));
         Assert.Same(_hero, world.CurrentCharacter());
 
-        _hero.SetNextAction(new PassAction());
-        engine.Next(_eventBag);
-        Assert.Equal(new Point(2, 5), world.CurrentMap.GetInhabitantPosition(_bandit));
-        Assert.Equal(100, _hero.GetResourceCurrentValue(CharacterResource.Hp));
+        foreach (Point expectedPosition in new[] { new Point(2, 4), new Point(2, 5) })
+        {
+            _hero.SetNextAction(new PassAction());
+            engine.Next(_eventBag);
+            Assert.Equal(expectedPosition, world.CurrentMap.GetInhabitantPosition(_bandit));
+            Assert.Equal(100, _hero.GetResourceCurrentValue(CharacterResource.Hp));
+        }
 
-        _hero.SetNextAction(new PassAction());
-        engine.Next(_eventBag);
-        Assert.Equal(98, _hero.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(2, _eventBag.Events.OfType<MeleeAttackEvent>().Count(x => x.Attacker == _bandit && x.Target == _hero));
-        Assert.Same(_hero, world.CurrentCharacter());
+        //One attack per turn.
+        for (int turn = 1; turn <= 2; turn++)
+        {
+            _hero.SetNextAction(new PassAction());
+            engine.Next(_eventBag);
+            Assert.Equal(100 - turn, _hero.GetResourceCurrentValue(CharacterResource.Hp));
+            Assert.Equal(turn, _eventBag.Events.OfType<MeleeAttackEvent>().Count(x => x.Attacker == _bandit && x.Target == _hero));
+            Assert.Same(_hero, world.CurrentCharacter());
+        }
     }
 
     [Fact]
@@ -47,6 +54,9 @@ public class BanditTurnsTests
                                             .Build();
         GameEngine engine = new GameEngine(world);
 
+        //Going around the wall takes a step sideways first, so it gets closer on the second one.
+        engine.Next(_eventBag);
+        _hero.SetNextAction(new PassAction());
         engine.Next(_eventBag);
 
         Point banditPosition = world.CurrentMap.GetInhabitantPosition(_bandit);
@@ -66,7 +76,7 @@ public class BanditTurnsTests
 
         engine.Next(_eventBag);
 
-        Assert.Equal(2, _eventBag.Events.OfType<CharacterWalkedEvent>().Count(x => x.Character == _bandit));
+        Assert.Equal(1, _eventBag.Events.OfType<CharacterWalkedEvent>().Count(x => x.Character == _bandit));
         Assert.Empty(_eventBag.Events.OfType<MeleeAttackEvent>());
     }
 
@@ -78,7 +88,7 @@ public class BanditTurnsTests
         TileMap map = world.CurrentMap;
         GameEngine engine = new GameEngine(world);
         engine.Next(_eventBag);
-        Assert.Equal(new Point(2, 0), map.GetInhabitantPosition(_bandit));
+        Assert.Equal(new Point(1, 0), map.GetInhabitantPosition(_bandit));
         map.SetTile(4, 0, Tile.StoneWall);
 
         world.ChangeMap(new TileMap(new Tile[5, 5]), new Point(1, 1), world.Players[0]);
@@ -86,6 +96,6 @@ public class BanditTurnsTests
         _hero.SetNextAction(new PassAction());
         engine.Next(_eventBag);
 
-        Assert.NotEqual(new Point(2, 0), map.GetInhabitantPosition(_bandit));
+        Assert.NotEqual(new Point(1, 0), map.GetInhabitantPosition(_bandit));
     }
 }

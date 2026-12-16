@@ -42,48 +42,32 @@ public class MapTransitionsTests
     {
         Walk(East);
 
-        Assert.Same(_otherMap, _world.CurrentMap);
+        Assert.Equal(_otherMap.Id, _world.CurrentMap.Id);
         Assert.Equal(ArrivalPosition, _otherMap.GetInhabitantPosition(_hero));
         Assert.False(_firstMap.InhabitantExists(_hero));
         Assert.Equal(TileVisibility.Visible, _otherMap.GetVisibility(ArrivalPosition));
-        Assert.Equal(50, _hero.GetResourceCurrentValue(CharacterResource.Sp));
         CharacterChangedMapEvent changedMap = Assert.IsType<CharacterChangedMapEvent>(_eventBag.Events.Last());
         Assert.Equal(new CharacterChangedMapEvent(_hero, _firstMap, _otherMap, ArrivalPosition), changedMap);
         Assert.Single(_eventBag.Events.OfType<CharacterWalkedEvent>());
     }
 
     [Fact]
-    public void AfterChangingMap_TheHeroFinishesItsTurnAndThenTheNewMapPlays()
+    public void AfterChangingMap_NobodyActsUntilTheNextCallAndThenOnlyTheNewMapPlays()
     {
         int localTurns = _local.GetActionCalls;
 
         Walk(East);
 
-        Assert.Same(_hero, _world.CurrentCharacter());
-        Assert.Equal(0, _foreigner.GetActionCalls);
-
-        Walk(new Point(-1, 0));
-
-        Assert.Equal(ArrivalPosition - East, _otherMap.GetInhabitantPosition(_hero));
-        Assert.Equal(1, _foreigner.GetActionCalls);
-        Assert.Equal(localTurns, _local.GetActionCalls);
-        Assert.Same(_hero, _world.CurrentCharacter());
-    }
-
-    [Fact]
-    public void ChangingMapWithTheLastStamina_NobodyActsUntilTheNextCall()
-    {
-        _hero.AlterResourceCurrentValue(CharacterResource.Sp, -50, _eventBag);
-
-        Walk(East);
-
         Assert.IsType<CharacterChangedMapEvent>(_eventBag.Events.Last());
+        Assert.Same(_hero, _world.CurrentCharacter());
         Assert.Equal(0, _foreigner.GetActionCalls);
 
         _engine.Next(_eventBag);
 
         Assert.Equal(1, _foreigner.GetActionCalls);
+        Assert.Equal(localTurns, _local.GetActionCalls);
         Assert.Same(_hero, _world.CurrentCharacter());
+        Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
     }
 
     [Fact]
@@ -98,7 +82,7 @@ public class MapTransitionsTests
         _hero.AlterStat(CharacterStat.VisionRange, -4, _eventBag);
         Walk(East);
 
-        Assert.Same(_firstMap, _world.CurrentMap);
+        Assert.Equal(_firstMap.Id, _world.CurrentMap.Id);
         Assert.Equal(new Point(1, 1), _firstMap.GetInhabitantPosition(_hero));
         Assert.NotNull(_firstMap.GetItemContainerAt(itemPosition));
         Assert.Equal(new Point(5, 5), _firstMap.GetInhabitantPosition(_local));
@@ -126,7 +110,7 @@ public class MapTransitionsTests
 
         new WalkAction(new Point(-1, 0)).Perform(_local, _world, _eventBag);
 
-        Assert.Same(_firstMap, _world.CurrentMap);
+        Assert.Equal(_firstMap.Id, _world.CurrentMap.Id);
         Assert.Equal(TransitionPosition, _firstMap.GetInhabitantPosition(_local));
         Assert.Empty(_eventBag.Events.OfType<CharacterChangedMapEvent>());
     }
@@ -139,7 +123,7 @@ public class MapTransitionsTests
 
         Assert.Throws<Exception>(() => _world.ChangeMap(fullMap, new Point(0, 0), _world.Players[0]));
 
-        Assert.Same(_firstMap, _world.CurrentMap);
+        Assert.Equal(_firstMap.Id, _world.CurrentMap.Id);
         Assert.True(_firstMap.InhabitantExists(_hero));
     }
 
@@ -154,17 +138,19 @@ public class MapTransitionsTests
 
         Walk(new Point(0, 1));
 
-        Assert.Same(_firstMap, _world.CurrentMap);
+        Assert.Equal(_firstMap.Id, _world.CurrentMap.Id);
         Assert.Equal(destination, _firstMap.GetInhabitantPosition(_hero));
         Assert.Equal(new CharacterTeleportedEvent(_hero, teleportPosition, destination), Assert.Single(_eventBag.Events.OfType<CharacterTeleportedEvent>()));
         Assert.Empty(_eventBag.Events.OfType<CharacterChangedMapEvent>());
         Assert.Equal(TileVisibility.Visible, _firstMap.GetVisibility(destination + East));
-        Assert.Equal(localTurns, _local.GetActionCalls);
+        //The step consumed the hero's turn, and the turn order is the same: the local plays and then the hero again.
+        Assert.Equal(localTurns + 1, _local.GetActionCalls);
+        Assert.Same(_hero, _world.CurrentCharacter());
 
         Walk(East);
 
         Assert.Equal(new Point(1, 1), _firstMap.GetInhabitantPosition(_hero));
-        Assert.Equal(localTurns + 1, _local.GetActionCalls);
+        Assert.Equal(localTurns + 2, _local.GetActionCalls);
         Assert.Same(_hero, _world.CurrentCharacter());
     }
 
@@ -200,14 +186,14 @@ public class MapTransitionsTests
 
         Walk(new Point(-1, 0));
         Walk(new Point(-1, 0));
-        Assert.Same(_otherMap, _world.CurrentMap);
+        Assert.Equal(_otherMap.Id, _world.CurrentMap.Id);
         Assert.Equal(new Point(9, 1), _otherMap.GetInhabitantPosition(_hero));
         Assert.Equal(new CharacterChangedMapEvent(_hero, _firstMap, _otherMap, new Point(9, 1)), _eventBag.Events.Last());
         Assert.Single(_eventBag.Events.OfType<CharacterWalkedEvent>());
 
         _engine.Next(_eventBag);
         Walk(East);
-        Assert.Same(_firstMap, _world.CurrentMap);
+        Assert.Equal(_firstMap.Id, _world.CurrentMap.Id);
         Assert.Equal(new Point(0, 1), _firstMap.GetInhabitantPosition(_hero));
     }
 

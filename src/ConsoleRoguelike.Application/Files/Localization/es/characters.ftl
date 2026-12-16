@@ -7,7 +7,7 @@ attribute-Dexterity = Destreza
     .description = Mejora la precisión cuerpo a cuerpo, a distancia y al arrojar.
 
 attribute-Agility = Agilidad
-    .description = Aumenta el SP máximo, la probabilidad de esquivar y la de evitar trampas.
+    .description = Aumenta la probabilidad de esquivar y la de evitar trampas.
 
 attribute-Vitality = Vitalidad
     .description = Aumenta el HP máximo y la resistencia al veneno, a las enfermedades y al sangrado.
@@ -18,7 +18,6 @@ attribute-Intelligence = Inteligencia
 ## Recursos
 
 resource-Hp = HP
-resource-Sp = SP
 resource-Food = Comida
 resource-RedMana = Maná rojo
 resource-BlackMana = Maná negro
@@ -40,9 +39,7 @@ stat-BleedingResistance = Resistencia al sangrado
 stat-DiseaseResistance = Resistencia a enfermedades
 stat-MeleeHit = Precisión cuerpo a cuerpo
 stat-MeleeCrit = Crítico cuerpo a cuerpo
-stat-MeleeAS = Velocidad cuerpo a cuerpo
 stat-RangedHit = Precisión a distancia
-stat-RangedAS = Velocidad a distancia
 stat-RangedCrit = Crítico a distancia
 stat-ThrowingPower = Potencia al arrojar
 stat-ThrowingPrecision = Precisión al arrojar

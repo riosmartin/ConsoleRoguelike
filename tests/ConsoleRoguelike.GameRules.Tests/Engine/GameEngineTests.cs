@@ -8,7 +8,7 @@ namespace ConsoleRoguelike.GameRules.Tests.Engine;
 public class GameEngineTests
 {
     private readonly EventBag _eventBag = new EventBag();
-    private readonly TestPlayer _hero = new TestPlayer("Hero", maxHp: 100, maxSp: 100);
+    private readonly TestPlayer _hero = new TestPlayer("Hero", maxHp: 100);
     private readonly List<(CharacterAction Action, ActionResult Result)> _invalidActions = new List<(CharacterAction, ActionResult)>();
     private readonly RecordingLogger _logger = new RecordingLogger();
 
@@ -24,10 +24,17 @@ public class GameEngineTests
         return new TestCreature(name) { ActionProvider = _ => new PassAction() };
     }
 
-    private static TestCreature CreatePacingCreature(int maxSp, int walkCost = 50)
+    private static TestCreature CreatePacingCreature()
     {
         int steps = 0;
-        return new TestCreature("Pacer", maxSp: maxSp) { WalkCost = walkCost, ActionProvider = _ => new WalkAction(steps++ % 2 == 0 ? new Point(1, 0) : new Point(-1, 0)) };
+        return new TestCreature("Pacer") { ActionProvider = _ => new WalkAction(steps++ % 2 == 0 ? new Point(1, 0) : new Point(-1, 0)) };
+    }
+
+    private static TestSelfTargetAbility CreateFreeAbility(bool consumesTurn)
+    {
+        TestSelfTargetAbility ability = new TestSelfTargetAbility { ConsumesTurn = consumesTurn };
+        ability.AbilityCosts.Clear();
+        return ability;
     }
 
     [Fact]
@@ -59,7 +66,7 @@ public class GameEngineTests
     }
 
     [Fact]
-    public void Next_HeroQueuedAction_IsPerformedPaidAndReported()
+    public void Next_HeroQueuedAction_IsPerformedAndReported()
     {
         World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).Build();
         GameEngine engine = CreateEngine(world);
@@ -70,41 +77,63 @@ public class GameEngineTests
         engine.Next(eventBag);
 
         Assert.Equal(new Point(2, 1), world.CurrentMap.GetInhabitantPosition(_hero));
-        Assert.Equal(50, _hero.GetResourceCurrentValue(CharacterResource.Sp));
         Assert.Contains(eventBag.Events, x => x is CharacterWalkedEvent);
-        Assert.Contains(eventBag.Events, x => x is CharacterResourceCurrentValueChangedEvent changed && changed.Attribute == CharacterResource.Sp && changed.Delta == -50);
         Assert.Empty(_invalidActions);
     }
 
     [Fact]
-    public void Next_CalledAgainDuringTheSameTurn_DoesNotRefillSp()
+    public void Next_HeroQueuedActionWithCosts_PaysThem()
     {
         World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).Build();
         GameEngine engine = CreateEngine(world);
         engine.Next(_eventBag);
+        _hero.AlterResourceMaxValue(CharacterResource.GreenMana, 3, _eventBag);
+        _hero.AlterResourceCurrentValue(CharacterResource.GreenMana, 3, _eventBag);
+        TestSelfTargetAbility ability = new TestSelfTargetAbility();
+        _hero.SetNextAction(new CastSelfTargetAbilityAction(ability));
+        EventBag eventBag = new EventBag();
+
+        engine.Next(eventBag);
+
+        Assert.Same(_hero, Assert.Single(ability.Casters));
+        Assert.Equal(2, _hero.GetResourceCurrentValue(CharacterResource.GreenMana));
+        Assert.Contains(eventBag.Events, x => x is CharacterResourceCurrentValueChangedEvent changed && changed.Attribute == CharacterResource.GreenMana && changed.Delta == -1);
+    }
+
+    [Fact]
+    public void Next_HeroActionConsumingTheTurn_EveryOtherCharacterPlaysUntilTheHeroIsBack()
+    {
+        TestCreature other = CreatePassingCreature("Other");
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).WithInhabitant(other, new Point(5, 5)).Build();
+        GameEngine engine = CreateEngine(world);
+        engine.Next(_eventBag);
         _hero.SetNextAction(new WalkAction(new Point(1, 0)));
-        engine.Next(_eventBag);
 
         engine.Next(_eventBag);
 
-        Assert.Equal(50, _hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Equal(1, other.GetActionCalls);
+        Assert.Equal(1, world.CurrentRound);
+        Assert.Same(_hero, world.CurrentCharacter());
         Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
     }
 
     [Fact]
-    public void Next_HeroRunsOutOfSp_TheTurnPassesAutomatically()
+    public void Next_HeroActionNotConsumingTheTurn_KeepsTheTurn()
     {
-        TestPlayer hero = new TestPlayer("Hero", maxSp: 50);
-        World world = new TestWorldBuilder().WithHero(hero, new Point(1, 1)).Build();
+        TestCreature other = CreatePassingCreature("Other");
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).WithInhabitant(other, new Point(5, 5)).Build();
         GameEngine engine = CreateEngine(world);
         engine.Next(_eventBag);
-        hero.SetNextAction(new WalkAction(new Point(1, 0)));
+        TestSelfTargetAbility ability = CreateFreeAbility(consumesTurn: false);
+        _hero.SetNextAction(new CastSelfTargetAbilityAction(ability));
 
         engine.Next(_eventBag);
 
-        Assert.Equal(1, world.CurrentRound);
-        Assert.Equal(TurnState.PlayingTurn, hero.TurnState);
-        Assert.Equal(50, hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Same(_hero, Assert.Single(ability.Casters));
+        Assert.Equal(0, other.GetActionCalls);
+        Assert.Equal(0, world.CurrentRound);
+        Assert.Same(_hero, world.CurrentCharacter());
+        Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
     }
 
     [Fact]
@@ -123,9 +152,9 @@ public class GameEngineTests
         Assert.Same(walkIntoWall, action);
         Assert.IsType<InvalidMovementResult>(result);
         Assert.Equal(new Point(1, 1), world.CurrentMap.GetInhabitantPosition(_hero));
-        Assert.Equal(100, _hero.GetResourceCurrentValue(CharacterResource.Sp));
         Assert.Empty(eventBag.Events);
         Assert.Same(_hero, world.CurrentCharacter());
+        Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
     }
 
     [Fact]
@@ -141,7 +170,7 @@ public class GameEngineTests
 
         Assert.IsType<NotEnoughResourcesResult>(Assert.Single(_invalidActions).Result);
         Assert.Empty(ability.Casters);
-        Assert.Equal(100, _hero.GetResourceCurrentValue(CharacterResource.Sp));
+        Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
     }
 
     [Fact]
@@ -163,12 +192,19 @@ public class GameEngineTests
     }
 
     [Fact]
-    public void Next_CharacterKeepsActingWhileItHasSp()
+    public void Next_CharacterWalking_TakesOneStepPerTurn()
     {
-        TestCreature pacer = CreatePacingCreature(maxSp: 100);
+        TestCreature pacer = CreatePacingCreature();
         World world = new TestWorldBuilder().WithInhabitant(pacer, new Point(4, 4)).WithHero(_hero, new Point(1, 1)).Build();
+        GameEngine engine = CreateEngine(world);
 
-        CreateEngine(world).Next(_eventBag);
+        engine.Next(_eventBag);
+        Assert.Single(_eventBag.Events.OfType<CharacterWalkedEvent>());
+        Assert.Equal(1, pacer.GetActionCalls);
+        Assert.Equal(new Point(5, 4), world.CurrentMap.GetInhabitantPosition(pacer));
+
+        _hero.SetNextAction(new PassAction());
+        engine.Next(_eventBag);
 
         Assert.Equal(2, _eventBag.Events.OfType<CharacterWalkedEvent>().Count());
         Assert.Equal(2, pacer.GetActionCalls);
@@ -176,21 +212,41 @@ public class GameEngineTests
     }
 
     [Fact]
-    public void Next_SpSpentBeyondZero_IsCarriedIntoTheNextTurn()
+    public void Next_CharacterUsingActionsNotConsumingTheTurn_KeepsActingUntilOneConsumesIt()
     {
-        TestCreature pacer = CreatePacingCreature(maxSp: 60);
-        World world = new TestWorldBuilder().WithInhabitant(pacer, new Point(4, 4)).WithHero(_hero, new Point(1, 1)).Build();
+        TestSelfTargetAbility ability = CreateFreeAbility(consumesTurn: false);
+        int calls = 0;
+        TestCreature creature = new TestCreature("Busy") { ActionProvider = _ => calls++ < 2 ? new CastSelfTargetAbilityAction(ability) : new WalkAction(new Point(1, 0)) };
+        World world = new TestWorldBuilder().WithInhabitant(creature, new Point(4, 4)).WithHero(_hero, new Point(1, 1)).Build();
+
+        CreateEngine(world).Next(_eventBag);
+
+        Assert.Equal(2, ability.Casters.Count);
+        Assert.Equal(3, creature.GetActionCalls);
+        Assert.Equal(new Point(5, 4), world.CurrentMap.GetInhabitantPosition(creature));
+        Assert.Same(_hero, world.CurrentCharacter());
+    }
+
+    [Fact]
+    public void Next_CharacterKilledByItsOwnActionConsumingTheTurn_DoesNotEndItsTurn()
+    {
+        TestPlayer victim = new TestPlayer("Victim");
+        victim.AlterResourceCurrentValue(CharacterResource.Food, -100, _eventBag);
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).WithPlayer(victim, new Point(3, 3)).Build();
         GameEngine engine = CreateEngine(world);
-
         engine.Next(_eventBag);
-        Assert.Equal(-40, pacer.GetResourceCurrentValue(CharacterResource.Sp));
-        Assert.Equal(2, _eventBag.Events.OfType<CharacterWalkedEvent>().Count());
-
         _hero.SetNextAction(new PassAction());
         engine.Next(_eventBag);
+        victim.SetNextAction(new CastSelfTargetAbilityAction(new LethalAbility()));
+        EventBag eventBag = new EventBag();
 
-        Assert.Equal(-30, pacer.GetResourceCurrentValue(CharacterResource.Sp));
-        Assert.Equal(3, _eventBag.Events.OfType<CharacterWalkedEvent>().Count());
+        engine.Next(eventBag);
+
+        //Ending the turn of a dead player would make it starve: a second loss of HP and a second death.
+        Assert.True(victim.IsDead);
+        Assert.Single(eventBag.Events.OfType<CharacterResourceCurrentValueChangedEvent>(), x => x.Character == victim && x.Attribute == CharacterResource.Hp);
+        Assert.Single(eventBag.Events.OfType<CharacterDiedEvent>(), x => x.Character == victim);
+        Assert.Same(_hero, world.CurrentCharacter());
     }
 
     [Fact]
@@ -207,13 +263,11 @@ public class GameEngineTests
         Assert.Equal(1, world.CurrentRound);
     }
 
-    [Theory]
-    [InlineData(80, 0, 1)]
-    [InlineData(10, 750, 8)]
-    public void Next_MoreThanFiftyTurnsUntilAPlayerCanAct_GivesTheTurnBack(int creatures, int spDebt, int expectedRound)
+    [Fact]
+    public void Next_MoreThanFiftyTurnsUntilAPlayerCanAct_GivesTheTurnBack()
     {
         TestWorldBuilder builder = new TestWorldBuilder().WithSize(20, 10).WithHero(_hero, new Point(0, 0));
-        for (int i = 1; i <= creatures; i++)
+        for (int i = 1; i <= 80; i++)
         {
             builder.WithInhabitant(CreatePassingCreature(), new Point(i % 20, i / 20));
         }
@@ -221,12 +275,12 @@ public class GameEngineTests
         GameEngine engine = CreateEngine(world);
         engine.Next(_eventBag);
 
-        _hero.AlterResourceCurrentValue(CharacterResource.Sp, -_hero.GetResourceCurrentValue(CharacterResource.Sp) - spDebt, _eventBag);
+        _hero.SetNextAction(new PassAction());
         engine.Next(_eventBag);
 
         Assert.Same(_hero, world.CurrentCharacter());
         Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
-        Assert.Equal(expectedRound, world.CurrentRound);
+        Assert.Equal(1, world.CurrentRound);
     }
 
     [Fact]
@@ -247,20 +301,6 @@ public class GameEngineTests
         Assert.Equal(100, creature.GetResourceCurrentValue(CharacterResource.Food));
     }
 
-    [Theory]
-    [InlineData(100, 50, 2)]
-    [InlineData(50, 25, 2)]
-    [InlineData(75, 25, 3)]
-    public void Next_CheaperWalk_TakesMoreStepsPerTurn(int maxSp, int walkCost, int expectedSteps)
-    {
-        TestCreature pacer = CreatePacingCreature(maxSp, walkCost);
-        World world = new TestWorldBuilder().WithInhabitant(pacer, new Point(1, 1)).WithHero(_hero, new Point(5, 5)).Build();
-
-        CreateEngine(world).Next(_eventBag);
-
-        Assert.Equal(expectedSteps, _eventBag.Events.OfType<CharacterWalkedEvent>().Count());
-    }
-
     [Fact]
     public void Next_HeroKillsACharacter_ItNoLongerTakesTurns()
     {
@@ -270,8 +310,6 @@ public class GameEngineTests
         GameEngine engine = CreateEngine(world);
         engine.Next(_eventBag);
         _hero.SetNextAction(new MeleeAttackAction(new Point(1, 2)));
-        engine.Next(_eventBag);
-        _hero.SetNextAction(new PassAction());
 
         engine.Next(_eventBag);
 
@@ -306,7 +344,6 @@ public class GameEngineTests
         Assert.Equal(1, stubborn.GetActionCalls);
         Assert.Equal(TurnState.WaitingForTurn, stubborn.TurnState);
         Assert.Equal(new Point(1, 1), world.CurrentMap.GetInhabitantPosition(stubborn));
-        Assert.Equal(100, stubborn.GetResourceCurrentValue(CharacterResource.Sp));
         Assert.Equal(1, follower.GetActionCalls);
         Assert.Same(_hero, world.CurrentCharacter());
     }
@@ -337,7 +374,7 @@ public class GameEngineTests
         Assert.Equal(LogLevel.Warning, level);
         Assert.Contains("Stubborn", message);
         Assert.Contains(stubborn.Id.ToString(), message);
-        Assert.Contains($"WalkAction {{ Direction = {new Point(5, 0)} }}", message);
+        Assert.Contains($"WalkAction {{ Direction = {new Point(5, 0)}, ConsumesTurn = True }}", message);
         Assert.Contains(new OutOfRangeResult().ToString(), message);
     }
 
@@ -371,7 +408,7 @@ public class GameEngineTests
 
         engine.Next(_eventBag);
 
-        Assert.Equal(new Point(3, 1), world.CurrentMap.GetInhabitantPosition(learner));
+        Assert.Equal(new Point(2, 1), world.CurrentMap.GetInhabitantPosition(learner));
         Assert.Single(_logger.Entries);
     }
 

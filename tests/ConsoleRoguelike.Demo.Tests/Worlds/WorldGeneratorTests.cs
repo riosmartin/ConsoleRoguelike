@@ -155,8 +155,7 @@ public class WorldGeneratorTests
 
         Assert.Same(shortSword, _world.Players[0].GetEquipment(BodyPart.MainHand));
         Assert.Equal(7, _world.Players[0].VisionRange);
-        Assert.Equal(99, _world.Players[0].GetResourceMaxValue(CharacterResource.Sp));
-        Assert.Equal(45, _world.Players[0].GetMeleeAttacksCost());
+        Assert.Equal(-1, _world.Players[0].GetStat(CharacterStat.Dodge));
         Attack attack = Assert.Single(_world.Players[0].GetMeleeAttacks(null));
         Assert.InRange(attack.Damage, 15, 25);
         Assert.NotEmpty(attack.OnHitEffects);

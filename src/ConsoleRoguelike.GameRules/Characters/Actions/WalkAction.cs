@@ -87,8 +87,10 @@ public class WalkAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => true;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, performer.GetWalkCost() } };
+        return new Dictionary<CharacterResource, int>();
     }
 }

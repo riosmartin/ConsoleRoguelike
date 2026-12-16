@@ -6,7 +6,7 @@ public class Tomato : BaseFoodIngredient
 {
     public Tomato(Guid id,
                   ItemCondition condition,
-                  ItemQuality quality) : base(id, condition, quality, 0.1f, 10, 25, 3)
+                  ItemQuality quality) : base(id, condition, quality, 0.1f, 10, 3)
     {
 
     }

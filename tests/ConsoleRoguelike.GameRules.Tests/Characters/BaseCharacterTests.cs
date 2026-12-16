@@ -9,7 +9,7 @@ public class BaseCharacterTests
     {
         Conversation conversation = new Conversation(new ConversationPage(new List<ConversationChoice>()));
 
-        TestHumanoid character = new TestHumanoid("Bob", 80, 60, conversation);
+        TestHumanoid character = new TestHumanoid("Bob", 80, conversation);
 
         Assert.NotEqual(Guid.Empty, character.Id);
         Assert.Equal("Bob", character.Name);
@@ -21,7 +21,6 @@ public class BaseCharacterTests
 
     [Theory]
     [InlineData(CharacterResource.Hp, 80, 80)]
-    [InlineData(CharacterResource.Sp, 60, 60)]
     [InlineData(CharacterResource.Food, 100, 100)]
     [InlineData(CharacterResource.RedMana, 0, 0)]
     [InlineData(CharacterResource.BlueMana, 0, 0)]
@@ -29,7 +28,7 @@ public class BaseCharacterTests
     [InlineData(CharacterResource.BlackMana, 0, 0)]
     public void Constructor_InitializesResources(CharacterResource resource, int expectedCurrent, int expectedMax)
     {
-        TestCreature character = new TestCreature(maxHp: 80, maxSp: 60);
+        TestCreature character = new TestCreature(maxHp: 80);
 
         Assert.Equal(expectedCurrent, character.GetResourceCurrentValue(resource));
         Assert.Equal(expectedMax, character.GetResourceMaxValue(resource));
@@ -159,16 +158,6 @@ public class BaseCharacterTests
     }
 
     [Fact]
-    public void AlterResourceCurrentValue_SpCanGoNegative()
-    {
-        TestCreature character = new TestCreature(maxSp: 20);
-
-        character.AlterResourceCurrentValue(CharacterResource.Sp, -50, _eventBag);
-
-        Assert.Equal(-30, character.GetResourceCurrentValue(CharacterResource.Sp));
-    }
-
-    [Fact]
     public void AlterResourceMaxValue_ChangesMaxAndEmitsEvent()
     {
         TestCreature character = new TestCreature();
@@ -183,12 +172,11 @@ public class BaseCharacterTests
     [Fact]
     public void AlterAttribute_ChangesTheAttributeAppliesItsLevelingAndEmitsEvent()
     {
-        TestCreature character = new TestCreature(maxSp: 100);
+        TestCreature character = new TestCreature();
 
         character.AlterAttribute(CharacterAttribute.Agility, 3, _eventBag);
 
         Assert.Equal(3, character.GetAttribute(CharacterAttribute.Agility));
-        Assert.Equal(103, character.GetResourceMaxValue(CharacterResource.Sp));
         Assert.Equal(3, character.GetStat(CharacterStat.Dodge));
         CharacterAttributeChangedEvent changed = Assert.IsType<CharacterAttributeChangedEvent>(_eventBag.Events.Last());
         Assert.Equal(CharacterAttribute.Agility, changed.Attribute);
@@ -396,11 +384,11 @@ public class BaseCharacterTests
     }
 
     [Fact]
-    public void HasEnoughResources_ChecksEveryResourceExceptSp()
+    public void HasEnoughResources_ChecksEveryResource()
     {
-        TestCreature character = new TestCreature(maxSp: 10);
+        TestCreature character = new TestCreature();
 
-        Assert.True(character.HasEnoughResources(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 500 }, { CharacterResource.Hp, 100 } }));
+        Assert.True(character.HasEnoughResources(new Dictionary<CharacterResource, int> { { CharacterResource.Food, 100 }, { CharacterResource.Hp, 100 } }));
         Assert.False(character.HasEnoughResources(new Dictionary<CharacterResource, int> { { CharacterResource.Hp, 101 } }));
         Assert.False(character.HasEnoughResources(new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, 1 } }));
     }
@@ -408,7 +396,7 @@ public class BaseCharacterTests
     [Fact]
     public void PerformAction_PaysTheCostsAndPerformsTheAction()
     {
-        TestCreature character = new TestCreature(maxSp: 100);
+        TestCreature character = new TestCreature();
         character.AlterBonusSkill(CharacterSkill.GreenMagic, 3, _eventBag);
         character.AlterResourceCurrentValue(CharacterResource.GreenMana, 3, _eventBag);
         TestSelfTargetAbility ability = new TestSelfTargetAbility();
@@ -416,9 +404,37 @@ public class BaseCharacterTests
 
         character.PerformAction(new CastSelfTargetAbilityAction(ability), world, _eventBag);
 
-        Assert.Equal(95, character.GetResourceCurrentValue(CharacterResource.Sp));
         Assert.Equal(2, character.GetResourceCurrentValue(CharacterResource.GreenMana));
         Assert.Equal(new Character[] { character }, ability.Casters);
+    }
+
+    [Theory]
+    [InlineData(true, TurnState.EndingTurn)]
+    [InlineData(false, TurnState.PlayingTurn)]
+    public void PerformAction_EndsTheTurnOnlyIfTheActionConsumesIt(bool consumesTurn, TurnState expectedState)
+    {
+        TestCreature character = new TestCreature();
+        TestSelfTargetAbility ability = new TestSelfTargetAbility { ConsumesTurn = consumesTurn };
+        ability.AbilityCosts.Clear();
+        World world = new TestWorldBuilder().WithInhabitant(character, new Point(1, 1)).Build();
+        character.StartTurn(world, _eventBag);
+
+        character.PerformAction(new CastSelfTargetAbilityAction(ability), world, _eventBag);
+
+        Assert.Equal(expectedState, character.TurnState);
+    }
+
+    [Fact]
+    public void PerformAction_PerformerKilledByItsActionConsumingTheTurn_DoesNotEndTheTurn()
+    {
+        TestCreature character = new TestCreature();
+        World world = new TestWorldBuilder().WithInhabitant(character, new Point(1, 1)).WithHero(new TestPlayer(), new Point(3, 3)).Build();
+        character.StartTurn(world, _eventBag);
+
+        character.PerformAction(new CastSelfTargetAbilityAction(new LethalAbility()), world, _eventBag);
+
+        Assert.False(world.CurrentMap.InhabitantExists(character));
+        Assert.Equal(TurnState.PlayingTurn, character.TurnState);
     }
 
     [Fact]
@@ -430,20 +446,17 @@ public class BaseCharacterTests
 
         Assert.Throws<Exception>(() => character.PerformAction(new CastSelfTargetAbilityAction(ability), world, _eventBag));
         Assert.Empty(ability.Casters);
-        Assert.Equal(100, character.GetResourceCurrentValue(CharacterResource.Sp));
     }
 
     [Fact]
-    public void StartTurn_RefillsSpAndStartsPlaying()
+    public void StartTurn_StartsPlaying()
     {
-        TestCreature character = new TestCreature(maxSp: 50);
-        character.AlterResourceCurrentValue(CharacterResource.Sp, -70, _eventBag);
+        TestCreature character = new TestCreature();
         World world = new TestWorldBuilder().WithInhabitant(character, new Point(1, 1)).Build();
 
         character.StartTurn(world, _eventBag);
 
         Assert.Equal(TurnState.PlayingTurn, character.TurnState);
-        Assert.Equal(30, character.GetResourceCurrentValue(CharacterResource.Sp));
     }
 
     [Fact]
@@ -473,12 +486,5 @@ public class BaseCharacterTests
         Assert.Equal(TurnState.WaitingForTurn, character.TurnState);
         Assert.Equal(10, character.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Equal(food, character.GetResourceCurrentValue(CharacterResource.Food));
-    }
-
-    [Fact]
-    public void GetWalkCost_IsTheBaseCost()
-    {
-        Assert.Equal(50, new TestHumanoid().GetWalkCost());
-        Assert.Equal(50, new TestPlayer().GetWalkCost());
     }
 }

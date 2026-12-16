@@ -7,7 +7,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class UnequipItemAction : CharacterAction
 {
-    private const int BaseSpCost = 25;
     public BodyPart BodyPart { get; }
 
     public UnequipItemAction(BodyPart bodyPart)
@@ -32,8 +31,10 @@ public class UnequipItemAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => true;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 }

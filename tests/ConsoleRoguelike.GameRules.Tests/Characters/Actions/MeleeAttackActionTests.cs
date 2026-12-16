@@ -12,11 +12,13 @@ public class MeleeAttackActionTests
     }
 
     [Fact]
-    public void GetActionCosts_UsesThePerformerMeleeCost()
+    public void Costs_ConsumesTheTurnWithoutOtherCosts()
     {
-        _attacker.EquipItem(new TestMeleeWeapon(spCost: 40), BodyPart.MainHand, _eventBag);
+        _attacker.EquipItem(new TestMeleeWeapon(), BodyPart.MainHand, _eventBag);
+        MeleeAttackAction action = new MeleeAttackAction(new Point(2, 3));
 
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 40 } }, new MeleeAttackAction(new Point(2, 3)).GetActionCosts(_attacker));
+        Assert.True(action.ConsumesTurn);
+        Assert.Empty(action.GetActionCosts(_attacker));
     }
 
     [Fact]

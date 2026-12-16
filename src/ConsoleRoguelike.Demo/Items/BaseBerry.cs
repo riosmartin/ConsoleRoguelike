@@ -15,7 +15,7 @@ public abstract class BaseBerry : BaseUsableOnSelfItem, Berry
     public BaseBerry(Guid id,
                      ItemCondition condition,
                      ItemQuality quality,
-                     CharacterResource manaType) : base(id, ItemCategory.ConsumableFoodIngredient, condition, quality, 0.05f, 5, 25, 0, 0)
+                     CharacterResource manaType) : base(id, ItemCategory.ConsumableFoodIngredient, condition, quality, 0.05f, 5, 0, 0)
     {
         ManaType = manaType;
     }

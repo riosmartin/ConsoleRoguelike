@@ -84,10 +84,10 @@ public class DemoContentStateTests
         StateResolver noEntities = new StateRestore(new List<MapState>(), new List<EntityState>());
         StateWriter onSelf = new StateWriter();
         StateWriter onTile = new StateWriter();
-        new TestUsableOnSelfItem(10, 3, 2).CaptureState(onSelf);
-        new TestUsableOnTileItem(10, 3, 3, 1).CaptureState(onTile);
-        TestUsableOnSelfItem restoredOnSelf = new TestUsableOnSelfItem(10, 3, 0);
-        TestUsableOnTileItem restoredOnTile = new TestUsableOnTileItem(10, 3, 3, 0);
+        new TestUsableOnSelfItem(3, 2).CaptureState(onSelf);
+        new TestUsableOnTileItem(3, 3, 1).CaptureState(onTile);
+        TestUsableOnSelfItem restoredOnSelf = new TestUsableOnSelfItem(3, 0);
+        TestUsableOnTileItem restoredOnTile = new TestUsableOnTileItem(3, 3, 0);
 
         restoredOnSelf.RestoreState(new StateReader(restoredOnSelf.Id, onSelf.Values, noEntities));
         restoredOnTile.RestoreState(new StateReader(restoredOnTile.Id, onTile.Values, noEntities));
@@ -114,7 +114,7 @@ public class DemoContentStateTests
 
         Assert.Equal(character.Name, restored.Name);
         Assert.Equal(character.GetResourceCurrentValue(CharacterResource.Hp), restored.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(character.GetResourceMaxValue(CharacterResource.Sp), restored.GetResourceMaxValue(CharacterResource.Sp));
+        Assert.Equal(character.GetAttribute(CharacterAttribute.Agility), restored.GetAttribute(CharacterAttribute.Agility));
         Assert.Equal(character.GetStat(CharacterStat.Dodge), restored.GetStat(CharacterStat.Dodge));
         Assert.Equal(character.GetSkill(CharacterSkill.Swords), restored.GetSkill(CharacterSkill.Swords));
         Assert.True(restored.HasEnemyFaction(CharacterFaction.Prey));

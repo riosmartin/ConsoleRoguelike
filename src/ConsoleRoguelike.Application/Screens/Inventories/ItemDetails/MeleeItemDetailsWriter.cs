@@ -18,7 +18,7 @@ public class MeleeItemDetailsWriter : ElementDetailsWriter<Item>
             return;
 
         ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-melee"), new Point(1, row++), ColorExtensions.DetailsTitleColor, controls);
-        ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, meleeWeapon.GetMeleeSpCost(context.Hero) } });
+        ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int>(), true);
         ListDetailsWriterUtils.CreateDefaultColoredLabel(costMessage, new Point(1, row++), HorizontalAlignment.Center, controls);
         ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-damage", ("damage", meleeWeapon.GetMeleeDamage(context.Hero))), new Point(1, row++), Color.AnsiWhite, controls);
         row++;

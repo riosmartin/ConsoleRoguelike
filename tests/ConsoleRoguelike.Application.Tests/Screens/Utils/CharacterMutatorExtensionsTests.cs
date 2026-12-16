@@ -17,7 +17,7 @@ public class CharacterMutatorExtensionsTests
         { new CurrentResourceValueMutator(CharacterResource.Hp, 5), $"+5 {Identities.CharacterResourceIdentityProvider.Get(CharacterResource.Hp).Name}" },
         { new CurrentResourceValueMutator(CharacterResource.Food, -4), $"-4 {Identities.CharacterResourceIdentityProvider.Get(CharacterResource.Food).Name}" },
         { new MaxResourceValueMutator(CharacterResource.RedMana, 7), $"+7 {Identities.CharacterResourceIdentityProvider.Get(CharacterResource.RedMana).Name}" },
-        { new MaxResourceValueMutator(CharacterResource.Sp, -6), $"-6 {Identities.CharacterResourceIdentityProvider.Get(CharacterResource.Sp).Name}" },
+        { new MaxResourceValueMutator(CharacterResource.BlueMana, -6), $"-6 {Identities.CharacterResourceIdentityProvider.Get(CharacterResource.BlueMana).Name}" },
         { new StatMutator(CharacterStat.Dodge, 15), $"+15 {Identities.StatIdentityProvider.Get(CharacterStat.Dodge).Name}" },
         { new StatMutator(CharacterStat.MeleeHit, -3), $"-3 {Identities.StatIdentityProvider.Get(CharacterStat.MeleeHit).Name}" },
     };

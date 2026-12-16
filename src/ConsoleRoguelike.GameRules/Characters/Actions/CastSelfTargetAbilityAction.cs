@@ -27,6 +27,8 @@ public class CastSelfTargetAbilityAction : CharacterAction
         return Ability.ValidateCasting(performer, world);
     }
 
+    public bool ConsumesTurn => Ability.ConsumesTurn;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
         return new Dictionary<CharacterResource, int>(Ability.AbilityCosts);

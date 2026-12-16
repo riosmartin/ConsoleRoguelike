@@ -93,7 +93,7 @@ public class MultiplePlayersTests
         Point arrival = world.ChangeMap(otherMap, Arrival, _friend);
 
         Assert.Equal(Arrival, arrival);
-        Assert.Same(otherMap, world.CurrentMap);
+        Assert.Equal(otherMap.Id, world.CurrentMap.Id);
         Assert.Equal(Arrival, otherMap.GetInhabitantPosition(_friend));
         Assert.True(ConsoleRoguelike.Shared.PointExtensions.IsAdjacent(otherMap.GetInhabitantPosition(_hero), Arrival));
         Assert.False(firstMap.InhabitantExists(_hero));

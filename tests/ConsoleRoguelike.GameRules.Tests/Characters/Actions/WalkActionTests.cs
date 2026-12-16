@@ -13,17 +13,12 @@ public class WalkActionTests
     }
 
     [Fact]
-    public void GetActionCosts_Costs50Sp()
+    public void Costs_ConsumesTheTurnWithoutOtherCosts()
     {
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 50 } }, new WalkAction(new Point(1, 0)).GetActionCosts(_walker));
-    }
+        WalkAction action = new WalkAction(new Point(1, 0));
 
-    [Fact]
-    public void GetActionCosts_UsesTheWalkCostOfThePerformer()
-    {
-        _walker.WalkCost = 25;
-
-        Assert.Equal(new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 25 } }, new WalkAction(new Point(1, 0)).GetActionCosts(_walker));
+        Assert.True(action.ConsumesTurn);
+        Assert.Empty(action.GetActionCosts(_walker));
     }
 
     [Theory]

@@ -19,7 +19,6 @@ public class WarHammer : BaseBluntWeapon
                                                  1.6f,
                                                  95,
                                                  _bodyParts,
-                                                 86,
                                                  51)
     {
 

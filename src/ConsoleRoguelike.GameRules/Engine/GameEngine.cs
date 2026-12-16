@@ -49,12 +49,6 @@ public class GameEngine
 
             while (currentCharacter.TurnState is TurnState.PlayingTurn && !World.AllPlayersDead && World.CurrentMap.InhabitantExists(currentCharacter))
             {
-                if (currentCharacter.GetResourceCurrentValue(CharacterResource.Sp) <= 0)
-                {
-                    currentCharacter.Pass(World, eventBag);
-                    continue;
-                }
-
                 CharacterAction action = currentCharacter.GetAction(World);
 
                 if (action is null)

@@ -8,7 +8,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class DropItemsAction : CharacterAction
 {
-    private const int BaseSpCost = 20;
     public List<Item> Items { get; }
 
     public DropItemsAction(List<Item> items)
@@ -44,8 +43,10 @@ public class DropItemsAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => true;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 }

@@ -5,7 +5,8 @@ namespace ConsoleRoguelike.GameRules.Tests.Fixtures;
 /// </summary>
 public class TestUsableOnSelfItem : BaseItem, UsableOnSelfItem
 {
-    public Dictionary<CharacterResource, int> UseCost { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 15 } };
+    public Dictionary<CharacterResource, int> UseCost { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Food, 15 } };
+    public bool ConsumesTurn { get; set; } = true;
     public int Cooldown => 0;
     public int RemainingCooldown => 0;
     public ActionResult ValidationResult { get; set; } = new SuccessfulActionResult();
@@ -44,7 +45,8 @@ public class TestUsableOnSelfItem : BaseItem, UsableOnSelfItem
 
 public class TestUsableOnTileItem : BaseItem, UsableOnTileItem
 {
-    public Dictionary<CharacterResource, int> UseCost { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 20 } };
+    public Dictionary<CharacterResource, int> UseCost { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Food, 20 } };
+    public bool ConsumesTurn { get; set; } = true;
     public int Range => 3;
     public int Cooldown => 0;
     public int RemainingCooldown => 0;
@@ -84,7 +86,8 @@ public class TestUsableOnTileItem : BaseItem, UsableOnTileItem
 
 public class TestUsableOnItemItem : BaseItem, UsableOnItemItem
 {
-    public Dictionary<CharacterResource, int> UseCost { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Sp, 25 } };
+    public Dictionary<CharacterResource, int> UseCost { get; } = new Dictionary<CharacterResource, int> { { CharacterResource.Food, 25 } };
+    public bool ConsumesTurn { get; set; } = true;
     public int Cooldown => 0;
     public int RemainingCooldown => 0;
     public ActionResult ValidationResult { get; set; } = new SuccessfulActionResult();

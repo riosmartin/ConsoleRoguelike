@@ -60,7 +60,7 @@ public class ErrorTextsTests
     [Fact]
     public void ActionResults_AreTold_AndTheOnesWithoutATextUseTheGeneralOne()
     {
-        Hero hero = new Hero(Guid.NewGuid(), "Hero", 100, 100);
+        Hero hero = new Hero(Guid.NewGuid(), "Hero", 100);
 
         Assert.Equal("You can't go there", ErrorTexts.Get(new InvalidMovementResult(new Point(1, 1))));
         Assert.Equal("That is too far away", ErrorTexts.Get(new OutOfRangeResult()));

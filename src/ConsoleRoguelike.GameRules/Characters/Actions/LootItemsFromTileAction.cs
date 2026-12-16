@@ -7,7 +7,6 @@ namespace ConsoleRoguelike.GameRules.Characters.Actions;
 
 public class LootItemsFromTileAction : CharacterAction
 {
-    private const int BaseSpCost = 25;
     public List<Item> Items { get; }
     public Point Position { get; }
 
@@ -50,8 +49,10 @@ public class LootItemsFromTileAction : CharacterAction
         return new SuccessfulActionResult();
     }
 
+    public bool ConsumesTurn => true;
+
     public Dictionary<CharacterResource, int> GetActionCosts(Character performer)
     {
-        return new Dictionary<CharacterResource, int> { { CharacterResource.Sp, BaseSpCost } };
+        return new Dictionary<CharacterResource, int>();
     }
 }
