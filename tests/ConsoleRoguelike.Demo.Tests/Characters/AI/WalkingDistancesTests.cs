@@ -56,6 +56,15 @@ public class WalkingDistancesTests
     }
 
     [Fact]
+    public void GetPathTo_PicksTheSamePredecessorWhenTwoRoutesAreEquallyShort()
+    {
+        World world = new TestWorldBuilder().WithSize(2, 2).Build();
+        WalkingDistances distances = new WalkingDistances(world.CurrentMap, new[] { new Point(0, 0) }, 2, _character);
+
+        Assert.Equal(new[] { new Point(1, 0), new Point(1, 1) }, distances.GetPathTo(new Point(1, 1)));
+    }
+
+    [Fact]
     public void AvoidingTransitions_CannotWalkThroughThem()
     {
         World world = new TestWorldBuilder().WithSize(5, 1).Build();

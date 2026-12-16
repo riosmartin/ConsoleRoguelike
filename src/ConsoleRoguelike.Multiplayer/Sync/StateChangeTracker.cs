@@ -2,7 +2,6 @@
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
-using ConsoleRoguelike.Multiplayer.Serialization;
 
 namespace ConsoleRoguelike.Multiplayer.Sync;
 
@@ -15,13 +14,7 @@ public class StateChangeTracker
 {
     private readonly Dictionary<Guid, EntityState> _entities = new Dictionary<Guid, EntityState>();
     private readonly Dictionary<Guid, MapState> _maps = new Dictionary<Guid, MapState>();
-    private readonly StateJsonSerializer _serializer;
     private WorldProgressState _progress;
-
-    public StateChangeTracker(StateJsonSerializer serializer)
-    {
-        _serializer = serializer ?? throw new ArgumentNullException(nameof(serializer));
-    }
 
     /// <summary>
     /// Starts from a full snapshot that every client received.
@@ -72,7 +65,7 @@ public class StateChangeTracker
                                || _progress.TurnQueue.CurrentIndex != progress.TurnQueue.CurrentIndex || _progress.TurnQueue.CurrentCharacterRemoved != progress.TurnQueue.CurrentCharacterRemoved;
         _progress = progress;
 
-        return new TrackedChanges(created, changed, maps, progress, turnQueueChanged, hostileFactionsChanged, progressChanged, scope, StateHash.Compute(scope, progress, _serializer));
+        return new TrackedChanges(created, changed, maps, progress, turnQueueChanged, hostileFactionsChanged, progressChanged, scope);
     }
 
     private static TrackedMapChange Compare(MapState before, MapState after)

@@ -6,7 +6,7 @@ State synchronization is the largest measured cost of a step. The new city has m
 
 ## 1. Baseline
 
-The comparison builds were `cdf4b6d`, immediately before the Lindernix implementation, and `b335ece`, the current checkout. Both used Release builds on Windows with .NET 6. See [Architecture](../Architecture.md#22-game-loop-turn-processing) for the turn loop and [the synchronization overview](../Architecture.md#112-keeping-copies-in-sync-sync) for what goes into an update.
+The audit compared `cdf4b6d`, immediately before the Lindernix implementation, with `b335ece`, the original Lindernix build. Both used Release builds on Windows with .NET 6. See [Architecture](../Architecture.md#22-game-loop-turn-processing) for the turn loop and [the synchronization overview](../Architecture.md#112-keeping-copies-in-sync-sync) for what goes into an update.
 
 ### Held movement in the real game
 
@@ -43,9 +43,9 @@ The table reports the range of the three runs' percentiles. The maps are both 12
 |---|---|---|
 | 1 | Game start, reconnect, or client-requested resync | `FullSnapshot` carries the compressed `WorldState`, network ID table, and player information. The world includes all reachable maps and captured entities. |
 | 2 | An action produces state changes or events, or an away player's turn advances on connect or disconnect | A versioned `StateUpdate` carries new entities, changed entity fields, map changes, progress, ordered events, and the verification hash. `NetworkIdsAssigned` precedes it when needed. A change to terrain currently carries that map's whole tile array. |
-| 3 | The state and event queue are unchanged | No `StateUpdate` is sent. The server still captures, compares and hashes the scope before finding that there's nothing to send. An invalid move can still produce a separate `ActionRejected`. |
+| 3 | The state and event queue are unchanged | No `StateUpdate` is sent. The server captures and compares the scope to make that decision. The baseline also hashed the scope before making that decision. An invalid move can still produce a separate `ActionRejected`. |
 
-The expensive rebuild is the **in-memory synchronization scope**. `SyncScope` captures the current map, the previous map on travel, the players, event references, and the entities those records reference. This includes every merchant's inventory in Lindernix even during a quiet walk. The server captures and diffs the scope. The client applies changes, reconstructs events, recaptures the live scope, and verifies the hash before clearing the action-pending flag. Each hash builds a JSON tree, builds a sorted tree, then creates a string and UTF-8 bytes. This path runs in single player too. [Full snapshot and update paths](../../src/ConsoleRoguelike.Multiplayer/Server/GameServer.cs#L611), [scope](../../src/ConsoleRoguelike.Multiplayer/Sync/SyncScope.cs#L15), [server capture](../../src/ConsoleRoguelike.Multiplayer/Sync/StateChangeTracker.cs#L38), [client verification](../../src/ConsoleRoguelike.Multiplayer/Sync/WorldReplica.cs#L43), [canonical JSON](../../src/ConsoleRoguelike.Multiplayer/Serialization/StateJsonSerializer.cs#L61).
+The expensive rebuild is the **in-memory synchronization scope**. `SyncScope` captures the current map, the previous map on travel, the players, event references, and the entities those records reference. This includes every merchant's inventory in Lindernix even during a quiet walk. The server captures and diffs the scope. The client applies changes, reconstructs events, recaptures the live scope, and verifies the hash before clearing the action-pending flag. In the baseline, each hash built a JSON tree, built a sorted copy, then created a string and UTF-8 bytes. This path runs in single player too. [Full snapshot and update paths](../../src/ConsoleRoguelike.Multiplayer/Server/GameServer.cs#L611), [scope](../../src/ConsoleRoguelike.Multiplayer/Sync/SyncScope.cs#L15), [server capture](../../src/ConsoleRoguelike.Multiplayer/Sync/StateChangeTracker.cs), [client verification](../../src/ConsoleRoguelike.Multiplayer/Sync/WorldReplica.cs#L43), [canonical JSON](../../src/ConsoleRoguelike.Multiplayer/Serialization/StateJsonSerializer.cs#L61).
 
 ### Serialization and transport costs
 
@@ -75,9 +75,65 @@ The initial `FullSnapshot` envelope in that run was **147,391 bytes**, including
 4. **Reduce the measured engine costs.** Optimize `WalkingDistances` with the same traversal and tie-breaks, and cache visibility under the conditions above. Benchmark an occupancy set for the A* grid and then consider the smaller action cost allocations. Keep the engine's existing stopping points and processing of multi-round SP debt, map changes, death, and away players. [Turn-loop regression](Completed/Lindernix.md#turns-without-a-fixed-limit).
 5. **Remove repeated client and transport work where it measures well.** Reuse the client's turn-queue membership and faction hostility collections when they still match the expected state. Keep applying round, index, and removal state, and retain the full restore when any of those collections has diverged. If presenter lookup or drawing costs show up, cache lookups and skip redundant layer redraws with the same presentation order and animation timing. For multiple peers, test sharing one immutable encoded broadcast payload while keeping the per-connection send order, limits and failure handling. Keep ID assignments ahead of dependent updates and retain heartbeat and disconnect behavior. Compress the initial world once for all players starting that game. Profile framing copies and TCP send waits before broader networking changes. [Replica progress](../../src/ConsoleRoguelike.Multiplayer/Sync/WorldReplica.cs#L118), [broadcast](../../src/ConsoleRoguelike.Multiplayer/Server/GameServer.cs#L717).
 
+### Progress checklist
+
+1. [x] Establish the quiet Lindernix baseline with headless timings and a hidden-window held-key route.
+2. [x] Stream canonical JSON from one tree into SHA-256. Pin the original digest and canonical ordering with regression tests.
+3. [x] Compute the server hash only when sending a `StateUpdate`. Keep the rejection path and ordered event delivery.
+4. [x] Reduce `WalkingDistances` allocations and path reconstruction cost with the existing traversal and tie-breaks.
+5. [x] Compare the first changes with the baseline and run the complete Release suite.
+6. [ ] Profile and reduce remaining capture and diff costs. Evaluate mutation tracking against full capture before switching.
+7. [ ] Measure and optimize repeated visibility work. Validate the engine in crowded and hostile routes, including A* grid construction.
+8. [ ] Profile client presentation and transport with a TCP guest. Evaluate reuse of unchanged progress, encoded broadcasts, and initial snapshot compression.
+
 ## 5. Acceptance checks
 
 1. On the same machine and quiet test route, aim for held-key p95 within one 60 Hz frame of the pre-city result, about **67 ms**, with the current repeat and input rules. Compare several runs and record the first keypress separately from steady repeat. Track round-ending p95 separately so a smooth median does not hide NPC spikes.
 2. As an intermediate target, cut server capture and client apply p95 costs and their combined allocations by at least half. Record the result for both kinds of step before undertaking broader cache changes. Verify no extra snapshots during normal movement and no per-peer re-encoding if payload sharing is implemented.
 3. Compare the optimized and baseline outputs for the same scripted inputs and controlled AI randomness. Check identical turns, costs, paths and tie-breaks, fog, event sequence, and final state. Include a blocked walk, an interaction reached by walking, resource debt, a doorway encounter, a chase, a death and resurrection, travel, and local held movement during a pending action.
 4. Run `dotnet test src/ConsoleRoguelike.sln -c Release`. The audit baseline passed **4,383 tests**. Repeat the hidden-window route and validate single player and a TCP guest. Check ordered deltas and events, hash mismatch and version-gap recovery, reconnect, trade, shared stash, and existing save loading. [Testing guide](../Testing.md).
+
+## 6. First implementation results
+
+1. **State verification.** The serializer writes sorted keys directly from the existing JSON tree into the hash stream. Both builds produced the same digest for the same captured Lindernix state. The server hashes after deciding whether an update is needed, so empty updates incur capture and comparison only. The regression tests cover the original digest, nested JSON ordering, normal deltas, rejection of an invalid step, and resync after a mismatch. [Canonical writer](../../src/ConsoleRoguelike.Multiplayer/Serialization/StateJsonSerializer.cs#L61), [hash](../../src/ConsoleRoguelike.Multiplayer/Sync/StateHash.cs#L17), [send decision](../../src/ConsoleRoguelike.Multiplayer/Server/GameServer.cs#L611).
+2. **NPC distance searches.** The breadth-first search iterates the same directions directly and reads the current distance once per cell. It builds the path from destination to origin and reverses it once. A regression test pins which route wins when two are equally short. [Distance search](../../src/ConsoleRoguelike.Demo/Characters/AI/WalkingDistances.cs), [route test](../../tests/ConsoleRoguelike.Demo.Tests/Characters/AI/WalkingDistancesTests.cs).
+
+### Fixed-state measurements
+
+Each build ran 200 measured iterations after 40 warm-up iterations in Release on the same Windows machine. Both loaded the same generated Lindernix snapshot. The isolated hash used 406 captured entities. The distance benchmark searched the same 5,876 cells and reconstructed a 156-step route from the west gate.
+
+| Operation | Before p50 / p95 | After p50 / p95 | Mean allocation before → after |
+|---|---:|---:|---:|
+| Hash one captured city state | 19.94 / 32.02 ms | 10.10 / 15.50 ms | 15,418 → 8,026 KiB |
+| Run one distance search and reconstruct its path | 1.87 / 2.42 ms | 1.16 / 1.23 ms | 1,241 → 412 KiB |
+
+### Whole-step measurements
+
+Each build also ran the headless walk probe twice from the same snapshot, with 40 warm-up steps and 150 measured walks per round category in each run. Values are ranges of the two runs' percentiles. NPC decisions can vary after loading because AI routes and random state are transient. Each update passed the server-to-replica hash check. Timings include simulation, capture and hashing on the server, and applying and verifying state on the replica.
+
+| Phase | Before p50 / p95 | After p50 / p95 |
+|---|---:|---:|
+| Whole step, hero keeps the turn | 54.21–57.08 / 70.66–74.65 ms | 35.07–35.23 / 50.64–51.17 ms |
+| Whole step, round ends | 58.86–62.32 / 74.48–80.84 ms | 42.23–42.58 / 56.32–57.58 ms |
+| Server capture, diff and hash, hero keeps the turn | 26.14–26.50 / 41.56–45.99 ms | 17.44–17.65 / 22.71–23.74 ms |
+| Client apply and verification, hero keeps the turn | 28.73–29.13 / 41.69–43.44 ms | 16.81–16.93 / 32.38–33.02 ms |
+| Server capture, diff and hash, round ends | 26.16–26.34 / 39.06–42.79 ms | 20.62–20.67 / 26.37–29.78 ms |
+| Client apply and verification, round ends | 27.82–28.73 / 43.69–45.33 ms | 18.24–18.49 / 34.57–35.86 ms |
+| Simulation, round ends | 2.88–2.89 / 11.48–18.36 ms | 2.13–2.18 / 5.25–6.24 ms |
+
+Server capture and client apply together allocated about **41.5 MiB → 27.0 MiB** per quiet step, a 35% reduction. They allocated about **42.5 MiB → 28.0 MiB** when the round ended. The largest remaining measured cost is still synchronization. These results leave room to reduce replica verification and the work of rebuilding the synchronization scope.
+
+### Held movement in the real game
+
+The same hidden-window input probe ran once per build in Lindernix. Both runs used a fresh game and the same east-west route from `(8, 34)`. Each completed 120 successful steps with 80 sampled repeat intervals after warm-up and initial key-repeat exclusions. The pending interval is the time between the first rendered frame that observed a pending action and the first that observed it cleared.
+
+| Metric | Before | After |
+|---|---:|---:|
+| Time between presented steps, p50 / p95 | 100.0 / 119.9 ms | 100.1 / 101.3 ms |
+| Time between rendered frames, p50 / p95 | 16.7 / 41.9 ms | 16.7 / 34.5 ms |
+| Observed pending interval, p50 / p95 | 63.9 / 87.6 ms | 51.4 / 60.8 ms |
+| Local repeat refusals | 33 | 4 |
+
+Held movement had fewer stalls in this run. The median step interval stayed at about 100 ms, and the 67 ms p95 target remains open. The pending interval fell by about 27 ms at p95. Keep the existing input rules and use the next capture and replica improvements to test whether more steps can finish before the next repeat. TCP latency and hostile-city performance remain separate measurements on the checklist.
+
+All **4,386 tests** passed with `dotnet test src/ConsoleRoguelike.sln -c Release --no-restore`.

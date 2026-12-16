@@ -12,6 +12,8 @@ namespace ConsoleRoguelike.Multiplayer.Sync;
 /// </summary>
 public static class StateHash
 {
+    private static readonly Encoding _utf8WithoutBom = new UTF8Encoding(false);
+
     public static string Compute(StateCapture scope, WorldProgressState progress, StateJsonSerializer serializer)
     {
         object canonical = new
@@ -27,7 +29,13 @@ public static class StateHash
             Entities = scope.Entities.OrderBy(x => x.Id).ToList(),
         };
 
-        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(serializer.SerializeCanonical(canonical)));
-        return Convert.ToHexString(hash, 0, 8);
+        using SHA256 hash = SHA256.Create();
+        using CryptoStream output = new CryptoStream(Stream.Null, hash, CryptoStreamMode.Write);
+        using (StreamWriter writer = new StreamWriter(output, _utf8WithoutBom, leaveOpen: true))
+        {
+            serializer.WriteCanonical(writer, canonical);
+        }
+        output.FlushFinalBlock();
+        return Convert.ToHexString(hash.Hash, 0, 8);
     }
 }

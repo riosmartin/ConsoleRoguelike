@@ -64,4 +64,21 @@ public class WorldJsonTests
         Assert.Contains("\"factions\":[\"Player\"]", json);
         Assert.Contains("\"Position\":[1,1]", json);
     }
+
+    [Fact]
+    public void CanonicalJson_SortsNestedKeysAndKeepsArrayOrder()
+    {
+        Guid entityId = Guid.Parse("00000000-0000-0000-0000-000000000001");
+        Guid mapId = Guid.Parse("00000000-0000-0000-0000-000000000002");
+        Dictionary<string, object> value = new Dictionary<string, object>
+        {
+            { "z", new[] { 2, 1 } },
+            { "child", new Dictionary<string, object> { { "b", new MapReference(mapId) }, { "a", new EntityReference(entityId) } } },
+            { "A", StateValues.Capture(new ItemCondition(50)) },
+        };
+
+        string json = _serializer.SerializeCanonical(value);
+
+        Assert.Equal("{\"A\":{\"$t\":\"ItemCondition\",\"currentValue\":50},\"child\":{\"a\":{\"$e\":\"00000000-0000-0000-0000-000000000001\"},\"b\":{\"$m\":\"00000000-0000-0000-0000-000000000002\"}},\"z\":[2,1]}", json);
+    }
 }

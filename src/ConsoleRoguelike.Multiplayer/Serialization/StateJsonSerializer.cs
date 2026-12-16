@@ -60,17 +60,42 @@ public class StateJsonSerializer
     /// </summary>
     public string SerializeCanonical(object value)
     {
-        return Sort(JToken.FromObject(value, _worldSerializer)).ToString(Formatting.None);
+        using StringWriter output = new StringWriter();
+        WriteCanonical(output, value);
+        return output.ToString();
     }
 
-    private static JToken Sort(JToken token)
+    internal void WriteCanonical(TextWriter output, object value)
     {
-        return token switch
+        using JsonTextWriter writer = new JsonTextWriter(output) { CloseOutput = false };
+        WriteSorted(writer, JToken.FromObject(value, _worldSerializer));
+    }
+
+    private static void WriteSorted(JsonWriter writer, JToken token)
+    {
+        switch (token)
         {
-            JObject json => new JObject(json.Properties().OrderBy(x => x.Name, StringComparer.Ordinal).Select(x => new JProperty(x.Name, Sort(x.Value)))),
-            JArray array => new JArray(array.Select(Sort)),
-            _ => token,
-        };
+            case JObject json:
+                writer.WriteStartObject();
+                foreach (JProperty property in json.Properties().OrderBy(x => x.Name, StringComparer.Ordinal))
+                {
+                    writer.WritePropertyName(property.Name);
+                    WriteSorted(writer, property.Value);
+                }
+                writer.WriteEndObject();
+                break;
+            case JArray array:
+                writer.WriteStartArray();
+                foreach (JToken element in array)
+                {
+                    WriteSorted(writer, element);
+                }
+                writer.WriteEndArray();
+                break;
+            default:
+                token.WriteTo(writer);
+                break;
+        }
     }
 
     /// <summary>

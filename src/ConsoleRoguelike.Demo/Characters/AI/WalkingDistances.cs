@@ -38,18 +38,20 @@ public class WalkingDistances
                 pendingPositions.Enqueue(origin);
         }
 
-        while (pendingPositions.Any())
+        while (pendingPositions.Count > 0)
         {
             Point position = pendingPositions.Dequeue();
-            if (_distances[position] == maxDistance)
+            int distance = _distances[position];
+            if (distance == maxDistance)
                 continue;
 
-            foreach (Point neighbor in PointExtensions.OrthogonalDirections.Select(x => position + x))
+            foreach (Point direction in PointExtensions.OrthogonalDirections)
             {
+                Point neighbor = position + direction;
                 if (avoidsTransitions && map.GetTransitionAt(neighbor) is not null)
                     continue;
 
-                if (map.IsWalkable(neighbor) && !occupiedPositions.Contains(neighbor) && _distances.TryAdd(neighbor, _distances[position] + 1))
+                if (map.IsWalkable(neighbor) && !occupiedPositions.Contains(neighbor) && _distances.TryAdd(neighbor, distance + 1))
                     pendingPositions.Enqueue(neighbor);
             }
         }
@@ -68,15 +70,17 @@ public class WalkingDistances
     /// </summary>
     public List<Point> GetPathTo(Point destination)
     {
-        List<Point> path = new List<Point>();
         Point position = destination;
+        int distance = _distances[destination];
+        List<Point> path = new List<Point>(distance);
 
-        while (_distances[position] > 0)
+        for (; distance > 0; distance--)
         {
-            path.Insert(0, position);
-            position = PointExtensions.OrthogonalDirections.Select(x => position + x).First(x => Get(x) == _distances[position] - 1);
+            path.Add(position);
+            position = PointExtensions.OrthogonalDirections.Select(x => position + x).First(x => Get(x) == distance - 1);
         }
 
+        path.Reverse();
         return path;
     }
 }

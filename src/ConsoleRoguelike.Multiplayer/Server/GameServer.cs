@@ -95,7 +95,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _hostApprover = hostApprover ?? new AcceptEveryoneApprover();
         _logger = logger ?? new NullLogger();
         _states = new StateJsonSerializer(typeNames);
-        _tracker = new StateChangeTracker(_states);
+        _tracker = new StateChangeTracker();
         _network = new NetworkServer(transport, GameProtocol.CreateSerializer(typeNames, _ids), settings.ToServerSettings(), this, _logger);
         _network.PeerJoined += peer => Post(() => OnPeerJoinedAsync(peer));
         _network.PeerLeft += (peer, closure) => Post(() => OnPeerLeftAsync(peer));
@@ -617,6 +617,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
         if (changes.IsEmpty && !events.Any())
             return;
 
+        string hash = StateHash.Compute(changes.Scope, changes.Progress, _states);
         changes.Created.ForEach(x => _ids.Assign(x.Id));
         _version++;
         if (_ids.Count > _announcedIds)
@@ -625,10 +626,10 @@ public class GameServer : JoinApprover, IAsyncDisposable
             _announcedIds = _ids.Count;
         }
 
-        await BroadcastAsync(ToUpdate(changes, events));
+        await BroadcastAsync(ToUpdate(changes, events, hash));
     }
 
-    private StateUpdate ToUpdate(TrackedChanges changes, List<object> events)
+    private StateUpdate ToUpdate(TrackedChanges changes, List<object> events, string hash)
     {
         List<MapChange> maps = changes.Maps.Select(x => new MapChange(_ids.GetId(x.MapId),
                                                                       x.Placed.Select(placement => new PlacementChange(_ids.GetId(placement.Id), placement.Position)).ToList(),
@@ -650,7 +651,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
                                maps,
                                progressChange,
                                events,
-                               changes.Hash);
+                               hash);
     }
 
     private async Task SendSnapshotAsync(NetworkPeer peer, WorldState state)
