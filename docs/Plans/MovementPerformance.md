@@ -82,9 +82,11 @@ The initial `FullSnapshot` envelope in that run was **147,391 bytes**, including
 3. [x] Compute the server hash only when sending a `StateUpdate`. Keep the rejection path and ordered event delivery.
 4. [x] Reduce `WalkingDistances` allocations and path reconstruction cost with the existing traversal and tie-breaks.
 5. [x] Compare the first changes with the baseline and run the complete Release suite.
-6. [ ] Profile and reduce remaining capture and diff costs. Evaluate mutation tracking against full capture before switching.
-7. [ ] Measure and optimize repeated visibility work. Validate the engine in crowded and hostile routes, including A* grid construction.
-8. [ ] Profile client presentation and transport with a TCP guest. Evaluate reuse of unchanged progress, encoded broadcasts, and initial snapshot compression.
+6. [x] Prototype hashing directly from captured records and measure the remaining full-scope capture cost.
+7. [ ] Integrate direct canonical writing after verifying the original digest across saves, map changes, item and entity changes, and resync.
+8. [ ] Reduce remaining capture and diff costs. Evaluate mutation tracking against full capture before switching.
+9. [ ] Measure and optimize repeated visibility work. Validate the engine in crowded and hostile routes, including A* grid construction.
+10. [ ] Profile client presentation and transport with a TCP guest. Evaluate reuse of unchanged progress, encoded broadcasts, and initial snapshot compression.
 
 ## 5. Acceptance checks
 
@@ -137,3 +139,18 @@ The same hidden-window input probe ran once per build in Lindernix. Both runs us
 Held movement had fewer stalls in this run. The median step interval stayed at about 100 ms, and the 67 ms p95 target remains open. The pending interval fell by about 27 ms at p95. Keep the existing input rules and use the next capture and replica improvements to test whether more steps can finish before the next repeat. TCP latency and hostile-city performance remain separate measurements on the checklist.
 
 All **4,386 tests** passed with `dotnet test src/ConsoleRoguelike.sln -c Release --no-restore`.
+
+## 7. Follow-up measurements
+
+A temporary Release probe compared the first-pass build (`c40327b`) with a canonical writer that serializes the captured records directly into the hash stream. It reused the same 406-entity Lindernix snapshot, with 40 warm-up and 200 measured iterations. The prototype and the first-pass build produced identical digests for that snapshot and 150 subsequent movement states. The measurements isolate hash and capture work from the game window and transport.
+
+| Operation | p50 / p95 | Mean allocation |
+|---|---:|---:|
+| First-pass hash, using one JSON tree | 11.60 / 19.22 ms | 8,026 KiB |
+| Prototype hash, writing directly from captured records | 4.50 / 7.06 ms | 1,582 KiB |
+| Capture the city scope | 3.33 / 6.85 ms | 5,300 KiB |
+| Capture and compare an unchanged city scope on the server | 4.90 / 9.92 ms | 6,239 KiB |
+
+1. **Remove the remaining JSON tree from the hash.** This probe measured a 61% drop in median hash time and an 80% drop in allocations per hash. Both server and client benefit. Before integration, verify the canonical output across captured value types, including ordering, numeric formatting, UTF-8, and entity and map references. Keep the full live-scope verification, then rerun the hidden-window route to measure its effect on movement. [Hash](../../src/ConsoleRoguelike.Multiplayer/Sync/StateHash.cs), [canonical writer](../../src/ConsoleRoguelike.Multiplayer/Serialization/StateJsonSerializer.cs#L61).
+2. **Reduce the cost of each capture before adding mutation tracking.** The full capture still allocates about 5 MiB. `StateValues` repeats constructor and property discovery for captured values, `StateCapture` copies fog and map links that the hash and map delta do not use, and `CapturedValues` copies lists before comparing them. Verify these changes independently so the current hash coverage and snapshot behavior remain intact. Mutation tracking can follow if capture is still expensive. [Value capture](../../src/ConsoleRoguelike.GameRules/States/StateValues.cs), [map capture](../../src/ConsoleRoguelike.GameRules/States/StateCapture.cs#L118), [state comparison](../../src/ConsoleRoguelike.Multiplayer/Sync/CapturedValues.cs).
+3. **Measure the client frame timeline again after lowering synchronization costs.** Record when an update arrives, when the client finishes applying it, when the walk event is presented, and when the next repeat can be handled. The earlier median held-key interval stayed near 100 ms while pending time improved, so a hidden-window run is needed to see whether the next changes recover a repeat opportunity. Keep input rules and event ordering. Visibility, chase pathfinding, and repeated encoding for TCP peers are follow-up measurements for busy rounds and multiplayer. [Client update](../../src/ConsoleRoguelike.Multiplayer/Client/GameClient.cs), [input and presentation](../../src/ConsoleRoguelike.Application/Screens/Main/MainScreen.cs#L60).

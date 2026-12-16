@@ -302,11 +302,13 @@ public class OnlineGameTests : IAsyncLifetime
         Assert.False(Directory.Exists(directory));
     }
 
-    [Fact]
-    public async Task Host_AnnouncesItsGameOnTheLocalNetwork()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Host_AnnouncesItsGameOnTheLocalNetwork(bool allowDifferentVersions)
     {
         DiscoverySettings discovery = new DiscoverySettings { Port = 0, SearchInterval = TimeSpan.FromMilliseconds(50) };
-        OnlineGame host = Track(OnlineGame.CreateHost(0, new BanList(), new NullLogger(), null, discovery));
+        OnlineGame host = Track(OnlineGame.CreateHost(0, new BanList(), new NullLogger(), discovery: discovery, allowDifferentVersions: allowDifferentVersions));
         await host.JoinAsync("Ana");
         await using LanGameFinder finder = new LanGameFinder(discovery, new List<System.Net.IPEndPoint> { new System.Net.IPEndPoint(System.Net.IPAddress.Loopback, host.Discovery.Port) });
 
@@ -318,7 +320,12 @@ public class OnlineGameTests : IAsyncLifetime
         Assert.True(announcement.IsPlayerName);
         Assert.Equal(host.Port, announcement.TcpPort);
         Assert.True(announcement.InLobby);
+        Assert.Equal(allowDifferentVersions, announcement.AllowDifferentVersions);
         Assert.True(OnlineGame.IsCompatible(announcement));
+
+        host.Server.AllowDifferentVersions = !allowDifferentVersions;
+        Polling.Until(() => finder.Games.Any(x => x.Announcement.AllowDifferentVersions == !allowDifferentVersions),
+                      () => host.Client.Update(new EventBag()), "the updated version setting in the announcement");
     }
 
     [Fact]

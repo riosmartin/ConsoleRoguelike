@@ -30,6 +30,7 @@ public class TextLimitsTests
     private static readonly (string Keys, int Max)[] Limits =
     {
         ("menu-back|menu-start-.*|menu-.*-confirm|menu-waiting-cancel|menu-lobby-(start|ready|not-ready|create-character|edit-character|choose-character|leave)", 38),
+        ("menu-host-different-versions-.*", 38),
         ("menu-name", 6),
         ("menu-address|menu-port", 12),
         ("menu-join-(in-lobby|playing)", 14),

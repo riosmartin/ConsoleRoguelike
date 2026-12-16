@@ -91,7 +91,10 @@ public class JoinScreen : BaseMenuScreen
             _gamesSurface.Print(62, row, $"{announcement.Players}/{announcement.MaxPlayers}", color);
             _gamesSurface.Print(69, row, GameTexts.Instance.Get(announcement.InLobby ? "menu-join-in-lobby" : "menu-join-playing"), color);
             if (!OnlineGame.IsCompatible(announcement))
-                _gamesSurface.Print(84, row, GameTexts.Instance.Get("menu-join-another-version"), Color.AnsiRedBright);
+            {
+                string versionText = GameTexts.Instance.Get(announcement.AllowDifferentVersions ? "menu-join-another-version-allowed" : "menu-join-another-version");
+                _gamesSurface.Print(84, row, versionText, announcement.AllowDifferentVersions ? Color.Yellow : Color.AnsiRedBright);
+            }
         }
         _gamesSurface.Print(0, ShownGames + 2, GameTexts.Instance.Get("menu-join-keys"), Color.Yellow);
     }

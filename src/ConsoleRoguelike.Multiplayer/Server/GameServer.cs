@@ -75,6 +75,12 @@ public class GameServer : JoinApprover, IAsyncDisposable
     /// </summary>
     public int Version => Volatile.Read(ref _version);
 
+    public bool AllowDifferentVersions
+    {
+        get => _network.AllowDifferentVersions;
+        set => _network.AllowDifferentVersions = value;
+    }
+
     public GameServer(Transport transport, GameServerSettings settings, Func<List<string>, World> createWorld, GameTypeNames typeNames, JoinApprover hostApprover = null, Logger logger = null)
         : this(transport, settings, typeNames, hostApprover, logger)
     {

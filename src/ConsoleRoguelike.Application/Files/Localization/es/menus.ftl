@@ -22,6 +22,9 @@ menu-start-language = [I] Idioma: { $language }
 ## Crear una partida y unirse a una
 
 menu-host-title = CREAR UNA PARTIDA
+# 38 caracteres como máximo
+menu-host-different-versions-off = [F4] Permitir otras versiones (no)
+menu-host-different-versions-on = [F4] Permitir otras versiones (sí)
 menu-host-confirm = [Enter] Crear
 menu-join-title = UNIRSE A UNA PARTIDA
 menu-join-confirm = [Enter] Unirse
@@ -35,6 +38,7 @@ menu-join-in-lobby = En la sala
 # 14 caracteres como máximo
 menu-join-playing = Jugando
 menu-join-another-version = Otra versión
+menu-join-another-version-allowed = Se permite otra versión
 menu-join-keys = [Arriba/Abajo] Elegir una partida   [Tab] Campo siguiente
 menu-join-address-missing = Escribí la dirección del anfitrión
 
