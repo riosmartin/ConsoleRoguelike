@@ -22,6 +22,9 @@ menu-start-language = [I] Language: { $language }
 ## Hosting and joining
 
 menu-host-title = HOST A GAME
+# 38 characters at most
+menu-host-different-versions-off = [F4] Allow different versions (off)
+menu-host-different-versions-on = [F4] Allow different versions (on)
 menu-host-confirm = [Enter] Host
 menu-join-title = JOIN A GAME
 menu-join-confirm = [Enter] Join
@@ -35,6 +38,7 @@ menu-join-in-lobby = In the lobby
 # 14 characters at most
 menu-join-playing = Playing
 menu-join-another-version = Another version
+menu-join-another-version-allowed = Different version allowed
 menu-join-keys = [Up/Down] Choose a game   [Tab] Next field
 menu-join-address-missing = Write the host's address
 

@@ -71,7 +71,7 @@ public class OnlineGame : IAsyncDisposable
     private readonly Guid _gameId = Guid.NewGuid();
 
     /// <summary>
-    /// Whether a game found on the local network can be joined with this build.
+    /// Whether a game found on the local network has the same protocol version and build as this client.
     /// </summary>
     public static bool IsCompatible(GameAnnouncement announcement)
     {
@@ -79,7 +79,7 @@ public class OnlineGame : IAsyncDisposable
     }
 
     /// <summary>
-    /// The build this game plays with: other players need exactly the same one.
+    /// The build this game plays with, used for the version check.
     /// </summary>
     public static string BuildFingerprint => BuildFingerprints.OfGame(typeof(Hero).Assembly);
 
@@ -113,11 +113,12 @@ public class OnlineGame : IAsyncDisposable
     /// <param name="savedWorld">The world to play instead of a new one, when loading a save.</param>
     /// <param name="discovery">Where the game is announced on the local network; by default, UDP port <see cref="DiscoverySettings.DefaultPort"/>.</param>
     public static OnlineGame CreateHost(int port, BanList bans, Logger logger, World savedWorld = null, DiscoverySettings discovery = null,
-                                        IReadOnlyDictionary<string, Guid> characterPreferences = null)
+                                        IReadOnlyDictionary<string, Guid> characterPreferences = null, bool allowDifferentVersions = false)
     {
         InMemoryTransport local = new InMemoryTransport();
         HostJoinRequests joinRequests = new HostJoinRequests(bans);
-        GameServer server = CreateServer(new CombinedTransport(local, new TcpTransport("0.0.0.0", port)), joinRequests, logger);
+        GameServer server = CreateServer(new CombinedTransport(local, new TcpTransport("0.0.0.0", port)), joinRequests, logger,
+                                         allowDifferentVersions: allowDifferentVersions);
         //Queued before the server starts listening, so it is in place before anyone asks to join.
         if (savedWorld is not null)
             _ = server.LoadGameAsync(savedWorld, characterPreferences);
@@ -157,7 +158,10 @@ public class OnlineGame : IAsyncDisposable
     {
         LobbyState lobby = Server.Lobby;
         int capacity = Math.Min(MaxPlayers, lobby.SavedParty?.Count ?? MaxPlayers);
-        return new GameAnnouncement(_gameId, PlayerName ?? string.Empty, GameProtocol.Version, BuildFingerprint, lobby.Players.Count, capacity, Port, !lobby.InGame, true);
+        return new GameAnnouncement(_gameId, PlayerName ?? string.Empty, GameProtocol.Version, BuildFingerprint, lobby.Players.Count, capacity, Port, !lobby.InGame, true)
+        {
+            AllowDifferentVersions = Server.AllowDifferentVersions,
+        };
     }
 
     /// <summary>
@@ -269,13 +273,14 @@ public class OnlineGame : IAsyncDisposable
         GC.SuppressFinalize(this);
     }
 
-    private static GameServer CreateServer(Transport transport, JoinApprover hostApprover, Logger logger, bool singlePlayer = false)
+    private static GameServer CreateServer(Transport transport, JoinApprover hostApprover, Logger logger, bool singlePlayer = false,
+                                           bool allowDifferentVersions = false)
     {
         WorldGenerator generator = new WorldGenerator();
         WorldProperties properties = generator.CreateWorldProperties();
         GameServerSettings settings = singlePlayer
             ? new GameServerSettings(BuildFingerprint) { MaxPlayers = 1 }
-            : new GameServerSettings(BuildFingerprint);
+            : new GameServerSettings(BuildFingerprint) { AllowDifferentVersions = allowDifferentVersions };
         return new GameServer(transport, settings, generator.GenerateWithCharacters,
                               (seed, name) => StarterCharacters.CreateDraft(properties, seed, name), TypeNames, hostApprover, logger);
     }

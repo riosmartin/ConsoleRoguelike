@@ -93,7 +93,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         StartMenuScreen = new StartMenuScreen();
         StartMenuScreen.OnNewGameSignal += StartSinglePlayer;
         StartMenuScreen.OnLoadSignal += ShowLoadGameScreen;
-        StartMenuScreen.OnHostSignal += () => Show(HostScreen);
+        StartMenuScreen.OnHostSignal += ShowHostScreen;
         StartMenuScreen.OnJoinSignal += () => Show(JoinScreen);
         StartMenuScreen.OnExitSignal += () => OnExitSignal?.Invoke();
         StartMenuScreen.OnLanguageSignal += () => _deferred.Enqueue(ChangeLanguage);
@@ -260,14 +260,20 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         return GameTexts.Instance.Get("menu-host-failed", ("port", port), ("reason", ErrorTexts.Get(exception.SocketErrorCode)));
     }
 
-    private void Host(string playerName, int port)
+    private void ShowHostScreen()
+    {
+        HostScreen.SetAllowDifferentVersions(false);
+        Show(HostScreen);
+    }
+
+    private void Host(string playerName, int port, bool allowDifferentVersions)
     {
         if (_joining is not null)
             return;
 
         try
         {
-            Game = OnlineGame.CreateHost(port, Bans, _logger, null, _discovery);
+            Game = OnlineGame.CreateHost(port, Bans, _logger, discovery: _discovery, allowDifferentVersions: allowDifferentVersions);
         }
         catch (SocketException exception)
         {

@@ -29,6 +29,7 @@ public class LobbyScreen : BaseMenuScreen
     private readonly ButtonBox _readyButton;
     private readonly ButtonBox _startButton;
     private readonly ButtonBox _characterButton;
+    private readonly ButtonBox _versionsButton;
     private int _selectedBan;
 
     public JoinRequestsScreen JoinRequestsScreen { get; }
@@ -67,6 +68,8 @@ public class LobbyScreen : BaseMenuScreen
                 infoTop += 4;
             }
             PrintHostInfo(infoTop);
+            _versionsButton = AddButton(GetVersionButtonText(), buttonsTop - 4, ToggleVersionCheck);
+            _versionsButton.Position = new Point(2, buttonsTop - 4);
         }
         //Both, since on a dedicated server this player can become the host: only the one that applies is shown.
         _startButton = AddButton(GameTexts.Instance.Get("menu-lobby-start"), buttonsTop, Start);
@@ -229,6 +232,17 @@ public class LobbyScreen : BaseMenuScreen
         Refresh();
     }
 
+    private string GetVersionButtonText()
+    {
+        return GameTexts.Instance.Get(_game.Server.AllowDifferentVersions ? "menu-host-different-versions-on" : "menu-host-different-versions-off");
+    }
+
+    private void ToggleVersionCheck()
+    {
+        _game.Server.AllowDifferentVersions = !_game.Server.AllowDifferentVersions;
+        _versionsButton.Text = GetVersionButtonText();
+    }
+
     private void Leave()
     {
         OnLeaveSignal?.Invoke();
@@ -271,6 +285,8 @@ public class LobbyScreen : BaseMenuScreen
 
         if (keyboard.IsKeyPressed(Keys.Enter))
             Start();
+        else if (keyboard.IsKeyPressed(Keys.F4))
+            ToggleVersionCheck();
         else if (keyboard.IsKeyPressed(Keys.Up))
             _selectedBan--;
         else if (keyboard.IsKeyPressed(Keys.Down))

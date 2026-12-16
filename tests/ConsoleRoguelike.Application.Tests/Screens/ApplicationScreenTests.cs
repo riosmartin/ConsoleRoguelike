@@ -3,6 +3,10 @@ using ConsoleRoguelike.Application.Screens.Menus;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Multiplayer.Saves;
+using ConsoleRoguelike.Multiplayer.Messages;
+using ConsoleRoguelike.Networking.Client;
+using ConsoleRoguelike.Networking.Connections;
+using ConsoleRoguelike.Networking.Messages;
 using ConsoleRoguelike.Networking.Transports;
 using ConsoleRoguelike.Networking.Server;
 using ConsoleRoguelike.Multiplayer.Server;
@@ -185,6 +189,51 @@ public class ApplicationScreenTests : IAsyncLifetime
         Assert.Equal(OnlineGame.DefaultPort.ToString(), application.JoinScreen.PortField.Text);
         Press(application, Keys.Escape);
         Assert.Same(application.StartMenuScreen, application.CurrentScreen);
+    }
+
+    [Fact]
+    public async Task Host_F4InTheLobby_ChangesWhetherGuestsWithDifferentVersionsCanJoin()
+    {
+        ApplicationScreen host = Create();
+        int port = FreePort();
+        Press(host, Keys.H);
+        Assert.Contains("Allow different versions (off)", ScreenText.All(host.HostScreen));
+        Press(host, Keys.F4);
+        Assert.Contains("Allow different versions (on)", ScreenText.All(host.HostScreen));
+        Press(host, Keys.Escape);
+        Press(host, Keys.H);
+        Assert.Contains("Allow different versions (off)", ScreenText.All(host.HostScreen));
+
+        Press(host, Keys.F4);
+        host.HostScreen.NameField.Text = "Ana";
+        host.HostScreen.PortField.Text = port.ToString();
+        Press(host, Keys.Enter);
+        FinishCreation(host);
+        Until(() => host.CurrentScreen == host.LobbyScreen, "the host's lobby");
+
+        Assert.Contains("Allow different versions (on)", ScreenText.All(host.LobbyScreen));
+        Press(host, Keys.F4);
+        Assert.Contains("Allow different versions (off)", ScreenText.All(host.LobbyScreen));
+        Hello hello = new Hello(GameProtocol.Version + 1, "another-build", "Bo");
+        await using NetworkClient rejectedGuest = CreateNetworkGuest(port);
+        JoinResult rejected = await rejectedGuest.JoinAsync(hello).WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal(RejectionReason.DifferentProtocol, rejected.RejectionReason);
+
+        Press(host, Keys.F4);
+        Assert.Contains("Allow different versions (on)", ScreenText.All(host.LobbyScreen));
+        await using NetworkClient guest = CreateNetworkGuest(port);
+        Task<JoinResult> join = guest.JoinAsync(hello);
+        Until(() => host.Game.JoinRequests.Pending.Count == 1, "the guest's join request");
+        Assert.False(join.IsCompleted);
+        Press(host, Keys.F1);
+
+        Assert.True((await join.WaitAsync(TimeSpan.FromSeconds(10))).Joined);
+    }
+
+    private static NetworkClient CreateNetworkGuest(int port)
+    {
+        return new NetworkClient(new TcpTransport(JoinScreen.DefaultAddress, port), new JsonMessageSerializer(GameProtocol.CreateMessageTypes()),
+                                 new ConnectionSettings());
     }
 
     [Fact]

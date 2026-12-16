@@ -84,4 +84,23 @@ public class CapturedValuesTests
         Assert.Equal(16, hash.Length);
         Assert.Equal(hash, StateHash.Compute(other, first.CaptureProgress(), serializer));
     }
+
+    [Fact]
+    public void StateHash_MatchesTheOriginalDigest()
+    {
+        Hero hero = new Hero(Guid.Parse("00000000-0000-0000-0000-000000000002"), "Ána 🍎", 100, 100);
+        Citizen citizen = new Citizen(Guid.Parse("00000000-0000-0000-0000-000000000001"), "Bo");
+        TileMap map = new TileMap(Guid.Parse("00000000-0000-0000-0000-000000000003"),
+                                 new[,] { { Tile.StoneFloor, Tile.StoneWall }, { Tile.StoneFloor, Tile.StoneFloor } });
+        map.AddInhabitant(hero, new Point(1, 1));
+        map.AddInhabitant(citizen, new Point(0, 0));
+        World world = new World(new List<PlayerCharacter> { hero }, DemoContent.CreateProperties());
+        world.SetMap(map);
+        world.Initialize();
+        StateJsonSerializer serializer = new StateJsonSerializer(DemoContent.TypeNames);
+
+        string hash = StateHash.Compute(SyncScope.Capture(world, null, null), world.CaptureProgress(), serializer);
+
+        Assert.Equal("75674BC05EB61FA4", hash);
+    }
 }

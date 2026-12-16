@@ -10,7 +10,7 @@ namespace ConsoleRoguelike.Networking.Server;
 /// Accepts clients and lets them join:
 /// <list type="number">
 /// <item>The client must send <see cref="Hello"/> first, within the handshake timeout.</item>
-/// <item>A different protocol version or build, or an invalid name, is rejected at once (<see cref="Rejected"/>).</item>
+/// <item>An invalid name is rejected at once (<see cref="Rejected"/>), as is a different protocol version or build when the version check is enabled.</item>
 /// <item>Otherwise the client is told <see cref="AwaitingApproval"/>, and the <see cref="JoinApprover"/> decides.</item>
 /// <item>Accepted clients get <see cref="Welcome"/> and become <see cref="NetworkPeer"/>s (<see cref="PeerJoined"/>); the others get <see cref="Rejected"/>.</item>
 /// </list>
@@ -36,10 +36,20 @@ public class NetworkServer : IAsyncDisposable
     private readonly ConcurrentDictionary<int, NetworkPeer> _peers = new ConcurrentDictionary<int, NetworkPeer>();
     private readonly ConcurrentDictionary<Connection, byte> _connections = new ConcurrentDictionary<Connection, byte>();
     private readonly Dictionary<string, int> _pendingByAddress = new Dictionary<string, int>();
+    private bool _allowDifferentVersions;
     private int _pending;
     private TransportListener _listener;
 
     public IReadOnlyCollection<NetworkPeer> Peers => _peers.Values.ToList();
+
+    /// <summary>
+    /// Whether to allow different protocol versions and builds when checking a new client's hello.
+    /// </summary>
+    public bool AllowDifferentVersions
+    {
+        get => Volatile.Read(ref _allowDifferentVersions);
+        set => Volatile.Write(ref _allowDifferentVersions, value);
+    }
 
     public NetworkServer(Transport transport, MessageSerializer serializer, ServerSettings settings, JoinApprover approver, Logger logger = null)
     {
@@ -48,6 +58,7 @@ public class NetworkServer : IAsyncDisposable
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _approver = approver ?? throw new ArgumentNullException(nameof(approver));
         _logger = logger ?? new NullLogger();
+        _allowDifferentVersions = settings.AllowDifferentVersions;
     }
 
     /// <summary>
@@ -213,10 +224,13 @@ public class NetworkServer : IAsyncDisposable
 
     private RejectionReason? Check(Hello hello)
     {
-        if (hello.ProtocolVersion != _settings.ProtocolVersion)
-            return RejectionReason.DifferentProtocol;
-        if (hello.BuildFingerprint != _settings.BuildFingerprint)
-            return RejectionReason.DifferentBuild;
+        if (!AllowDifferentVersions)
+        {
+            if (hello.ProtocolVersion != _settings.ProtocolVersion)
+                return RejectionReason.DifferentProtocol;
+            if (hello.BuildFingerprint != _settings.BuildFingerprint)
+                return RejectionReason.DifferentBuild;
+        }
         if (string.IsNullOrWhiteSpace(hello.PlayerName) || hello.PlayerName.Length > _settings.MaxPlayerNameLength || hello.PlayerName.Any(char.IsControl))
             return RejectionReason.InvalidName;
         return null;

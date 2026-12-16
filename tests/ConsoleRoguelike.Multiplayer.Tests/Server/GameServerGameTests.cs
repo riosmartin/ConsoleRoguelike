@@ -109,6 +109,7 @@ public class GameServerGameTests : IAsyncDisposable
         GameClient ana = clients[0];
         List<(ActionRejectionReason Reason, ActionResult Result)> rejections = new List<(ActionRejectionReason, ActionResult)>();
         ana.ActionRejected += (reason, result) => rejections.Add((reason, result));
+        int before = _game.Recording.Sent.Count;
 
         //Bo is standing east of Ana.
         await ActAsync(ana, new WalkAction(East), ana, clients[1]);
@@ -118,6 +119,7 @@ public class GameServerGameTests : IAsyncDisposable
         Assert.IsType<InvalidMovementResult>(result);
         Assert.True(ana.IsMyTurn);
         await _game.AssertInSyncAsync(clients.ToArray());
+        Assert.DoesNotContain(_game.Recording.Sent.Skip(before), x => x.Type == nameof(StateUpdate));
     }
 
     [Fact]
