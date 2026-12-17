@@ -14,6 +14,8 @@ public class TownCrierBackToEquipmentChoice : ConversationChoice
 
     }
 
+    public bool ChangesWorld => false;
+
     public void Execute(Dialog dialog, World world, EventBag eventBag)
     {
         dialog.SetPage(new TownCrierConversationEquipmentPage(), eventBag);

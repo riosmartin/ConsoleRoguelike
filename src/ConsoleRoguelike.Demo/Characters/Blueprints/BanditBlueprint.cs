@@ -1,4 +1,5 @@
-﻿using ConsoleRoguelike.Demo.Items.Armors;
+﻿using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Armors;
 using ConsoleRoguelike.Demo.Items.Blueprints;
 using ConsoleRoguelike.Demo.Items.Fabrics;
 using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
@@ -50,6 +51,9 @@ public class BanditBlueprint : HumanoidBlueprint
     private static readonly ItemBlueprint _foodBlueprint =
         new GenericItemBlueprint(typeof(Apple), 60, 100, 40, 80, null);
 
+    private static readonly ItemBlueprint _recipeBlueprint =
+        new PoolItemBlueprint(ItemPool.Recipes, 25, 100, 20, 80, null);
+
     private static readonly List<BlueprintExecutor> _startingItems = new List<BlueprintExecutor>
     {
         new BlueprintExecutor(_weaponBlueprint, 100),
@@ -57,6 +61,7 @@ public class BanditBlueprint : HumanoidBlueprint
         new BlueprintExecutor(_glovesBlueprint, 10),
         new BlueprintExecutor(_bootsBlueprint, 10),
         new BlueprintExecutor(_foodBlueprint, 100, 2, 6),
+        new BlueprintExecutor(_recipeBlueprint, 5),
         new BlueprintExecutor(new GoldPouchBlueprint(1, 50), 100)
     };
 

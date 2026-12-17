@@ -1,8 +1,9 @@
-﻿using ConsoleRoguelike.GameRules.States;
+﻿using ConsoleRoguelike.GameRules.Engine.Time;
+using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.Multiplayer.Messages;
 
 /// <summary>
-/// The current map, the round and the turn. The turn queue and faction hostility are only sent when they change (null otherwise).
+/// The current map, the round, the time mode and the turn. The turn queue and faction hostility are only sent when they change (null otherwise).
 /// </summary>
-public record ProgressChange(int CurrentMap, int Round, int TurnIndex, bool CurrentRemoved, List<int> TurnQueue, List<FactionHostilityState> HostileFactions);
+public record ProgressChange(int CurrentMap, int Round, TimeMode TimeMode, int TurnIndex, bool CurrentRemoved, List<int> TurnQueue, List<FactionHostilityState> HostileFactions);

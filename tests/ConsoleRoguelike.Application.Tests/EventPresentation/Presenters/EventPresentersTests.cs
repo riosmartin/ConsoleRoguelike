@@ -391,7 +391,7 @@ public class EventPresentersTests
         Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
         Dialog dialog = new Dialog(blacksmith);
 
-        Present(new ConversationChoiceExecutedEvent(dialog, dialog.CurrentPage.Choices[0]));
+        Present(new ConversationChoiceExecutedEvent(_hero, dialog, dialog.CurrentPage.Choices[0]));
 
         Assert.IsType<ConsoleRoguelike.Application.Screens.Main.States.DefaultState>(_root.MainScreen.State);
         Assert.Same(_root.MainScreen, _root.ActiveScreen);

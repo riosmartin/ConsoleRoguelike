@@ -100,7 +100,7 @@ public class BaseMagicWandTests
         World world = CreateWorld();
         SparkWand wand = CreateWand(condition: 50);
         _user.AddItem(wand);
-        UseItemOnTileAction action = new UseItemOnTileAction(wand, new Point(3, 1));
+        UseItemOnTileAction action = new UseItemOnTileAction(wand, new Point(3, 1), _target);
 
         Assert.IsType<SuccessfulActionResult>(action.Validate(_user, world));
         _user.PerformAction(action, world, _eventBag);
@@ -116,7 +116,9 @@ public class BaseMagicWandTests
                                             .WithInhabitant(_target, new Point(3, 1))
                                             .WithTile(new Point(2, 1), Tile.StoneWall)
                                             .Build();
+        SparkWand wand = CreateWand();
+        _user.AddItem(wand);
 
-        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(CreateWand(), new Point(3, 1)).Validate(_user, world));
+        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(wand, new Point(3, 1)).Validate(_user, world));
     }
 }

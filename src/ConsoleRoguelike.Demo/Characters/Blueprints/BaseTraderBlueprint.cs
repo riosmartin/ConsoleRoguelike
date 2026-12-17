@@ -90,6 +90,11 @@ public abstract class BaseTraderBlueprint : HumanoidBlueprint
         };
     }
 
+    protected static GenericItemBlueprint CreateStockBlueprint(Type itemType)
+    {
+        return new GenericItemBlueprint(itemType, MinStockCondition, MaxStockCondition, MinStockQuality, MaxStockQuality, null);
+    }
+
     protected static PoolItemBlueprint CreateStockBlueprint(ItemPool pool, Dictionary<ItemRarity, int> enchantmentTable = null)
     {
         return new PoolItemBlueprint(pool, MinStockCondition, MaxStockCondition, MinStockQuality, MaxStockQuality, enchantmentTable, MaterialTable, FabricTable);

@@ -5,6 +5,7 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
+using ConsoleRoguelike.Multiplayer.Server;
 using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
@@ -16,6 +17,8 @@ public class MapScreen : MarginContainer
     public event OnTileMouseNotification OnTileClicked;
     
     private static readonly TimeSpan _tileFrameDuration = TimeSpan.FromMilliseconds(400);
+    //A part of the tick: a fixed time would make moving targets impossible to click with faster ticks.
+    private static readonly TimeSpan _occupantJustChangedTime = GameServerSettings.DefaultTickInterval * 0.4;
     private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
     private static readonly ColoredGlyph _emptyGlyph = new ColoredGlyph(Color.Transparent, Color.Transparent, 0);
     private TileMap _map;
@@ -31,8 +34,33 @@ public class MapScreen : MarginContainer
     private readonly List<(Point Cell, TileIdentity Identity)> _animatedCells = new List<(Point, TileIdentity)>();
     private TimeSpan _animationTime;
     private int _tileFrame;
+    private Dictionary<Point, Guid> _occupants;
+    private readonly Dictionary<Point, TimeSpan> _occupantChanges = new Dictionary<Point, TimeSpan>();
+    private Point? _hoveredCell;
 
     public int CameraZoom { get; private set; }
+
+    /// <summary>
+    /// The map's position under the mouse now, as the camera can move below a still one. Point.None over the empty area around
+    /// a small map, and null while the mouse isn't over the map.
+    /// </summary>
+    public Point? HoveredPosition => _hoveredCell is Point cell ? GetMapPositionOrNone(cell) : null;
+
+    /// <summary>
+    /// Whether who is shown on the position's cell of the screen changed just now: too recently to be who the player meant to click.
+    /// It goes by cell, as the camera also changes who is under a still mouse.
+    /// </summary>
+    public bool OccupantJustChanged(Point position)
+    {
+        return _occupantChanges.TryGetValue(WorldToScreenPosition(position), out TimeSpan changedAt)
+               && _animationTime - changedAt < _occupantJustChangedTime;
+    }
+
+    private Point GetMapPositionOrNone(Point cell)
+    {
+        Point mapPosition = cell + _cameraOrigin;
+        return _map.IsOutOfBounds(mapPosition) ? Point.None : mapPosition;
+    }
 
     public MapScreen(TileMap map, GameSession session, int screenWidth, int screenHeight) : base(GameTexts.Instance.Get("ui-map-title"), new ScreenSurface(screenWidth - 2, screenHeight - 2))
     {
@@ -83,6 +111,11 @@ public class MapScreen : MarginContainer
         _charactersScreen.FontSize = FontSize * zoom;
         _itemContainersScreen.FontSize = FontSize * zoom;
         _cameraSize = new Point(ContainedScreen.Width / zoom, ContainedScreen.Height / zoom);
+
+        //The cells are as big as the zoom, so what was kept by cell means nothing now.
+        _hoveredCell = null;
+        _occupants = null;
+        _occupantChanges.Clear();
         UpdateView();
     }
 
@@ -240,6 +273,7 @@ public class MapScreen : MarginContainer
     public void DrawInhabitants()
     {
         _charactersScreen.Clear();
+        Dictionary<Point, Guid> occupants = new Dictionary<Point, Guid>();
 
         foreach (MapObject<TileInhabitant> inhabitantMapObject in _inhabitants.Values)
         {
@@ -252,9 +286,27 @@ public class MapScreen : MarginContainer
 
             ColoredGlyphBase cell = _charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)];
             GetInhabitantGlyph(inhabitantMapObject).CopyAppearanceTo(cell);
+            occupants[screenPosition] = inhabitantMapObject.Object.Id;
             if (inhabitantMapObject.Object is PlayerCharacter player && _session.IsAway(player))
                 CellDecoratorHelpers.SetDecorator(GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker(), cell);
         }
+
+        RecordOccupantChanges(occupants);
+    }
+
+    private void RecordOccupantChanges(Dictionary<Point, Guid> occupants)
+    {
+        //Nobody stepped in when the map is first drawn.
+        if (_occupants is not null)
+        {
+            foreach (Point cell in _occupants.Keys.Union(occupants.Keys))
+            {
+                if (_occupants.GetValueOrDefault(cell) != occupants.GetValueOrDefault(cell))
+                    _occupantChanges[cell] = _animationTime;
+            }
+        }
+
+        _occupants = occupants;
     }
 
     //Players are drawn in the colour of their slot, which is their place in the world's players.
@@ -287,10 +339,10 @@ public class MapScreen : MarginContainer
     {
         if (state.IsOnScreenObject)
         {
-            Point mapPosition = state.CellPosition + _cameraOrigin;
+            _hoveredCell = state.CellPosition;
 
             //Hovering the empty area around a small map is like leaving the map.
-            OnTileMouseOver.Invoke(_map.IsOutOfBounds(mapPosition) ? Point.None : mapPosition);
+            OnTileMouseOver.Invoke(GetMapPositionOrNone(state.CellPosition));
         }
     }
     private void OnMouseButtonClicked(object sender, MouseScreenObjectState state)
@@ -308,6 +360,7 @@ public class MapScreen : MarginContainer
     public void OnMouseExit(object sender, MouseScreenObjectState state)
     {
         base.LostMouse(state);
+        _hoveredCell = null;
         OnTileMouseOver.Invoke(Point.None);
     }
 

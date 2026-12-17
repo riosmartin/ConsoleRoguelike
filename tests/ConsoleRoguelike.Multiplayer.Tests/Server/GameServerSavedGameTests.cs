@@ -32,6 +32,15 @@ public class GameServerSavedGameTests : IAsyncDisposable
         await _game.Server.LoadGameAsync(World.RestoreState(_saved, DemoContent.CreateProperties()));
     }
 
+    private static void StarveEveryone(World world)
+    {
+        foreach (PlayerCharacter player in world.Players)
+        {
+            player.AlterResourceCurrentValue(CharacterResource.Food, -100, new EventBag());
+            player.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
+        }
+    }
+
     private Guid SavedId(string name)
     {
         return World.RestoreState(_saved, DemoContent.CreateProperties()).Players.Single(x => x.Name == name).Id;
@@ -127,11 +136,9 @@ public class GameServerSavedGameTests : IAsyncDisposable
     {
         await LoadAsync(world =>
         {
-            foreach (PlayerCharacter player in world.Players)
-            {
-                player.AlterResourceCurrentValue(CharacterResource.Food, -100, new EventBag());
-                player.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
-            }
+            StarveEveryone(world);
+            //With Cy alive and away the game would wait for them instead of ending.
+            world.Players[2].Die(world, new EventBag());
         });
         List<GameClient> clients = await StartAsync("Ana", "Bo");
         GameClient[] everyone = clients.ToArray();
@@ -162,5 +169,47 @@ public class GameServerSavedGameTests : IAsyncDisposable
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _game.Server.LoadGameAsync(TestGames.CreateWorld(new List<string> { "Ana" })));
         await Assert.ThrowsAsync<ArgumentNullException>(() => _game.Server.LoadGameAsync(null));
+    }
+
+    [Fact]
+    public async Task EveryoneWhoCameBackDying_WhileAnotherLivesAway_TheGameWaitsForThem()
+    {
+        await LoadAsync(StarveEveryone);
+        List<GameClient> clients = await StartAsync("Ana", "Bo");
+        GameClient[] everyone = clients.ToArray();
+
+        for (int i = 0; i < 2; i++)
+        {
+            await _game.UntilAsync(() => clients.Any(x => x.IsMyTurn), everyone);
+            GameClient current = GameTestHost.Current(clients);
+            Assert.True(await current.SubmitActionAsync(new PassAction()));
+            await _game.UntilAsync(() => !current.IsActionPending, everyone);
+            await _game.SettleAsync(everyone);
+        }
+
+        Assert.True(clients[0].Lobby.InGame);
+        Assert.False(clients[0].World.Players.Single(x => x.Name == "Cy").IsDead);
+
+        GameClient cy = _game.CreateClient();
+        Assert.True((await _game.TryJoinAsync(cy, "Cy")).Joined);
+        await _game.UntilAsync(() => cy.World is not null && cy.IsMyTurn, cy);
+    }
+
+    [Fact]
+    public async Task Start_WithoutALivingCharacter_IsRefused_UntilSomeoneHasOne()
+    {
+        await LoadAsync(world => world.Players[0].Die(world, new EventBag()));
+        GameClient ana = await _game.JoinAsync("Ana");
+
+        await ana.StartGameAsync();
+        await _game.UntilAsync(() => ana.CharacterChoice is { RequestId: 0 }, ana);
+        Assert.Equal(CharacterChoiceError.NoLivingCharacter, ana.CharacterChoice.Error);
+        Assert.Null(ana.World);
+
+        GameClient bo = await _game.JoinAsync("Bo");
+        await bo.SetReadyAsync(true);
+        await _game.UntilAsync(() => _game.Server.Lobby.Players.All(x => x.IsHost || x.Ready), ana, bo);
+        await ana.StartGameAsync();
+        await _game.UntilAsync(() => ana.World is not null && bo.World is not null, ana, bo);
     }
 }

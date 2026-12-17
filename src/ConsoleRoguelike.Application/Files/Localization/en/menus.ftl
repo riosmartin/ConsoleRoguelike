@@ -90,7 +90,7 @@ menu-lobby-edit-character = [C] Edit character
 menu-lobby-choose-character = [C] Choose character
 menu-lobby-leave = [Esc] Leave
 menu-lobby-loaded = Loaded game '{ $save }'. Choose from its original party:
-menu-lobby-loaded-note = The characters of those who don't join pass their turns until they do.
+menu-lobby-loaded-note = The characters of those who don't join do nothing until they do.
 menu-lobby-addresses = Others join with one of these addresses:
 menu-lobby-address = { $address }  port { $port }
 menu-lobby-firewall = If the firewall asks, allow the game on private networks so others can join.
@@ -98,6 +98,7 @@ menu-lobby-everyone-ready = Everyone is ready
 menu-lobby-waiting-players = Waiting for everyone to be ready
 menu-lobby-waiting-host = Waiting for the host to start the game
 menu-lobby-character-needed = Choose a character to get ready
+menu-lobby-living-needed = Someone has to choose a living character to start
 menu-lobby-players = Players ({ $count }/{ $capacity })
 # The state of a player: 10 characters at most
 menu-lobby-state-host = Host

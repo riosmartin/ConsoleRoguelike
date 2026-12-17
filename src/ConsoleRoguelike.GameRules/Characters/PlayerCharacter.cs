@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Crafting;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -10,7 +11,10 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     private const int FoodConsumptionRounds = 10;
     private const int StarvingDamage = 1;
     private const int ResurrectionHp = 1;
+    //Enough to survive the end of the turn in which it comes back, and some more.
+    private const int ResurrectionMinimumFood = 10;
     private CharacterAction _nextAction;
+    private readonly List<Recipe> _learnedRecipes;
 
     /// <summary>
     /// A dead player has no turns and isn't on any map: its <see cref="Headstone"/> is, until another player resurrects it.
@@ -20,6 +24,7 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     protected PlayerCharacter(Guid id, string name, int maxHp) : base(id, name, maxHp, null)
     {
         _nextAction = null;
+        _learnedRecipes = new List<Recipe>();
     }
 
     public override CharacterAction GetAction(World world)
@@ -34,13 +39,50 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     {
         base.CaptureState(writer);
         writer.Write("isDead", IsDead);
+        //In a fixed order, so every copy hashes the same.
+        writer.Write("learnedRecipes", _learnedRecipes.OrderBy(x => x.GetType().FullName, StringComparer.Ordinal).ToList());
     }
 
     public override void RestoreState(StateReader reader)
     {
         base.RestoreState(reader);
         IsDead = reader.Read<bool>("isDead");
+        _learnedRecipes.Clear();
+        _learnedRecipes.AddRange(reader.Read<List<Recipe>>("learnedRecipes"));
     }
+
+    /// <summary>
+    /// Whether it learned the recipe itself, by reading it.
+    /// </summary>
+    public bool HasLearnedRecipe(Recipe recipe)
+    {
+        return _learnedRecipes.Any(x => x.GetType() == recipe.GetType());
+    }
+
+    /// <summary>
+    /// Whether it can craft the recipe: it is known from the start, it was learned, or the base skills unlock it. Bonuses don't
+    /// count, so a recipe doesn't leave with a ring.
+    /// </summary>
+    public bool KnowsRecipe(Recipe recipe)
+    {
+        return recipe.IsKnownFromStart
+               || HasLearnedRecipe(recipe)
+               || (recipe.UnlockedBy.Any() && recipe.UnlockedBy.All(x => GetBaseSkill(x.Skill) >= x.RequiredAmount));
+    }
+
+    public void LearnRecipe(Recipe recipe, EventBag eventBag)
+    {
+        if (HasLearnedRecipe(recipe))
+            return;
+
+        _learnedRecipes.Add(recipe);
+        eventBag.AddEvent(new CharacterLearnedRecipeEvent(this, recipe));
+    }
+
+    /// <summary>
+    /// Whether an action is queued and hasn't been asked for yet.
+    /// </summary>
+    public bool HasNextAction => _nextAction is not null;
 
     public void SetNextAction(CharacterAction action)
     {
@@ -76,6 +118,7 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
         Point position = world.CurrentMap.GetInhabitantPosition(this);
         base.Die(world, eventBag);
         IsDead = true;
+        _nextAction = null;
         eventBag.AddEvent(new PlayerCharacterDiedEvent(this));
 
         Headstone headstone = new Headstone(Guid.NewGuid(), this);
@@ -93,13 +136,18 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     }
 
     /// <summary>
-    /// Brings the player back to life with 1 HP and everything else as it was when it died. Placing it on the map and in the
-    /// turn queue is up to the caller (<see cref="Actions.ResurrectAction"/>).
+    /// Brings the player back to life with 1 HP, at least 10 food and everything else as it was when it died. Placing it on the map
+    /// and in the turn queue is up to the caller (<see cref="Actions.ResurrectAction"/>).
     /// </summary>
     public void Resurrect(EventBag eventBag)
     {
         IsDead = false;
         TurnState = TurnState.WaitingForTurn;
+
+        int missingFood = ResurrectionMinimumFood - GetResourceCurrentValue(CharacterResource.Food);
+        if (missingFood > 0)
+            AlterResourceCurrentValue(CharacterResource.Food, missingFood, eventBag);
+
         AlterResourceCurrentValue(CharacterResource.Hp, ResurrectionHp - GetResourceCurrentValue(CharacterResource.Hp), eventBag);
     }
 }

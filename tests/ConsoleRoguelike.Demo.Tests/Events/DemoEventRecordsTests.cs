@@ -1,3 +1,4 @@
+using ConsoleRoguelike.Demo.Inhabitants.Campfires;
 using System.Reflection;
 
 namespace ConsoleRoguelike.Demo.Tests.Events;
@@ -23,6 +24,8 @@ public class DemoEventRecordsTests
             return TestCharacters.CreateCitizen();
         if (type == typeof(Signpost))
             return new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
+        if (type == typeof(Campfire))
+            return new Campfire(Guid.NewGuid(), Campfire.DurationRounds);
         if (type == typeof(Item))
             return new Apple(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0));
         if (type == typeof(BaseBerry))
@@ -39,6 +42,8 @@ public class DemoEventRecordsTests
             return new List<Item> { new Apple(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)) };
         if (type == typeof(List<PlayerCharacter>))
             return new List<PlayerCharacter> { TestCharacters.CreateHero() };
+        if (type == typeof(Point))
+            return new Point(3, 4);
         if (type == typeof(int))
             return 7;
         if (type.IsEnum)
@@ -50,7 +55,7 @@ public class DemoEventRecordsTests
     [Fact]
     public void EveryDemoEventIsCovered()
     {
-        Assert.Equal(15, EventTypes().Count<object[]>());
+        Assert.Equal(17, EventTypes().Count<object[]>());
     }
 
     [Theory]

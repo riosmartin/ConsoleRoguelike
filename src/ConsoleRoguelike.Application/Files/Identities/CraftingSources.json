@@ -1,0 +1,20 @@
+{
+  "Fire": {
+    "NameKey": "crafting-source-Fire",
+    "ProvidersKey": "crafting-source-Fire.providers",
+    "Symbol": 275,
+    "Color": [ 255, 120, 30 ]
+  },
+  "Water": {
+    "NameKey": "crafting-source-Water",
+    "ProvidersKey": "crafting-source-Water.providers",
+    "Symbol": 290,
+    "Color": [ 0, 212, 217 ]
+  },
+  "Anvil": {
+    "NameKey": "crafting-source-Anvil",
+    "ProvidersKey": "crafting-source-Anvil.providers",
+    "Symbol": 194,
+    "Color": [ 175, 175, 185 ]
+  }
+}

@@ -44,12 +44,14 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new MeleeItemDetailsWriter(),
             new UsableItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
+            new UsedInRecipesWriter(),
             new InventoryActionsSingleItemWriter(session.Hero)
         };
 
         List<ElementDetailsWriter<ItemStack>> parentWriters = new List<ElementDetailsWriter<ItemStack>>()
         {
             new DefaultItemStackWriter(),
+            new UsedInRecipesWriter(),
             new InventoryActionsItemStackWriter()
         };
 

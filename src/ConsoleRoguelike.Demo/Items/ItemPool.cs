@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Demo.Items.Jewelries;
+using ConsoleRoguelike.Demo.Items.Recipes;
 using ConsoleRoguelike.GameRules.Combat;
 
 namespace ConsoleRoguelike.Demo.Items;
@@ -21,6 +22,12 @@ public class ItemPool
     public static readonly ItemPool Dishes = new ItemPool(x => x.IsAssignableTo(typeof(BaseDish)));
     public static readonly ItemPool Drinks = new ItemPool(x => x.IsAssignableTo(typeof(BaseDrink)));
     public static readonly ItemPool Jewelry = new ItemPool(x => x.IsAssignableTo(typeof(BaseJewelry)));
+    public static readonly ItemPool MetalIngots = new ItemPool(x => x.IsAssignableTo(typeof(BaseMetalIngot)));
+    public static readonly ItemPool Recipes = new ItemPool(x => x.IsAssignableTo(typeof(BaseRecipeItem)));
+    public static readonly ItemPool CookingRecipes = new ItemPool(x => x.IsAssignableTo(typeof(BaseCookingRecipeItem)));
+    public static readonly ItemPool AlchemyRecipes = new ItemPool(x => x.IsAssignableTo(typeof(BaseAlchemyRecipeItem)));
+    public static readonly ItemPool SmithingRecipes = new ItemPool(x => x.IsAssignableTo(typeof(BaseSmithingRecipeItem)));
+    public static readonly ItemPool MagicRecipes = new ItemPool(x => x.IsAssignableTo(typeof(BaseMagicRecipeItem)));
 
     private readonly Func<Type, bool> _isOfItsKind;
 

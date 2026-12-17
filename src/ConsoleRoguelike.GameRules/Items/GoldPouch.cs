@@ -21,6 +21,8 @@ public class GoldPouch : Item, Restorable
 
     public IList<ItemMutator> Mutators => throw new NotImplementedException();
 
+    public string CrafterName => null;
+
     public GoldPouch(Guid id, int amount)
     {
         Id = id;
@@ -63,6 +65,11 @@ public class GoldPouch : Item, Restorable
     }
 
     public void SetEnchantment(ItemEnchantment enchantment)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void SetCrafterName(string crafterName)
     {
         throw new NotImplementedException();
     }

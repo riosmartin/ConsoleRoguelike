@@ -135,6 +135,18 @@ public class TileMap
     }
 
     /// <summary>
+    /// Makes the tiles known: the ones never seen become explored, and the others stay as they are.
+    /// </summary>
+    public void Explore(IEnumerable<Point> positions)
+    {
+        foreach (Point position in positions)
+        {
+            if (_visibility[position.X, position.Y] is TileVisibility.Hidden)
+                _visibility[position.X, position.Y] = TileVisibility.Explored;
+        }
+    }
+
+    /// <summary>
     /// The tiles the player sees now.
     /// </summary>
     public IReadOnlyCollection<Point> VisibleTiles => _visibleTiles;
@@ -306,20 +318,47 @@ public class TileMap
         if (!IsOccupied(position))
             return position;
 
+        return FindNearestPosition(position, x => !IsOccupied(x) && GetTransitionAt(x) is null, IsWalkable);
+    }
+
+    /// <summary>
+    /// The closest free tile from which one step can't leave the map, without going through transitions to reach it.
+    /// Without such a tile, the nearest free one (<see cref="GetNearestFreePosition"/>).
+    /// </summary>
+    public Point GetNearestFreePositionAwayFromExits(Point position)
+    {
+        Point nearestPosition = FindNearestPosition(position,
+                                                    x => !IsOccupied(x) && GetTransitionAt(x) is null && !IsNextToExit(x),
+                                                    x => IsWalkable(x) && GetTransitionAt(x) is null);
+
+        return nearestPosition != Point.None ? nearestPosition : GetNearestFreePosition(position);
+    }
+
+    /// <summary>
+    /// Whether one step from the position leaves the map, through an entrance or a border. A teleport doesn't leave it.
+    /// </summary>
+    public bool IsNextToExit(Point position)
+    {
+        return PointExtensions.OrthogonalDirections.Any(x => GetTransitionAt(position + x) is { } transition && transition.DestinationMap != this)
+               || BorderingMaps.Keys.Any(x => GetBorderTransition(position, x) is not null);
+    }
+
+    private Point FindNearestPosition(Point origin, Func<Point, bool> isSuitable, Func<Point, bool> canGoThrough)
+    {
         Queue<Point> pendingPositions = new Queue<Point>();
-        HashSet<Point> visitedPositions = new HashSet<Point> { position };
-        pendingPositions.Enqueue(position);
+        HashSet<Point> visitedPositions = new HashSet<Point> { origin };
+        pendingPositions.Enqueue(origin);
 
         while (pendingPositions.Any())
         {
             Point currentPosition = pendingPositions.Dequeue();
-            if (!IsOccupied(currentPosition) && GetTransitionAt(currentPosition) is null)
+            if (isSuitable(currentPosition))
                 return currentPosition;
 
             foreach (Point direction in PointExtensions.OrthogonalDirections)
             {
                 Point neighbor = currentPosition + direction;
-                if (IsWalkable(neighbor) && visitedPositions.Add(neighbor))
+                if (canGoThrough(neighbor) && visitedPositions.Add(neighbor))
                     pendingPositions.Enqueue(neighbor);
             }
         }

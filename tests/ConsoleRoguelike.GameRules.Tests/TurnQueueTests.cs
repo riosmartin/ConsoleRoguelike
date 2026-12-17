@@ -254,4 +254,39 @@ public class TurnQueueTests
 
         Assert.Throws<ArgumentException>(() => queue.InsertCharacterAfter(_third, _second));
     }
+
+    [Fact]
+    public void MovePlayersFirst_RotatesKeepingTheCyclicOrder()
+    {
+        TestPlayer ana = new TestPlayer("Ana");
+        TestPlayer bo = new TestPlayer("Bo");
+        TurnQueue queue = new TurnQueue(new List<Character> { _first, _second, ana, bo, _third }, 0);
+
+        queue.MovePlayersFirst();
+
+        Assert.Equal(new Character[] { ana, bo, _third, _first, _second }, queue.Characters);
+        Assert.Same(ana, queue.Current);
+    }
+
+    [Fact]
+    public void MovePlayersFirst_WithoutPlayers_ChangesNothing()
+    {
+        TurnQueue queue = new TurnQueue(new List<Character> { _first, _second }, 0);
+
+        queue.MovePlayersFirst();
+
+        Assert.Equal(new[] { _first, _second }, queue.Characters);
+    }
+
+    [Fact]
+    public void StartRound_GivesTheTurnToTheFront_AndForgetsARemovedCharacter()
+    {
+        TurnQueue queue = new TurnQueue(new List<Character> { _first, _second, _third }, 1);
+        queue.RemoveCharacter(_second);
+
+        queue.StartRound();
+
+        Assert.Same(_first, queue.Current);
+        Assert.False(queue.CurrentCharacterRemoved);
+    }
 }

@@ -13,6 +13,14 @@ ui-character-away = Away
 ui-character-dead = Dead
 ui-turn-hero = Your turn
 ui-turn-player = { $player }'s turn
+# Every living player is away
+ui-turn-waiting = Waiting for players
+# In continuous time, while the hero's action waits for the tick
+ui-turn-queued = Action queued
+time-mode-TurnBased = Turn-based time
+time-mode-Continuous = Continuous time
+# The button has 20 characters at most
+ui-time-switch = [Tab] Switch time
 
 ## Conversations
 
@@ -168,3 +176,50 @@ ui-map-board-castle = Castle and dungeon
 ui-map-board-crier = Town crier
 ui-map-board-park = Park
 ui-map-board-premises = For rent
+
+## Crafting. 46 characters at most, except the title, the column and the footer.
+
+ui-crafting-title = CRAFTING
+ui-column-recipes = Recipes
+ui-crafting-footer = < { $known ->
+    [one] { $known } recipe known
+   *[other] { $known } recipes known
+}, { $craftable } craftable >
+# At the end of the row of a recipe. 8 characters at most.
+ui-crafting-new = New
+ui-crafting-nothing-selected = No recipe selected
+ui-crafting-empty = No recipes to show
+ui-crafting-category-known = Known: { $known } of { $total }
+ui-crafting-category-craftable = Can be crafted now: { $craftable }
+ui-crafting-makes = [Makes]
+ui-crafting-quality = Quality { $quality } (+{ $bonus }% from crafting)
+ui-crafting-requires = [Requires]
+# The items that would be used. It can take two rows.
+ui-crafting-uses = uses: { $items }
+ui-crafting-needs = needs { $providers }
+ui-crafting-needs-nearby = has to be nearby
+ui-crafting-nearby = { $provider }, nearby
+# What is used and what happens to it: "Torch, -10 condition"
+ui-crafting-spent = { $provider }, { $use }
+ui-crafting-craft = [F] Craft
+ui-crafting-queued = Queued: { $recipe }
+ui-crafting-missing = Missing: { $missing }
+ui-crafting-not-enough-resources = Not enough resources to craft
+ui-crafting-learn-by-reading = Read its recipe to learn it
+# It can take two rows
+ui-crafting-learn-by-skill = Learn it with { $skills }, or read its recipe
+ui-crafting-skill-level = { $skill } { $level }
+ui-crafting-cheapest = [E] Ingredients: cheapest
+ui-crafting-most-valuable = [E] Ingredients: most valuable
+ui-crafting-hide-unknown = [R] Hide unknown recipes
+ui-crafting-show-unknown = [R] Show unknown recipes
+ui-crafting-only-craftable-off = [V] Only craftable: off
+ui-crafting-only-craftable-on = [V] Only craftable: on
+
+## Crafting in the details of the items
+
+ui-item-crafted-by = Crafted by { $crafter }
+ui-item-recipe-known = Already learned
+# These can take three rows
+ui-item-used-in = Used in: { $recipes }
+ui-item-used-in-more = Used in: { $recipes } and { $count } more

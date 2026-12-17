@@ -99,6 +99,6 @@ public class BlacksmithConversationTests
         hero.PerformAction(action, _world, _eventBag);
 
         Assert.IsType<BlacksmithConversationStoryPage>(dialog.CurrentPage);
-        Assert.Equal(new ConversationChoiceExecutedEvent(dialog, storyChoice), _eventBag.Events.Last());
+        Assert.Equal(new ConversationChoiceExecutedEvent(hero, dialog, storyChoice), _eventBag.Events.Last());
     }
 }

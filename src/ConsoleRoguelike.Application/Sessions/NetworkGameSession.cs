@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer.Client;
@@ -26,6 +27,8 @@ public class NetworkGameSession : GameSession, IDisposable
 
     public World World { get; private set; }
     public PlayerCharacter Hero { get; private set; }
+    public TimeMode TimeMode => World.TimeMode;
+    public CharacterAction QueuedAction => _client.IsActionQueued ? _lastAction : null;
     public bool IsMyTurn => _client.World == World && _client.Disconnection is null && _client.IsMyTurn;
 
     public NetworkGameSession(GameClient client)
@@ -67,6 +70,11 @@ public class NetworkGameSession : GameSession, IDisposable
         _ = _client.SubmitActionAsync(action);
     }
 
+    public void SetTimeMode(TimeMode timeMode)
+    {
+        _ = _client.SetTimeModeAsync(timeMode);
+    }
+
     /// <summary>
     /// Stops listening to the client, when another session takes over (a new game).
     /// </summary>
@@ -79,6 +87,10 @@ public class NetworkGameSession : GameSession, IDisposable
 
     private void OnClientActionRejected(ActionRejectionReason reason, ActionResult result)
     {
+        //What was chosen before travelling or pausing isn't the player's mistake.
+        if (reason == ActionRejectionReason.OutOfDate)
+            return;
+
         if (reason == ActionRejectionReason.Invalid && _lastAction is not null)
             OnInvalidActionResult?.Invoke(_lastAction, result);
         else

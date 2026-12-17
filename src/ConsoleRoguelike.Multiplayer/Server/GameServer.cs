@@ -3,6 +3,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Creation;
 using ConsoleRoguelike.GameRules.Engine;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
@@ -28,19 +29,26 @@ namespace ConsoleRoguelike.Multiplayer.Server;
 /// play. The host starts the game once every player has a character and the guests are ready.</item>
 /// <item><b>Joining</b>: in the lobby, the host approves new players (<c>hostApprover</c>). Once the game started, only its players
 /// can come back, by name: from the address they last had without asking, from another one if the host approves.</item>
-/// <item><b>Turns</b>: an action is performed only on its player's turn. The turns of disconnected players are passed.
-/// After each turn, every connected client gets the same <see cref="StateUpdate"/> (what changed and the events), preceded by
-/// <see cref="NetworkIdsAssigned"/> when there are new entities.</item>
+/// <item><b>Time</b>: the world's <see cref="TimeSystem"/> says who can act, who is waited for and whether the <see cref="TickClock"/>
+/// runs. The turns of disconnected players are passed while a player with a living character is connected. Without one, the game
+/// waits for one to come back: no turns are passed and the clock stops. A tick that is still waiting when the next is due drops it.
+/// Any player of the game can switch how time passes, dead ones included.
+/// After each turn or tick, every connected client gets the same <see cref="StateUpdate"/> (what changed and the events), preceded by
+/// <see cref="NetworkIdsAssigned"/> when there are new entities, and who sent an action is told when it left the queue
+/// (<see cref="ActionResolved"/>).</item>
+/// <item><b>Late actions</b>: what was chosen before the last arrival or switch to turn-based time isn't performed
+/// (<see cref="ActionRejectionReason.OutOfDate"/>).</item>
+/// <item><b>Sending</b>: the loop never waits for a client. Messages are serialized on it and queued in each connection.</item>
 /// <item><b>Snapshots</b>: at the start, when a player comes back, and when a client asks for a resync.</item>
 /// <item>When every player is dead, they go back to the lobby. When the host leaves, the server stops, unless it is a dedicated server
-/// (<see cref="GameServerSettings.EndsWhenHostLeaves"/>): then the first connected player becomes the host, and a game with nobody
-/// connected waits for someone to come back instead of passing everyone's turns.</item>
-/// <item><b>Saved games</b>: players choose characters from the original party. Unclaimed characters pass their turns.</item>
+/// (<see cref="GameServerSettings.EndsWhenHostLeaves"/>): then the first connected player becomes the host, and the game goes on.</item>
+/// <item><b>Saved games</b>: players choose characters from the original party, and at least one has to be alive to start.
+/// Unclaimed characters pass their turns.</item>
 /// </list>
 /// </summary>
 public class GameServer : JoinApprover, IAsyncDisposable
 {
-    private readonly Channel<Func<Task>> _work = Channel.CreateUnbounded<Func<Task>>(new UnboundedChannelOptions { SingleReader = true });
+    private readonly Channel<Action> _work = Channel.CreateUnbounded<Action>(new UnboundedChannelOptions { SingleReader = true });
     private readonly GameServerSettings _settings;
     private readonly Func<List<string>, World> _createWorld;
     private readonly Func<List<PlayerCharacter>, World> _createWorldWithCharacters;
@@ -54,7 +62,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
     private readonly StateChangeTracker _tracker;
     private readonly NetworkServer _network;
     private readonly List<ServerPlayer> _players = new List<ServerPlayer>();
-    private readonly List<(NetworkPeer Peer, ActionRejected Rejection)> _rejections = new List<(NetworkPeer, ActionRejected)>();
+    private readonly TickClock _clock;
     private LiveEntities _live = new LiveEntities();
     private World _world;
     private World _savedWorld;
@@ -62,13 +70,23 @@ public class GameServer : JoinApprover, IAsyncDisposable
     private int _version;
     private int _announcedIds;
     private int _nextPlayerId = 1;
-    private (ServerPlayer Player, int RequestId)? _currentRequest;
+    private int _firstValidVersion;
+    private int _clockRun;
+    private int _tickQueued;
+    private bool _clockRunning;
+    private bool _clockPaused;
+    private bool _sendingWorld;
     private int _stopped;
 
     /// <summary>
     /// The lobby as it was last sent to the players.
     /// </summary>
     public LobbyState Lobby { get; private set; } = new LobbyState(new List<LobbyPlayer>(), false);
+
+    /// <summary>
+    /// How time passes in the game being played, or null in the lobby.
+    /// </summary>
+    public TimeMode? TimeMode { get; private set; }
 
     /// <summary>
     /// The version of the last update sent.
@@ -81,21 +99,21 @@ public class GameServer : JoinApprover, IAsyncDisposable
         set => _network.AllowDifferentVersions = value;
     }
 
-    public GameServer(Transport transport, GameServerSettings settings, Func<List<string>, World> createWorld, GameTypeNames typeNames, JoinApprover hostApprover = null, Logger logger = null)
-        : this(transport, settings, typeNames, hostApprover, logger)
+    public GameServer(Transport transport, GameServerSettings settings, Func<List<string>, World> createWorld, GameTypeNames typeNames, JoinApprover hostApprover = null, Logger logger = null, TickClock clock = null)
+        : this(transport, settings, typeNames, hostApprover, logger, clock)
     {
         _createWorld = createWorld ?? throw new ArgumentNullException(nameof(createWorld));
     }
 
     public GameServer(Transport transport, GameServerSettings settings, Func<List<PlayerCharacter>, World> createWorld,
-                      Func<int, string, CharacterDraft> createDraft, GameTypeNames typeNames, JoinApprover hostApprover = null, Logger logger = null)
-        : this(transport, settings, typeNames, hostApprover, logger)
+                      Func<int, string, CharacterDraft> createDraft, GameTypeNames typeNames, JoinApprover hostApprover = null, Logger logger = null, TickClock clock = null)
+        : this(transport, settings, typeNames, hostApprover, logger, clock)
     {
         _createWorldWithCharacters = createWorld ?? throw new ArgumentNullException(nameof(createWorld));
         _createDraft = createDraft ?? throw new ArgumentNullException(nameof(createDraft));
     }
 
-    private GameServer(Transport transport, GameServerSettings settings, GameTypeNames typeNames, JoinApprover hostApprover, Logger logger)
+    private GameServer(Transport transport, GameServerSettings settings, GameTypeNames typeNames, JoinApprover hostApprover, Logger logger, TickClock clock)
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _hostApprover = hostApprover ?? new AcceptEveryoneApprover();
@@ -103,9 +121,11 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _states = new StateJsonSerializer(typeNames);
         _tracker = new StateChangeTracker();
         _network = new NetworkServer(transport, GameProtocol.CreateSerializer(typeNames, _ids), settings.ToServerSettings(), this, _logger);
-        _network.PeerJoined += peer => Post(() => OnPeerJoinedAsync(peer));
-        _network.PeerLeft += (peer, closure) => Post(() => OnPeerLeftAsync(peer));
-        _network.MessageReceived += (peer, message) => Post(() => OnMessageAsync(peer, message));
+        _network.PeerJoined += peer => Post(() => OnPeerJoined(peer));
+        _network.PeerLeft += (peer, closure) => Post(() => OnPeerLeft(peer));
+        _network.MessageReceived += (peer, message) => Post(() => OnMessage(peer, message));
+        _clock = clock ?? new IntervalTickClock(settings.TickInterval);
+        _clock.Ticked += OnClockTicked;
     }
 
     public TransportListener Start()
@@ -120,6 +140,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
             return;
 
         _work.Writer.TryComplete();
+        _clock.Dispose();
         await _network.StopAsync(reason);
     }
 
@@ -130,7 +151,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
     }
 
     /// <summary>
-    /// The whole world as the server has it now, or null in the lobby. Captured on the server's loop, between two turns.
+    /// The whole world as the server has it now, or null in the lobby. Captured on the server's loop, between two turns or ticks.
     /// </summary>
     public Task<WorldState> CaptureWorldAsync()
     {
@@ -164,6 +185,20 @@ public class GameServer : JoinApprover, IAsyncDisposable
             if (characterPreferences is not null)
                 foreach (var preference in characterPreferences)
                     _characterPreferences[preference.Key] = preference.Value;
+            return true;
+        });
+    }
+
+    /// <summary>
+    /// Pauses the clock, or lets it run again, a whole interval before its next tick. For the pause menu of a single player: it
+    /// doesn't change how time passes, and turn-based time doesn't need it.
+    /// </summary>
+    public Task SetClockPausedAsync(bool paused)
+    {
+        return RunOnLoopAsync(() =>
+        {
+            _clockPaused = paused;
+            UpdateClock();
             return true;
         });
     }
@@ -213,9 +248,11 @@ public class GameServer : JoinApprover, IAsyncDisposable
         return string.Equals(first.Trim(), second.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
+    private TimeSystem CurrentTimeSystem => TimeSystems.Get(_world.TimeMode);
+
     private int LobbyCapacity => Math.Min(_settings.MaxPlayers, _savedWorld?.Players.Count ?? _settings.MaxPlayers);
 
-    private void Post(Func<Task> work)
+    private void Post(Action work)
     {
         _work.Writer.TryWrite(work);
     }
@@ -233,18 +270,17 @@ public class GameServer : JoinApprover, IAsyncDisposable
             {
                 result.SetException(exception);
             }
-            return Task.CompletedTask;
         });
         return result.Task;
     }
 
     private async Task LoopAsync()
     {
-        await foreach (Func<Task> work in _work.Reader.ReadAllAsync())
+        await foreach (Action work in _work.Reader.ReadAllAsync())
         {
             try
             {
-                await work();
+                work();
             }
             catch (Exception exception)
             {
@@ -253,13 +289,13 @@ public class GameServer : JoinApprover, IAsyncDisposable
         }
     }
 
-    private async Task OnPeerJoinedAsync(NetworkPeer peer)
+    private void OnPeerJoined(NetworkPeer peer)
     {
         if (_world is null)
         {
             if (_players.Any(x => SameName(x.Name, peer.PlayerName)) || _players.Count >= LobbyCapacity)
             {
-                await peer.DisconnectAsync(DisconnectReasons.PlaceTaken);
+                _ = peer.DisconnectAsync(DisconnectReasons.PlaceTaken);
                 return;
             }
 
@@ -277,34 +313,29 @@ public class GameServer : JoinApprover, IAsyncDisposable
                     joining.CharacterId = preferred;
             }
             _players.Add(joining);
-            await BroadcastLobbyAsync();
+            BroadcastLobby();
             return;
         }
 
         ServerPlayer player = _players.FirstOrDefault(x => x.PlayerId == peer.PlayerId);
         if (player is null || player.Peer is not null)
         {
-            await peer.DisconnectAsync(DisconnectReasons.AlreadyPlaying);
+            _ = peer.DisconnectAsync(DisconnectReasons.AlreadyPlaying);
             return;
         }
 
         player.Peer = peer;
         player.LastAddress = peer.RemoteAddress;
         ChooseConnectedHost();
-        await SendSnapshotAsync(peer, null);
-        await BroadcastAsync(new PlayerConnectionChanged(player.PlayerId, true));
-        await BroadcastLobbyAsync();
+        SendSnapshot(peer);
+        Broadcast(new PlayerConnectionChanged(player.PlayerId, true));
+        BroadcastLobby();
 
-        //A game nobody was connected to waited, maybe on the turn of a player who is still away.
-        EventBag eventBag = new EventBag();
-        TileMap previousMap = _world.CurrentMap;
-        PassTurnsOfAwayPlayers(eventBag);
-        await BroadcastUpdateAsync(eventBag, previousMap);
-        if (_world.AllPlayersDead)
-            await EndGameAsync();
+        //A game without a living player connected waited, maybe on the turn of a player who is still away.
+        Advance(eventBag => false);
     }
 
-    private async Task OnPeerLeftAsync(NetworkPeer peer)
+    private void OnPeerLeft(NetworkPeer peer)
     {
         ServerPlayer player = _players.FirstOrDefault(x => x.Peer == peer);
         if (player is null)
@@ -312,7 +343,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
 
         if (player.IsHost && _settings.EndsWhenHostLeaves)
         {
-            await StopAsync(DisconnectReasons.HostLeft);
+            _ = StopAsync(DisconnectReasons.HostLeft);
             return;
         }
 
@@ -320,25 +351,23 @@ public class GameServer : JoinApprover, IAsyncDisposable
         {
             _players.Remove(player);
             ChooseConnectedHost();
-            await BroadcastLobbyAsync();
+            BroadcastLobby();
             return;
         }
 
         player.Peer = null;
+        //Who is away does nothing on the ticks.
+        player.QueuedRequestId = null;
+        GetCharacter(player)?.SetNextAction(null);
         ChooseConnectedHost();
-        await BroadcastAsync(new PlayerConnectionChanged(player.PlayerId, false));
-        await BroadcastLobbyAsync();
+        Broadcast(new PlayerConnectionChanged(player.PlayerId, false));
+        BroadcastLobby();
 
         //If the game was waiting for that player, its turn is passed now.
-        EventBag eventBag = new EventBag();
-        TileMap previousMap = _world.CurrentMap;
-        PassTurnsOfAwayPlayers(eventBag);
-        await BroadcastUpdateAsync(eventBag, previousMap);
-        if (_world.AllPlayersDead)
-            await EndGameAsync();
+        Advance(eventBag => false);
     }
 
-    private async Task OnMessageAsync(NetworkPeer peer, object message)
+    private void OnMessage(NetworkPeer peer, object message)
     {
         ServerPlayer player = _players.FirstOrDefault(x => x.Peer == peer);
         if (player is null)
@@ -348,30 +377,35 @@ public class GameServer : JoinApprover, IAsyncDisposable
         {
             case SetReady ready when _world is null:
                 player.Ready = ready.Ready && HasSelectedCharacter(player);
-                await BroadcastLobbyAsync();
+                BroadcastLobby();
                 break;
             case StartGame when _world is null && player.IsHost:
-                if (_players.All(x => HasSelectedCharacter(x) && (x.IsHost || x.Ready)))
-                    await StartGameAsync(player);
+                if (!_players.All(x => HasSelectedCharacter(x) && (x.IsHost || x.Ready)))
+                    ReplyToChoice(player, 0, CharacterChoiceError.PlayersNotReady);
+                else if (!CanAnyonePlaySavedGame())
+                    ReplyToChoice(player, 0, CharacterChoiceError.NoLivingCharacter);
                 else
-                    await ReplyToChoiceAsync(player, 0, CharacterChoiceError.PlayersNotReady);
+                    StartPlaying(player);
                 break;
             case SubmitCharacter submission:
-                await SubmitCharacterAsync(player, submission);
+                SubmitPlayerCharacter(player, submission);
                 break;
             case EditCharacter edit when CanEditDraft(edit.CatalogSeed):
                 player.DraftCharacter = null;
                 player.Ready = false;
-                await BroadcastLobbyAsync();
+                BroadcastLobby();
                 break;
             case SelectCharacter selection:
-                await SelectCharacterAsync(player, selection);
+                SelectPlayerCharacter(player, selection);
                 break;
             case SubmitAction action:
-                await PerformActionAsync(player, action);
+                SubmitPlayerAction(player, action);
+                break;
+            case SetTimeMode change when _world is not null:
+                ChangeTimeMode(player, change.TimeMode);
                 break;
             case RequestResync when _world is not null:
-                await SendSnapshotAsync(peer, null);
+                SendSnapshot(peer);
                 break;
             default:
                 _logger.Warning($"{player.Name} sent a {message.GetType().Name} the server can't handle now");
@@ -389,59 +423,70 @@ public class GameServer : JoinApprover, IAsyncDisposable
         return _createDraft is null || (_savedWorld is null ? player.DraftCharacter is not null : player.CharacterId != Guid.Empty);
     }
 
+    //A saved game that nobody in the lobby has a living character for would wait forever.
+    private bool CanAnyonePlaySavedGame()
+    {
+        if (_savedWorld is null)
+            return true;
+
+        //Without character selection, each player gets the character with its name.
+        return _savedWorld.Players.Where(x => !x.IsDead)
+                                  .Any(character => _players.Any(x => _createDraft is null ? SameName(x.Name, character.Name) : x.CharacterId == character.Id));
+    }
+
     private bool CanClaim(ServerPlayer player, Guid characterId)
     {
         return _savedWorld is not null && _savedWorld.Players.Any(x => x.Id == characterId) &&
                !_players.Any(x => x != player && x.CharacterId == characterId);
     }
 
-    private async Task SubmitCharacterAsync(ServerPlayer player, SubmitCharacter submission)
+    private void SubmitPlayerCharacter(ServerPlayer player, SubmitCharacter submission)
     {
         if (!CanEditDraft(submission.CatalogSeed))
         {
-            await ReplyToChoiceAsync(player, submission.RequestId, CharacterChoiceError.NotANewWorld);
+            ReplyToChoice(player, submission.RequestId, CharacterChoiceError.NotANewWorld);
             return;
         }
 
         CharacterDraft draft = _createDraft(_catalogSeed, player.Name);
         if (!draft.TryApplyBuild(submission.Build))
         {
-            await ReplyToChoiceAsync(player, submission.RequestId, CharacterChoiceError.InvalidCharacter);
+            ReplyToChoice(player, submission.RequestId, CharacterChoiceError.InvalidCharacter);
             return;
         }
         player.DraftCharacter = draft.Finish();
         player.Ready = false;
-        await BroadcastLobbyAsync();
-        await ReplyToChoiceAsync(player, submission.RequestId, null);
+        BroadcastLobby();
+        ReplyToChoice(player, submission.RequestId, null);
     }
 
-    private async Task SelectCharacterAsync(ServerPlayer player, SelectCharacter selection)
+    private void SelectPlayerCharacter(ServerPlayer player, SelectCharacter selection)
     {
         if (_createDraft is null || _world is not null || _savedWorld is null)
         {
-            await ReplyToChoiceAsync(player, selection.RequestId, CharacterChoiceError.NotASavedGame);
+            ReplyToChoice(player, selection.RequestId, CharacterChoiceError.NotASavedGame);
             return;
         }
         if (!CanClaim(player, selection.CharacterId))
         {
-            await ReplyToChoiceAsync(player, selection.RequestId, CharacterChoiceError.CharacterUnavailable);
+            ReplyToChoice(player, selection.RequestId, CharacterChoiceError.CharacterUnavailable);
             return;
         }
         if (player.CharacterId != selection.CharacterId)
         {
             player.CharacterId = selection.CharacterId;
             player.Ready = false;
-            await BroadcastLobbyAsync();
+            BroadcastLobby();
         }
-        await ReplyToChoiceAsync(player, selection.RequestId, null);
+        ReplyToChoice(player, selection.RequestId, null);
     }
 
-    private static async Task ReplyToChoiceAsync(ServerPlayer player, int requestId, CharacterChoiceError? error)
+    private static void ReplyToChoice(ServerPlayer player, int requestId, CharacterChoiceError? error)
     {
-        await player.Peer.SendAsync(new CharacterChoiceResult(requestId, error));
+        player.Peer.Send(new CharacterChoiceResult(requestId, error));
     }
 
-    private async Task StartGameAsync(ServerPlayer host)
+    private void StartPlaying(ServerPlayer host)
     {
         World world;
         if (_savedWorld is not null)
@@ -449,7 +494,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
             world = _savedWorld;
             _savedWorld = null;
             if (_createDraft is null)
-                await AssignSavedCharactersAsync(world);
+                AssignSavedCharacters(world);
             else
                 AddAwayCharacters(world);
         }
@@ -464,11 +509,12 @@ public class GameServer : JoinApprover, IAsyncDisposable
             catch (Exception exception)
             {
                 _logger.Error($"The world could not be created: {exception}");
-                await ReplyToChoiceAsync(host, 0, CharacterChoiceError.WorldNotCreated);
+                ReplyToChoice(host, 0, CharacterChoiceError.WorldNotCreated);
                 return;
             }
             if (world.Players.Count != _players.Count)
                 throw new InvalidOperationException($"The world has {world.Players.Count} players instead of {_players.Count}");
+            world.SetTimeMode(_settings.StartingTimeMode);
 
             for (int i = 0; i < _players.Count; i++)
             {
@@ -481,6 +527,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
                 _characterPreferences[player.Name.Trim()] = player.CharacterId;
             player.Ready = false;
             player.DraftCharacter = null;
+            player.QueuedRequestId = null;
         }
 
         _world = world;
@@ -498,12 +545,30 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _announcedIds = _ids.Count;
         _tracker.Reset(state);
         _version = 0;
+        _firstValidVersion = 0;
+        _clockPaused = false;
+        _sendingWorld = true;
+        UpdateClock();
 
-        await BroadcastLobbyAsync();
-        foreach (ServerPlayer player in _players.Where(x => x.Peer is not null))
+        BroadcastLobby();
+        //Compressed once for everybody.
+        FullSnapshot snapshot = CreateSnapshot(state);
+        List<Task<bool>> sending = _players.Where(x => x.Peer is not null).Select(x => x.Peer.SendAsync(snapshot)).ToList();
+        _ = StartClockOnceSentAsync(_engine, Task.WhenAll(sending));
+    }
+
+    //Preparing the world takes time, so the clock doesn't count before everybody was sent it. The loop doesn't wait meanwhile.
+    private async Task StartClockOnceSentAsync(GameEngine engine, Task sending)
+    {
+        await Task.WhenAny(sending, Task.Delay(_settings.Connection.Timeout));
+        Post(() =>
         {
-            await SendSnapshotAsync(player.Peer, state);
-        }
+            if (_engine != engine)
+                return;
+
+            _sendingWorld = false;
+            UpdateClock();
+        });
     }
 
     private void AddAwayCharacters(World world)
@@ -521,12 +586,12 @@ public class GameServer : JoinApprover, IAsyncDisposable
     }
 
     //Each player gets the saved character with its name. The characters nobody plays get a player who is away until it joins.
-    private async Task AssignSavedCharactersAsync(World world)
+    private void AssignSavedCharacters(World world)
     {
         foreach (ServerPlayer player in _players.Where(x => !world.Players.Any(character => SameName(character.Name, x.Name))).ToList())
         {
             _players.Remove(player);
-            await player.Peer.DisconnectAsync(DisconnectReasons.NotInSavedGame);
+            _ = player.Peer.DisconnectAsync(DisconnectReasons.NotInSavedGame);
         }
 
         foreach (PlayerCharacter character in world.Players)
@@ -541,18 +606,31 @@ public class GameServer : JoinApprover, IAsyncDisposable
         }
     }
 
-    private async Task PerformActionAsync(ServerPlayer player, SubmitAction submitted)
+    private PlayerCharacter GetCharacter(ServerPlayer player)
+    {
+        return _world.Players.FirstOrDefault(x => x.Id == player.CharacterId);
+    }
+
+    private void SubmitPlayerAction(ServerPlayer player, SubmitAction submitted)
     {
         if (_world is null)
         {
-            await player.Peer.SendAsync(new ActionRejected(submitted.RequestId, ActionRejectionReason.NotPlaying, null));
+            player.Peer.Send(new ActionRejected(submitted.RequestId, ActionRejectionReason.NotPlaying, null));
             return;
         }
 
-        Character current = _world.CurrentCharacter();
-        if (_world.AllPlayersDead || current.Id != player.CharacterId || current.TurnState != TurnState.PlayingTurn || current is not PlayerCharacter playerCharacter)
+        if (submitted.Version < _firstValidVersion)
         {
-            await player.Peer.SendAsync(new ActionRejected(submitted.RequestId, ActionRejectionReason.NotYourTurn, null));
+            player.Peer.Send(new ActionRejected(submitted.RequestId, ActionRejectionReason.OutOfDate, null));
+            return;
+        }
+
+        PlayerCharacter character = GetCharacter(player);
+        if (character is null || !CurrentTimeSystem.CanAct(_world, character))
+        {
+            //Without turns, who can't act died after choosing.
+            ActionRejectionReason reason = CurrentTimeSystem.ReplacesActions ? ActionRejectionReason.OutOfDate : ActionRejectionReason.NotYourTurn;
+            player.Peer.Send(new ActionRejected(submitted.RequestId, reason, null));
             return;
         }
 
@@ -564,75 +642,181 @@ public class GameServer : JoinApprover, IAsyncDisposable
         catch (Exception exception)
         {
             _logger.Warning($"{player.Name} sent an action that can't be read: {exception.Message}");
-            await player.Peer.SendAsync(new ActionRejected(submitted.RequestId, ActionRejectionReason.Unreadable, null));
+            player.Peer.Send(new ActionRejected(submitted.RequestId, ActionRejectionReason.Unreadable, null));
             return;
         }
 
+        player.QueuedRequestId = submitted.RequestId;
+        character.SetNextAction(action);
+        Advance(_engine.Next);
+    }
+
+    private void ChangeTimeMode(ServerPlayer player, TimeMode timeMode)
+    {
+        PlayerCharacter character = GetCharacter(player);
+        if (character is not null)
+            Advance(eventBag => _engine.SetTimeMode(timeMode, character, eventBag));
+    }
+
+    //From the clock's thread.
+    private void OnClockTicked()
+    {
+        //Never a burst to catch up: while a tick waits or is played, the next ones are dropped.
+        if (Interlocked.Exchange(ref _tickQueued, 1) == 1)
+            return;
+
+        int clockRun = Volatile.Read(ref _clockRun);
+        Post(() =>
+        {
+            try
+            {
+                //One that was already waiting when the clock stopped or started again does nothing.
+                if (_clockRunning && clockRun == _clockRun)
+                    Advance(PlayTick);
+            }
+            finally
+            {
+                Volatile.Write(ref _tickQueued, 0);
+            }
+        });
+    }
+
+    private bool PlayTick(EventBag eventBag)
+    {
+        try
+        {
+            return _engine.Tick(eventBag);
+        }
+        catch (Exception exception)
+        {
+            //It would fail again on every tick, so it's logged, what changed is sent and time stops passing by itself.
+            _logger.Error($"A tick failed, so the game changed to turn-based time: {exception}");
+            try
+            {
+                _engine.RecoverFromFailedTick(eventBag);
+            }
+            catch (Exception recoveryException)
+            {
+                _logger.Error($"Waiting for a player after the failed tick also failed: {recoveryException}");
+            }
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// What submitting, ticks, switching and connections share: plays, passes the turns of who is away, sends what changed, finishes
+    /// what travelling left, resolves the requests that left the queue, and ends the game or updates the clock.
+    /// </summary>
+    /// <param name="play">Plays, and returns whether anything was played: nothing is captured otherwise.</param>
+    private void Advance(Func<EventBag, bool> play)
+    {
         EventBag eventBag = new EventBag();
         TileMap previousMap = _world.CurrentMap;
-        _currentRequest = (player, submitted.RequestId);
-        playerCharacter.SetNextAction(action);
-        _engine.Next(eventBag);
-        _currentRequest = null;
-        PassTurnsOfAwayPlayers(eventBag);
+        TimeMode previousTimeMode = _world.TimeMode;
 
-        foreach ((NetworkPeer peer, ActionRejected rejection) in _rejections)
-        {
-            await peer.SendAsync(rejection);
-        }
-        _rejections.Clear();
+        bool played = play(eventBag);
+        played |= PassTurnsOfAwayPlayers(eventBag);
+        if (played)
+            BroadcastUpdate(eventBag, previousMap);
 
-        await BroadcastUpdateAsync(eventBag, previousMap);
-        await PlayTheTurnLeftByTravellingAsync(previousMap);
+        //The queue was discarded too: what is on its way can't be performed either.
+        if (_world.CurrentMap != previousMap || (_world.TimeMode != previousTimeMode && !CurrentTimeSystem.ReplacesActions))
+            _firstValidVersion = _version;
+
+        PlayTheTurnLeftByTravelling(previousMap);
+        ResolveRequests();
         if (_world.AllPlayersDead)
-            await EndGameAsync();
+            EndGame();
+        else
+            UpdateClock();
     }
 
     /// <summary>
     /// The engine stops when the party changes map, so the new map is presented before anyone acts on it. The traveller's step already
     /// consumed its turn, so nobody would send the next action: the rest is played here and sent in an update of its own.
     /// </summary>
-    private async Task PlayTheTurnLeftByTravellingAsync(TileMap previousMap)
+    private void PlayTheTurnLeftByTravelling(TileMap previousMap)
     {
-        if (_world.AllPlayersDead || _world.CurrentMap == previousMap || _world.CurrentCharacter().TurnState == TurnState.PlayingTurn)
+        if (_world.AllPlayersDead || _world.CurrentMap == previousMap || CurrentTimeSystem.GetAwaitedPlayer(_world) is not null)
             return;
 
         EventBag eventBag = new EventBag();
         TileMap arrivalMap = _world.CurrentMap;
-        _engine.Next(eventBag);
-        PassTurnsOfAwayPlayers(eventBag);
-        await BroadcastUpdateAsync(eventBag, arrivalMap);
+        bool played = _engine.Next(eventBag);
+        played |= PassTurnsOfAwayPlayers(eventBag);
+        if (played)
+            BroadcastUpdate(eventBag, arrivalMap);
+    }
+
+    //An update can't say it: a tick may have happened before the action arrived, and a tick can leave some queued.
+    private void ResolveRequests()
+    {
+        foreach (ServerPlayer player in _players.Where(x => x.QueuedRequestId is not null))
+        {
+            if (GetCharacter(player)?.HasNextAction == true)
+                continue;
+
+            player.Peer?.Send(new ActionResolved(player.QueuedRequestId.Value));
+            player.QueuedRequestId = null;
+        }
     }
 
     private void OnInvalidActionResult(Character performer, CharacterAction action, ActionResult result)
     {
-        if (_currentRequest is not { } request || request.Player.CharacterId != performer.Id || request.Player.Peer is null)
+        ServerPlayer player = _players.FirstOrDefault(x => x.CharacterId == performer.Id);
+        if (player?.Peer is null || player.QueuedRequestId is not int requestId)
             return;
 
-        _logger.Info($"{action.GetType().Name} of {request.Player.Name} failed with result {result.GetType().Name}");
-        _rejections.Add((request.Player.Peer, new ActionRejected(request.RequestId, ActionRejectionReason.Invalid, StateValues.Capture(result))));
+        _logger.Info($"{action.GetType().Name} of {player.Name} failed with result {result.GetType().Name}");
+        player.Peer.Send(new ActionRejected(requestId, ActionRejectionReason.Invalid, StateValues.Capture(result)));
     }
 
-    private void PassTurnsOfAwayPlayers(EventBag eventBag)
+    /// <returns>Whether any turn was passed.</returns>
+    private bool PassTurnsOfAwayPlayers(EventBag eventBag)
     {
-        //With nobody connected (only possible on a dedicated server) the game waits for someone to come back.
-        if (_players.All(x => x.Peer is null))
-            return;
-
-        for (int i = 0; i < 1000 && !_world.AllPlayersDead; i++)
+        bool passed = false;
+        //Checked before each turn, as the last of them can die while the others' turns are passed. Without any, the game waits.
+        for (int i = 0; i < 1000 && !_world.AllPlayersDead && IsLivingPlayerConnected(); i++)
         {
-            Character current = _world.CurrentCharacter();
-            ServerPlayer player = _players.FirstOrDefault(x => x.CharacterId == current.Id);
-            if (player is null || player.Peer is not null || current is not PlayerCharacter away || current.TurnState != TurnState.PlayingTurn)
-                return;
+            PlayerCharacter awaited = CurrentTimeSystem.GetAwaitedPlayer(_world);
+            if (awaited is null)
+                break;
 
-            away.SetNextAction(new PassAction());
-            _engine.Next(eventBag);
+            ServerPlayer player = _players.FirstOrDefault(x => x.CharacterId == awaited.Id);
+            if (player is null || player.Peer is not null)
+                break;
+
+            awaited.SetNextAction(new PassAction());
+            passed |= _engine.Next(eventBag);
         }
+        return passed;
     }
 
-    private async Task BroadcastUpdateAsync(EventBag eventBag, TileMap previousMap)
+    private bool IsLivingPlayerConnected()
     {
+        return _world.Players.Any(character => !character.IsDead && _players.Any(x => x.CharacterId == character.Id && x.Peer is not null));
+    }
+
+    private void UpdateClock()
+    {
+        TimeMode = _world?.TimeMode;
+        bool shouldRun = _world is not null && !_sendingWorld && !_clockPaused
+                         && CurrentTimeSystem.UsesClock && !_world.AllPlayersDead && IsLivingPlayerConnected();
+        if (shouldRun == _clockRunning)
+            return;
+
+        _clockRunning = shouldRun;
+        Interlocked.Increment(ref _clockRun);
+        if (shouldRun)
+            _clock.Start();
+        else
+            _clock.Stop();
+    }
+
+    private void BroadcastUpdate(EventBag eventBag, TileMap previousMap)
+    {
+        //As clients do after applying it: a death at the end of a turn changes what is seen too.
+        _world.UpdateVisibility();
         HashSet<Entity> eventEntities = new HashSet<Entity>();
         List<object> events = eventBag.Events.Select(x => StateValues.Capture(x, entity => eventEntities.Add(entity))).ToList();
         TrackedChanges changes = _tracker.Capture(_world, previousMap, eventEntities);
@@ -645,11 +829,11 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _version++;
         if (_ids.Count > _announcedIds)
         {
-            await BroadcastAsync(new NetworkIdsAssigned(_ids.ToList().Skip(_announcedIds).ToList()));
+            Broadcast(new NetworkIdsAssigned(_ids.ToList().Skip(_announcedIds).ToList()));
             _announcedIds = _ids.Count;
         }
 
-        await BroadcastAsync(ToUpdate(changes, events, hash));
+        Broadcast(ToUpdate(changes, events, hash));
     }
 
     private StateUpdate ToUpdate(TrackedChanges changes, List<object> events, string hash)
@@ -659,10 +843,13 @@ public class GameServer : JoinApprover, IAsyncDisposable
                                                                       x.Removed.Select(_ids.GetId).ToList(),
                                                                       x.Piles.Select(pile => new ItemPileChange(pile.Position, pile.Items.Select(_ids.GetId).ToList())).ToList(),
                                                                       x.RemovedPiles,
-                                                                      x.Tiles)).ToList();
+                                                                      x.Tiles,
+                                                                      x.Explored,
+                                                                      x.Visible)).ToList();
         WorldProgressState progress = changes.Progress;
         ProgressChange progressChange = new ProgressChange(_ids.GetId(progress.CurrentMapId),
                                                            progress.CurrentRound,
+                                                           progress.TimeMode,
                                                            progress.TurnQueue.CurrentIndex,
                                                            progress.TurnQueue.CurrentCharacterRemoved,
                                                            changes.TurnQueueChanged ? progress.TurnQueue.Characters.Select(_ids.GetId).ToList() : null,
@@ -677,35 +864,38 @@ public class GameServer : JoinApprover, IAsyncDisposable
                                hash);
     }
 
-    private async Task SendSnapshotAsync(NetworkPeer peer, WorldState state)
+    private void SendSnapshot(NetworkPeer peer)
     {
-        if (state is null)
-        {
-            StateCapture capture = new StateCapture();
-            state = _world.CaptureState(capture);
-            _live.Add(capture);
-        }
+        StateCapture capture = new StateCapture();
+        WorldState state = _world.CaptureState(capture);
+        _live.Add(capture);
+        peer.Send(CreateSnapshot(state));
+    }
 
+    private FullSnapshot CreateSnapshot(WorldState state)
+    {
         //Entities never sent before get their ids now; the others hear of them with the next update.
         state.Entities.ForEach(x => _ids.Assign(x.Id));
         List<GamePlayer> players = _players.Select(x => new GamePlayer(x.PlayerId, x.CharacterId, x.Name, x.Peer is not null)).ToList();
-        await peer.SendAsync(new FullSnapshot(_version, _states.SerializeWorldCompressed(state), _ids.ToList(), players));
+        return new FullSnapshot(_version, _states.SerializeWorldCompressed(state), _ids.ToList(), players);
     }
 
-    private async Task EndGameAsync()
+    private void EndGame()
     {
         _world = null;
         _engine = null;
+        UpdateClock();
         _players.RemoveAll(x => x.Peer is null);
         foreach (ServerPlayer player in _players)
         {
             player.CharacterId = Guid.Empty;
             player.Ready = false;
+            player.QueuedRequestId = null;
         }
         _characterPreferences.Clear();
         _catalogSeed = Random.Shared.Next();
         ChooseConnectedHost();
-        await BroadcastLobbyAsync();
+        BroadcastLobby();
     }
 
     //On a dedicated server the host is whoever leads the lobby: if it isn't connected, the first connected player takes its place.
@@ -723,7 +913,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
         next.Ready = false;
     }
 
-    private async Task BroadcastLobbyAsync()
+    private void BroadcastLobby()
     {
         List<LobbyPlayer> players = _players.Select(x => new LobbyPlayer(x.PlayerId, x.Name, x.Ready, x.Peer is not null, x.IsHost)
         {
@@ -735,14 +925,14 @@ public class GameServer : JoinApprover, IAsyncDisposable
             CatalogSeed = CanEditDraft(_catalogSeed) ? _catalogSeed : null,
             SavedParty = _createDraft is null ? null : _savedWorld?.Players.Select(x => new SavedCharacter(x.Id, x.Name, x.IsDead)).ToList(),
         };
-        await BroadcastAsync(Lobby);
+        Broadcast(Lobby);
     }
 
-    private async Task BroadcastAsync(object message)
+    private void Broadcast(object message)
     {
         foreach (ServerPlayer player in _players.Where(x => x.Peer is not null).ToList())
         {
-            await player.Peer.SendAsync(message);
+            player.Peer.Send(message);
         }
     }
 }

@@ -33,6 +33,9 @@ public class WithdrawGoldAction : CharacterAction
         if (performer is not Humanoid)
             return new InvalidPerformerResult(performer);
 
+        if (!Vault.Serves(performer, world))
+            return new InvalidTargetResult();
+
         if (Vault.Gold < Amount)
             return new InsufficientGoldResult();
 

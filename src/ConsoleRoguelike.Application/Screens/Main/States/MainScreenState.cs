@@ -1,4 +1,5 @@
 using SadConsole.Input;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Screens.Main.States;
@@ -36,6 +37,25 @@ public abstract class MainScreenState
     {
         _mainScreen.MapScreen.ContainedScreen.Children.Remove(cursor);
         cursor.Dispose();
+    }
+
+    /// <summary>
+    /// Whether time can be switched from this state. It can while targeting or looking.
+    /// </summary>
+    public virtual bool AllowsSwitchingTime => true;
+
+    /// <summary>
+    /// In continuous time, a click on a cell whose occupant just changed doesn't aim at anyone: the player meant who was there.
+    /// The state stays, to click again.
+    /// </summary>
+    /// <returns>Whether the click was refused.</returns>
+    protected bool RefuseIfTargetMoved(Point tilePosition)
+    {
+        if (!_rootScreen.Session.IsContinuous() || !_mainScreen.MapScreen.OccupantJustChanged(tilePosition))
+            return false;
+
+        _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-target-moved"));
+        return true;
     }
 
     /// <summary>

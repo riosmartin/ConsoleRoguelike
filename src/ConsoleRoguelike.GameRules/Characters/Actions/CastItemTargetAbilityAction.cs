@@ -27,6 +27,9 @@ public class CastItemTargetAbilityAction : CharacterAction
         if (Ability is CharacterAbility characterAbility && !performer.HasEnoughSkill(characterAbility))
             return new NotEnoughSkillResult();
 
+        if (performer is Humanoid humanoid && !humanoid.HasItem(TargetItem))
+            return new ItemNotFoundResult(TargetItem);
+
         return Ability.ValidateCasting(performer, TargetItem, world);
     }
 

@@ -111,7 +111,7 @@ public class StateCapture : StateResolver
 
             StateWriter writer = new StateWriter(Enqueue);
             restorable.CaptureState(writer);
-            _entities.Add(new EntityState(StateTypes.GetName(entity.GetType()), entity.Id, new Dictionary<string, object>(writer.Values)));
+            _entities.Add(new EntityState(StateTypes.GetName(entity.GetType()), entity.Id, writer.TakeValues()));
         }
     }
 

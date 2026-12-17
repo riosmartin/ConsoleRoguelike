@@ -7,5 +7,11 @@ namespace ConsoleRoguelike.Multiplayer.Sync;
 /// </summary>
 public record TrackedMapChange(Guid MapId, List<InhabitantPlacementState> Placed, List<Guid> Removed, List<ItemPileState> Piles, List<Point> RemovedPiles, byte[] Tiles)
 {
-    public bool IsEmpty => !Placed.Any() && !Removed.Any() && !Piles.Any() && !RemovedPiles.Any() && Tiles is null;
+    /// <summary>
+    /// The tiles explored since it was last sent, when clients can't compute them. Null otherwise, as <see cref="Visible"/>.
+    /// </summary>
+    public List<Point> Explored { get; init; }
+    public List<Point> Visible { get; init; }
+
+    public bool IsEmpty => !Placed.Any() && !Removed.Any() && !Piles.Any() && !RemovedPiles.Any() && Tiles is null && Explored is null;
 }

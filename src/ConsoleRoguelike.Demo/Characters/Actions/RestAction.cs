@@ -4,6 +4,7 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Characters.Actions;
@@ -52,6 +53,9 @@ public class RestAction : CharacterAction
     {
         if (performer is not Humanoid guest)
             return new InvalidPerformerResult(performer);
+
+        if (!Innkeeper.Serves(performer, world))
+            return new InvalidTargetResult();
 
         if (_recoveredResources.All(x => GetMissing(guest, x) <= 0))
             return new RestNotNeededResult();

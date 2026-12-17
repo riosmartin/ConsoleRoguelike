@@ -59,6 +59,21 @@ public class StateCaptureAndRestoreTests
     }
 
     [Fact]
+    public void Capture_KeepsTheValuesItHad_WhenTheEntityChangesAndIsCapturedAgain()
+    {
+        TestStatue statue = new TestStatue(Guid.NewGuid(), "Statue") { Counter = 1 };
+        StateCapture before = new StateCapture();
+        before.AddEntity(statue);
+
+        statue.Counter = 2;
+        StateCapture after = new StateCapture();
+        after.AddEntity(statue);
+
+        Assert.Equal(1, before.Entities.Single().Values["counter"]);
+        Assert.Equal(2, after.Entities.Single().Values["counter"]);
+    }
+
+    [Fact]
     public void Capture_AnEntityThatIsNotRestorable_Throws()
     {
         Assert.Throws<NotSupportedException>(() => new StateCapture().AddEntity(new StaticInhabitant()));

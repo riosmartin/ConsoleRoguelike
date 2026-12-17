@@ -1,0 +1,46 @@
+{
+  "CookedMeatRecipe": {
+    "NameKey": "item-CookedMeat",
+    "DescriptionKey": "item-CookedMeat.description"
+  },
+  "WaterFlaskRecipe": {
+    "NameKey": "item-WaterFlask",
+    "DescriptionKey": "item-WaterFlask.description"
+  },
+  "CampfireKitRecipe": {
+    "NameKey": "item-CampfireKit",
+    "DescriptionKey": "item-CampfireKit.description"
+  },
+  "TorchRecipe": {
+    "NameKey": "item-Torch",
+    "DescriptionKey": "item-Torch.description"
+  },
+  "MeatStewRecipe": {
+    "NameKey": "item-MeatStew",
+    "DescriptionKey": "item-MeatStew.description"
+  },
+  "BeerRecipe": {
+    "NameKey": "item-Beer",
+    "DescriptionKey": "item-Beer.description"
+  },
+  "BluePotionRecipe": {
+    "NameKey": "item-BluePotion",
+    "DescriptionKey": "item-BluePotion.description"
+  },
+  "ShortSwordRecipe": {
+    "NameKey": "item-ShortSword",
+    "DescriptionKey": "item-ShortSword.description"
+  },
+  "LongSwordRecipe": {
+    "NameKey": "item-LongSword",
+    "DescriptionKey": "item-LongSword.description"
+  },
+  "GreatSwordRecipe": {
+    "NameKey": "item-GreatSword",
+    "DescriptionKey": "item-GreatSword.description"
+  },
+  "SparkWandRecipe": {
+    "NameKey": "item-SparkWand",
+    "DescriptionKey": "item-SparkWand.description"
+  }
+}

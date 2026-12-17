@@ -19,6 +19,7 @@ public static class ErrorTexts
 
         return GameTexts.Instance.Get(result switch
         {
+            CraftingSourceNotFoundResult => "log-action-source-not-found",
             InsufficientGoldResult => "log-action-insufficient-gold",
             InvalidMovementResult => "log-action-invalid-movement",
             InvalidTargetResult => "log-action-invalid-target",
@@ -28,6 +29,7 @@ public static class ErrorTexts
             NotEnoughSkillResult => "log-action-not-enough-skill",
             OutOfLineOfSightResult => "log-action-out-of-sight",
             OutOfRangeResult => "log-action-out-of-range",
+            RecipeAlreadyKnownResult => "log-action-recipe-known",
             RestNotNeededResult => "log-rest-not-needed",
             UnableToEquipItemResult => "log-action-unable-to-equip",
             _ => "log-action-invalid"
@@ -44,6 +46,7 @@ public static class ErrorTexts
             CharacterChoiceError.NotASavedGame => "error-choice-not-a-saved-game",
             CharacterChoiceError.CharacterUnavailable => "error-choice-character-unavailable",
             CharacterChoiceError.WorldNotCreated => "error-choice-world-not-created",
+            CharacterChoiceError.NoLivingCharacter => "error-choice-no-living-character",
             _ => throw new ArgumentException($"The character choice error {error} has no text")
         });
     }

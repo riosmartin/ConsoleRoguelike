@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Application.EventPresentation;
 using ConsoleRoguelike.Application.Screens.Banking;
+using ConsoleRoguelike.Application.Screens.Crafting;
 using ConsoleRoguelike.Application.Screens.GameOver;
 using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemTarget.Abilities;
@@ -20,8 +21,11 @@ using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Crafting;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer.Server;
@@ -39,6 +43,7 @@ public class RootScreen : ScreenObject
     public delegate void OnDisconnectedSignalEvent(ConnectionClosure closure);
     public delegate void OnWorldReplacedSignalEvent();
     public delegate void OnSaveSignalEvent(string name);
+    public delegate void OnPauseChangedSignalEvent(bool paused);
 
     /// <summary>
     /// Raised when the player wants a new game after the game over: a restart in single player, the lobby otherwise.
@@ -65,6 +70,11 @@ public class RootScreen : ScreenObject
     /// </summary>
     public event OnSaveSignalEvent OnSaveSignal;
 
+    /// <summary>
+    /// Raised when the pause menu or naming a save opens over the game, and when they close.
+    /// </summary>
+    public event OnPauseChangedSignalEvent OnPauseChangedSignal;
+
     public PlayerRole Role { get; }
 
     public World World { get; set; }
@@ -81,6 +91,7 @@ public class RootScreen : ScreenObject
     public GoldAmountScreen GoldAmountScreen { get; set; }
     public MapBoardScreen MapBoardScreen { get; set; }
     public SkillsScreen SkillsScreen { get; set; }
+    public CraftingScreen CraftingScreen { get; set; }
     public InventoryItemTargetScreen InventoryItemTargetScreen { get; set; }
     public InventoryAbilityItemTargetScreen InventoryAbilityItemTargetScreen { get; set; }
     public GameOverScreen GameOverScreen { get; set; }
@@ -94,12 +105,25 @@ public class RootScreen : ScreenObject
     public TopLevelScreen ActiveScreen { get; private set; }
 
     private List<TopLevelScreen> Screens = new List<TopLevelScreen>();
+    private TileMap _map;
+    private TimeMode _timeMode;
+    private bool _toldWaiting;
+    private readonly HashSet<Type> _knownRecipes;
+
+    /// <summary>
+    /// Whether actions wait for the events to be presented. In continuous time they don't, as the world moves anyway.
+    /// </summary>
+    public bool IsInputBlocked => EventPresentationEngine.IsPresenting && !Session.IsContinuous();
+
     public RootScreen(GameSession session, PlayerRole role = PlayerRole.SinglePlayer, HostJoinRequests joinRequests = null)
     {
         UseMouse = true;
         Session = session;
         Role = role;
         World = session.World;
+        _map = World.CurrentMap;
+        _timeMode = World.TimeMode;
+        _knownRecipes = GetKnownRecipes().Select(x => x.GetType()).ToHashSet();
         EventPresentationEngine = new EventPresentationEngine(this);
 
         MainScreen = new MainScreen(World, this);
@@ -168,6 +192,12 @@ public class RootScreen : ScreenObject
         SkillsScreen.OnTileTargetAbilityCast += OnTileTargetAbilityCastSelected;
         SkillsScreen.OnSelfTargetAbilityCast += OnSelfTargetAbilityCastSelected;
         SkillsScreen.OnItemTargetAbilityCast += OnItemTargetAbilityCastSelected;
+
+        CraftingScreen = new CraftingScreen(World, this);
+        CraftingScreen.Position = new Point(0, 0);
+        CraftingScreen.IsVisible = false;
+        CraftingScreen.OnCloseSignal += OnCraftingScreenClosing;
+
         InventoryItemTargetScreen = new InventoryItemTargetScreen(World, Session.Hero);
         InventoryItemTargetScreen.Position = new Point(0, 0);
         InventoryItemTargetScreen.IsVisible = false;
@@ -208,6 +238,7 @@ public class RootScreen : ScreenObject
         Screens.Add(GoldAmountScreen);
         Screens.Add(MapBoardScreen);
         Screens.Add(SkillsScreen);
+        Screens.Add(CraftingScreen);
         Screens.Add(InventoryItemTargetScreen);
         Screens.Add(InventoryAbilityItemTargetScreen);
         Screens.Add(GameOverScreen);
@@ -229,6 +260,7 @@ public class RootScreen : ScreenObject
         }
 
         OpenMainScreen();
+        TellIfWaiting();
     }
 
     private void CloseAllScreens()
@@ -272,7 +304,7 @@ public class RootScreen : ScreenObject
 
     private void OnGoldAmountConfirmed(int amount)
     {
-        if (EventPresentationEngine.IsPresenting)
+        if (IsInputBlocked)
             return;
 
         BaseStashScreen stashScreen = GoldAmountScreen.StashScreen;
@@ -286,6 +318,11 @@ public class RootScreen : ScreenObject
     }
 
     private void OnSkillsScreenClosing()
+    {
+        OpenMainScreen();
+    }
+
+    private void OnCraftingScreenClosing()
     {
         OpenMainScreen();
     }
@@ -318,13 +355,42 @@ public class RootScreen : ScreenObject
 
     private void OnSessionActionRefused()
     {
+        //There are no turns to wait for.
+        if (Session.IsContinuous())
+            return;
+
         MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-not-your-turn"));
     }
 
     private void OnSessionPlayerConnectionChanged(PlayerCharacter player, bool connected)
     {
-        MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get(connected ? "log-player-back" : "log-player-left", ("player", player.Name)));
+        MainScreen.LogScreen.PrintMessage(GetConnectionText(player, connected));
         MainScreen.UpdateUI();
+    }
+
+    private string GetConnectionText(PlayerCharacter player, bool connected)
+    {
+        if (connected)
+            return GameTexts.Instance.Get("log-player-back", ("player", player.Name));
+
+        //While the game waits, nobody's turns are passed.
+        if (Session.IsWaitingForLivingPlayers())
+            return GameTexts.Instance.Get("log-player-left-waiting", ("player", player.Name));
+
+        return Session.IsContinuous()
+            ? GameTexts.Instance.Get("log-player-left-continuous", ("player", player.Name))
+            : GameTexts.Instance.Get("log-player-left", ("player", player.Name));
+    }
+
+    /// <summary>
+    /// Tells in the log, once each time, that the game started waiting for a living player to come back.
+    /// </summary>
+    public void TellIfWaiting()
+    {
+        bool isWaiting = Session.IsWaitingForLivingPlayers();
+        if (isWaiting && !_toldWaiting)
+            MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-game-waiting"));
+        _toldWaiting = isWaiting;
     }
 
     private void OnSessionDisconnected(ConnectionClosure closure)
@@ -350,16 +416,68 @@ public class RootScreen : ScreenObject
     }
 
     /// <summary>
-    /// After the world changed, closes the open screen if what it shows is gone: a pile someone else took or left in another map,
-    /// a trader or a target that left the map, or anything at all when the hero died. A shop also closes when its trader stops
-    /// serving the hero, as when someone of the party commits a crime, and so does the stash. Otherwise the screen lists the items that
-    /// there are now, and targeting with an item that is gone is cancelled.
+    /// After the world changed, ends what can't go on: targeting and conversations when the hero died or the party travelled, and
+    /// the open screen if what it shows is gone. The keys held when something closes like that, or when time becomes turn-based,
+    /// are ignored until they are released.
     /// Others play outside this player's turn, so this can happen any time.
     /// </summary>
     public void OnWorldUpdated()
     {
-        MainScreen.State.OnWorldUpdated();
+        TopLevelScreen previousScreen = ActiveScreen;
+        MainScreenState previousState = MainScreen.State;
+        bool travelled = _map != World.CurrentMap;
+        _map = World.CurrentMap;
 
+        UpdateMainScreenState(travelled);
+        UpdateKnownRecipes();
+        UpdateActiveScreen(travelled);
+
+        //A held key would play turns at the speed of its repeats right after pausing.
+        bool becameTurnBased = _timeMode != World.TimeMode && World.TimeMode is TimeMode.TurnBased;
+        _timeMode = World.TimeMode;
+
+        if (becameTurnBased || ActiveScreen != previousScreen || MainScreen.State != previousState)
+            MainScreen.IgnoreHeldKeys();
+    }
+
+    //Positions are of one map, and a dead hero has none.
+    private void UpdateMainScreenState(bool travelled)
+    {
+        if (MainScreen.State is not DefaultState && (travelled || !World.CurrentMap.InhabitantExists(Session.Hero)))
+            MainScreen.SetState(new DefaultState(MainScreen, World, this));
+        else
+            MainScreen.State.OnWorldUpdated();
+    }
+
+    //Compared instead of told, so it doesn't depend on how each one was learned.
+    private void UpdateKnownRecipes()
+    {
+        foreach (Recipe recipe in GetKnownRecipes())
+        {
+            if (!_knownRecipes.Add(recipe.GetType()))
+                continue;
+
+            CraftingScreen.MarkAsNew(recipe);
+            //Reading one has its own message.
+            if (!Session.Hero.HasLearnedRecipe(recipe))
+                MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-recipe-unlocked", ("recipe", GameIdentities.Instance.RecipeIdentityProvider.Get(recipe).Name)));
+        }
+    }
+
+    private IEnumerable<Recipe> GetKnownRecipes()
+    {
+        return World.Properties.CraftingRecipes.GetAllRecipes().Where(Session.Hero.KnowsRecipe);
+    }
+
+    /// <summary>
+    /// Closes the open screen if what it shows is gone: a pile someone else took or left in another map, a trader or a target that
+    /// left the map, whoever was being stolen from when the party travelled, the inventory, the skills and crafting when it
+    /// travelled, or anything at all when the hero died. A shop also closes
+    /// when its trader stops serving the hero, as when someone of the party commits a crime, and so does the stash. Otherwise the
+    /// screen lists the items that there are now.
+    /// </summary>
+    private void UpdateActiveScreen(bool travelled)
+    {
         if (ActiveScreen == MainScreen || ActiveScreen == GameOverScreen || ActiveScreen == PauseMenuScreen || ActiveScreen == SaveGameScreen)
             return;
 
@@ -367,8 +485,10 @@ public class RootScreen : ScreenObject
                            || (ActiveScreen == LootScreen && (LootScreen.Map != World.CurrentMap || World.CurrentMap.GetItemContainerAt(LootScreen.TilePosition) is null))
                            || (ActiveScreen == BuyScreen && !World.CurrentMap.InhabitantExists(BuyScreen.Seller))
                            || (ActiveScreen == SellScreen && !World.CurrentMap.InhabitantExists(SellScreen.Buyer))
-                           || (ActiveScreen == StealingScreen && !World.CurrentMap.InhabitantExists(StealingScreen.Target))
-                           || (ActiveScreen == MapBoardScreen && !World.CurrentMap.InhabitantExists(MapBoardScreen.MapBoard));
+                           || (ActiveScreen == StealingScreen && (travelled || !World.CurrentMap.InhabitantExists(StealingScreen.Target)))
+                           || (ActiveScreen == MapBoardScreen && !World.CurrentMap.InhabitantExists(MapBoardScreen.MapBoard))
+                           || (travelled && (ActiveScreen == InventoryScreen || ActiveScreen == SkillsScreen || ActiveScreen == CraftingScreen
+                                             || ActiveScreen == InventoryItemTargetScreen || ActiveScreen == InventoryAbilityItemTargetScreen));
         BaseStashScreen stashScreen = ActiveScreen == GoldAmountScreen ? GoldAmountScreen.StashScreen : ActiveScreen as BaseStashScreen;
         subjectGone |= stashScreen is not null && !World.CurrentMap.InhabitantExists(stashScreen.Vault);
         Trader trader = ActiveScreen == BuyScreen ? BuyScreen.Seller : ActiveScreen == SellScreen ? SellScreen.Buyer : null;
@@ -392,6 +512,8 @@ public class RootScreen : ScreenObject
             SellScreen.RefreshStock();
         else if (ActiveScreen == InventoryScreen)
             InventoryScreen.RefreshItems();
+        else if (ActiveScreen == CraftingScreen)
+            CraftingScreen.RefreshRecipes();
         else if (ActiveScreen == LootScreen)
             LootScreen.RefreshItems();
         else if (ActiveScreen == StealingScreen)
@@ -449,11 +571,19 @@ public class RootScreen : ScreenObject
     
     public void SetActiveScreen(TopLevelScreen screen)
     {
+        bool wasPaused = IsPaused;
         CloseAllScreens();
         screen.IsVisible = true;
         screen.IsFocused = true;
         ActiveScreen = screen;
+        if (screen == MainScreen)
+            MainScreen.IgnoreHeldSwitchKey();
+
+        if (IsPaused != wasPaused)
+            OnPauseChangedSignal?.Invoke(IsPaused);
     }
+
+    private bool IsPaused => ActiveScreen is not null && (ActiveScreen == PauseMenuScreen || ActiveScreen == SaveGameScreen);
 
     public void OpenMainScreen()
     {
@@ -468,6 +598,7 @@ public class RootScreen : ScreenObject
 
     public void OpenLootScreen(Point tilePosition)
     {
+        Session.CancelQueuedStep();
         LootScreen.SetTilePosition(tilePosition);
         SetActiveScreen(LootScreen);
     }
@@ -480,12 +611,14 @@ public class RootScreen : ScreenObject
             return;
         }
 
+        Session.CancelQueuedStep();
         BuyScreen.SetSeller(seller);
         SetActiveScreen(BuyScreen);
     }
 
     public void OpenSellScreen(Trader buyer)
     {
+        Session.CancelQueuedStep();
         SellScreen.SetBuyer(buyer);
         SetActiveScreen(SellScreen);
     }
@@ -522,12 +655,14 @@ public class RootScreen : ScreenObject
 
     public void OpenDepositScreen(BankVault vault)
     {
+        Session.CancelQueuedStep();
         DepositScreen.SetVault(vault);
         SetActiveScreen(DepositScreen);
     }
 
     public void OpenWithdrawScreen(BankVault vault)
     {
+        Session.CancelQueuedStep();
         WithdrawScreen.SetVault(vault);
         SetActiveScreen(WithdrawScreen);
     }
@@ -576,10 +711,25 @@ public class RootScreen : ScreenObject
         MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-talk-refused", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(character))));
     }
 
+    public void OpenStealingScreen(Stealable target)
+    {
+        Session.CancelQueuedStep();
+        StealingScreen.SetTarget(target);
+        SetActiveScreen(StealingScreen);
+    }
+
     public void OpenSkillsScreen()
     {
         SkillsScreen.SetAbilities(World.Properties.CharacterAbilities);
         SetActiveScreen(SkillsScreen);
+    }
+
+    public void OpenCraftingScreen()
+    {
+        //The hero would walk away from the station.
+        Session.CancelQueuedStep();
+        CraftingScreen.SetRecipes();
+        SetActiveScreen(CraftingScreen);
     }
 
     public void OpenGameOverScreen()

@@ -39,6 +39,9 @@ public class DepositItemsAction : CharacterAction
         if (performer is not Humanoid humanoid)
             return new InvalidPerformerResult(performer);
 
+        if (!Vault.Serves(performer, world))
+            return new InvalidTargetResult();
+
         foreach (Item item in Items)
         {
             if (!humanoid.HasItem(item))

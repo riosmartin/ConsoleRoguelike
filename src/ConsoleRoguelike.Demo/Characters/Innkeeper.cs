@@ -5,7 +5,7 @@ using ConsoleRoguelike.GameRules.Items;
 namespace ConsoleRoguelike.Demo.Characters;
 
 /// <summary>
-/// Trades drinks, dishes and basic food, and rents beds.
+/// Trades drinks, dishes, basic food and cooking recipes, and rents beds.
 /// </summary>
 public class Innkeeper : BaseTrader
 {
@@ -17,6 +17,6 @@ public class Innkeeper : BaseTrader
     public override bool Buys(Item item)
     {
         Type type = item.GetType();
-        return ItemPool.Drinks.Contains(type) || ItemPool.Dishes.Contains(type) || ItemPool.BasicFood.Contains(type);
+        return ItemPool.Drinks.Contains(type) || ItemPool.Dishes.Contains(type) || ItemPool.BasicFood.Contains(type) || ItemPool.CookingRecipes.Contains(type);
     }
 }

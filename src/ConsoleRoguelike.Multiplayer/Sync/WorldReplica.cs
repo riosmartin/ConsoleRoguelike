@@ -38,9 +38,10 @@ public class WorldReplica
 
     /// <summary>
     /// Applies an update and returns its events, made of the replica's own objects, and whether the replica now hashes as the
-    /// server's world did.
+    /// server's world did. An update that isn't verified, as a newer one will be, counts as matching, unless it changes the map:
+    /// those are always verified.
     /// </summary>
-    public (List<Event> Events, bool Matches) Apply(StateUpdate update, NetworkIds ids)
+    public (List<Event> Events, bool Matches) Apply(StateUpdate update, NetworkIds ids, bool verify = true)
     {
         TileMap previousMap = World.CurrentMap;
 
@@ -59,6 +60,9 @@ public class WorldReplica
         World.UpdateVisibility();
 
         List<Event> events = update.Events.Select(x => (Event)StateValues.Restore(x, typeof(Event), _restore)).ToList();
+        if (!verify && World.CurrentMap == previousMap)
+            return (events, true);
+
         HashSet<Entity> eventEntities = new HashSet<Entity>();
         events.ForEach(x => StateValues.Capture(x, entity => eventEntities.Add(entity)));
         StateCapture scope = SyncScope.Capture(World, previousMap, eventEntities);
@@ -113,12 +117,19 @@ public class WorldReplica
                 map.SetTile(i % map.Width, i / map.Width, (Tile)change.Tiles[i]);
             }
         }
+
+        if (change.Explored is not null)
+        {
+            map.Explore(change.Explored);
+            map.SetVisibleTiles(change.Visible.ToHashSet());
+        }
     }
 
     private void ApplyProgress(ProgressChange change, NetworkIds ids)
     {
         _progress = new WorldProgressState(ids.GetGuid(change.CurrentMap),
                                            change.Round,
+                                           change.TimeMode,
                                            new TurnQueueState(change.TurnQueue?.Select(ids.GetGuid).ToList() ?? _progress.TurnQueue.Characters, change.TurnIndex, change.CurrentRemoved),
                                            change.HostileFactions ?? _progress.HostileFactions);
         World.RestoreProgress(_progress, _restore);

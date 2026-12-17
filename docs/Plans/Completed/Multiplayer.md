@@ -1,8 +1,8 @@
 # Plan – Multiplayer over the network
 
-**Status: finished.** Every phase is implemented, reviewed and tested; the result is described in [Architecture.md](../Architecture.md) (§6, §11, §12, §13). Every decision is in [§11](#11-decisions). Progress is in [§13](#13-implementation-phases).
+**Status: finished.** Every phase is implemented, reviewed and tested; the result is described in [Architecture.md](../../Architecture.md) (§6, §11, §12, §13). Every decision is in [§11](#11-decisions). Progress is in [§13](#13-implementation-phases).
 
-Paths are relative to `src/`. See [Architecture.md](../Architecture.md) for the existing systems.
+Paths are relative to `src/`. See [Architecture.md](../../Architecture.md) for the existing systems.
 
 ## 1. Summary
 
@@ -346,7 +346,7 @@ Requests wait until the host answers; there's no time limit. The host's own clie
 
 ## 10. Testing
 
-Following [Testing.md](../Testing.md), with two new test projects, `ConsoleRoguelike.Networking.Tests` and `ConsoleRoguelike.Multiplayer.Tests`.
+Following [Testing.md](../../Testing.md), with two new test projects, `ConsoleRoguelike.Networking.Tests` and `ConsoleRoguelike.Multiplayer.Tests`.
 
 | Level | What | How |
 |---|---|---|

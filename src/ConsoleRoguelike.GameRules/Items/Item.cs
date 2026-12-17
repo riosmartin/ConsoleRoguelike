@@ -16,6 +16,11 @@ public interface Item : Entity
     public ItemCategory Category { get; }
     public ItemRarity Rarity { get; }
     public ItemEnchantment Enchantment { get; }
+
+    /// <summary>
+    /// Who crafted it, or null.
+    /// </summary>
+    public string CrafterName { get; }
     public void AlterCondition(int deltaCondition, EventBag eventBag);
     public void AlterQuality(int deltaQuality, EventBag eventBag);
     public int GetThrowDistance(int throwingPower);
@@ -26,4 +31,5 @@ public interface Item : Entity
     public void AddMutator(ItemMutator mutator);
     public void RemoveMutator(ItemMutator mutator);
     public void AlterBaseValue(int deltaValue);
+    public void SetCrafterName(string crafterName);
 }

@@ -22,4 +22,7 @@ public enum CharacterChoiceError
 
     /// <summary>Creating the world failed.</summary>
     WorldNotCreated,
+
+    /// <summary>Nobody in the lobby of a saved game has a living character, so nobody could play it.</summary>
+    NoLivingCharacter,
 }

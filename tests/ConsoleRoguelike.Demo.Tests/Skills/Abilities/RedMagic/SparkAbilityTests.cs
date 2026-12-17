@@ -117,7 +117,7 @@ public class SparkAbilityTests
         World world = CreateWorld(new Point(3, 1));
         _caster.AlterResourceMaxValue(CharacterResource.RedMana, 5, _eventBag);
         _caster.AlterResourceCurrentValue(CharacterResource.RedMana, 5, _eventBag);
-        CastTileTargetAbilityAction action = new CastTileTargetAbilityAction(_ability, new Point(3, 1));
+        CastTileTargetAbilityAction action = new CastTileTargetAbilityAction(_ability, new Point(3, 1), _target);
 
         Assert.IsType<NotEnoughSkillResult>(action.Validate(_caster, world));
         _caster.AlterBonusSkill(CharacterSkill.RedMagic, 1, _eventBag);

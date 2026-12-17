@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Networking.Connections;
 using ConsoleRoguelike.Application.Screens.Main.States;
@@ -458,7 +459,7 @@ public class RootScreenTests
     [Fact]
     public async Task SinglePlayerServer_AUsedPotion_CannotBeUsedAgain()
     {
-        await using OnlineGame game = OnlineGame.CreateSinglePlayer(new NullLogger());
+        await using OnlineGame game = OnlineGame.CreateSinglePlayer(new NullLogger(), startingTimeMode: TimeMode.TurnBased);
         RootScreen root = await PlayWithAsync(game, typeof(RedPotion));
         GameScreens.Press(root, Keys.I);
         root.ProcessKeyboard(KeyboardInput.Press(Keys.S));
@@ -476,7 +477,7 @@ public class RootScreenTests
     [Fact]
     public async Task SinglePlayerServer_AnUpdate_KeepsTargetingWithAnItemStillOwned()
     {
-        await using OnlineGame game = OnlineGame.CreateSinglePlayer(new NullLogger());
+        await using OnlineGame game = OnlineGame.CreateSinglePlayer(new NullLogger(), startingTimeMode: TimeMode.TurnBased);
         RootScreen root = await PlayWithAsync(game, typeof(SparkWand));
         GameScreens.Press(root, Keys.I);
         root.ProcessKeyboard(KeyboardInput.Press(Keys.S));
@@ -520,5 +521,262 @@ public class RootScreenTests
         root.OpenBuyScreen(blacksmith);
 
         Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    private static TileMap CreateOtherMap()
+    {
+        Tile[,] tiles = new Tile[20, 20];
+        for (int x = 0; x < 20; x++)
+        {
+            for (int y = 0; y < 20; y++)
+            {
+                tiles[x, y] = Tile.StoneFloor;
+            }
+        }
+        return new TileMap(tiles);
+    }
+
+    private static void Travel(RootScreen root, PlayerCharacter traveller)
+    {
+        TileMap previousMap = root.World.CurrentMap;
+        TileMap destination = CreateOtherMap();
+        EventBag eventBag = new EventBag();
+        Point arrival = root.World.ChangeMap(destination, new Point(10, 10), traveller);
+        eventBag.AddEvent(new CharacterChangedMapEvent(traveller, previousMap, destination, arrival));
+        GameScreens.Present(root, eventBag);
+    }
+
+    private static MainScreenState CreateState(RootScreen root, Type type)
+    {
+        if (type == typeof(TileTargetAbilityState))
+            return new TileTargetAbilityState(root.MainScreen, root.World, root, new ConsoleRoguelike.Demo.Skills.Abilities.RedMagic.SparkAbility());
+        if (type == typeof(TileTargetItemState))
+        {
+            SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+            root.Session.Hero.AddItem(wand);
+            return new TileTargetItemState(root.MainScreen, root.World, root, wand);
+        }
+        if (type == typeof(DialogState))
+            return new DialogState(root.MainScreen, root.World, root, root.World.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<Blacksmith>().Single());
+
+        return (MainScreenState)Activator.CreateInstance(type, root.MainScreen, root.World, root);
+    }
+
+    [Theory]
+    [InlineData(typeof(LookAtState))]
+    [InlineData(typeof(AttackState))]
+    [InlineData(typeof(StealingState))]
+    [InlineData(typeof(TileTargetAbilityState))]
+    [InlineData(typeof(TileTargetItemState))]
+    [InlineData(typeof(DialogState))]
+    public void HeroKilled_WhileTargetingOrTalking_EndsIt(Type stateType)
+    {
+        _builder.WithInhabitant(new Blacksmith(Guid.NewGuid(), "Rickard"), new Point(5, 6));
+        RootScreen root = GameScreens.Create(TwoPlayers(_builder).Session);
+        root.MainScreen.SetState(CreateState(root, stateType));
+        EventBag eventBag = new EventBag();
+
+        root.Session.Hero.Die(root.World, eventBag);
+        GameScreens.Present(root, eventBag);
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        root.MainScreen.OnTileClicked(new Point(7, 5));
+        Assert.Empty(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    [Theory]
+    [InlineData(typeof(LookAtState), false)]
+    [InlineData(typeof(AttackState), false)]
+    [InlineData(typeof(StealingState), false)]
+    [InlineData(typeof(TileTargetAbilityState), false)]
+    [InlineData(typeof(TileTargetItemState), false)]
+    [InlineData(typeof(AttackState), true)]
+    public void PartyTravels_WhileTargeting_EndsItAndShowsTheHero(Type stateType, bool underTheInventory)
+    {
+        Blacksmith leftBehind = new Blacksmith(Guid.NewGuid(), "Rickard");
+        _builder.WithInhabitant(leftBehind, new Point(5, 6));
+        (TestGameSession session, Hero bo) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session);
+        root.MainScreen.SetState(CreateState(root, stateType));
+        root.MainScreen.InhabitantInfoScreen.SetInhabitant(leftBehind);
+        if (underTheInventory)
+            root.OpenInventory();
+
+        Travel(root, bo);
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.Empty(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.DoesNotContain("Rickard", ScreenText.All(root.MainScreen.InhabitantInfoScreen));
+    }
+
+    [Fact]
+    public void PartyTravels_WhileStealingFromAnAlly_ClosesTheStealingScreen()
+    {
+        (TestGameSession session, Hero bo) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session);
+        root.StealingScreen.SetTarget(bo);
+        root.SetActiveScreen(root.StealingScreen);
+
+        Travel(root, bo);
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    private static void HoldForTwoSeconds(RootScreen root, Keys key)
+    {
+        for (int i = 0; i < 20; i++)
+        {
+            root.ProcessKeyboard(KeyboardInput.Hold(TimeSpan.FromMilliseconds(100), key));
+            GameLoop.Settle(root);
+        }
+    }
+
+    private static void ReleaseAndPress(RootScreen root, Keys key)
+    {
+        root.ProcessKeyboard(KeyboardInput.Hold(TimeSpan.FromMilliseconds(16)));
+        root.ProcessKeyboard(KeyboardInput.Hold(TimeSpan.FromMilliseconds(16), key));
+        GameLoop.Settle(root);
+        KeyboardInput.Hold(TimeSpan.FromMilliseconds(16));
+    }
+
+    [Fact]
+    public void ScreenClosedByTheWorld_IgnoresTheKeysHeldUntilTheyAreReleased()
+    {
+        Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+        World world = _builder.WithInhabitant(blacksmith, new Point(8, 8)).Build();
+        RootScreen root = GameScreens.Create(world);
+        root.OpenBuyScreen(blacksmith);
+        root.ProcessKeyboard(KeyboardInput.Hold(TimeSpan.FromMilliseconds(16), Keys.S));
+
+        world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, new EventBag());
+        root.OnWorldUpdated();
+        HoldForTwoSeconds(root, Keys.S);
+        Assert.Equal(new Point(5, 5), world.CurrentMap.GetInhabitantPosition(root.Session.Hero));
+
+        ReleaseAndPress(root, Keys.S);
+        Assert.Equal(new Point(5, 6), world.CurrentMap.GetInhabitantPosition(root.Session.Hero));
+    }
+
+    [Fact]
+    public void ConversationClosedByTheWorld_IgnoresTheKeysHeldUntilTheyAreReleased()
+    {
+        Blacksmith blacksmith = new Blacksmith(Guid.NewGuid(), "Rickard");
+        World world = _builder.WithInhabitant(blacksmith, new Point(6, 5)).Build();
+        RootScreen root = GameScreens.Create(world);
+        root.ProcessKeyboard(KeyboardInput.Hold(TimeSpan.FromMilliseconds(16), Keys.D));
+        Assert.IsType<DialogState>(root.MainScreen.State);
+        EventBag eventBag = new EventBag();
+
+        blacksmith.Die(world, eventBag);
+        GameScreens.Present(root, eventBag);
+        HoldForTwoSeconds(root, Keys.D);
+        Assert.Equal(new Point(5, 5), world.CurrentMap.GetInhabitantPosition(root.Session.Hero));
+
+        ReleaseAndPress(root, Keys.D);
+        Assert.Equal(new Point(6, 5), world.CurrentMap.GetInhabitantPosition(root.Session.Hero));
+    }
+
+    [Fact]
+    public void TakenAlongByATraveller_IgnoresTheKeysHeldUntilTheyAreReleased()
+    {
+        (TestGameSession session, Hero bo) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session);
+        KeyboardInput.Hold(TimeSpan.FromMilliseconds(16), Keys.D);
+
+        Travel(root, bo);
+        bo.SetNextAction(new PassAction());
+        GameLoop.Settle(root);
+        Point arrival = root.World.CurrentMap.GetInhabitantPosition(session.Hero);
+        HoldForTwoSeconds(root, Keys.D);
+        Assert.Equal(arrival, root.World.CurrentMap.GetInhabitantPosition(session.Hero));
+
+        ReleaseAndPress(root, Keys.D);
+        Assert.Equal(arrival + new Point(1, 0), root.World.CurrentMap.GetInhabitantPosition(session.Hero));
+    }
+
+    [Fact]
+    public void TheTraveller_KeepsWalkingWithTheKeyHeld()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+        KeyboardInput.Hold(TimeSpan.FromMilliseconds(16), Keys.D);
+
+        Travel(root, root.Session.Hero);
+        Point arrival = root.World.CurrentMap.GetInhabitantPosition(root.Session.Hero);
+        HoldForTwoSeconds(root, Keys.D);
+        KeyboardInput.Hold(TimeSpan.FromMilliseconds(16));
+
+        Assert.NotEqual(arrival, root.World.CurrentMap.GetInhabitantPosition(root.Session.Hero));
+    }
+
+    [Fact]
+    public void LastLivingPlayerLeaving_SaysThatTheGameWaits_UntilTheyComeBack()
+    {
+        (TestGameSession session, Hero bo) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session);
+        EventBag eventBag = new EventBag();
+        session.Hero.Die(root.World, eventBag);
+        GameScreens.Present(root, eventBag);
+
+        session.RaisePlayerConnectionChanged(bo, false);
+        string log = GameScreens.LogText(root);
+        Assert.Contains("Bo left the game", log);
+        Assert.DoesNotContain("passes its turns", log);
+        Assert.Contains("The game waits for a player with a living character", log);
+        Assert.Contains("Waiting for players", ScreenText.All(root.MainScreen.InhabitantInfoScreen));
+
+        session.RaisePlayerConnectionChanged(bo, true);
+        Assert.Contains("Bo is back", GameScreens.LogText(root));
+        Assert.DoesNotContain("Waiting for players", ScreenText.All(root.MainScreen.InhabitantInfoScreen));
+    }
+
+    [Fact]
+    public void DyingWhileTheLivingAreAway_SaysThatTheGameWaits_AfterTheDeathAndOnlyOnce()
+    {
+        (TestGameSession session, Hero bo) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session);
+        session.RaisePlayerConnectionChanged(bo, false);
+        EventBag eventBag = new EventBag();
+
+        session.Hero.Die(root.World, eventBag);
+        GameScreens.Present(root, eventBag);
+        root.MainScreen.UpdateUI();
+
+        List<string> log = ScreenText.Lines(root.MainScreen.LogScreen);
+        int died = log.FindIndex(x => x.Contains("You are dead"));
+        int waits = log.FindIndex(x => x.Contains("The game waits"));
+        Assert.InRange(died, 0, waits - 1);
+        Assert.Single(log, x => x.Contains("The game waits"));
+    }
+
+    [Fact]
+    public void EveryoneDyingWhereThereAreNoNpcs_ShowsTheGameOver()
+    {
+        (TestGameSession session, Hero bo) = TwoPlayers(_builder);
+        RootScreen root = GameScreens.Create(session);
+        EventBag eventBag = new EventBag();
+
+        session.Hero.Die(root.World, eventBag);
+        bo.Die(root.World, eventBag);
+        GameScreens.Present(root, eventBag);
+
+        Assert.Same(root.GameOverScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void PauseMenu_SignalsPausing_AndNamingASaveStaysPaused()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+        List<bool> signals = new List<bool>();
+        root.OnPauseChangedSignal += paused => signals.Add(paused);
+
+        root.OpenPauseMenu();
+        root.OpenSaveGameScreen();
+        root.OpenPauseMenu();
+        root.OpenMainScreen();
+        root.OpenInventory();
+        root.OpenMainScreen();
+
+        Assert.Equal(new[] { true, false }, signals);
     }
 }

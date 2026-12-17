@@ -1,3 +1,6 @@
+using ConsoleRoguelike.Demo.Items.Instances.Ingots;
+using ConsoleRoguelike.Demo.Items.Instances.Recipes;
+
 namespace ConsoleRoguelike.Demo.Tests.Characters;
 
 /// <summary>
@@ -111,12 +114,12 @@ public class TradersTests
 
     public static TheoryData<Type, Type[]> WhatEachBuys => new TheoryData<Type, Type[]>
     {
-        { typeof(Blacksmith), new[] { typeof(LongSword), typeof(LongBow), typeof(Vest), typeof(Helmet) } },
-        { typeof(Alchemist), new[] { typeof(RedPotion), typeof(RedBerry), typeof(PurpleBerry), typeof(EmptyFlask) } },
-        { typeof(MagicMerchant), new[] { typeof(SparkWand), typeof(InertWand), typeof(BlankScroll) } },
-        { typeof(FoodVendor), new[] { typeof(Apple), typeof(RawMeat), typeof(Carrot), typeof(RedBerry), typeof(PurpleBerry) } },
+        { typeof(Blacksmith), new[] { typeof(LongSword), typeof(LongBow), typeof(Vest), typeof(Helmet), typeof(WoodLog), typeof(Torch), typeof(CampfireKit), typeof(IronIngot), typeof(LongSwordRecipeItem) } },
+        { typeof(Alchemist), new[] { typeof(RedPotion), typeof(RedBerry), typeof(PurpleBerry), typeof(EmptyFlask), typeof(WaterFlask), typeof(BluePotionRecipeItem) } },
+        { typeof(MagicMerchant), new[] { typeof(SparkWand), typeof(InertWand), typeof(BlankScroll), typeof(SparkWandRecipeItem) } },
+        { typeof(FoodVendor), new[] { typeof(Apple), typeof(RawMeat), typeof(Carrot), typeof(RedBerry), typeof(PurpleBerry), typeof(Hop), typeof(Yeast) } },
         { typeof(Jeweller), new[] { typeof(Ring), typeof(Necklace) } },
-        { typeof(Innkeeper), new[] { typeof(Bread), typeof(MeatStew), typeof(Beer) } },
+        { typeof(Innkeeper), new[] { typeof(Bread), typeof(MeatStew), typeof(Beer), typeof(MeatStewRecipeItem) } },
         { typeof(Banker), Array.Empty<Type>() },
     };
 
@@ -129,6 +132,8 @@ public class TradersTests
             typeof(LongSword), typeof(LongBow), typeof(Vest), typeof(Helmet), typeof(Ring), typeof(Necklace), typeof(RedPotion), typeof(EmptyFlask),
             typeof(RedBerry), typeof(PurpleBerry), typeof(SparkWand), typeof(InertWand), typeof(BlankScroll), typeof(Apple), typeof(RawMeat),
             typeof(Carrot), typeof(Bread), typeof(MeatStew), typeof(Beer), typeof(RottenMatter),
+            typeof(WoodLog), typeof(Torch), typeof(CampfireKit), typeof(IronIngot), typeof(WaterFlask), typeof(Hop), typeof(Yeast),
+            typeof(LongSwordRecipeItem), typeof(BluePotionRecipeItem), typeof(SparkWandRecipeItem), typeof(MeatStewRecipeItem),
         };
         BaseTrader trader = Create(traderType);
 

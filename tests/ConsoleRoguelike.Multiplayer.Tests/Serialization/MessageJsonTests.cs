@@ -103,4 +103,15 @@ public class MessageJsonTests
 
         Assert.Throws<KeyNotFoundException>(() => _serializer.SerializeMessage(new CharacterDiedEvent(stranger), _serverIds));
     }
+
+    [Fact]
+    public void AimingAtNobody_IsStillNobodyOnTheOtherSide()
+    {
+        string json = _serializer.SerializeMessage(new MeleeAttackAction(new Point(2, 3)), _serverIds);
+
+        MeleeAttackAction received = (MeleeAttackAction)_serializer.DeserializeMessage<CharacterAction>(json, _clientIds, _client);
+
+        Assert.Null(received.IntendedTarget);
+        Assert.Equal(new Point(2, 3), received.Target);
+    }
 }

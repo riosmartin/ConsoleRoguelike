@@ -46,6 +46,7 @@ public class ExecuteConversationChoiceActionTests
 
         Assert.Equal(1, _choice.ExecutionCount);
         ConversationChoiceExecutedEvent executed = Assert.IsType<ConversationChoiceExecutedEvent>(Assert.Single(eventBag.Events));
+        Assert.Same(_player, executed.Character);
         Assert.Same(_dialog, executed.Dialog);
         Assert.Same(_choice, executed.Choice);
     }

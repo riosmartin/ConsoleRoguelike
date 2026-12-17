@@ -77,4 +77,25 @@ public class RestActionTests
 
         Assert.IsType(expected, Validate());
     }
+
+    [Fact]
+    public void Validate_TheInnkeeperLeftTheMap_IsInvalid()
+    {
+        _hero.AlterResourceCurrentValue(CharacterResource.Hp, -7, _eventBag);
+        Assert.IsType<SuccessfulActionResult>(Validate());
+
+        _world.RemoveCharacter(_innkeeper);
+
+        Assert.IsType<InvalidTargetResult>(Validate());
+    }
+
+    [Fact]
+    public void Validate_AWantedGuest_IsInvalid()
+    {
+        _hero.AlterResourceCurrentValue(CharacterResource.Hp, -7, _eventBag);
+
+        _world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, _eventBag);
+
+        Assert.IsType<InvalidTargetResult>(Validate());
+    }
 }

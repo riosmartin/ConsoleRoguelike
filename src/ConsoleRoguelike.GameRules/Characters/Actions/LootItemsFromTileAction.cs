@@ -40,6 +40,10 @@ public class LootItemsFromTileAction : CharacterAction
         if (container is null)
             return new ItemContainerNotFoundResult(Position);
 
+        //It can have walked away from the pile after choosing.
+        if (world.CurrentMap.GetInhabitantPosition(performer) != Position)
+            return new OutOfRangeResult();
+
         foreach (Item item in Items)
         {
             if (!container.Contains(item))

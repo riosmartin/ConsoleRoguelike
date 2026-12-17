@@ -15,6 +15,12 @@ public class UseItemActionsTests
         _world = new TestWorldBuilder().WithInhabitant(_user, new Point(1, 1)).WithInhabitant(_creature, new Point(3, 3)).Build();
     }
 
+    private T Owned<T>(T item) where T : Item
+    {
+        _user.AddItem(item);
+        return item;
+    }
+
     [Fact]
     public void Constructors_NullItem_Throw()
     {
@@ -58,10 +64,11 @@ public class UseItemActionsTests
     public void Validate_HumanoidPerformer_ReturnsTheItemValidation()
     {
         OutOfRangeResult result = new OutOfRangeResult();
+        Item target = Owned(TestItems.Create());
 
-        Assert.Same(result, new UseItemOnSelfAction(new TestUsableOnSelfItem { ValidationResult = result }).Validate(_user, _world));
-        Assert.Same(result, new UseItemOnTileAction(new TestUsableOnTileItem { ValidationResult = result }, new Point(0, 0)).Validate(_user, _world));
-        Assert.Same(result, new UseItemOnItemAction(new TestUsableOnItemItem { ValidationResult = result }, TestItems.Create()).Validate(_user, _world));
+        Assert.Same(result, new UseItemOnSelfAction(Owned(new TestUsableOnSelfItem { ValidationResult = result })).Validate(_user, _world));
+        Assert.Same(result, new UseItemOnTileAction(Owned(new TestUsableOnTileItem { ValidationResult = result }), new Point(0, 0)).Validate(_user, _world));
+        Assert.Same(result, new UseItemOnItemAction(Owned(new TestUsableOnItemItem { ValidationResult = result }), target).Validate(_user, _world));
     }
 
     [Fact]
@@ -100,9 +107,9 @@ public class UseItemActionsTests
     {
         World world = new TestWorldBuilder().WithInhabitant(_user, new Point(1, 1)).WithTile(new Point(2, 1), Tile.StoneWall).Build();
 
-        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(new TestUsableOnTileItem(), new Point(3, 1)).Validate(_user, world));
-        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(new TestUsableOnTileItem { ValidationResult = new InvalidTargetResult() }, new Point(3, 1)).Validate(_user, world));
-        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(new TestUsableOnTileItem(), new Point(1, 8)).Validate(_user, world));
-        Assert.IsType<SuccessfulActionResult>(new UseItemOnTileAction(new TestUsableOnTileItem(), new Point(1, 7)).Validate(_user, world));
+        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(Owned(new TestUsableOnTileItem()), new Point(3, 1)).Validate(_user, world));
+        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(Owned(new TestUsableOnTileItem { ValidationResult = new InvalidTargetResult() }), new Point(3, 1)).Validate(_user, world));
+        Assert.IsType<OutOfLineOfSightResult>(new UseItemOnTileAction(Owned(new TestUsableOnTileItem()), new Point(1, 8)).Validate(_user, world));
+        Assert.IsType<SuccessfulActionResult>(new UseItemOnTileAction(Owned(new TestUsableOnTileItem()), new Point(1, 7)).Validate(_user, world));
     }
 }

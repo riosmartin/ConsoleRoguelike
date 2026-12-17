@@ -24,7 +24,8 @@ public class TextLimitsTests
         ("gold", 99999), ("headstone", "x"), ("healing", 99), ("heroGold", 99999), ("inhabitant", "x"), ("item", Name), ("itemName", "x"), ("language", "Portuguese"), ("level", 999), ("mana", 99),
         ("manaRestoration", 99), ("manaSymbol", "x"), ("manaGains", "3x, 7x, 12x, 0x"), ("manaSymbols", "xxxx"), ("shortcut", "T"), ("max", 99), ("maxHealing", 99), ("message", "x"), ("minHealing", 99), ("name", "x"), ("performer", Name), ("player", PlayerName),
         ("points", 99), ("port", 65535), ("price", 99999), ("quality", 99), ("qualityImprovement", 99), ("quantity", 99), ("reason", "x"), ("resistance", "Phantasmal Resistance"), ("resource", "x"),
-        ("resurrected", Name), ("save", new string('S', 40)), ("scaledDamage", 999), ("stealing", "999"), ("target", Name), ("total", 99999), ("traderGold", 99999), ("value", 999), ("weight", "999.99"), ("xp", 99)
+        ("resurrected", Name), ("bonus", 100), ("craftable", 99), ("crafter", CharacterName), ("items", "Ajo"), ("known", 99), ("missing", "Lingotes de un metal"),
+        ("provider", "Antorcha"), ("providers", "x"), ("recipe", "Varita de chispas"), ("recipes", "Guiso de carne"), ("rounds", 300), ("skill", "Armas contundentes"), ("skills", "Espadas 15"), ("use", "-10 de estado"), ("save", new string('S', 40)), ("scaledDamage", 999), ("stealing", "999"), ("target", Name), ("total", 99999), ("traderGold", 99999), ("value", 999), ("weight", "999.99"), ("xp", 99)
     };
 
     private static readonly (string Keys, int Max)[] Limits =
@@ -48,7 +49,11 @@ public class TextLimitsTests
         ("creation-(attribute-points|skill-points|trade-summary)", 96),
         ("creation-keys-.*|creation-.*-question|error-choice-.*", 154),
         ("creation-(value|maximum)", 10),
-        ("ui-character-(none|hostile|away|dead)|ui-turn-hero|faction-.*", 22),
+        ("ui-character-(none|hostile|away|dead)|ui-turn-(hero|waiting)|faction-.*", 22),
+        ("log-game-waiting|log-party-taken|log-target-moved|log-player-left-continuous|log-time-.*", 149),
+        ("ui-turn-queued|time-mode-.*", 22),
+        ("ui-time-switch", 20),
+        ("menu-lobby-living-needed", 154),
         ("ui-game-over-(main-menu|lobby)|ui-switch-.*", 38),
         ("ui-column-(weight|condition|quality|value|steal|buy-price|sell-price)|ui-not-applicable", 10),
         ("ui-equipped-mark", 3),
@@ -62,6 +67,15 @@ public class TextLimitsTests
         ("ui-deposit|ui-withdraw", 46),
         ("ui-gold-confirm", 18),
         ("ui-map-board-.*", 60),
+        ("ui-crafting-new", 8),
+        //It can take two rows.
+        ("ui-crafting-learn-by-skill", 80),
+        ("ui-crafting-(nothing-selected|empty|category-.*|makes|quality|requires|uses|needs.*|nearby|spent|craft|queued|missing|not-enough-resources|learn-by-reading|skill-level)", 46),
+        ("ui-crafting-(cheapest|most-valuable|.*-unknown|only-craftable-.*)", 46),
+        ("crafting-source-[A-Za-z]*", 12),
+        ("crafting-source-.*\\.providers", 36),
+        ("ingredient-group-.*", 32),
+        ("recipe-category-[A-Za-z]*", 42),
         ("conversation-choice-.*", 60)
     };
 
@@ -133,6 +147,19 @@ public class TextLimitsTests
         Assert.All(texts.Where(x => x.Key.StartsWith("stat-")), x => Assert.InRange($"+100,25 {x.Value}".Length, 1, 46));
         Assert.InRange($"{texts["inhabitant-Hero"]} {CharacterName}".Length, 1, 22);
         Assert.InRange($"Juega {CharacterName}".Length, 1, 22);
+    }
+
+    /// <summary>
+    /// A source that is missing says what gives it in a single row, under its name if they don't fit together.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void WhatGivesASource_FitsInARowOfTheCraftingDetails(string language)
+    {
+        Dictionary<string, string> texts = WriteAll(language);
+        string needs = texts["ui-crafting-needs"];
+
+        Assert.All(texts.Where(x => x.Key.EndsWith(".providers")), x => Assert.InRange(needs.Length - 1 + x.Value.Length, 1, 45));
     }
 
     [Theory]

@@ -204,4 +204,42 @@ public class DefaultStateTests
         Assert.Same(state, root.MainScreen.State);
         Assert.Null(world.Players[0].GetAction(world));
     }
+
+    private RootScreen CreateWithTheHeroDead()
+    {
+        World world = _builder.WithPlayer(new Hero(Guid.NewGuid(), "Bo", 100), new Point(6, 5)).Build();
+        RootScreen root = GameScreens.Create(new TestGameSession(world));
+        EventBag eventBag = new EventBag();
+        root.Session.Hero.Die(world, eventBag);
+        GameScreens.Present(root, eventBag);
+        return root;
+    }
+
+    [Theory]
+    [InlineData(Keys.I)]
+    [InlineData(Keys.Q)]
+    [InlineData(Keys.L)]
+    [InlineData(Keys.T)]
+    [InlineData(Keys.F)]
+    public void ScreenAndTargetingKeys_WhileTheHeroIsDeadAndAnAllyLives_DoNothing(Keys key)
+    {
+        RootScreen root = CreateWithTheHeroDead();
+
+        Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(key)));
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void EscapeAndZoom_WhileTheHeroIsDead_StillWork()
+    {
+        RootScreen root = CreateWithTheHeroDead();
+
+        root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.OemPlus));
+        root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.Escape));
+
+        Assert.Equal(4, root.MainScreen.MapScreen.CameraZoom);
+        Assert.Same(root.PauseMenuScreen, root.ActiveScreen);
+    }
 }

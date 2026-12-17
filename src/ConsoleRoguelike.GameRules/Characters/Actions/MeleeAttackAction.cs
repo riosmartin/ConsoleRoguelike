@@ -12,9 +12,15 @@ public class MeleeAttackAction : CharacterAction
 {
     public Point Target { get; }
 
-    public MeleeAttackAction(Point target)
+    /// <summary>
+    /// Who the performer aimed at, null for nobody. The action is invalid if a player's target isn't there any more (<see cref="World.IsIntendedTarget"/>).
+    /// </summary>
+    public TileInhabitant IntendedTarget { get; }
+
+    public MeleeAttackAction(Point target, TileInhabitant intendedTarget = null)
     {
         Target = target;
+        IntendedTarget = intendedTarget;
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
@@ -50,6 +56,9 @@ public class MeleeAttackAction : CharacterAction
         {
             return new InvalidTargetResult();
         }
+
+        if (!world.IsIntendedTarget(performer, Target, IntendedTarget))
+            return new InvalidTargetResult();
 
         return new SuccessfulActionResult();
     }

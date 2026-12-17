@@ -1,4 +1,5 @@
 using ConsoleRoguelike.GameRules.Engine;
+using ConsoleRoguelike.GameRules.Crafting;
 
 namespace ConsoleRoguelike.GameRules.Tests.Engine;
 
@@ -11,7 +12,7 @@ public class GameEngineTurnOrderTests
         World world = new World(new List<PlayerCharacter> { _hero }, new WorldProperties(new CharacterAbilities(new Dictionary<Type, CharacterAbility>()),
                                                            new ItemEnchantments(new List<ItemEnchantment>()),
                                                            new List<Type>(),
-                                                           new Dictionary<Type, HumanoidBlueprint>()));
+                                                           new Dictionary<Type, HumanoidBlueprint>(), new CraftingRecipes(Array.Empty<Recipe>())));
         TileMap map = new TileMap(new Tile[5, 5]);
         for (int i = 0; i < characters.Length; i++)
         {

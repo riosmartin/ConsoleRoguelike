@@ -4,7 +4,7 @@ namespace ConsoleRoguelike.Multiplayer.Server;
 
 /// <summary>
 /// What the server knows of a player, in the lobby and in the game: its connection while it is connected (null while away),
-/// the address it last came from, and its character once the game started.
+/// the address it last came from, and its character and queued request once the game started.
 /// </summary>
 public class ServerPlayer
 {
@@ -17,6 +17,11 @@ public class ServerPlayer
     public Guid CharacterId { get; set; }
     public GameRules.Characters.PlayerCharacter DraftCharacter { get; set; }
     public bool CanReconnect { get; set; } = true;
+
+    /// <summary>
+    /// The player's request that is in the queue, until it is resolved.
+    /// </summary>
+    public int? QueuedRequestId { get; set; }
 
     public ServerPlayer(int playerId, string name, bool isHost)
     {

@@ -38,7 +38,7 @@ public class AttackState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(Keys.F))
+        if (keyboard.IsKeyPressed(Keys.F) || keyboard.IsKeyPressed(Keys.Escape))
         {
             _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
             return true;
@@ -53,6 +53,9 @@ public class AttackState : MainScreenState
 
     public override void OnTileClicked(Point tilePosition)
     {
+        if (RefuseIfTargetMoved(tilePosition))
+            return;
+
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
         TileInhabitant target = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
         if (target is null || target == _rootScreen.Session.Hero || !target.CanBeAttacked())
@@ -67,6 +70,6 @@ public class AttackState : MainScreenState
             return;
         }
 
-        _rootScreen.Session.SubmitAction(new MeleeAttackAction(tilePosition));
+        _rootScreen.Session.SubmitAction(new MeleeAttackAction(tilePosition, target));
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace ConsoleRoguelike.GameRules.Maps;
+﻿using ConsoleRoguelike.GameRules.Crafting;
+
+namespace ConsoleRoguelike.GameRules.Maps;
 
 public enum Tile
 {
@@ -76,5 +78,16 @@ public static class TileExtensions
     public static bool BlocksVision(this Tile tileType)
     {
         return tileType is Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.BrickWall or Tile.CastleWall or Tile.Battlement or Tile.Door or Tile.WoodenDoor or Tile.Tree or Tile.Boulder;
+    }
+
+    public static bool Provides(this Tile tileType, CraftingSource source)
+    {
+        return source switch
+        {
+            CraftingSource.Fire => tileType is Tile.Hearth,
+            CraftingSource.Water => tileType is Tile.Water,
+            CraftingSource.Anvil => tileType is Tile.Anvil,
+            _ => false,
+        };
     }
 }

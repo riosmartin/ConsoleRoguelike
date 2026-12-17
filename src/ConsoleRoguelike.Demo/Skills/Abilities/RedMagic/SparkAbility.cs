@@ -5,6 +5,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Crafting;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -12,7 +13,7 @@ using ConsoleRoguelike.Shared;
 
 namespace ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
 
-public class SparkAbility : TileTargetAbility, CharacterAbility
+public class SparkAbility : TileTargetAbility, CharacterAbility, CraftingSourceProvider
 {
     public int Range => 3;
     public int Cooldown => 0;
@@ -21,6 +22,10 @@ public class SparkAbility : TileTargetAbility, CharacterAbility
     public Dictionary<CharacterSkill, int> RequiredSkills { get; private set; }
     public CharacterSkill ParentSkill { get; private set; }
     public int MinimumSkillRequired { get; private set; }
+    public bool IsSpentByUse => true;
+
+    //Giving fire to craft costs the same as casting it.
+    public Dictionary<CharacterResource, int> CraftingCosts => AbilityCosts;
 
     public SparkAbility()
     {
@@ -40,6 +45,17 @@ public class SparkAbility : TileTargetAbility, CharacterAbility
         int eventIndex = eventBag.Events.Count;
         AttackResult attackResult = target.ReceiveAttack(new Attack(caster, AttackType.Magic, DamageType.Magical, GetScaledDamage(caster), 2000, 0, null), world, eventBag);
         eventBag.InsertEvent(new SparkAbilityEvent(caster, target, attackResult), eventIndex);
+    }
+
+    public bool Provides(CraftingSource source)
+    {
+        return source is CraftingSource.Fire;
+    }
+
+    //It isn't cast: there is no target nor damage.
+    public void OnUsedForCrafting(Humanoid user, World world, EventBag eventBag)
+    {
+
     }
 
     public ActionResult ValidateCasting(Character caster, Point tilePosition, World world)

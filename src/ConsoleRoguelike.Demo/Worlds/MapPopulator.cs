@@ -1,7 +1,12 @@
 ﻿using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.AI;
+using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Blueprints;
+using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Blueprints;
+using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Items.Blueprints;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -14,6 +19,7 @@ namespace ConsoleRoguelike.Demo.Worlds;
 /// Places the NPCs of each kind of map in random tiles that can be reached from the rest of the map, away from where the player arrives.
 /// In the city the sentries go to their posts and the citizens to their houses, the patrols only start outdoors, and the post
 /// of the town crier is where the level has it.
+/// It also leaves logs on the floor of the forests, and a recipe and sometimes ingots on the floor of the caverns.
 /// The maps must already be connected with each other.
 /// </summary>
 public class MapPopulator
@@ -22,6 +28,19 @@ public class MapPopulator
     private const int MinPreyDistance = 12;
     private const int GuardCount = 10;
     private const int CitizenCount = 15;
+    private const int MinForestLogs = 8;
+    private const int MaxForestLogs = 12;
+    private const int CavernIngotsChance = 25;
+    private const int MaxCavernIngots = 2;
+
+    private static readonly ItemBlueprint _logBlueprint =
+        new GenericItemBlueprint(typeof(WoodLog), 60, 100, 20, 80, null);
+
+    private static readonly ItemBlueprint _recipeBlueprint =
+        new PoolItemBlueprint(ItemPool.Recipes, 60, 100, 20, 80, null);
+
+    private static readonly ItemBlueprint _ingotBlueprint =
+        new PoolItemBlueprint(ItemPool.MetalIngots, 60, 100, 20, 80, null);
 
     private readonly World _world;
     private readonly Random _random;
@@ -61,6 +80,7 @@ public class MapPopulator
     public void PopulateForest(TileMap forest)
     {
         List<Point> positions = GetSpawnPositions(forest);
+        PlaceItems(_logBlueprint, GetRandomCount(MinForestLogs, MaxForestLogs), forest, positions);
 
         List<Point> wolfPositions = PlaceCreatures(typeof(Wolf), GetRandomCount(4, 6), forest, positions);
         PlaceHumanoids(typeof(Bandit), GetRandomCount(1, 2), forest, positions);
@@ -70,6 +90,9 @@ public class MapPopulator
     public void PopulateCavern(TileMap cavern)
     {
         List<Point> positions = GetSpawnPositions(cavern);
+        PlaceItems(_recipeBlueprint, 1, cavern, positions);
+        if (_random.Next(100) < CavernIngotsChance)
+            PlaceItems(_ingotBlueprint, GetRandomCount(1, MaxCavernIngots), cavern, positions);
 
         PlaceCreatures(typeof(GiantRat), GetRandomCount(7, 12), cavern, positions);
         PlaceCreatures(typeof(Wolf), GetRandomCount(2, 3), cavern, positions);
@@ -136,6 +159,18 @@ public class MapPopulator
     {
         CreatureBlueprint blueprint = new CreatureBlueprint(creatureType);
         return Enumerable.Range(0, count).Select(_ => Place(blueprint.Create(Guid.NewGuid(), _world), map, positions)).ToList();
+    }
+
+    //Characters can stand on items, so the tiles are still free for them.
+    private void PlaceItems(ItemBlueprint blueprint, int count, TileMap map, List<Point> positions)
+    {
+        if (!positions.Any())
+            throw new Exception("There isn't any valid position left to place an item");
+
+        for (int i = 0; i < count; i++)
+        {
+            map.AddItem(blueprint.Build(_world), positions[_random.Next(positions.Count)], new EventBag());
+        }
     }
 
     private Point Place(Character character, TileMap map, List<Point> positions)

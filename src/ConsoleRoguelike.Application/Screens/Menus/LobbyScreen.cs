@@ -145,8 +145,14 @@ public class LobbyScreen : BaseMenuScreen
         {
             bool everyoneReady = lobby is { InGame: false } &&
                                  players.All(x => (!lobby.RequiresCharacter || x.CharacterId is not null) && (x.IsHost || x.Ready));
-            _startButton.IsEnabled = everyoneReady;
-            SetStatus(GameTexts.Instance.Get(everyoneReady ? "menu-lobby-everyone-ready" : "menu-lobby-waiting-players"), everyoneReady ? Color.AnsiGreenBright : Color.White);
+            bool canStart = everyoneReady && HasLivingCharacter(lobby);
+            _startButton.IsEnabled = canStart;
+            if (canStart)
+                SetStatus(GameTexts.Instance.Get("menu-lobby-everyone-ready"), Color.AnsiGreenBright);
+            else if (everyoneReady)
+                SetStatus(GameTexts.Instance.Get("menu-lobby-living-needed"), Color.AnsiYellowBright);
+            else
+                SetStatus(GameTexts.Instance.Get("menu-lobby-waiting-players"), Color.White);
         }
         else
         {
@@ -156,6 +162,12 @@ public class LobbyScreen : BaseMenuScreen
         }
         if (_game.Client.CharacterChoice is { RequestId: 0, Error: { } error })
             SetStatus(ErrorTexts.Get(error), Color.AnsiRedBright);
+    }
+
+    //A saved game needs someone who can play it. New characters are always alive.
+    private static bool HasLivingCharacter(LobbyState lobby)
+    {
+        return lobby.SavedParty is null || lobby.SavedParty.Any(character => !character.IsDead && lobby.Players.Any(x => x.CharacterId == character.Id));
     }
 
     private LobbyPlayer Me(List<LobbyPlayer> players)

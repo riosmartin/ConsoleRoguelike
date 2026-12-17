@@ -1,0 +1,16 @@
+{
+  "TurnBased": {
+    "NameKey": "time-mode-TurnBased",
+    "SwitchedByHeroKey": "log-time-turn-based-by-hero",
+    "SwitchedByPlayerKey": "log-time-turn-based-by-player",
+    "ChangedKey": "log-time-turn-based",
+    "Color": [ 255, 210, 80 ]
+  },
+  "Continuous": {
+    "NameKey": "time-mode-Continuous",
+    "SwitchedByHeroKey": "log-time-continuous-by-hero",
+    "SwitchedByPlayerKey": "log-time-continuous-by-player",
+    "ChangedKey": "log-time-continuous",
+    "Color": [ 110, 220, 120 ]
+  }
+}

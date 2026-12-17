@@ -70,6 +70,30 @@ public class TurnQueue
         return CurrentIndex == 0;
     }
 
+    /// <summary>
+    /// Rotates the queue until the first player is at its front, keeping everyone's cyclic order. Only for the start of a round:
+    /// the current index doesn't change. The players have to be contiguous, as they are in a game.
+    /// </summary>
+    public void MovePlayersFirst()
+    {
+        int firstPlayerIndex = Characters.FindIndex(x => x is PlayerCharacter);
+        if (firstPlayerIndex <= 0)
+            return;
+
+        List<Character> charactersBefore = Characters.GetRange(0, firstPlayerIndex);
+        Characters.RemoveRange(0, firstPlayerIndex);
+        Characters.AddRange(charactersBefore);
+    }
+
+    /// <summary>
+    /// Gives the turn to the front of the queue, as a new round does.
+    /// </summary>
+    public void StartRound()
+    {
+        CurrentIndex = 0;
+        _currentCharacterRemoved = false;
+    }
+
     public void AddCharacter(Character character)
     {
         Characters.Add(character);

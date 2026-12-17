@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Networking.Connections;
@@ -53,12 +54,23 @@ public interface GameSession
     PlayerCharacter Hero { get; }
 
     /// <summary>
+    /// How time passes in the game.
+    /// </summary>
+    TimeMode TimeMode { get; }
+
+    /// <summary>
+    /// The hero's last action while it waits for the tick, or null. Only in continuous time.
+    /// </summary>
+    CharacterAction QueuedAction { get; }
+
+    /// <summary>
     /// Whether the hero can act now.
     /// </summary>
     bool IsMyTurn { get; }
 
     /// <summary>
-    /// Whether the player's connection is lost: its character passes its turns.
+    /// Whether the player's connection is lost: its character passes its turns or does nothing on the ticks, unless the game waits
+    /// (<see cref="GameSessionExtensions.IsWaitingForLivingPlayers"/>).
     /// </summary>
     bool IsAway(PlayerCharacter player);
 
@@ -72,4 +84,9 @@ public interface GameSession
     /// Sends the action the hero will perform, if it is its turn. It is performed on a following <see cref="Update"/>.
     /// </summary>
     void SubmitAction(CharacterAction action);
+
+    /// <summary>
+    /// Asks for time to pass this way. The world has the mode on a following <see cref="Update"/>.
+    /// </summary>
+    void SetTimeMode(TimeMode timeMode);
 }

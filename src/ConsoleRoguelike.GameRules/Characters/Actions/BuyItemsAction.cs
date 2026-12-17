@@ -44,6 +44,9 @@ public class BuyItemsAction : CharacterAction
         if (performer is not Trader buyer)
             return new InvalidPerformerResult(performer);
 
+        if (!Seller.Serves(performer, world))
+            return new InvalidTargetResult();
+
         foreach (Item item in Items)
         {
             if (!Seller.HasItem(item))

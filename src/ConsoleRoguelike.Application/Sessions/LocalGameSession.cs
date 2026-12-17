@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Engine;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared.Logging;
@@ -10,7 +11,8 @@ namespace ConsoleRoguelike.Application.Sessions;
 
 /// <summary>
 /// A single-player game played on this machine by its own <see cref="GameEngine"/>, with no server. The game itself goes through
-/// a local server (<see cref="NetworkGameSession"/>); this one plays synchronously, which the UI tests rely on.
+/// a local server (<see cref="NetworkGameSession"/>); this one plays synchronously, which the UI tests rely on: it has no clock,
+/// so continuous time only moves with <see cref="Tick"/>.
 /// </summary>
 public class LocalGameSession : GameSession
 {
@@ -24,9 +26,14 @@ public class LocalGameSession : GameSession
 
     public World World { get; private set; }
     public PlayerCharacter Hero { get; private set; }
-    public bool IsMyTurn => !World.AllPlayersDead && World.CurrentCharacter() == Hero && Hero.TurnState == TurnState.PlayingTurn;
+    public bool IsMyTurn => TimeSystems.Get(World.TimeMode).CanAct(World, Hero);
+    public TimeMode TimeMode => World.TimeMode;
+    public CharacterAction QueuedAction => TimeSystems.Get(World.TimeMode).ReplacesActions && Hero.HasNextAction ? _lastAction : null;
 
     private readonly GameEngine _engine;
+    private CharacterAction _lastAction;
+    private TimeMode? _wantedTimeMode;
+    private bool _tickPending;
 
     public LocalGameSession(World world, Logger logger)
     {
@@ -46,8 +53,36 @@ public class LocalGameSession : GameSession
 
     public bool Update(EventBag eventBag)
     {
-        _engine.Next(eventBag);
-        return eventBag.HasEvents();
+        bool played;
+        if (_wantedTimeMode is { } timeMode)
+        {
+            _wantedTimeMode = null;
+            played = _engine.SetTimeMode(timeMode, Hero, eventBag);
+        }
+        else if (_tickPending)
+        {
+            _tickPending = false;
+            played = _engine.Tick(eventBag);
+        }
+        else
+        {
+            played = _engine.Next(eventBag);
+        }
+
+        return played || eventBag.HasEvents();
+    }
+
+    /// <summary>
+    /// A tick of the clock this session doesn't have. The next <see cref="Update"/> plays it.
+    /// </summary>
+    public void Tick()
+    {
+        _tickPending = true;
+    }
+
+    public void SetTimeMode(TimeMode timeMode)
+    {
+        _wantedTimeMode = timeMode;
     }
 
     public void SubmitAction(CharacterAction action)
@@ -58,6 +93,7 @@ public class LocalGameSession : GameSession
             return;
         }
 
+        _lastAction = action;
         Hero.SetNextAction(action);
     }
 

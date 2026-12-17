@@ -34,6 +34,11 @@ public class TileTargetItemState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
+        if (keyboard.IsKeyPressed(Keys.Escape))
+        {
+            _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
+            return true;
+        }
         return false;
     }
 
@@ -50,7 +55,10 @@ public class TileTargetItemState : MainScreenState
 
     public override void OnTileClicked(Point tilePosition)
     {
-        _rootScreen.Session.SubmitAction(new UseItemOnTileAction(_item, tilePosition));
+        if (RefuseIfTargetMoved(tilePosition))
+            return;
+
+        _rootScreen.Session.SubmitAction(new UseItemOnTileAction(_item, tilePosition, _world.CurrentMap.GetKnownInhabitantAt(tilePosition)));
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
     }
 }

@@ -15,4 +15,12 @@ public class ItemIdentityProvider
     {
         return _identities[item.GetType()];
     }
+
+    /// <summary>
+    /// For when there is no item, only its type, as in what a recipe asks for.
+    /// </summary>
+    public ItemIdentity Get(Type itemType)
+    {
+        return _identities[itemType];
+    }
 }

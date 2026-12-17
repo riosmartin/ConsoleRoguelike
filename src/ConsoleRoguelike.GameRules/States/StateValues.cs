@@ -4,6 +4,7 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Globalization;
 using System.Reflection;
 
@@ -24,6 +25,8 @@ namespace ConsoleRoguelike.GameRules.States;
 public static class StateValues
 {
     private const BindingFlags PropertyFlags = BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase;
+    //What to read of each type of value object, found once. The server's and the clients' threads capture at the same time.
+    private static readonly ConcurrentDictionary<Type, (string Name, PropertyInfo Property)[]> _arguments = new ConcurrentDictionary<Type, (string Name, PropertyInfo Property)[]>();
 
     public static object Capture(object value, Action<Entity> onEntityReferenced = null)
     {
@@ -47,14 +50,9 @@ public static class StateValues
                     { "currentPage", Capture(dialog.CurrentPage, onEntityReferenced) },
                 });
             case IDictionary dictionary:
-                Dictionary<string, object> captured = new Dictionary<string, object>();
-                foreach (DictionaryEntry entry in dictionary)
-                {
-                    captured.Add(CaptureKey(entry.Key), Capture(entry.Value, onEntityReferenced));
-                }
-                return captured;
+                return CaptureDictionary(dictionary, onEntityReferenced);
             case IEnumerable enumerable:
-                return enumerable.Cast<object>().Select(x => Capture(x, onEntityReferenced)).ToList();
+                return CaptureCollection(enumerable, onEntityReferenced);
             default:
                 return CaptureValueObject(value, onEntityReferenced);
         }
@@ -99,6 +97,29 @@ public static class StateValues
         return Expect(value, type);
     }
 
+    private static Dictionary<string, object> CaptureDictionary(IDictionary dictionary, Action<Entity> onEntityReferenced)
+    {
+        Dictionary<string, object> captured = new Dictionary<string, object>(dictionary.Count);
+        //Not a foreach, which would box every entry.
+        IDictionaryEnumerator entries = dictionary.GetEnumerator();
+        while (entries.MoveNext())
+        {
+            captured.Add(CaptureKey(entries.Key), Capture(entries.Value, onEntityReferenced));
+        }
+        return captured;
+    }
+
+    //A loop, as a lambda would allocate its closure in every capture.
+    private static List<object> CaptureCollection(IEnumerable enumerable, Action<Entity> onEntityReferenced)
+    {
+        List<object> captured = new List<object>(enumerable is ICollection collection ? collection.Count : 0);
+        foreach (object element in enumerable)
+        {
+            captured.Add(Capture(element, onEntityReferenced));
+        }
+        return captured;
+    }
+
     private static string CaptureKey(object key)
     {
         return key switch
@@ -126,16 +147,23 @@ public static class StateValues
     private static ValueState CaptureValueObject(object value, Action<Entity> onEntityReferenced)
     {
         Type type = value.GetType();
-        ConstructorInfo constructor = FindConventionConstructor(type)
-                                      ?? throw new NotSupportedException($"{type.Name} can't be captured: it needs a public constructor whose parameters all match public properties of the same name");
+        (string Name, PropertyInfo Property)[] captured = _arguments.GetOrAdd(type, x => FindArguments(x));
 
-        Dictionary<string, object> arguments = new Dictionary<string, object>();
-        foreach (ParameterInfo parameter in constructor.GetParameters())
+        Dictionary<string, object> arguments = new Dictionary<string, object>(captured.Length);
+        foreach ((string name, PropertyInfo property) in captured)
         {
-            arguments.Add(parameter.Name, Capture(GetProperty(type, parameter.Name).GetValue(value), onEntityReferenced));
+            arguments.Add(name, Capture(property.GetValue(value), onEntityReferenced));
         }
 
         return new ValueState(StateTypes.GetName(type), arguments);
+    }
+
+    private static (string Name, PropertyInfo Property)[] FindArguments(Type type)
+    {
+        ConstructorInfo constructor = FindConventionConstructor(type)
+                                      ?? throw new NotSupportedException($"{type.Name} can't be captured: it needs a public constructor whose parameters all match public properties of the same name");
+
+        return constructor.GetParameters().Select(x => (x.Name, GetProperty(type, x.Name))).ToArray();
     }
 
     private static object RestoreValueObject(ValueState state, StateResolver resolver)

@@ -27,3 +27,7 @@ How to run the game with the window hidden:
 - Screenshots also work in this mode: save 'SadConsole.Host.Global.RenderOutput' with 'SaveAsPng'.
 - Always end the process from the app, with a timeout in case something fails, because there is no window to close.
 - This relies on internals of MonoGame 3.8.1, so it may need changes if the package is updated. If it stops working, say so instead of opening a visible window.
+- When running tests, only run the involved tests, don't perform full-suite runs as I'll take care of that.
+- Prefer using short timeouts (2 minute max) when required to avoid spending too much time waiting. If you repeteadly hit a timeout many times, just report it and I'll look into it.
+- Don't perform any regression tests with a clean tree, I'll run that myself, just implement what the plan describes and ensure it works on the current version. 
+- Avoid performing multiple runs of the game for verification or for flakiness avoidance. Execute at max 5 runs for this purpose, only if it's really needed.

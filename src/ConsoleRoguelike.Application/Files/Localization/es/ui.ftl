@@ -15,6 +15,14 @@ ui-character-dead = Sin vida
 ui-turn-hero = Tu turno
 # Los nombres tienen hasta 16 caracteres, así que quedan 6
 ui-turn-player = Juega { $player }
+# Todos los jugadores con vida están ausentes
+ui-turn-waiting = Esperando jugadores
+# In continuous time, while the hero's action waits for the tick
+ui-turn-queued = Acción en cola
+time-mode-TurnBased = Tiempo por turnos
+time-mode-Continuous = Tiempo continuo
+# The button has 20 characters at most
+ui-time-switch = [Tab] Cambiar tiempo
 
 ## Conversaciones
 
@@ -170,3 +178,56 @@ ui-map-board-castle = Castillo y mazmorra
 ui-map-board-crier = Pregonero
 ui-map-board-park = Parque
 ui-map-board-premises = Se alquila
+
+## Crafteo. 46 caracteres como máximo, menos el título, la columna y el pie.
+
+ui-crafting-title = CRAFTEO
+ui-column-recipes = Recetas
+ui-crafting-footer = < { $known ->
+    [one] { $known } receta conocida
+   *[other] { $known } recetas conocidas
+}, { $craftable } para craftear ahora >
+# Al final de la fila de una receta. 8 caracteres como máximo.
+ui-crafting-new = Nueva
+ui-crafting-nothing-selected = Ninguna receta seleccionada
+ui-crafting-empty = No hay recetas para mostrar
+ui-crafting-category-known = Conocidas: { $known } de { $total }
+ui-crafting-category-craftable = Se pueden craftear ahora: { $craftable }
+ui-crafting-makes = [Produce]
+ui-crafting-quality = Calidad { $quality } (+{ $bonus }% por crafteo)
+ui-crafting-requires = [Requiere]
+# Los objetos que se usarían. Puede ocupar dos filas.
+ui-crafting-uses = usa: { $items }
+ui-crafting-needs = necesita { $providers }
+ui-crafting-needs-nearby = tiene que estar cerca
+ui-crafting-nearby = { $provider }, cerca
+# Lo que se usa y qué le pasa: "Antorcha, -10 de condición"
+ui-crafting-spent = { $provider }, { $use }
+ui-crafting-craft = [F] Craftear
+ui-crafting-queued = En cola: { $recipe }
+ui-crafting-missing = Falta: { $missing }
+ui-crafting-not-enough-resources = No te alcanzan los recursos para craftear
+ui-crafting-learn-by-reading = Leé su receta para aprenderla
+# Puede ocupar dos filas
+ui-crafting-learn-by-skill = Aprendela con { $skills }, o leé su receta
+ui-crafting-skill-level = { $skill } { $level }
+ui-crafting-cheapest = [E] Ingredientes: los más baratos
+ui-crafting-most-valuable = [E] Ingredientes: los más valiosos
+ui-crafting-hide-unknown = [R] Ocultar recetas desconocidas
+ui-crafting-show-unknown = [R] Mostrar recetas desconocidas
+ui-crafting-only-craftable-off = [V] Solo las que se pueden craftear: no
+ui-crafting-only-craftable-on = [V] Solo las que se pueden craftear: sí
+
+## El crafteo en los detalles de los objetos
+
+ui-item-crafted-by = { $gender ->
+    [feminine] Crafteada por { $crafter }
+    [feminine-un] Crafteada por { $crafter }
+    [masculine-plural] Crafteados por { $crafter }
+    [feminine-plural] Crafteadas por { $crafter }
+   *[masculine] Crafteado por { $crafter }
+}
+ui-item-recipe-known = Ya aprendida
+# Estos pueden ocupar tres filas
+ui-item-used-in = Se usa en: { $recipes }
+ui-item-used-in-more = Se usa en: { $recipes } y { $count } más

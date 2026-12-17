@@ -24,4 +24,17 @@ public static class KeyboardInput
 
         return keyboard;
     }
+
+    /// <summary>
+    /// The game's own <see cref="Keyboard"/> after the given keys were held for that time, repeats included. With no keys, they are all released.
+    /// </summary>
+    public static Keyboard Hold(TimeSpan time, params Keys[] keys)
+    {
+        HeadlessGameHost host = HeadlessGameHost.Start();
+        host.KeyboardState.KeysDown.Clear();
+        host.KeyboardState.KeysDown.UnionWith(keys);
+        GameHost.Instance.Keyboard.Update(time);
+
+        return GameHost.Instance.Keyboard;
+    }
 }

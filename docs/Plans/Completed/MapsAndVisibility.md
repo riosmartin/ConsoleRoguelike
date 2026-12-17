@@ -2,7 +2,7 @@
 
 **Status: finished.** All the phases in [§7](#7-implementation-phases) are done. The enemy AI left for later ([§8](#8-decisions)) was done in [CreaturesAndAI.md](CreaturesAndAI.md).
 
-Paths are relative to `src/`. See [Architecture.md](../Architecture.md) for the existing systems.
+Paths are relative to `src/`. See [Architecture.md](../../Architecture.md) for the existing systems.
 
 ## 1. Summary
 

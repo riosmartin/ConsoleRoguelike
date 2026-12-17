@@ -309,7 +309,7 @@ public class GameEngineTests
         World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).WithInhabitant(victim, new Point(1, 2)).WithInhabitant(bystander, new Point(5, 5)).Build();
         GameEngine engine = CreateEngine(world);
         engine.Next(_eventBag);
-        _hero.SetNextAction(new MeleeAttackAction(new Point(1, 2)));
+        _hero.SetNextAction(new MeleeAttackAction(new Point(1, 2), victim));
 
         engine.Next(_eventBag);
 

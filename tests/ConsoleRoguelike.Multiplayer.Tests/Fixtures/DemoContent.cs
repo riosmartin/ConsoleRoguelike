@@ -6,6 +6,7 @@ using ConsoleRoguelike.GameRules.Characters.Blueprints;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
 using System.Reflection;
+using ConsoleRoguelike.GameRules.Crafting;
 
 namespace ConsoleRoguelike.Multiplayer.Tests.Fixtures;
 
@@ -37,6 +38,7 @@ public static class DemoContent
         return new WorldProperties(new CharacterAbilities(ConcreteTypes<CharacterAbility>().ToDictionary(x => x, x => (CharacterAbility)Activator.CreateInstance(x))),
                                    new ItemEnchantments(new List<ItemEnchantment>()),
                                    new List<Type>(),
-                                   new Dictionary<Type, HumanoidBlueprint>());
+                                   new Dictionary<Type, HumanoidBlueprint>(),
+                                   new CraftingRecipes(ConcreteTypes<Recipe>().Select(x => (Recipe)Activator.CreateInstance(x))));
     }
 }

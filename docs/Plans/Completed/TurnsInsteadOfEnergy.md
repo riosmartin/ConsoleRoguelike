@@ -121,7 +121,7 @@ Other resources (HP, food, mana) keep working as they do now through `GetActionC
 These follow directly from the rule. All of them are accepted (D1, D3, D5); balance will be adjusted later.
 
 1. **Movement is one tile per turn for everyone.** Today a 100-SP hero walks 2 tiles per turn, a bunny 3, a wolf 2, and citizens and traders (50 SP) 1. Speed differences disappear, so a fleeing bunny can no longer outrun anyone, and the hero can no longer outrun a citizen or guard.
-2. **Holding a movement key** waits for the whole round after every step. In multiplayer, players alternate one step each. In [MovementPerformance](../MovementPerformance.md) a step that ends the round measured 60–67 ms against 57–61 ms for one that doesn't, so the cost per step barely changes, but the NPCs act twice as often relative to the hero.
+2. **Holding a movement key** waits for the whole round after every step. In multiplayer, players alternate one step each. In [MovementPerformance](MovementPerformance.md) a step that ends the round measured 60–67 ms against 57–61 ms for one that doesn't, so the cost per step barely changes, but the NPCs act twice as often relative to the hero.
 3. **Inventory handling becomes expensive**: equipping, unequipping, dropping and looting were 2–5 per turn and are now one per turn.
 4. **Cheap attacks lose their advantage**: unarmed attacks were 4 per turn and fast weapons like daggers could attack several times. Now every attack is one per turn, so weapons only differ in damage, hit and crit.
 5. Free actions (talking, trading, banking, resting, reading signposts) can still be repeated without limit in a turn, as now.

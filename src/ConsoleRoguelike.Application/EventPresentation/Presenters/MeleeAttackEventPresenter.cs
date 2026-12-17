@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using static SadConsole.AnimatedScreenObject;
 
@@ -61,6 +62,13 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
         _rootScreen.MainScreen.MapScreen.Children.Add(_animation);
         _animation.AnimationStateChanged += OnAnimationStateChanged;
         _animation.Start();
+
+        //A negated attack did no damage, and what it did has its own message, like putting out a campfire.
+        if (_evt.AttackResult.Type is AttackResultType.Negated)
+        {
+            _ended = true;
+            return;
+        }
         
 
         if (_evt.Attacker == _rootScreen.Session.Hero)

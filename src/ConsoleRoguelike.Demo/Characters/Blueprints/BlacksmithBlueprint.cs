@@ -1,4 +1,7 @@
 ﻿using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Blueprints;
+using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Items.Instances.Ingots;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Blueprints;
 
@@ -20,12 +23,32 @@ public class BlacksmithBlueprint : BaseTraderBlueprint
     private static readonly ItemBlueprint _rareStockBlueprint =
         CreateStockBlueprint(ItemPool.WeaponsAndArmors, new Dictionary<ItemRarity, int>() { {ItemRarity.Rare, 1 } });
 
+    private static readonly ItemBlueprint _logStockBlueprint =
+        CreateStockBlueprint(typeof(WoodLog));
+
+    private static readonly ItemBlueprint _torchStockBlueprint =
+        CreateStockBlueprint(typeof(Torch));
+
+    private static readonly ItemBlueprint _ironStockBlueprint =
+        CreateStockBlueprint(typeof(IronIngot));
+
+    private static readonly ItemBlueprint _steelStockBlueprint =
+        CreateStockBlueprint(typeof(SteelIngot));
+
+    private static readonly PoolItemBlueprint _recipeStockBlueprint =
+        CreateStockBlueprint(ItemPool.SmithingRecipes);
+
     private static readonly List<BlueprintExecutor> _stock = new List<BlueprintExecutor>
     {
         new BlueprintExecutor(_weaponStockBlueprint, 100, 8, 12),
         new BlueprintExecutor(_armorStockBlueprint, 100, 8, 12),
         new BlueprintExecutor(_uncommonStockBlueprint, 100, 2, 4),
-        new BlueprintExecutor(_rareStockBlueprint, 50)
+        new BlueprintExecutor(_rareStockBlueprint, 50),
+        new BlueprintExecutor(_logStockBlueprint, 100, 10, 10),
+        new BlueprintExecutor(_torchStockBlueprint, 100, 3, 3),
+        new BlueprintExecutor(_ironStockBlueprint, 100, 10, 10),
+        new BlueprintExecutor(_steelStockBlueprint, 100, 3, 3),
+        new CopyForEachPlayerExecutor(_recipeStockBlueprint)
     };
 
     public BlacksmithBlueprint() : base(typeof(Blacksmith), Gold, _stock)

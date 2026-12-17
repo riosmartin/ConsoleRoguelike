@@ -8,7 +8,12 @@ public class TradeActionsTests
     private readonly EventBag _eventBag = new EventBag();
     private readonly TestHumanoid _customer = new TestHumanoid("Customer");
     private readonly TestHumanoid _merchant = new TestHumanoid("Merchant");
-    private readonly World _world = new TestWorldBuilder().Build();
+    private readonly World _world;
+
+    public TradeActionsTests()
+    {
+        _world = new TestWorldBuilder().WithInhabitant(_merchant, new Point(1, 1)).Build();
+    }
 
     [Fact]
     public void BuyAndSell_HaveNoActionCosts()

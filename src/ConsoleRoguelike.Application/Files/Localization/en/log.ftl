@@ -101,3 +101,25 @@ log-player-resurrected = { $performer } resurrected { $resurrected }!
 log-not-your-turn = It's not your turn
 log-player-back = { $player } is back
 log-player-left = { $player } left the game. Their character passes its turns until they come back
+log-player-left-waiting = { $player } left the game
+log-player-left-continuous = { $player } left the game. Their character does nothing until they come back
+log-party-taken = { $player } took the party to another area
+log-target-moved = The target moved
+log-time-continuous = The game changed to continuous time
+log-time-continuous-by-hero = You switched to continuous time
+log-time-continuous-by-player = { $player } switched to continuous time
+log-time-turn-based = The game changed to turn-based time
+log-time-turn-based-by-hero = You switched to turn-based time
+log-time-turn-based-by-player = { $player } switched to turn-based time
+# The log has 149 characters for each message
+log-game-waiting = The game waits for a player with a living character. Saving and loading it again allows choosing one of those characters.
+
+## Crafting
+
+log-item-crafted = You crafted { log-item-with-article }
+log-recipe-learned = You learned to craft: { $recipe }
+log-recipe-unlocked = Your skills unlocked a new recipe: { $recipe }
+log-campfire-placed = You lit a campfire
+log-campfire-put-out = You put out the campfire
+log-action-source-not-found = What you need to craft it isn't near anymore
+log-action-recipe-known = You already know that recipe

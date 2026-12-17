@@ -1,4 +1,5 @@
 ﻿using ConsoleRoguelike.Application.Screens.Conversations;
+using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Actions;
 using ConsoleRoguelike.Demo.Characters.Conversations.Choices;
@@ -43,6 +44,14 @@ public class DialogState : MainScreenState
             return;
         }
 
+        //In continuous time the world moves anyway, so what only changes the dialog or the screen doesn't wait for the tick.
+        if (_rootScreen.Session.IsContinuous() && !choice.ChangesWorld)
+        {
+            choice.Execute(_dialog, _world, new EventBag());
+            AfterChoiceExecuted(choice);
+            return;
+        }
+
         //Saying bye and opening the shop or the stash change nothing in the world, so they don't wait for the hero's turn.
         if (!_rootScreen.Session.IsMyTurn && choice is ByeConversationChoice or TradeConversationChoice or StashConversationChoice)
         {
@@ -55,10 +64,14 @@ public class DialogState : MainScreenState
 
     /// <summary>
     /// Follows the dialog the choice was executed on. Played through a server, that is a copy of this one, which got the new page.
+    /// A choice from a conversation with someone else, which was left before the answer arrived, changes nothing here.
     /// </summary>
     public void AfterChoiceExecuted(Dialog executedDialog, ConversationChoice choice)
     {
-        if (executedDialog != _dialog && executedDialog.Interlocutor == _dialog.Interlocutor)
+        if (executedDialog.Interlocutor != _dialog.Interlocutor)
+            return;
+
+        if (executedDialog != _dialog)
             _dialog.SetPage(executedDialog.CurrentPage, new EventBag());
 
         AfterChoiceExecuted(choice);
@@ -120,8 +133,11 @@ public class DialogState : MainScreenState
         //Do nothing
     }
 
+    public override bool AllowsSwitchingTime => false;
+
     public override void OnStateActivated()
     {
+        _rootScreen.Session.CancelQueuedStep();
         _dialogScreen.IsVisible = true;
     }
 

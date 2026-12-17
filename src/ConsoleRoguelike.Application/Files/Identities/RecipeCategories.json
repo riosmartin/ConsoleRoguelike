@@ -1,0 +1,92 @@
+{
+  "Survival": {
+    "NameKey": "recipe-category-Survival",
+    "DescriptionKey": "recipe-category-Survival.description",
+    "Symbol": 275,
+    "Color": [ 255, 120, 30 ]
+  },
+  "Food": {
+    "NameKey": "recipe-category-Food",
+    "DescriptionKey": "recipe-category-Food.description",
+    "Symbol": 258,
+    "Color": [ 215, 150, 90 ]
+  },
+  "Drinks": {
+    "NameKey": "recipe-category-Drinks",
+    "DescriptionKey": "recipe-category-Drinks.description",
+    "Symbol": 257,
+    "Color": [ 230, 190, 80 ]
+  },
+  "Alchemy": {
+    "NameKey": "recipe-category-Alchemy",
+    "DescriptionKey": "recipe-category-Alchemy.description",
+    "Symbol": 257,
+    "Color": [ 90, 170, 255 ]
+  },
+  "Wands": {
+    "NameKey": "recipe-category-Wands",
+    "DescriptionKey": "recipe-category-Wands.description",
+    "Symbol": 265,
+    "Color": [ 200, 120, 255 ]
+  },
+  "Scrolls": {
+    "NameKey": "recipe-category-Scrolls",
+    "DescriptionKey": "recipe-category-Scrolls.description",
+    "Symbol": 256,
+    "Color": [ 235, 215, 160 ]
+  },
+  "Swords": {
+    "NameKey": "recipe-category-Swords",
+    "DescriptionKey": "recipe-category-Swords.description",
+    "Symbol": 261,
+    "Color": [ 210, 210, 210 ]
+  },
+  "Axes": {
+    "NameKey": "recipe-category-Axes",
+    "DescriptionKey": "recipe-category-Axes.description",
+    "Symbol": 262,
+    "Color": [ 210, 210, 210 ]
+  },
+  "BluntWeapons": {
+    "NameKey": "recipe-category-BluntWeapons",
+    "DescriptionKey": "recipe-category-BluntWeapons.description",
+    "Symbol": 263,
+    "Color": [ 210, 210, 210 ]
+  },
+  "Daggers": {
+    "NameKey": "recipe-category-Daggers",
+    "DescriptionKey": "recipe-category-Daggers.description",
+    "Symbol": 266,
+    "Color": [ 210, 210, 210 ]
+  },
+  "Bows": {
+    "NameKey": "recipe-category-Bows",
+    "DescriptionKey": "recipe-category-Bows.description",
+    "Symbol": 267,
+    "Color": [ 210, 210, 210 ]
+  },
+  "Crossbows": {
+    "NameKey": "recipe-category-Crossbows",
+    "DescriptionKey": "recipe-category-Crossbows.description",
+    "Symbol": 267,
+    "Color": [ 210, 210, 210 ]
+  },
+  "HeavyArmor": {
+    "NameKey": "recipe-category-HeavyArmor",
+    "DescriptionKey": "recipe-category-HeavyArmor.description",
+    "Symbol": 284,
+    "Color": [ 210, 210, 210 ]
+  },
+  "LightArmor": {
+    "NameKey": "recipe-category-LightArmor",
+    "DescriptionKey": "recipe-category-LightArmor.description",
+    "Symbol": 283,
+    "Color": [ 210, 210, 210 ]
+  },
+  "Jewelry": {
+    "NameKey": "recipe-category-Jewelry",
+    "DescriptionKey": "recipe-category-Jewelry.description",
+    "Symbol": 268,
+    "Color": [ 250, 220, 90 ]
+  }
+}

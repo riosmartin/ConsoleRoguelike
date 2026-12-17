@@ -236,4 +236,19 @@ public class InhabitantInfoScreenTests
 
         Assert.DoesNotContain("Away", ScreenText.Lines(screen));
     }
+
+    [Fact]
+    public void Turn_OnceEveryPlayerIsDeadWhereThereAreNoNpcs_IsNotShown()
+    {
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100);
+        TestWorldBuilder builder = new TestWorldBuilder().WithPlayer(bo, new Point(6, 5));
+        World world = builder.Build();
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 20, builder.Hero, builder.Hero, world);
+        builder.Hero.Die(world, new EventBag());
+        bo.Die(world, new EventBag());
+
+        screen.UpdateView();
+
+        Assert.DoesNotContain(ScreenText.Lines(screen), x => x.Contains("turn"));
+    }
 }

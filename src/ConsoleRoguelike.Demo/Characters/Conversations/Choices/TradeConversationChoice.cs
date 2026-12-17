@@ -6,6 +6,8 @@ namespace ConsoleRoguelike.Demo.Characters.Conversations.Choices;
 
 public class TradeConversationChoice : ConversationChoice
 {
+    public bool ChangesWorld => false;
+
     public void Execute(Dialog dialog, World world, EventBag eventBag)
     {
         

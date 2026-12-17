@@ -1,6 +1,7 @@
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters.Actions;
@@ -10,10 +11,16 @@ public class CastTileTargetAbilityAction : CharacterAction
     public TileTargetAbility Ability { get; }
     public Point TargetTile { get; }
 
-    public CastTileTargetAbilityAction(TileTargetAbility ability, Point targetTile)
+    /// <summary>
+    /// Who the performer aimed at, null for nobody. The action is invalid if a player's target isn't there any more (<see cref="World.IsIntendedTarget"/>).
+    /// </summary>
+    public TileInhabitant IntendedTarget { get; }
+
+    public CastTileTargetAbilityAction(TileTargetAbility ability, Point targetTile, TileInhabitant intendedTarget = null)
     {
         Ability = ability ?? throw new ArgumentNullException(nameof(ability));
         TargetTile = targetTile;
+        IntendedTarget = intendedTarget;
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
@@ -29,7 +36,14 @@ public class CastTileTargetAbilityAction : CharacterAction
         if (!world.CanSee(performer, TargetTile))
             return new OutOfLineOfSightResult();
 
-        return Ability.ValidateCasting(performer, TargetTile, world);
+        ActionResult result = Ability.ValidateCasting(performer, TargetTile, world);
+        if (result is not SuccessfulActionResult)
+            return result;
+
+        if (!world.IsIntendedTarget(performer, TargetTile, IntendedTarget))
+            return new InvalidTargetResult();
+
+        return result;
     }
 
     public bool ConsumesTurn => Ability.ConsumesTurn;

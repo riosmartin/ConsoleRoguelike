@@ -1,7 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.States;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Linq;
 using System.IO.Compression;
 using System.Text;
 
@@ -19,11 +18,13 @@ public class StateJsonSerializer
 {
     private readonly GameTypeNames _typeNames;
     private readonly JsonSerializer _worldSerializer;
+    private readonly CanonicalJsonWriter _canonicalWriter;
 
     public StateJsonSerializer(GameTypeNames typeNames)
     {
         _typeNames = typeNames ?? throw new ArgumentNullException(nameof(typeNames));
         _worldSerializer = CreateSerializer(null);
+        _canonicalWriter = new CanonicalJsonWriter(_typeNames, _worldSerializer);
     }
 
     public string SerializeWorld(WorldState state)
@@ -68,34 +69,7 @@ public class StateJsonSerializer
     internal void WriteCanonical(TextWriter output, object value)
     {
         using JsonTextWriter writer = new JsonTextWriter(output) { CloseOutput = false };
-        WriteSorted(writer, JToken.FromObject(value, _worldSerializer));
-    }
-
-    private static void WriteSorted(JsonWriter writer, JToken token)
-    {
-        switch (token)
-        {
-            case JObject json:
-                writer.WriteStartObject();
-                foreach (JProperty property in json.Properties().OrderBy(x => x.Name, StringComparer.Ordinal))
-                {
-                    writer.WritePropertyName(property.Name);
-                    WriteSorted(writer, property.Value);
-                }
-                writer.WriteEndObject();
-                break;
-            case JArray array:
-                writer.WriteStartArray();
-                foreach (JToken element in array)
-                {
-                    WriteSorted(writer, element);
-                }
-                writer.WriteEndArray();
-                break;
-            default:
-                token.WriteTo(writer);
-                break;
-        }
+        _canonicalWriter.Write(writer, value ?? throw new ArgumentNullException(nameof(value)));
     }
 
     /// <summary>

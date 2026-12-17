@@ -576,6 +576,7 @@ item-category-Valuable = Objeto de valor
 item-category-ValuableGold = Objeto de valor - Oro
 item-category-Misc = Varios
 item-category-ScrollBlank = Pergamino - En blanco
+item-category-Recipe = Receta
 
 ## Materiales. El nombre del objeto es el de uno hecho con ese material.
 
@@ -618,3 +619,157 @@ enchantment-GildedEnchantment = { $itemName } { $gender ->
    *[masculine] adornado
 }
 enchantment-ScoutingEnchantment = { $itemName } de Vigía
+
+## Crafteo
+
+item-Hop = { $count ->
+    [one] Lúpulo
+   *[other] Lúpulos
+}
+    .gender = masculine
+    .description = Un cono verde de una planta trepadora. Amargo por sí solo, le da su sabor a la cerveza
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-Yeast = { $count ->
+    [one] Levadura
+   *[other] Levaduras
+}
+    .gender = feminine
+    .description = Una pasta pálida y quebradiza que está viva. Convierte el agua y el grano en algo mejor
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-WoodLog = { $count ->
+    [one] Leño
+   *[other] Leños
+}
+    .gender = masculine
+    .description = Un pedazo seco de una rama, bueno para quemar o para trabajarlo
+
+item-WaterFlask = { $count ->
+    [one] Frasco de agua
+   *[other] Frascos de agua
+}
+    .gender = masculine
+    .description = Un frasco de agua limpia, para craftear donde no hay
+    .crafting = se vacía
+
+item-Torch = { $count ->
+    [one] Antorcha
+   *[other] Antorchas
+}
+    .gender = feminine
+    .description = Luz para la mano secundaria, y fuego para craftear hasta que se gasta
+    .crafting = -10 de estado
+
+item-CampfireKit = { $count ->
+    [one] Kit de fogata
+   *[other] Kits de fogata
+}
+    .gender = masculine
+    .description = Leños y yesca atados, listos para encenderse en el suelo
+    .use = Enciende una fogata junto a vos por { $rounds } rondas
+
+item-IronIngot = { $count ->
+    [one] Lingote de hierro
+   *[other] Lingotes de hierro
+}
+    .gender = masculine
+    .description = Una barra de hierro, lista para el yunque
+
+item-SteelIngot = { $count ->
+    [one] Lingote de acero
+   *[other] Lingotes de acero
+}
+    .gender = masculine
+    .description = Una barra de acero, más difícil de encontrar y mejor para forjar
+
+item-MeatStewRecipeItem = { $count ->
+    [one] Receta de guiso de carne
+   *[other] Recetas de guiso de carne
+}
+    .gender = feminine
+
+item-BeerRecipeItem = { $count ->
+    [one] Receta de cerveza
+   *[other] Recetas de cerveza
+}
+    .gender = feminine
+
+item-BluePotionRecipeItem = { $count ->
+    [one] Receta de poción azul
+   *[other] Recetas de poción azul
+}
+    .gender = feminine
+
+item-ShortSwordRecipeItem = { $count ->
+    [one] Receta de espada corta
+   *[other] Recetas de espada corta
+}
+    .gender = feminine
+
+item-LongSwordRecipeItem = { $count ->
+    [one] Receta de espada larga
+   *[other] Recetas de espada larga
+}
+    .gender = feminine
+
+item-GreatSwordRecipeItem = { $count ->
+    [one] Receta de espadón
+   *[other] Recetas de espadón
+}
+    .gender = feminine
+
+item-SparkWandRecipeItem = { $count ->
+    [one] Receta de varita de chispas
+   *[other] Recetas de varita de chispas
+}
+    .gender = feminine
+
+# Los tienen todos los objetos de receta
+item-recipe =
+    .description = Una página con pasos, cantidades y las manchas de quien los siguió antes
+    .use = Leela para aprender a craftear: { $recipe }
+
+# Las categorías de la pantalla de crafteo
+recipe-category-Survival = Supervivencia
+    .description = Lo que te mantiene con vida lejos de la ciudad
+recipe-category-Food = Comida
+    .description = Comidas que valen más que sus ingredientes
+recipe-category-Drinks = Bebidas
+    .description = Preparaciones para tomar
+recipe-category-Alchemy = Alquimia
+    .description = Pociones y otras mezclas
+recipe-category-Wands = Varitas
+    .description = Magia puesta en varitas
+recipe-category-Scrolls = Pergaminos
+    .description = Magia escrita en pergaminos
+recipe-category-Swords = Espadas
+    .description = Espadas, forjadas en un yunque
+recipe-category-Axes = Hachas
+    .description = Hachas, forjadas en un yunque
+recipe-category-BluntWeapons = Armas contundentes
+    .description = Mazas, martillos y manguales
+recipe-category-Daggers = Dagas
+    .description = Hojas cortas
+recipe-category-Bows = Arcos
+    .description = Arcos y lo que disparan
+recipe-category-Crossbows = Ballestas
+    .description = Ballestas y lo que disparan
+recipe-category-HeavyArmor = Armadura pesada
+    .description = Protección hecha de metal
+recipe-category-LightArmor = Armadura ligera
+    .description = Protección hecha de tela
+recipe-category-Jewelry = Joyería
+    .description = Anillos y collares
+
+# Lo que piden las recetas además de ingredientes, y quién lo da. Lo que lo da, con 36 caracteres como máximo.
+crafting-source-Fire = Fuego
+    .providers = hogar, fogata, antorcha o Chispa
+crafting-source-Water = Agua
+    .providers = agua, frasco de agua
+crafting-source-Anvil = Yunque
+    .providers = un yunque cerca
+
+# Los grupos de ingredientes
+ingredient-group-Vegetable = Cualquier verdura
+ingredient-group-BaseMetalIngot = Lingotes de un metal

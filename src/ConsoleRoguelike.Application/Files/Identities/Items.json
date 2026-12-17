@@ -410,5 +410,107 @@
   "BlankScroll": {
     "NameKey": "item-BlankScroll",
     "DescriptionKey": "item-BlankScroll.description"
+  },
+  "Hop": {
+    "NameKey": "item-Hop",
+    "DescriptionKey": "item-Hop.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Hop.use"
+    }
+  },
+  "Yeast": {
+    "NameKey": "item-Yeast",
+    "DescriptionKey": "item-Yeast.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-Yeast.use"
+    }
+  },
+  "WoodLog": {
+    "NameKey": "item-WoodLog",
+    "DescriptionKey": "item-WoodLog.description"
+  },
+  "IronIngot": {
+    "NameKey": "item-IronIngot",
+    "DescriptionKey": "item-IronIngot.description"
+  },
+  "SteelIngot": {
+    "NameKey": "item-SteelIngot",
+    "DescriptionKey": "item-SteelIngot.description"
+  },
+  "WaterFlask": {
+    "NameKey": "item-WaterFlask",
+    "DescriptionKey": "item-WaterFlask.description",
+    "CraftingUseKey": "item-WaterFlask.crafting"
+  },
+  "Torch": {
+    "NameKey": "item-Torch",
+    "DescriptionKey": "item-Torch.description",
+    "CraftingUseKey": "item-Torch.crafting"
+  },
+  "CampfireKit": {
+    "NameKey": "item-CampfireKit",
+    "DescriptionKey": "item-CampfireKit.description",
+    "UseOnTileDescriptor": {
+      "Type": "CampfireKitDescriptor",
+      "TemplateKey": "item-CampfireKit.use"
+    }
+  },
+  "MeatStewRecipeItem": {
+    "NameKey": "item-MeatStewRecipeItem",
+    "DescriptionKey": "item-recipe.description",
+    "UseOnSelfDescriptor": {
+      "Type": "RecipeItemDescriptor",
+      "TemplateKey": "item-recipe.use"
+    }
+  },
+  "BeerRecipeItem": {
+    "NameKey": "item-BeerRecipeItem",
+    "DescriptionKey": "item-recipe.description",
+    "UseOnSelfDescriptor": {
+      "Type": "RecipeItemDescriptor",
+      "TemplateKey": "item-recipe.use"
+    }
+  },
+  "BluePotionRecipeItem": {
+    "NameKey": "item-BluePotionRecipeItem",
+    "DescriptionKey": "item-recipe.description",
+    "UseOnSelfDescriptor": {
+      "Type": "RecipeItemDescriptor",
+      "TemplateKey": "item-recipe.use"
+    }
+  },
+  "ShortSwordRecipeItem": {
+    "NameKey": "item-ShortSwordRecipeItem",
+    "DescriptionKey": "item-recipe.description",
+    "UseOnSelfDescriptor": {
+      "Type": "RecipeItemDescriptor",
+      "TemplateKey": "item-recipe.use"
+    }
+  },
+  "LongSwordRecipeItem": {
+    "NameKey": "item-LongSwordRecipeItem",
+    "DescriptionKey": "item-recipe.description",
+    "UseOnSelfDescriptor": {
+      "Type": "RecipeItemDescriptor",
+      "TemplateKey": "item-recipe.use"
+    }
+  },
+  "GreatSwordRecipeItem": {
+    "NameKey": "item-GreatSwordRecipeItem",
+    "DescriptionKey": "item-recipe.description",
+    "UseOnSelfDescriptor": {
+      "Type": "RecipeItemDescriptor",
+      "TemplateKey": "item-recipe.use"
+    }
+  },
+  "SparkWandRecipeItem": {
+    "NameKey": "item-SparkWandRecipeItem",
+    "DescriptionKey": "item-recipe.description",
+    "UseOnSelfDescriptor": {
+      "Type": "RecipeItemDescriptor",
+      "TemplateKey": "item-recipe.use"
+    }
   }
 }

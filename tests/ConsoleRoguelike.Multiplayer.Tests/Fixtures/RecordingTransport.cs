@@ -7,11 +7,13 @@ namespace ConsoleRoguelike.Multiplayer.Tests.Fixtures;
 
 /// <summary>
 /// Wraps a transport and records every message the server writes: its type and its size on the wire, frame header included.
+/// It can also make the last client stop reading.
 /// </summary>
 public class RecordingTransport : Transport
 {
     private readonly Transport _inner;
     private readonly List<(string Type, int Size)> _sent = new List<(string, int)>();
+    private RecordingStream _lastConnection;
 
     public RecordingTransport(Transport inner)
     {
@@ -31,6 +33,14 @@ public class RecordingTransport : Transport
     public Task<Stream> ConnectAsync(CancellationToken cancellationToken = default)
     {
         return _inner.ConnectAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// From now on what the server writes to the last client that connected is never read: the writes don't finish.
+    /// </summary>
+    public void StallLastConnection()
+    {
+        _lastConnection.Stall();
     }
 
     private void Record(ReadOnlyMemory<byte> frame)
@@ -57,7 +67,9 @@ public class RecordingTransport : Transport
         public async Task<TransportConnection> AcceptAsync(CancellationToken cancellationToken = default)
         {
             TransportConnection connection = await _inner.AcceptAsync(cancellationToken);
-            return connection with { Stream = new RecordingStream(connection.Stream, _transport) };
+            RecordingStream stream = new RecordingStream(connection.Stream, _transport);
+            _transport._lastConnection = stream;
+            return connection with { Stream = stream };
         }
 
         public void Dispose()
@@ -73,6 +85,12 @@ public class RecordingTransport : Transport
     {
         private readonly Stream _inner;
         private readonly RecordingTransport _transport;
+        private volatile bool _stalled;
+
+        public void Stall()
+        {
+            _stalled = true;
+        }
 
         public RecordingStream(Stream inner, RecordingTransport transport)
         {
@@ -88,10 +106,13 @@ public class RecordingTransport : Transport
 
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) => _inner.ReadAsync(buffer, cancellationToken);
 
-        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
         {
+            if (_stalled)
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+
             _transport.Record(buffer);
-            return _inner.WriteAsync(buffer, cancellationToken);
+            await _inner.WriteAsync(buffer, cancellationToken);
         }
 
         public override Task FlushAsync(CancellationToken cancellationToken) => _inner.FlushAsync(cancellationToken);

@@ -26,7 +26,7 @@ public class MapPopulatorTests
         };
         WorldProperties registries = new TestWorldBuilder().WithAllDemoItemTypes().WithAllDemoEnchantments().Build().Properties;
 
-        return new World(new List<PlayerCharacter> { TestCharacters.CreateHero() }, new WorldProperties(registries.CharacterAbilities, registries.ItemEnchantments, registries.ItemTypes, blueprints));
+        return new World(new List<PlayerCharacter> { TestCharacters.CreateHero() }, new WorldProperties(registries.CharacterAbilities, registries.ItemEnchantments, registries.ItemTypes, blueprints, registries.CraftingRecipes));
     }
 
     private static List<Point> PositionsOf<T>(TileMap map)
