@@ -1,3 +1,5 @@
+using SadConsole.UI.Controls;
+using SadConsole.UI;
 using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
@@ -250,5 +252,32 @@ public class InhabitantInfoScreenTests
         screen.UpdateView();
 
         Assert.DoesNotContain(ScreenText.Lines(screen), x => x.Contains("turn"));
+    }
+
+    [Fact]
+    public void UpdateView_NothingChanged_ChangesNoControl_SoThePanelIsNotDrawnAgain()
+    {
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 40, _hero, _hero, _world);
+        screen.UpdateView();
+        ControlHost controls = screen.ContainedScreen.GetSadComponent<ControlHost>();
+        foreach (ControlBase control in controls)
+        {
+            control.IsDirty = false;
+        }
+
+        screen.UpdateView();
+
+        Assert.DoesNotContain(controls, x => x.IsDirty);
+    }
+
+    [Fact]
+    public void UpdateView_AResourceChanged_ChangesItsBar()
+    {
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 40, _hero, _hero, _world);
+        _hero.AlterResourceCurrentValue(CharacterResource.Hp, -10, new EventBag());
+
+        screen.UpdateView();
+
+        Assert.Contains(ScreenText.Lines(screen), x => x.Contains("90/100"));
     }
 }

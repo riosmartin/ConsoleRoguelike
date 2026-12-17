@@ -438,3 +438,4 @@ Titles in capitals in English are in capitals in Spanish too.
 | 351 | Alchemy | **Alquimia** | A category of recipes |
 | 352 | Light, Put out (a fire) | **Encender, Apagar** |  |
 | 353 | Nearby | **Cerca** | "Yunque, cerca" |
+| 354 | Speed (of continuous time) | **Velocidad** | "Velocidad 1", "Pusiste la velocidad en 2" |

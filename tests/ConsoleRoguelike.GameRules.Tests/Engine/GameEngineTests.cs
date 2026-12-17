@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.Shared.Logging;
 
 namespace ConsoleRoguelike.GameRules.Tests.Engine;
@@ -284,19 +285,19 @@ public class GameEngineTests
     }
 
     [Fact]
-    public void Next_ManyRounds_OnlyTheHeroConsumesFoodEveryTenRounds()
+    public void Next_ManyRounds_OnlyTheHeroConsumesFoodEveryFiftyRounds()
     {
         TestCreature creature = CreatePassingCreature();
         World world = new TestWorldBuilder().WithHero(_hero, new Point(5, 5)).WithInhabitant(creature, new Point(1, 1)).Build();
         GameEngine engine = CreateEngine(world);
 
-        for (int i = 0; i < 50; i++)
+        for (int i = 0; i < 250; i++)
         {
             _hero.SetNextAction(new PassAction());
             engine.Next(_eventBag);
         }
 
-        Assert.Equal(50, world.CurrentRound);
+        Assert.Equal(250, world.CurrentRound);
         Assert.Equal(95, _hero.GetResourceCurrentValue(CharacterResource.Food));
         Assert.Equal(100, creature.GetResourceCurrentValue(CharacterResource.Food));
     }
@@ -470,5 +471,31 @@ public class GameEngineTests
         _hero.SetNextAction(new UnequipItemAction(BodyPart.OffHand));
         engine.Next(_eventBag);
         Assert.Equal(TileVisibility.Explored, world.CurrentMap.GetVisibility(farTile));
+    }
+
+    [Fact]
+    public void SetSpeed_AnotherSpeed_ChangesItAndTellsWhoChangedIt()
+    {
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).Build();
+        GameEngine engine = CreateEngine(world);
+
+        Assert.True(engine.SetSpeed(3, _hero, _eventBag));
+
+        Assert.Equal(3, world.Speed);
+        Assert.Equal(3, world.CaptureProgress().Speed);
+        GameSpeedChangedEvent changed = Assert.Single(_eventBag.Events.OfType<GameSpeedChangedEvent>());
+        Assert.Equal(3, changed.Speed);
+        Assert.Same(_hero, changed.ChangedBy);
+    }
+
+    [Fact]
+    public void SetSpeed_TheSameSpeed_DoesNothing()
+    {
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).Build();
+        GameEngine engine = CreateEngine(world);
+
+        Assert.False(engine.SetSpeed(GameSpeed.Fastest, _hero, _eventBag));
+
+        Assert.Empty(_eventBag.Events.OfType<GameSpeedChangedEvent>());
     }
 }

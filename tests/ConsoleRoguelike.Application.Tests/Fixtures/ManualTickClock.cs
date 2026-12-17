@@ -9,7 +9,7 @@ public class ManualTickClock : TickClock
 {
     public event TickClock.TickedNotification Ticked;
 
-    public void Start()
+    public void Start(TimeSpan interval)
     {
 
     }

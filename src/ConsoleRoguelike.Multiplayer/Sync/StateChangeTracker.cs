@@ -25,7 +25,7 @@ public class StateChangeTracker
         _maps.Clear();
         state.Entities.ForEach(x => _entities.Add(x.Id, x));
         state.Maps.ForEach(x => _maps.Add(x.Id, x));
-        _progress = new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TimeMode, state.TurnQueue, state.HostileFactions);
+        _progress = new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TimeMode, state.TurnQueue, state.HostileFactions) { Speed = state.Speed };
     }
 
     public TrackedChanges Capture(World world, TileMap previousMap, IEnumerable<Entity> eventEntities)
@@ -66,7 +66,7 @@ public class StateChangeTracker
         WorldProgressState progress = world.CaptureProgress();
         bool turnQueueChanged = !_progress.TurnQueue.Characters.SequenceEqual(progress.TurnQueue.Characters);
         bool hostileFactionsChanged = !_progress.HostileFactions.SequenceEqual(progress.HostileFactions);
-        bool progressChanged = turnQueueChanged || hostileFactionsChanged || _progress.TimeMode != progress.TimeMode || _progress.CurrentMapId != progress.CurrentMapId || _progress.CurrentRound != progress.CurrentRound
+        bool progressChanged = turnQueueChanged || hostileFactionsChanged || _progress.TimeMode != progress.TimeMode || _progress.Speed != progress.Speed || _progress.CurrentMapId != progress.CurrentMapId || _progress.CurrentRound != progress.CurrentRound
                                || _progress.TurnQueue.CurrentIndex != progress.TurnQueue.CurrentIndex || _progress.TurnQueue.CurrentCharacterRemoved != progress.TurnQueue.CurrentCharacterRemoved;
         _progress = progress;
 

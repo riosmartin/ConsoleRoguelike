@@ -15,8 +15,14 @@ public class ManualTickClock : TickClock
     public bool IsRunning => _running;
     public int Starts => Volatile.Read(ref _starts);
 
-    public void Start()
+    /// <summary>
+    /// The interval it was last started with.
+    /// </summary>
+    public TimeSpan Interval { get; private set; }
+
+    public void Start(TimeSpan interval)
     {
+        Interval = interval;
         Interlocked.Increment(ref _starts);
         _running = true;
     }

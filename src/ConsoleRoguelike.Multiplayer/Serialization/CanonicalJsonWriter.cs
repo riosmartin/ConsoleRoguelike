@@ -23,6 +23,8 @@ internal class CanonicalJsonWriter
     private readonly JsonSerializer _serializer;
     private readonly StringEnumConverter _enumConverter = new StringEnumConverter();
     private readonly ConcurrentDictionary<Type, JsonProperty[]> _sortedProperties = new ConcurrentDictionary<Type, JsonProperty[]>();
+    //The JSON the converter gives each enum value, which it finds by reflection every time.
+    private readonly ConcurrentDictionary<Enum, string> _enums = new ConcurrentDictionary<Enum, string>();
 
     public CanonicalJsonWriter(GameTypeNames typeNames, JsonSerializer serializer)
     {
@@ -58,8 +60,8 @@ internal class CanonicalJsonWriter
             case Guid id:
                 writer.WriteValue(id);
                 break;
-            case Enum:
-                _enumConverter.WriteJson(writer, value, _serializer);
+            case Enum enumValue:
+                writer.WriteRawValue(_enums.GetOrAdd(enumValue, WriteEnum));
                 break;
             //Before the lists, as it is written as base64.
             case byte[] bytes:
@@ -74,7 +76,7 @@ internal class CanonicalJsonWriter
             case ValueState state:
                 writer.WriteStartObject();
                 //It sorts first: '$' goes before any character a parameter's name can have.
-                writer.WritePropertyName(CapturedValueJsonConverter.TypeKey);
+                WritePropertyName(writer, CapturedValueJsonConverter.TypeKey);
                 writer.WriteValue(_typeNames.Shorten(state.Type));
                 WriteSortedEntries(writer, state.Arguments);
                 writer.WriteEndObject();
@@ -117,7 +119,7 @@ internal class CanonicalJsonWriter
                 writer.WriteStartObject();
                 foreach (JsonProperty property in _sortedProperties.GetOrAdd(contract.UnderlyingType, _ => SortProperties(contract)))
                 {
-                    writer.WritePropertyName(property.PropertyName);
+                    WritePropertyName(writer, property.PropertyName);
                     Write(writer, property.ValueProvider.GetValue(value));
                 }
                 writer.WriteEndObject();
@@ -135,15 +137,45 @@ internal class CanonicalJsonWriter
         Array.Sort(keys, StringComparer.Ordinal);
         foreach (string key in keys)
         {
-            writer.WritePropertyName(key);
+            WritePropertyName(writer, key);
             Write(writer, dictionary[key]);
         }
+    }
+
+    private string WriteEnum(Enum value)
+    {
+        using StringWriter text = new StringWriter();
+        using (JsonTextWriter writer = new JsonTextWriter(text))
+        {
+            _enumConverter.WriteJson(writer, value, _serializer);
+        }
+        return text.ToString();
+    }
+
+    //A name the writer wouldn't change by escaping it is written as it is: escaping looks at it character by character.
+    private static void WritePropertyName(JsonWriter writer, string name)
+    {
+        if (writer is JsonTextWriter textWriter && !NeedsEscaping(name))
+            textWriter.WritePropertyName(name, false);
+        else
+            writer.WritePropertyName(name);
+    }
+
+    //The characters the writer escapes by default between double quotes.
+    private static bool NeedsEscaping(string text)
+    {
+        foreach (char character in text)
+        {
+            if (character < ' ' || character is '"' or '\\' or '\u0085' or '\u2028' or '\u2029')
+                return true;
+        }
+        return false;
     }
 
     private static void WriteReference(JsonWriter writer, string key, Guid id)
     {
         writer.WriteStartObject();
-        writer.WritePropertyName(key);
+        WritePropertyName(writer, key);
         writer.WriteValue(id);
         writer.WriteEndObject();
     }

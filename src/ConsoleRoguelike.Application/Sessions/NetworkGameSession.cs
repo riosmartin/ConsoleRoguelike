@@ -75,6 +75,16 @@ public class NetworkGameSession : GameSession, IDisposable
         _ = _client.SetTimeModeAsync(timeMode);
     }
 
+    public void SetSpeed(int speed)
+    {
+        _ = _client.SetSpeedAsync(speed);
+    }
+
+    public void SetPresenting(bool presenting)
+    {
+        _ = _client.SetPresentingAsync(presenting);
+    }
+
     /// <summary>
     /// Stops listening to the client, when another session takes over (a new game).
     /// </summary>

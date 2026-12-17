@@ -12,7 +12,7 @@ public static class GameProtocol
     /// Changes whenever the game's messages or the state of its worlds change, so different versions don't play together and saves
     /// of another version aren't loaded.
     /// </summary>
-    public const int Version = 6;
+    public const int Version = 7;
 
     public static MessageTypes CreateMessageTypes()
     {
@@ -30,6 +30,8 @@ public static class GameProtocol
                                  .Register<ActionRejected>()
                                  .Register<ActionResolved>()
                                  .Register<SetTimeMode>()
+                                 .Register<SetGameSpeed>()
+                                 .Register<PresentingChanged>()
                                  .Register<RequestResync>()
                                  .Register<PlayerConnectionChanged>();
     }

@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
@@ -17,8 +18,6 @@ public class MapScreen : MarginContainer
     public event OnTileMouseNotification OnTileClicked;
     
     private static readonly TimeSpan _tileFrameDuration = TimeSpan.FromMilliseconds(400);
-    //A part of the tick: a fixed time would make moving targets impossible to click with faster ticks.
-    private static readonly TimeSpan _occupantJustChangedTime = GameServerSettings.DefaultTickInterval * 0.4;
     private static readonly ColoredGlyph _itemContainerGlyph = new ColoredGlyph(Color.Yellow, Color.Transparent, 248);
     private static readonly ColoredGlyph _emptyGlyph = new ColoredGlyph(Color.Transparent, Color.Transparent, 0);
     private TileMap _map;
@@ -37,8 +36,13 @@ public class MapScreen : MarginContainer
     private Dictionary<Point, Guid> _occupants;
     private readonly Dictionary<Point, TimeSpan> _occupantChanges = new Dictionary<Point, TimeSpan>();
     private Point? _hoveredCell;
+    //What the terrain was last drawn from: while it is the same, drawing it again would give the same cells.
+    private (TileMap Map, Point Origin, Point Size, int TerrainVersion, int VisibilityVersion)? _drawnTerrain;
 
     public int CameraZoom { get; private set; }
+
+    //A part of the tick at the current speed: a fixed time would make moving targets impossible to click with faster ticks.
+    private TimeSpan OccupantJustChangedTime => GameServerSettings.DefaultTickIntervals[_session.World.Speed - GameSpeed.Fastest] * 0.4;
 
     /// <summary>
     /// The map's position under the mouse now, as the camera can move below a still one. Point.None over the empty area around
@@ -53,7 +57,7 @@ public class MapScreen : MarginContainer
     public bool OccupantJustChanged(Point position)
     {
         return _occupantChanges.TryGetValue(WorldToScreenPosition(position), out TimeSpan changedAt)
-               && _animationTime - changedAt < _occupantJustChangedTime;
+               && _animationTime - changedAt < OccupantJustChangedTime;
     }
 
     private Point GetMapPositionOrNone(Point cell)
@@ -105,6 +109,7 @@ public class MapScreen : MarginContainer
     {
         CameraZoom = zoom;
         _tileMapScreen.Clear();
+        _drawnTerrain = null;
         _charactersScreen.Clear();
         _itemContainersScreen.Clear();
         _tileMapScreen.FontSize = FontSize * zoom;
@@ -370,11 +375,17 @@ public class MapScreen : MarginContainer
         _cameraOrigin = new Point(GetCameraOrigin(followed?.Position.X, _cameraOrigin.X, _cameraSize.X, _map.Width, MapBorder.West, MapBorder.East),
                                   GetCameraOrigin(followed?.Position.Y, _cameraOrigin.Y, _cameraSize.Y, _map.Height, MapBorder.North, MapBorder.South));
 
-        DrawMap();
+        //Most updates only move characters: the terrain is drawn again when the camera, the tiles or what is seen changed.
+        (TileMap, Point, Point, int, int) terrain = (_map, _cameraOrigin, _cameraSize, _map.TerrainVersion, _map.VisibilityVersion);
+        if (_drawnTerrain != terrain)
+        {
+            DrawMap();
+            _tileMapScreen.IsDirty = true;
+            _drawnTerrain = terrain;
+        }
         DrawInhabitants();
         DrawItemContainers();
         _charactersScreen.IsDirty = true;
-        _tileMapScreen.IsDirty = true;
         _itemContainersScreen.IsDirty = true;
     }
 

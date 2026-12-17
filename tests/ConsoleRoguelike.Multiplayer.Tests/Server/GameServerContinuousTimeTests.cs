@@ -27,9 +27,10 @@ public class GameServerContinuousTimeTests : IAsyncDisposable
     }
 
     private async Task<GameClient[]> StartAsync(string[] names, Action<World> customize = null, bool dedicated = false,
-                                                ConnectionSettings connection = null, Logger logger = null)
+                                                ConnectionSettings connection = null, Logger logger = null, TimeSpan? verificationInterval = null)
     {
-        _game = new GameTestHost(x => TestGames.CreateWorld(x, customize), logger: logger, dedicated: dedicated, timeMode: TimeMode.Continuous, serverConnection: connection);
+        _game = new GameTestHost(x => TestGames.CreateWorld(x, customize), logger: logger, dedicated: dedicated, timeMode: TimeMode.Continuous, serverConnection: connection,
+                                 verificationInterval: verificationInterval);
         GameClient[] clients = (await _game.StartGameAsync(names)).ToArray();
         await _game.UntilAsync(() => _game.Clock.IsRunning, clients);
         return clients;
@@ -558,6 +559,134 @@ public class GameServerContinuousTimeTests : IAsyncDisposable
         Assert.True(bo.Update(new EventBag()));
         Assert.Equal(4, bo.Version);
         await _game.AssertInSyncAsync(ana, bo);
+    }
+
+    [Fact]
+    public async Task VerificationInterval_OnlyTheFirstUpdateInItCarriesAHash_AndTheClientsStayInSync()
+    {
+        GameClient[] clients = await StartAsync(new[] { "Ana", "Bo" }, verificationInterval: TimeSpan.FromHours(1));
+        GameClient bo = clients[1];
+        for (int i = 0; i < 3; i++)
+        {
+            await _game.TickAsync(clients[0]);
+        }
+        await _game.UntilAsync(() => CountWaiting<StateUpdate>(bo) == 3);
+
+        List<string> hashes = Waiting<StateUpdate>(bo).Select(x => x.Hash).ToList();
+
+        Assert.NotNull(hashes[0]);
+        Assert.All(hashes.Skip(1), Assert.Null);
+        await _game.AssertInSyncAsync(clients);
+    }
+
+    [Fact]
+    public async Task VerificationInterval_InTurnBasedTime_EveryUpdateCarriesAHash()
+    {
+        GameClient[] clients = await StartAsync(new[] { "Ana", "Bo" }, verificationInterval: TimeSpan.FromHours(1));
+        await _game.TickAsync(clients[0]);
+        await clients[0].SetTimeModeAsync(TimeMode.TurnBased);
+        await _game.UntilAsync(() => CountWaiting<StateUpdate>(clients[1]) == 2);
+
+        Assert.NotNull(Waiting<StateUpdate>(clients[1]).Last().Hash);
+        await _game.AssertInSyncAsync(clients);
+    }
+
+    [Fact]
+    public async Task SettingTheSpeed_EveryoneHasIt_ItIsTold_AndTheClockTicksAtItsInterval()
+    {
+        GameClient[] clients = await StartPairAsync();
+        Assert.Equal(TimeSpan.FromMilliseconds(100), _game.Clock.Interval);
+
+        await clients[1].SetSpeedAsync(3);
+        await _game.UntilAsync(() => clients.All(x => x.World.Speed == 3), clients);
+
+        Assert.True(_game.Clock.IsRunning);
+        Assert.Equal(TimeSpan.FromMilliseconds(500), _game.Clock.Interval);
+        GameSpeedChangedEvent told = Assert.Single(_game.Events[clients[0]].OfType<GameSpeedChangedEvent>());
+        Assert.Equal(3, told.Speed);
+        Assert.Equal(clients[1].World.Players[1].Id, told.ChangedBy.Id);
+        await _game.TickAsync(clients);
+        await _game.AssertInSyncAsync(clients);
+    }
+
+    [Fact]
+    public async Task SettingTheSpeed_InTurnBasedTime_ChangesItForWhenTimeIsContinuousAgain()
+    {
+        GameClient[] clients = await StartPairAsync();
+        await clients[0].SetTimeModeAsync(TimeMode.TurnBased);
+        await _game.UntilAsync(() => clients.All(x => x.World.TimeMode is TimeMode.TurnBased), clients);
+
+        await clients[0].SetSpeedAsync(2);
+        await _game.UntilAsync(() => clients.All(x => x.World.Speed == 2), clients);
+        Assert.False(_game.Clock.IsRunning);
+        await clients[0].SetTimeModeAsync(TimeMode.Continuous);
+        await _game.UntilAsync(() => _game.Clock.IsRunning, clients);
+
+        Assert.Equal(TimeSpan.FromMilliseconds(250), _game.Clock.Interval);
+        await _game.AssertInSyncAsync(clients);
+    }
+
+    [Fact]
+    public async Task SavedGame_KeepsItsSpeed()
+    {
+        GameClient[] clients = await StartPairAsync();
+        await clients[0].SetSpeedAsync(2);
+        await _game.UntilAsync(() => clients.All(x => x.World.Speed == 2), clients);
+        StateJsonSerializer json = new StateJsonSerializer(DemoContent.TypeNames);
+        WorldState saved = json.DeserializeWorldCompressed(json.SerializeWorldCompressed(await _game.Server.CaptureSaveAsync()));
+        await _game.DisposeAsync();
+
+        _game = new GameTestHost(timeMode: TimeMode.Continuous);
+        await _game.Server.LoadGameAsync(World.RestoreState(saved, DemoContent.CreateProperties()));
+        clients = (await _game.StartGameAsync("Ana", "Bo")).ToArray();
+        await _game.UntilAsync(() => _game.Clock.IsRunning, clients);
+
+        Assert.All(clients, x => Assert.Equal(2, x.World.Speed));
+        Assert.Equal(TimeSpan.FromMilliseconds(250), _game.Clock.Interval);
+    }
+
+    [Fact]
+    public async Task WhileAPlayerPresents_TheTicksAreDropped()
+    {
+        GameClient[] clients = await StartPairAsync();
+        //Its messages are handled in order, so once the speed changed the server knows it presents.
+        await clients[1].SetPresentingAsync(true);
+        await clients[1].SetSpeedAsync(2);
+        await _game.UntilAsync(() => clients.All(x => x.World.Speed == 2), clients);
+        int version = _game.Server.Version;
+
+        await _game.TickAsync(clients);
+        Assert.Equal(version, _game.Server.Version);
+
+        await clients[1].SetPresentingAsync(false);
+        await clients[1].SetSpeedAsync(1);
+        await _game.UntilAsync(() => clients.All(x => x.World.Speed == 1), clients);
+        await _game.TickAsync(clients);
+
+        Assert.Equal(version + 2, _game.Server.Version);
+        await _game.AssertInSyncAsync(clients);
+    }
+
+    [Fact]
+    public async Task APlayerWhoLeavesWhilePresenting_DoesNotStopTheTicks()
+    {
+        GameClient[] clients = await StartAsync(new[] { "Ana", "Bo", "Cy" });
+        await clients[2].SetPresentingAsync(true);
+        await clients[2].SetSpeedAsync(2);
+        await _game.UntilAsync(() => clients.All(x => x.World.Speed == 2), clients);
+
+        await clients[2].LeaveAsync("bye");
+        await _game.UntilAsync(() => clients[0].AwayPlayers.Count == 1, clients[0], clients[1]);
+        int version = _game.Server.Version;
+        await _game.TickAsync(clients[0], clients[1]);
+
+        Assert.True(_game.Server.Version > version);
+    }
+
+    private static List<T> Waiting<T>(GameClient client)
+    {
+        FieldInfo incoming = typeof(GameClient).GetField("_incoming", BindingFlags.Instance | BindingFlags.NonPublic);
+        return ((IEnumerable)incoming.GetValue(client)).OfType<T>().ToList();
     }
 
     private class BlockingLogger : Logger

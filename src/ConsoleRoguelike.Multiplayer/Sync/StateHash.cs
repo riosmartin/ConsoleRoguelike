@@ -12,6 +12,8 @@ namespace ConsoleRoguelike.Multiplayer.Sync;
 /// </summary>
 public static class StateHash
 {
+    //In characters: the hash is fed in pieces of this size.
+    private const int WriterBufferSize = 4 * 1024;
     private static readonly Encoding _utf8WithoutBom = new UTF8Encoding(false);
 
     public static string Compute(StateCapture scope, WorldProgressState progress, StateJsonSerializer serializer)
@@ -29,13 +31,11 @@ public static class StateHash
             Entities = scope.Entities.OrderBy(x => x.Id).ToList(),
         };
 
-        using SHA256 hash = SHA256.Create();
-        using CryptoStream output = new CryptoStream(Stream.Null, hash, CryptoStreamMode.Write);
-        using (StreamWriter writer = new StreamWriter(output, _utf8WithoutBom, leaveOpen: true))
+        using IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        using (StreamWriter writer = new StreamWriter(new HashingStream(hash), _utf8WithoutBom, WriterBufferSize))
         {
             serializer.WriteCanonical(writer, canonical);
         }
-        output.FlushFinalBlock();
-        return Convert.ToHexString(hash.Hash, 0, 8);
+        return Convert.ToHexString(hash.GetHashAndReset(), 0, 8);
     }
 }

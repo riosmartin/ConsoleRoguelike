@@ -1,4 +1,5 @@
 using ConsoleRoguelike.GameRules.Crafting;
+using ConsoleRoguelike.GameRules.Engine.Time;
 
 namespace ConsoleRoguelike.GameRules.Tests.Worlds;
 
@@ -191,5 +192,50 @@ public class WorldTests
         world.MovePlayersFirst();
 
         Assert.Same(creature, world.CurrentCharacter());
+    }
+
+    [Fact]
+    public void UpdateVisibility_ATileChanges_ComputesItAgain()
+    {
+        World world = new TestWorldBuilder().WithSize(10, 1).WithHero(_hero, new Point(0, 0)).WithTile(new Point(2, 0), Tile.StoneWall).Build();
+        Assert.Equal(TileVisibility.Hidden, world.CurrentMap.GetVisibility(new Point(3, 0)));
+
+        world.CurrentMap.SetTile(2, 0, Tile.StoneFloor);
+        world.UpdateVisibility();
+
+        Assert.Equal(TileVisibility.Visible, world.CurrentMap.GetVisibility(new Point(3, 0)));
+    }
+
+    [Fact]
+    public void UpdateVisibility_TheMapsVisibilityChangedElsewhere_ComputesItAgain()
+    {
+        World world = new TestWorldBuilder().WithSize(10, 1).WithHero(_hero, new Point(0, 0)).Build();
+        world.CurrentMap.SetVisibleTiles(new HashSet<Point>());
+
+        world.UpdateVisibility();
+
+        Assert.Equal(TileVisibility.Visible, world.CurrentMap.GetVisibility(new Point(0, 0)));
+    }
+
+    [Fact]
+    public void CanSee_AfterTheCharacterMoves_SeesFromItsNewPosition()
+    {
+        World world = new TestWorldBuilder().WithSize(20, 1).WithHero(_hero, new Point(19, 0)).WithInhabitant(_first, new Point(0, 0)).Build();
+        Assert.False(world.CanSee(_first, new Point(10, 0)));
+
+        world.CurrentMap.MoveInhabitant(_first, new Point(8, 0));
+
+        Assert.True(world.CanSee(_first, new Point(10, 0)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(4)]
+    public void SetSpeed_OutOfTheSpeeds_Throws(int speed)
+    {
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).Build();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => world.SetSpeed(speed));
+        Assert.Equal(GameSpeed.Fastest, world.Speed);
     }
 }

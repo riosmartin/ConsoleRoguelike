@@ -38,8 +38,8 @@ public class WorldReplica
 
     /// <summary>
     /// Applies an update and returns its events, made of the replica's own objects, and whether the replica now hashes as the
-    /// server's world did. An update that isn't verified, as a newer one will be, counts as matching, unless it changes the map:
-    /// those are always verified.
+    /// server's world did. An update that isn't verified counts as matching: one without a hash, and one a newer update follows,
+    /// unless it changes the map, as those are always verified.
     /// </summary>
     public (List<Event> Events, bool Matches) Apply(StateUpdate update, NetworkIds ids, bool verify = true)
     {
@@ -60,7 +60,7 @@ public class WorldReplica
         World.UpdateVisibility();
 
         List<Event> events = update.Events.Select(x => (Event)StateValues.Restore(x, typeof(Event), _restore)).ToList();
-        if (!verify && World.CurrentMap == previousMap)
+        if (update.Hash is null || (!verify && World.CurrentMap == previousMap))
             return (events, true);
 
         HashSet<Entity> eventEntities = new HashSet<Entity>();
@@ -131,7 +131,10 @@ public class WorldReplica
                                            change.Round,
                                            change.TimeMode,
                                            new TurnQueueState(change.TurnQueue?.Select(ids.GetGuid).ToList() ?? _progress.TurnQueue.Characters, change.TurnIndex, change.CurrentRemoved),
-                                           change.HostileFactions ?? _progress.HostileFactions);
+                                           change.HostileFactions ?? _progress.HostileFactions)
+        {
+            Speed = change.Speed,
+        };
         World.RestoreProgress(_progress, _restore);
     }
 }

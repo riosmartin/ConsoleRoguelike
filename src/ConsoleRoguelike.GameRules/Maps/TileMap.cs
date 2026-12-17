@@ -13,12 +13,25 @@ public class TileMap
     private readonly TileMapFieldOfView _tileMapFieldOfView;
     private readonly TileVisibility[,] _visibility;
     private HashSet<Point> _visibleTiles = new HashSet<Point>();
+    //How many inhabitants are on each occupied position. Kept when they are added, moved and removed, which only happens here,
+    //so asking whether a position is taken doesn't look at every inhabitant.
+    private readonly Dictionary<Point, int> _occupation = new Dictionary<Point, int>();
     public Guid Id { get; }
     public Tile[,] Tiles { get; private set; }
     public Dictionary<Guid, MapObject<TileInhabitant>> Inhabitants { get; private set; }
     public Dictionary<Point, ItemContainer> ItemContainers { get; private set; }
     public Dictionary<Point, MapTransition> Transitions { get; private set; }
     public Dictionary<MapBorder, TileMap> BorderingMaps { get; private set; }
+
+    /// <summary>
+    /// Changes every time a tile changes, so what was computed from the tiles knows whether it is still valid.
+    /// </summary>
+    public int TerrainVersion { get; private set; }
+
+    /// <summary>
+    /// Changes every time the visibility of the tiles changes, whoever changed it.
+    /// </summary>
+    public int VisibilityVersion { get; private set; }
 
     public TileMap(Tile[,] tiles) : this(Guid.NewGuid(), tiles)
     {
@@ -47,6 +60,10 @@ public class TileMap
         _tileMapPathfinder = new TileMapPathfinder(this);
         _tileMapFieldOfView = new TileMapFieldOfView(this);
         _visibility = new TileVisibility[Width, Height];
+        foreach (MapObject<TileInhabitant> inhabitant in Inhabitants.Values)
+        {
+            Occupy(inhabitant.Position);
+        }
     }
 
     public int Width => Tiles.GetLength(0);
@@ -60,6 +77,7 @@ public class TileMap
     public void SetTile(int x, int y, Tile newTile)
     {
         Tiles[x, y] = newTile;
+        TerrainVersion++;
     }
 
     public Point GetRandomAdjacentTile(Point tile)
@@ -96,6 +114,9 @@ public class TileMap
 
     public TileInhabitant GetInhabitantAt(Point position)
     {
+        if (!IsOccupied(position))
+            return null;
+
         return Inhabitants.Values.SingleOrDefault(x => x.Position.Equals(position))?.Object;
     }
 
@@ -132,6 +153,7 @@ public class TileMap
         }
 
         _visibleTiles = visibleTiles;
+        VisibilityVersion++;
     }
 
     /// <summary>
@@ -144,6 +166,7 @@ public class TileMap
             if (_visibility[position.X, position.Y] is TileVisibility.Hidden)
                 _visibility[position.X, position.Y] = TileVisibility.Explored;
         }
+        VisibilityVersion++;
     }
 
     /// <summary>
@@ -161,6 +184,7 @@ public class TileMap
 
         Array.Copy(visibility, _visibility, visibility.Length);
         _visibleTiles = new HashSet<Point>(visibleTiles);
+        VisibilityVersion++;
     }
 
     public TileVisibility GetVisibility(Point position)
@@ -210,17 +234,34 @@ public class TileMap
         if (IsOutOfBounds(newPosition))
             return;
 
-        Inhabitants[inhabitant.Id].Move(newPosition);
+        MapObject<TileInhabitant> mapObject = Inhabitants[inhabitant.Id];
+        Vacate(mapObject.Position);
+        mapObject.Move(newPosition);
+        Occupy(newPosition);
     }
 
     public bool IsOccupied(Point point)
     {
-        return Inhabitants.Values.Any(x => x.Position.Equals(point));
+        return _occupation.ContainsKey(point);
     }
 
     public bool IsOccupied(int col, int row)
     {
-        return Inhabitants.Values.Any(x => x.Position.X == col && x.Position.Y == row);
+        return IsOccupied(new Point(col, row));
+    }
+
+    private void Occupy(Point position)
+    {
+        _occupation[position] = _occupation.GetValueOrDefault(position) + 1;
+    }
+
+    private void Vacate(Point position)
+    {
+        int count = _occupation[position] - 1;
+        if (count == 0)
+            _occupation.Remove(position);
+        else
+            _occupation[position] = count;
     }
 
     public Tile GetTile(int col, int row)
@@ -368,18 +409,20 @@ public class TileMap
 
     public void AddInhabitant(TileInhabitant inhabitant, Point position)
     {
-        if (Inhabitants.Values.Any(x => x.Position.Equals(position)))
+        if (IsOccupied(position))
             throw new Exception("Tried to add a character in an occupied Tile");
 
         if (Inhabitants.ContainsKey(inhabitant.Id))
             throw new Exception("Tried to add an already existing character in Map");
 
         Inhabitants.Add(inhabitant.Id, new BaseMapObject<TileInhabitant>(position, inhabitant));
+        Occupy(position);
     }
 
     public void RemoveInhabitant(TileInhabitant inhabitant)
     {
-        Inhabitants.Remove(inhabitant.Id);
+        if (Inhabitants.Remove(inhabitant.Id, out MapObject<TileInhabitant> mapObject))
+            Vacate(mapObject.Position);
     }
 
     public void AddItem(Item item, Point position, EventBag eventBag)

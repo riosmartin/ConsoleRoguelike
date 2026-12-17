@@ -13,6 +13,9 @@ public class World
     private readonly TurnQueue _turnQueue;
     private readonly Dictionary<CharacterFaction, HashSet<CharacterFaction>> _hostileFactions;
     private readonly List<PlayerCharacter> _players;
+    private VisibilityInputs _visibilityInputs;
+    //The last field of view a character's questions needed: an NPC asks several in its turn, and nothing moves meanwhile.
+    private (VisibilityInputs Inputs, HashSet<Point> Tiles) _lastFieldOfView;
     public TileMap CurrentMap { get; private set; }
 
     /// <summary>
@@ -26,6 +29,11 @@ public class World
     /// How time passes: which <see cref="TimeSystem"/> plays this world.
     /// </summary>
     public TimeMode TimeMode { get; private set; } = TimeMode.TurnBased;
+
+    /// <summary>
+    /// How fast continuous time passes (<see cref="GameSpeed"/>).
+    /// </summary>
+    public int Speed { get; private set; } = GameSpeed.Fastest;
 
     /// <summary>
     /// The game is over when every player is dead.
@@ -53,6 +61,14 @@ public class World
     /// <summary>
     /// Only sets the mode. Switching during a game is up to the <see cref="GameEngine"/>, which also prepares the turns.
     /// </summary>
+    public void SetSpeed(int speed)
+    {
+        if (!GameSpeed.IsValid(speed))
+            throw new ArgumentOutOfRangeException(nameof(speed), $"The speed must be between {GameSpeed.Fastest} and {GameSpeed.Slowest}");
+
+        Speed = speed;
+    }
+
     public void SetTimeMode(TimeMode timeMode)
     {
         TimeMode = timeMode;
@@ -130,6 +146,11 @@ public class World
         if (!livingPlayers.Any())
             return;
 
+        //It runs after every action, and most of them, as the NPCs' steps, don't change what the players see.
+        VisibilityInputs inputs = VisibilityInputs.Of(CurrentMap, livingPlayers);
+        if (inputs.Matches(_visibilityInputs))
+            return;
+
         HashSet<Point> visibleTiles = new HashSet<Point>();
         foreach (PlayerCharacter player in livingPlayers)
         {
@@ -137,6 +158,7 @@ public class World
         }
 
         CurrentMap.SetVisibleTiles(visibleTiles);
+        _visibilityInputs = inputs with { VisibilityVersion = CurrentMap.VisibilityVersion };
     }
 
     /// <summary>
@@ -144,7 +166,7 @@ public class World
     /// </summary>
     public bool CanSee(Character character, Point position)
     {
-        return CurrentMap.GetFieldOfView(CurrentMap.GetInhabitantPosition(character), character.VisionRange).Contains(position);
+        return GetFieldOfView(character).Contains(position);
     }
 
     /// <summary>
@@ -164,13 +186,23 @@ public class World
     /// </summary>
     public List<Character> GetVisibleCharacters(Character character)
     {
-        HashSet<Point> visibleTiles = CurrentMap.GetFieldOfView(CurrentMap.GetInhabitantPosition(character), character.VisionRange);
+        HashSet<Point> visibleTiles = GetFieldOfView(character);
 
         return CurrentMap.Inhabitants.Values.Where(x => visibleTiles.Contains(x.Position))
                                             .Select(x => x.Object)
                                             .OfType<Character>()
                                             .Where(x => x.Id != character.Id)
                                             .ToList();
+    }
+
+    //Never given out, as it may be given again.
+    private HashSet<Point> GetFieldOfView(Character character)
+    {
+        VisibilityInputs inputs = VisibilityInputs.Of(CurrentMap, new[] { character });
+        if (!inputs.Matches(_lastFieldOfView.Inputs))
+            _lastFieldOfView = (inputs, CurrentMap.GetFieldOfView(CurrentMap.GetInhabitantPosition(character), character.VisionRange));
+
+        return _lastFieldOfView.Tiles;
     }
 
     /// <summary>
@@ -292,11 +324,14 @@ public class World
                               progress.TurnQueue,
                               progress.HostileFactions,
                               capture.Maps.ToList(),
-                              capture.Entities.ToList());
+                              capture.Entities.ToList())
+        {
+            Speed = progress.Speed,
+        };
     }
 
     /// <summary>
-    /// The current map, the round, the time mode, the turn queue and faction hostility.
+    /// The current map, the round, the time mode, the turn queue, faction hostility and the speed.
     /// </summary>
     public WorldProgressState CaptureProgress()
     {
@@ -309,11 +344,14 @@ public class World
                                       CurrentRound,
                                       TimeMode,
                                       new TurnQueueState(_turnQueue.Characters.Select(x => x.Id).ToList(), _turnQueue.CurrentIndex, _turnQueue.CurrentCharacterRemoved),
-                                      hostileFactions);
+                                      hostileFactions)
+        {
+            Speed = Speed,
+        };
     }
 
     /// <summary>
-    /// Sets the current map, the round, the time mode, the turn queue and faction hostility as they were captured.
+    /// Sets the current map, the round, the time mode, the turn queue, faction hostility and the speed as they were captured.
     /// </summary>
     public void RestoreProgress(WorldProgressState progress, StateResolver resolver)
     {
@@ -321,6 +359,7 @@ public class World
         _turnQueue.Restore(progress.TurnQueue.Characters.Select(x => (Character)resolver.ResolveEntity(x)).ToList(), progress.TurnQueue.CurrentIndex, progress.TurnQueue.CurrentCharacterRemoved);
         CurrentRound = progress.CurrentRound;
         SetTimeMode(progress.TimeMode);
+        SetSpeed(progress.Speed);
         _hostileFactions.Clear();
         foreach (FactionHostilityState hostility in progress.HostileFactions)
         {
@@ -342,7 +381,7 @@ public class World
     public static World RestoreState(StateRestore restore, WorldState state, WorldProperties properties)
     {
         World world = new World(state.Players.Select(restore.GetEntity<PlayerCharacter>).ToList(), properties);
-        world.RestoreProgress(new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TimeMode, state.TurnQueue, state.HostileFactions), restore);
+        world.RestoreProgress(new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TimeMode, state.TurnQueue, state.HostileFactions) { Speed = state.Speed }, restore);
         return world;
     }
 

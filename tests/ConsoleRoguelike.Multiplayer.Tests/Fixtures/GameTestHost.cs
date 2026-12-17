@@ -42,10 +42,12 @@ public class GameTestHost : IAsyncDisposable
     /// <param name="dedicated">A dedicated server: the game goes on when its host leaves.</param>
     /// <param name="timeMode">How time passes when a new game starts.</param>
     /// <param name="serverConnection">The server's limits, when the test needs others.</param>
+    /// <param name="verificationInterval">How often the clients verify their copy. Every update unless the test says otherwise.</param>
     public GameTestHost(Func<List<string>, World> createWorld = null, JoinApprover hostApprover = null, int maxPlayers = 8, ConsoleRoguelike.Shared.Logging.Logger logger = null, bool dedicated = false,
-                        TimeMode timeMode = TimeMode.TurnBased, ConnectionSettings serverConnection = null)
+                        TimeMode timeMode = TimeMode.TurnBased, ConnectionSettings serverConnection = null, TimeSpan? verificationInterval = null)
     {
-        GameServerSettings settings = new GameServerSettings(Build) { MaxPlayers = maxPlayers, HandshakeTimeout = TimeSpan.FromSeconds(2), Connection = serverConnection ?? Connection, EndsWhenHostLeaves = !dedicated, StartingTimeMode = timeMode };
+        GameServerSettings settings = new GameServerSettings(Build) { MaxPlayers = maxPlayers, HandshakeTimeout = TimeSpan.FromSeconds(2), Connection = serverConnection ?? Connection, EndsWhenHostLeaves = !dedicated, StartingTimeMode = timeMode,
+                                                                    VerificationInterval = verificationInterval ?? TimeSpan.Zero };
         Recording = new RecordingTransport(Transport);
         Server = new GameServer(Recording, settings, createWorld ?? TestGames.CreateWorld, DemoContent.TypeNames, hostApprover, logger, Clock);
         Server.Start();

@@ -13,9 +13,9 @@ public interface TickClock : IDisposable
     public event TickedNotification Ticked;
 
     /// <summary>
-    /// Starts counting from now: the first tick is a whole interval later.
+    /// Starts counting from now with this interval, also when it was already started: the first tick is a whole interval later.
     /// </summary>
-    public void Start();
+    public void Start(TimeSpan interval);
 
     public void Stop();
 }

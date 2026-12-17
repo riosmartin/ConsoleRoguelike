@@ -72,6 +72,9 @@ public class MainScreen : MarginContainer, TopLevelScreen
         base.Update(delta);
         ReceiveAndPresent(delta);
 
+        //Something still shown after its frame, as an animation, makes the clock wait, so every player sees it whole.
+        RootScreen.Session.SetPresenting(RootScreen.Session.IsContinuous() && RootScreen.EventPresentationEngine.IsPresenting);
+
         //It can change without an update, as when the action is sent or leaves the queue.
         bool isActionQueued = RootScreen.Session.IsActionQueued();
         if (isActionQueued != _showsQueuedAction)
@@ -172,6 +175,19 @@ public class MainScreen : MarginContainer, TopLevelScreen
     }
 
     /// <summary>
+    /// Asks for the next speed in that direction, from F2 (faster) and F1 (slower), stopping at the fastest and the slowest. Where time can be switched.
+    /// </summary>
+    private bool ChangeSpeed(int step)
+    {
+        int speed = World.Speed + step;
+        if (RootScreen.ActiveScreen != this || !State.AllowsSwitchingTime || World.AllPlayersDead || !GameSpeed.IsValid(speed))
+            return false;
+
+        RootScreen.Session.SetSpeed(speed);
+        return true;
+    }
+
+    /// <summary>
     /// When the map is opened with the key that switches time held, as it is also used by menus, it has to be pressed again.
     /// </summary>
     public void IgnoreHeldSwitchKey()
@@ -212,6 +228,11 @@ public class MainScreen : MarginContainer, TopLevelScreen
         bool switchKeyPressed = !_switchKeyHeld && keyboard.IsKeyPressed(Keys.Tab);
         _switchKeyHeld = keyboard.KeysDown.Any(x => x.Key == Keys.Tab);
         if (switchKeyPressed && SwitchTime())
+            return true;
+        //Speed 1 is the fastest: F2 goes towards it and F1 towards the slowest.
+        if (keyboard.IsKeyPressed(Keys.F2) && ChangeSpeed(-1))
+            return true;
+        if (keyboard.IsKeyPressed(Keys.F1) && ChangeSpeed(1))
             return true;
 
         if (RootScreen.IsInputBlocked || _ignoredKeys.Count > 0 || !keyboard.HasKeysDown)

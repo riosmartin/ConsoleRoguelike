@@ -147,6 +147,8 @@ log-time-continuous-by-player = { $player } pasó a tiempo continuo
 log-time-turn-based = La partida pasó a tiempo por turnos
 log-time-turn-based-by-hero = Pasaste a tiempo por turnos
 log-time-turn-based-by-player = { $player } pasó a tiempo por turnos
+log-speed-by-hero = Pusiste la velocidad en { $speed }
+log-speed-by-player = { $player } puso la velocidad en { $speed }
 # Cada mensaje del registro tiene 149 caracteres
 log-game-waiting = La partida espera a un jugador con un personaje vivo. Si se guarda y se carga de nuevo, se puede elegir uno de esos personajes.
 

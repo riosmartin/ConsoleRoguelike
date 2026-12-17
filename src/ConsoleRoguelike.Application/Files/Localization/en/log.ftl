@@ -111,6 +111,8 @@ log-time-continuous-by-player = { $player } switched to continuous time
 log-time-turn-based = The game changed to turn-based time
 log-time-turn-based-by-hero = You switched to turn-based time
 log-time-turn-based-by-player = { $player } switched to turn-based time
+log-speed-by-hero = You set the speed to { $speed }
+log-speed-by-player = { $player } set the speed to { $speed }
 # The log has 149 characters for each message
 log-game-waiting = The game waits for a player with a living character. Saving and loading it again allows choosing one of those characters.
 

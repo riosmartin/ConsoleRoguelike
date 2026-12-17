@@ -136,4 +136,30 @@ public class WorldJsonTests
             _ => token,
         };
     }
+
+    [Fact]
+    public void CanonicalJson_KeysThatNeedEscaping_AreEscaped()
+    {
+        Dictionary<string, object> value = new Dictionary<string, object>
+        {
+            { "plain", 1 },
+            { "a\"b", 2 },
+            { "line\nbreak", 3 },
+            { "\u2028", 4 },
+        };
+
+        string json = _serializer.SerializeCanonical(value);
+
+        Assert.Equal("{\"a\\\"b\":2,\"line\\nbreak\":3,\"plain\":1,\"\\u2028\":4}", json);
+    }
+
+    [Fact]
+    public void CanonicalJson_EnumsRepeatedOrUndefined_KeepTheirFormat()
+    {
+        List<object> value = new List<object> { CharacterFaction.Player, CharacterFaction.Player, (CharacterFaction)99, CharacterFaction.Citizen };
+
+        string json = _serializer.SerializeCanonical(value);
+
+        Assert.Equal("[\"Player\",\"Player\",99,\"Citizen\"]", json);
+    }
 }

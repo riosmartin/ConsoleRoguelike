@@ -67,6 +67,7 @@ public class GameClient : IAsyncDisposable
     private (object Action, int Version)? _heldAction;
     private long _lastActionSent;
     private volatile bool _awaitingApproval;
+    private bool _presenting;
 
     public LobbyState Lobby { get; private set; }
     public CharacterChoiceResult CharacterChoice { get; private set; }
@@ -155,6 +156,27 @@ public class GameClient : IAsyncDisposable
     public Task<bool> SetTimeModeAsync(TimeMode timeMode)
     {
         return _network.SendAsync(new SetTimeMode(timeMode));
+    }
+
+    /// <summary>
+    /// Asks for continuous time to pass at this speed. Any player of the game can, also a dead one.
+    /// </summary>
+    public Task<bool> SetSpeedAsync(int speed)
+    {
+        return _network.SendAsync(new SetGameSpeed(speed));
+    }
+
+    /// <summary>
+    /// Tells the server whether this player's game is presenting something that takes time, which the clock waits for. Only a change
+    /// is sent.
+    /// </summary>
+    public Task<bool> SetPresentingAsync(bool presenting)
+    {
+        if (presenting == _presenting)
+            return Task.FromResult(true);
+
+        _presenting = presenting;
+        return _network.SendAsync(new PresentingChanged(presenting));
     }
 
     /// <summary>
