@@ -33,6 +33,16 @@ public static class GameScreens
         GameLoop.Settle(rootScreen);
     }
 
+    /// <summary>
+    /// Presents what already happened in the world as the game loop does: the screens follow the world at once, then the events are shown.
+    /// </summary>
+    public static void Present(RootScreen rootScreen, EventBag eventBag)
+    {
+        rootScreen.EventPresentationEngine.AddEvents(eventBag);
+        rootScreen.OnWorldUpdated();
+        GameLoop.Settle(rootScreen);
+    }
+
     public static string LogText(RootScreen rootScreen)
     {
         return ScreenText.All(rootScreen.MainScreen.LogScreen);

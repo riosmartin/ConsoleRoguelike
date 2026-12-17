@@ -37,6 +37,9 @@ public class WithdrawItemsAction : CharacterAction
         if (performer is not Humanoid)
             return new InvalidPerformerResult(performer);
 
+        if (!Vault.Serves(performer, world))
+            return new InvalidTargetResult();
+
         foreach (Item item in Items)
         {
             if (!Vault.HasItem(item))

@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Items.Enchantments;
 using ConsoleRoguelike.GameRules.Characters.Blueprints;
+using ConsoleRoguelike.GameRules.Crafting;
 
 namespace ConsoleRoguelike.Application.Tests.Fixtures;
 
@@ -79,7 +80,8 @@ public class TestWorldBuilder
         WorldProperties properties = new WorldProperties(new CharacterAbilities(DemoTypes.ConcreteTypesOf<CharacterAbility>().Cast<object[]>().Select(x => (CharacterAbility)Activator.CreateInstance((Type)x[0])).ToDictionary(x => x.GetType(), x => x)),
                                                          new ItemEnchantments(new List<ItemEnchantment> { new ArcanistEnchantment(), new GildedEnchantment(), new WardingEnchantment(), new ArchmageEnchantment(), new ScoutingEnchantment() }),
                                                          new List<Type>(),
-                                                         new Dictionary<Type, HumanoidBlueprint>());
+                                                         new Dictionary<Type, HumanoidBlueprint>(),
+                                                         new CraftingRecipes(DemoTypes.ConcreteTypesOf<Recipe>().Cast<object[]>().Select(x => (Recipe)Activator.CreateInstance((Type)x[0]))));
         World world = new World(new List<PlayerCharacter> { Hero }.Concat(_otherPlayers).ToList(), properties);
         world.SetMap(map);
         world.Initialize();

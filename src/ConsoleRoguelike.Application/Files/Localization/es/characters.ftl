@@ -166,3 +166,6 @@ inhabitant-BankVault = Caja fuerte del banco
 inhabitant-with-name = { $inhabitant } { $name }
 # La lápida de un jugador muerto: "Lápida de Ana"
 inhabitant-headstone-of = { $headstone } de { $player }
+
+inhabitant-Campfire = Fogata
+    .gender = feminine

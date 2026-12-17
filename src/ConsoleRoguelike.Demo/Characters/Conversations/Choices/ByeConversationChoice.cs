@@ -11,6 +11,8 @@ public class ByeConversationChoice : ConversationChoice
 
     }
 
+    public bool ChangesWorld => false;
+
     public void Execute(Dialog dialog, World world, EventBag eventBag)
     {
         

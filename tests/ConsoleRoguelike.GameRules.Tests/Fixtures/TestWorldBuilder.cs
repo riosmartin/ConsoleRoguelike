@@ -1,3 +1,5 @@
+using ConsoleRoguelike.GameRules.Crafting;
+
 namespace ConsoleRoguelike.GameRules.Tests.Fixtures;
 
 /// <summary>
@@ -17,6 +19,7 @@ public class TestWorldBuilder
     private CharacterAbilities _abilities = new CharacterAbilities(new Dictionary<Type, CharacterAbility>());
     private ItemEnchantments _enchantments = new ItemEnchantments(new List<ItemEnchantment>());
     private List<Type> _itemTypes = new List<Type>();
+    private CraftingRecipes _recipes = new CraftingRecipes(Array.Empty<Recipe>());
 
     public TestWorldBuilder WithSize(int width, int height)
     {
@@ -69,6 +72,12 @@ public class TestWorldBuilder
         return this;
     }
 
+    public TestWorldBuilder WithAbilities(params CharacterAbility[] abilities)
+    {
+        _abilities = new CharacterAbilities(abilities.ToDictionary(x => x.GetType(), x => x));
+        return this;
+    }
+
     public World Build()
     {
         Tile[,] tiles = new Tile[_width, _height];
@@ -90,7 +99,7 @@ public class TestWorldBuilder
             map.AddInhabitant(inhabitant, position);
         }
 
-        World world = new World(new List<PlayerCharacter> { _hero }.Concat(_otherPlayers).ToList(), new WorldProperties(_abilities, _enchantments, _itemTypes, new Dictionary<Type, HumanoidBlueprint>()));
+        World world = new World(new List<PlayerCharacter> { _hero }.Concat(_otherPlayers).ToList(), new WorldProperties(_abilities, _enchantments, _itemTypes, new Dictionary<Type, HumanoidBlueprint>(), _recipes));
         world.SetMap(map);
         world.Initialize();
         return world;

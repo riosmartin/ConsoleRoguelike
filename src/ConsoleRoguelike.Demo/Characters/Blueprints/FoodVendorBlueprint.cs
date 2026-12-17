@@ -12,7 +12,7 @@ public class FoodVendorBlueprint : BaseTraderBlueprint
 
     private static readonly List<BlueprintExecutor> _stock = new List<BlueprintExecutor>
     {
-        new BlueprintExecutor(_ingredientStockBlueprint, 100, 30, 45)
+        new BlueprintExecutor(_ingredientStockBlueprint, 100, 90, 135)
     };
 
     public FoodVendorBlueprint() : base(typeof(FoodVendor), Gold, _stock)

@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Application.Screens.Creation;
 using ConsoleRoguelike.Demo.Worlds;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Characters.Creation;
 using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.GameRules.Events;
@@ -37,6 +38,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     private readonly SaveGameFolder _saves;
     private readonly DiscoverySettings _discovery;
     private readonly GameSettings _settings;
+    private readonly TimeMode? _startingTimeMode;
 
     //Games being left and searches being stopped, which finish in the background.
     private readonly List<Task> _closing = new List<Task>();
@@ -76,8 +78,10 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
     /// Without it nothing is saved, and bans are kept only in memory.</param>
     /// <param name="discovery">The UDP port hosted games are announced on and searched for. By default, <see cref="DiscoverySettings.DefaultPort"/>.</param>
     /// <param name="settings">Where the chosen language is kept. Without it, the choice lasts until the application closes.</param>
-    public ApplicationScreen(Logger logger, string savesDirectory = null, DiscoverySettings discovery = null, GameSettings settings = null)
+    public ApplicationScreen(Logger logger, string savesDirectory = null, DiscoverySettings discovery = null, GameSettings settings = null,
+                             TimeMode? startingTimeMode = null)
     {
+        _startingTimeMode = startingTimeMode;
         _settings = settings ?? new GameSettings();
         _discovery = discovery ?? new DiscoverySettings();
         _logger = logger ?? new NullLogger();
@@ -207,7 +211,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
     private void StartSinglePlayer()
     {
-        Game = OnlineGame.CreateSinglePlayer(_logger);
+        Game = OnlineGame.CreateSinglePlayer(_logger, startingTimeMode: _startingTimeMode);
         StartJoining(Game.JoinAsync(OnlineGame.SinglePlayerName), StartMenuScreen);
         WaitingScreen.SetMessage(GameTexts.Instance.Get("menu-opening-creation"));
         Show(WaitingScreen);
@@ -228,7 +232,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         try
         {
             SaveGame save = _saves.Load(info);
-            Game = OnlineGame.CreateFromSave(save, port, Bans, _logger, _discovery);
+            Game = OnlineGame.CreateFromSave(save, port, Bans, _logger, _discovery, _startingTimeMode);
         }
         catch (SaveGameException exception)
         {
@@ -273,7 +277,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
         try
         {
-            Game = OnlineGame.CreateHost(port, Bans, _logger, discovery: _discovery, allowDifferentVersions: allowDifferentVersions);
+            Game = OnlineGame.CreateHost(port, Bans, _logger, discovery: _discovery, allowDifferentVersions: allowDifferentVersions, startingTimeMode: _startingTimeMode);
         }
         catch (SocketException exception)
         {
@@ -528,6 +532,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
     private void ShowRootScreen()
     {
+        bool replacesScreens = RootScreen is not null;
         RemoveRootScreen();
         RootScreen = new RootScreen(Game.GetSession(), Game.Role, Game.JoinRequests);
         RootScreen.OnRestartSignal += () => _deferred.Enqueue(OnGameOverContinuing);
@@ -535,9 +540,16 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
         RootScreen.OnDisconnectedSignal += closure => _deferred.Enqueue(() => OnDisconnected(closure));
         RootScreen.OnWorldReplacedSignal += () => _deferred.Enqueue(ShowRootScreen);
         RootScreen.OnSaveSignal += StartSaving;
+        RootScreen.OnPauseChangedSignal += paused => _ = Game?.SetClockPausedAsync(paused);
         Children.Add(RootScreen);
         Show(RootScreen);
         RootScreen.OpenMainScreen();
+        //A resync closes whatever was open, the pause menu included.
+        if (replacesScreens)
+        {
+            RootScreen.MainScreen.IgnoreHeldKeys();
+            _ = Game.SetClockPausedAsync(false);
+        }
     }
 
     private void StartSaving(string name)

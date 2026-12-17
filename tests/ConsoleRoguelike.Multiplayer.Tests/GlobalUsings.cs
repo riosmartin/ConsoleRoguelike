@@ -4,6 +4,7 @@ global using ConsoleRoguelike.Demo.Worlds;
 global using ConsoleRoguelike.GameRules.Characters;
 global using ConsoleRoguelike.GameRules.Characters.Actions;
 global using ConsoleRoguelike.GameRules.Characters.Conversations;
+global using ConsoleRoguelike.GameRules.Engine.Time;
 global using ConsoleRoguelike.GameRules.Events;
 global using ConsoleRoguelike.GameRules.Items;
 global using ConsoleRoguelike.GameRules.Maps;

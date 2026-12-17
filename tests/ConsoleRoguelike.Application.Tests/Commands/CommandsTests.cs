@@ -290,4 +290,15 @@ public class CommandsTests
         Assert.Same(root.LootScreen, root.ActiveScreen);
         Assert.Null(world.Players[0].GetAction(world));
     }
+
+    [Fact]
+    public void Walk_IntoAnEnemy_NamesItAsTheIntendedTarget()
+    {
+        Bandit bandit = new Bandit(Guid.NewGuid(), "Bad");
+        (World world, RootScreen root) = Create(bandit);
+
+        new WalkCommand(new Point(1, 0)).Execute(world, root);
+
+        Assert.Same(bandit, Assert.IsType<MeleeAttackAction>(world.Players[0].GetAction(world)).IntendedTarget);
+    }
 }

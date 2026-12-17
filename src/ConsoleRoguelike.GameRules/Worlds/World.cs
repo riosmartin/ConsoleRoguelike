@@ -1,5 +1,7 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Factions;
+using ConsoleRoguelike.GameRules.Engine;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.States;
@@ -19,6 +21,11 @@ public class World
     public IReadOnlyList<PlayerCharacter> Players => _players;
     public WorldProperties Properties { get; private set; }
     public int CurrentRound { get; private set; }
+
+    /// <summary>
+    /// How time passes: which <see cref="TimeSystem"/> plays this world.
+    /// </summary>
+    public TimeMode TimeMode { get; private set; } = TimeMode.TurnBased;
 
     /// <summary>
     /// The game is over when every player is dead.
@@ -43,6 +50,14 @@ public class World
         CurrentMap = tileMap;
     }
 
+    /// <summary>
+    /// Only sets the mode. Switching during a game is up to the <see cref="GameEngine"/>, which also prepares the turns.
+    /// </summary>
+    public void SetTimeMode(TimeMode timeMode)
+    {
+        TimeMode = timeMode;
+    }
+
     public void Initialize()
     {
         _turnQueue.SetCharacters(CurrentMap.Inhabitants.Values.Where(x => x.Object is Character).Select(x => x.Object as Character).ToList());
@@ -51,12 +66,14 @@ public class World
 
     /// <summary>
     /// Takes the party to another map: the traveler to the given position or the nearest free one, and every other living
-    /// player to the free positions nearest to it. The characters of the previous map stay there without playing turns until
-    /// the party comes back, and the hostility between them ends.
+    /// player to the free positions nearest to it from which one step can't leave the map. The characters of the previous map stay
+    /// there without playing turns until the party comes back, and the hostility between them ends.
     /// </summary>
     /// <returns>The position where the traveler was placed.</returns>
     public Point ChangeMap(TileMap destinationMap, Point destinationPosition, PlayerCharacter traveler)
     {
+        //The maps away don't change until now. There is no event, as the map is shown from scratch.
+        TakeExpiredInhabitants(destinationMap);
         Point position = destinationMap.GetNearestFreePosition(destinationPosition);
         if (position == Point.None)
             throw new Exception($"Tried to change to a map without free tiles to place the player {traveler.Name}");
@@ -77,7 +94,7 @@ public class World
         destinationMap.AddInhabitant(traveler, position);
         foreach (PlayerCharacter player in party.Skip(1))
         {
-            Point playerPosition = destinationMap.GetNearestFreePosition(position);
+            Point playerPosition = destinationMap.GetNearestFreePositionAwayFromExits(position);
             if (playerPosition == Point.None)
                 throw new Exception($"Tried to change to a map without free tiles to place the player {player.Name}");
 
@@ -131,6 +148,18 @@ public class World
     }
 
     /// <summary>
+    /// Whether the performer's target is still on the position. A player aims at who it saw there, or at nobody, so whoever took
+    /// its place isn't a target. NPCs don't need to tell who they aim at, as they decide and act at once.
+    /// </summary>
+    public bool IsIntendedTarget(Character performer, Point position, TileInhabitant intendedTarget)
+    {
+        if (intendedTarget is null && performer is not PlayerCharacter)
+            return true;
+
+        return CurrentMap.GetInhabitantAt(position)?.Id == intendedTarget?.Id;
+    }
+
+    /// <summary>
     /// The other characters of the current map that the character sees from where it is.
     /// </summary>
     public List<Character> GetVisibleCharacters(Character character)
@@ -173,6 +202,61 @@ public class World
     }
 
     /// <summary>
+    /// Removes what expired in the current map, when a round ends. The other maps wait until the party arrives (<see cref="ChangeMap"/>),
+    /// as only the current one is synchronized.
+    /// </summary>
+    public void RemoveExpiredInhabitants(EventBag eventBag)
+    {
+        foreach (ExpiringInhabitant inhabitant in TakeExpiredInhabitants(CurrentMap))
+        {
+            eventBag.AddEvent(new InhabitantExpiredEvent(inhabitant));
+        }
+    }
+
+    private List<ExpiringInhabitant> TakeExpiredInhabitants(TileMap map)
+    {
+        List<ExpiringInhabitant> expiredInhabitants = map.Inhabitants.Values.Select(x => x.Object)
+                                                                            .OfType<ExpiringInhabitant>()
+                                                                            .Where(x => CurrentRound >= x.ExpiresAtRound)
+                                                                            .ToList();
+        foreach (ExpiringInhabitant inhabitant in expiredInhabitants)
+        {
+            map.RemoveInhabitant(inhabitant);
+        }
+
+        return expiredInhabitants;
+    }
+
+    /// <summary>
+    /// When a round is about to start, rotates the turn queue so the players play it first. In the middle of one nothing changes.
+    /// </summary>
+    public void MovePlayersFirst()
+    {
+        if (!_turnQueue.Characters.Any() || _turnQueue.CurrentIndex != 0 || _turnQueue.CurrentCharacterRemoved)
+            return;
+
+        if (_turnQueue.Current.TurnState is TurnState.WaitingForTurn)
+            _turnQueue.MovePlayersFirst();
+    }
+
+    /// <summary>
+    /// The players who play later than the current character in this round, in their order.
+    /// </summary>
+    public List<PlayerCharacter> GetPlayersAfterCurrent()
+    {
+        return _turnQueue.Characters.Skip(_turnQueue.CurrentIndex + 1).OfType<PlayerCharacter>().ToList();
+    }
+
+    /// <summary>
+    /// Counts the round as played and gives the turn to the front of the queue, whoever was left to play it.
+    /// </summary>
+    public void StartNextRound()
+    {
+        _turnQueue.StartRound();
+        CurrentRound++;
+    }
+
+    /// <summary>
     /// Adds a character to the turn queue right after another one, which must be in the queue.
     /// </summary>
     public void AddCharacterAfter(Character character, Character previousCharacter)
@@ -203,6 +287,7 @@ public class World
         WorldProgressState progress = CaptureProgress();
         return new WorldState(progress.CurrentMapId,
                               progress.CurrentRound,
+                              progress.TimeMode,
                               _players.Select(x => x.Id).ToList(),
                               progress.TurnQueue,
                               progress.HostileFactions,
@@ -211,7 +296,7 @@ public class World
     }
 
     /// <summary>
-    /// The current map, the round, the turn queue and faction hostility.
+    /// The current map, the round, the time mode, the turn queue and faction hostility.
     /// </summary>
     public WorldProgressState CaptureProgress()
     {
@@ -222,18 +307,20 @@ public class World
 
         return new WorldProgressState(CurrentMap.Id,
                                       CurrentRound,
+                                      TimeMode,
                                       new TurnQueueState(_turnQueue.Characters.Select(x => x.Id).ToList(), _turnQueue.CurrentIndex, _turnQueue.CurrentCharacterRemoved),
                                       hostileFactions);
     }
 
     /// <summary>
-    /// Sets the current map, the round, the turn queue and faction hostility as they were captured.
+    /// Sets the current map, the round, the time mode, the turn queue and faction hostility as they were captured.
     /// </summary>
     public void RestoreProgress(WorldProgressState progress, StateResolver resolver)
     {
         SetMap(resolver.ResolveMap(progress.CurrentMapId));
         _turnQueue.Restore(progress.TurnQueue.Characters.Select(x => (Character)resolver.ResolveEntity(x)).ToList(), progress.TurnQueue.CurrentIndex, progress.TurnQueue.CurrentCharacterRemoved);
         CurrentRound = progress.CurrentRound;
+        SetTimeMode(progress.TimeMode);
         _hostileFactions.Clear();
         foreach (FactionHostilityState hostility in progress.HostileFactions)
         {
@@ -255,7 +342,7 @@ public class World
     public static World RestoreState(StateRestore restore, WorldState state, WorldProperties properties)
     {
         World world = new World(state.Players.Select(restore.GetEntity<PlayerCharacter>).ToList(), properties);
-        world.RestoreProgress(new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TurnQueue, state.HostileFactions), restore);
+        world.RestoreProgress(new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TimeMode, state.TurnQueue, state.HostileFactions), restore);
         return world;
     }
 

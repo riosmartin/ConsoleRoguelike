@@ -1,3 +1,4 @@
+using ConsoleRoguelike.Application.Presentation.Identities;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Attributes;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Bodies;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
@@ -8,6 +9,8 @@ using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
+using ConsoleRoguelike.Application.Presentation.Identities.TimeModes;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Items.Fabrics;
@@ -111,5 +114,22 @@ public class EnumIdentityProvidersTests
         });
 
         Assert.Same(identity, provider.Get(new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory)));
+    }
+
+    [Fact]
+    public void TimeModes_EachHaveANameAColorAndTheirTexts()
+    {
+        Assert.Throws<ArgumentNullException>(() => new TimeModeIdentityProvider(null));
+
+        foreach (TimeMode timeMode in Enum.GetValues<TimeMode>())
+        {
+            TimeModeIdentity identity = GameIdentities.Instance.TimeModeIdentityProvider.Get(timeMode);
+
+            Assert.False(string.IsNullOrWhiteSpace(identity.Name));
+            Assert.NotEqual(default, identity.Color);
+            Assert.False(string.IsNullOrWhiteSpace(identity.GetSwitchedByHeroText()));
+            Assert.Contains("Bo", identity.GetSwitchedByPlayerText("Bo"));
+            Assert.False(string.IsNullOrWhiteSpace(identity.GetChangedText()));
+        }
     }
 }

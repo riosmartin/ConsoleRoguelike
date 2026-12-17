@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
@@ -15,7 +16,7 @@ public class NetworkGameSessionTests : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        _game = OnlineGame.CreateSinglePlayer(new NullLogger());
+        _game = OnlineGame.CreateSinglePlayer(new NullLogger(), startingTimeMode: TimeMode.TurnBased);
         await _game.JoinAsync(OnlineGame.SinglePlayerName);
         await StartOnlineGame.PlayAsync(_game);
         _session = _game.GetSession();

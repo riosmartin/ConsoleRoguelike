@@ -50,6 +50,9 @@ public class StealingState : MainScreenState
 
     public override void OnTileClicked(Point tilePosition)
     {
+        if (RefuseIfTargetMoved(tilePosition))
+            return;
+
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
         TileInhabitant target = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
         if (target is null || target is not Stealable stealable)
@@ -64,7 +67,6 @@ public class StealingState : MainScreenState
             return;
         }
 
-        _rootScreen.StealingScreen.SetTarget(stealable);
-        _rootScreen.SetActiveScreen(_rootScreen.StealingScreen);
+        _rootScreen.OpenStealingScreen(stealable);
     }
 }

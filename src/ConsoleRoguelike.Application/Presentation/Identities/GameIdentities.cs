@@ -11,11 +11,13 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Skills;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Stats;
 using ConsoleRoguelike.Application.Presentation.Identities.Combat;
+using ConsoleRoguelike.Application.Presentation.Identities.Crafting;
 using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Misc;
 using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.Application.Presentation.Identities.Signposts;
+using ConsoleRoguelike.Application.Presentation.Identities.TimeModes;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
@@ -24,6 +26,8 @@ using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Crafting;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Items;
 using Newtonsoft.Json;
 using System.Reflection;
@@ -60,6 +64,11 @@ public class GameIdentities
     public CityPlaceIdentityProvider CityPlaceIdentityProvider { get; }
     public PlayerIdentityProvider PlayerIdentityProvider { get; }
     public MiscIdentityProvider MiscIdentityProvider { get; }
+    public TimeModeIdentityProvider TimeModeIdentityProvider { get; }
+    public RecipeIdentityProvider RecipeIdentityProvider { get; }
+    public RecipeCategoryIdentityProvider RecipeCategoryIdentityProvider { get; }
+    public CraftingSourceIdentityProvider CraftingSourceIdentityProvider { get; }
+    public IngredientGroupIdentityProvider IngredientGroupIdentityProvider { get; }
     
     private GameIdentities()
     {
@@ -86,8 +95,13 @@ public class GameIdentities
         SignpostMessageIdentityProvider = CreateSignpostMessageIdentityProvider();
         CrierAnnouncementIdentityProvider = CreateCrierAnnouncementIdentityProvider();
         CityPlaceIdentityProvider = CreateCityPlaceIdentityProvider();
+        TimeModeIdentityProvider = CreateTimeModeIdentityProvider();
         PlayerIdentityProvider = CreatePlayerIdentityProvider();
         MiscIdentityProvider = CreateMiscIdentityProvider();
+        RecipeIdentityProvider = CreateRecipeIdentityProvider();
+        RecipeCategoryIdentityProvider = CreateRecipeCategoryIdentityProvider();
+        CraftingSourceIdentityProvider = CreateCraftingSourceIdentityProvider();
+        IngredientGroupIdentityProvider = CreateIngredientGroupIdentityProvider();
     }
 
     private CrierAnnouncementIdentityProvider CreateCrierAnnouncementIdentityProvider()
@@ -101,6 +115,19 @@ public class GameIdentities
 
         Dictionary<CrierAnnouncement, CrierAnnouncementIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CrierAnnouncement, CrierAnnouncementIdentity>>(identitiesString);
         return new CrierAnnouncementIdentityProvider(identities);
+    }
+
+    private TimeModeIdentityProvider CreateTimeModeIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.TimeModes.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<TimeMode, TimeModeIdentity> identities = JsonConvert.DeserializeObject<Dictionary<TimeMode, TimeModeIdentity>>(identitiesString);
+        return new TimeModeIdentityProvider(identities);
     }
 
     private CityPlaceIdentityProvider CreateCityPlaceIdentityProvider()
@@ -480,5 +507,75 @@ public class GameIdentities
 
         Dictionary<Fabric, FabricIdentity> identities = JsonConvert.DeserializeObject<Dictionary<Fabric, FabricIdentity>>(identitiesString);
         return new FabricIdentityProvider(identities);
+    }
+
+    private RecipeIdentityProvider CreateRecipeIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.Recipes.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, RecipeIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, RecipeIdentity>>(identitiesString);
+        Dictionary<Type, RecipeIdentity> identities = new Dictionary<Type, RecipeIdentity>();
+
+        foreach (KeyValuePair<string, RecipeIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
+            Type recipeType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Recipe Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(recipeType, pair.Value);
+        }
+
+        return new RecipeIdentityProvider(identities);
+    }
+
+    private RecipeCategoryIdentityProvider CreateRecipeCategoryIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.RecipeCategories.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<RecipeCategory, RecipeCategoryIdentity> identities = JsonConvert.DeserializeObject<Dictionary<RecipeCategory, RecipeCategoryIdentity>>(identitiesString);
+        return new RecipeCategoryIdentityProvider(identities);
+    }
+
+    private CraftingSourceIdentityProvider CreateCraftingSourceIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.CraftingSources.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<CraftingSource, CraftingSourceIdentity> identities = JsonConvert.DeserializeObject<Dictionary<CraftingSource, CraftingSourceIdentity>>(identitiesString);
+        return new CraftingSourceIdentityProvider(identities);
+    }
+
+    private IngredientGroupIdentityProvider CreateIngredientGroupIdentityProvider()
+    {
+        var resourceName = $"ConsoleRoguelike.Application.Files.Identities.IngredientGroups.json";
+
+        var assembly = Assembly.GetExecutingAssembly();
+        using Stream stream = assembly.GetManifestResourceStream(resourceName);
+        using StreamReader reader = new StreamReader(stream);
+        string identitiesString = reader.ReadToEnd();
+
+        Dictionary<string, IngredientGroupIdentity> identitiesData = JsonConvert.DeserializeObject<Dictionary<string, IngredientGroupIdentity>>(identitiesString);
+        Dictionary<Type, IngredientGroupIdentity> identities = new Dictionary<Type, IngredientGroupIdentity>();
+
+        foreach (KeyValuePair<string, IngredientGroupIdentity> pair in identitiesData)
+        {
+            Assembly demoAssembly = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name == "ConsoleRoguelike.Demo");
+            Type groupType = demoAssembly.GetTypes().SingleOrDefault(type => type.Name == pair.Key) ?? throw new Exception($"Ingredient group Type {pair.Key} couldn't be found in Demo assembly");
+            identities.Add(groupType, pair.Value);
+        }
+
+        return new IngredientGroupIdentityProvider(identities);
     }
 }

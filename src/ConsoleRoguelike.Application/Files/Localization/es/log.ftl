@@ -137,3 +137,25 @@ log-player-resurrected = ¡{ $performer } resucitó a { $resurrected }!
 log-not-your-turn = No es tu turno
 log-player-back = { $player } volvió
 log-player-left = { $player } dejó la partida. Su personaje pasa sus turnos hasta que vuelva
+log-player-left-waiting = { $player } dejó la partida
+log-player-left-continuous = { $player } dejó la partida. Su personaje no hace nada hasta que vuelva
+log-party-taken = { $player } llevó al grupo a otra zona
+log-target-moved = El objetivo se movió
+log-time-continuous = La partida pasó a tiempo continuo
+log-time-continuous-by-hero = Pasaste a tiempo continuo
+log-time-continuous-by-player = { $player } pasó a tiempo continuo
+log-time-turn-based = La partida pasó a tiempo por turnos
+log-time-turn-based-by-hero = Pasaste a tiempo por turnos
+log-time-turn-based-by-player = { $player } pasó a tiempo por turnos
+# Cada mensaje del registro tiene 149 caracteres
+log-game-waiting = La partida espera a un jugador con un personaje vivo. Si se guarda y se carga de nuevo, se puede elegir uno de esos personajes.
+
+## Crafteo
+
+log-item-crafted = Crafteaste { log-item-with-article }
+log-recipe-learned = Aprendiste a craftear: { $recipe }
+log-recipe-unlocked = Tus skills desbloquearon una receta nueva: { $recipe }
+log-campfire-placed = Encendiste una fogata
+log-campfire-put-out = Apagaste la fogata
+log-action-source-not-found = Lo que necesitás para craftearlo ya no está cerca
+log-action-recipe-known = Ya conocés esa receta

@@ -91,4 +91,42 @@ public class BankActionsTests
         Assert.All(actions, x => Assert.IsType<InvalidPerformerResult>(x.Validate(wolf, _world)));
         Assert.All(actions, x => Assert.Empty(x.GetActionCosts(_hero)));
     }
+
+    private List<CharacterAction> EveryValidStashAction()
+    {
+        Item kept = DemoItems.Create(typeof(Ring));
+        Item stored = DemoItems.Create(typeof(Ring));
+        _hero.AddItem(kept);
+        _vault.AddItem(stored);
+        _vault.AlterGold(10, _eventBag);
+        List<CharacterAction> actions = new List<CharacterAction>
+        {
+            new DepositItemsAction(new List<Item> { kept }, _vault),
+            new WithdrawItemsAction(new List<Item> { stored }, _vault),
+            new DepositGoldAction(5, _vault),
+            new WithdrawGoldAction(5, _vault),
+        };
+        Assert.All(actions, x => Assert.IsType<SuccessfulActionResult>(x.Validate(_hero, _world)));
+        return actions;
+    }
+
+    [Fact]
+    public void Validate_TheVaultIsNotOnTheMap_IsInvalid()
+    {
+        List<CharacterAction> actions = EveryValidStashAction();
+
+        _world.CurrentMap.RemoveInhabitant(_vault);
+
+        Assert.All(actions, x => Assert.IsType<InvalidTargetResult>(x.Validate(_hero, _world)));
+    }
+
+    [Fact]
+    public void Validate_WhoTheCityWants_CannotUseTheStash()
+    {
+        List<CharacterAction> actions = EveryValidStashAction();
+
+        _world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, _eventBag);
+
+        Assert.All(actions, x => Assert.IsType<InvalidTargetResult>(x.Validate(_hero, _world)));
+    }
 }

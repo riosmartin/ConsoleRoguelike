@@ -25,4 +25,10 @@ public class StateWriter
 
         _values.Add(key, StateValues.Capture(value, _onEntityReferenced));
     }
+
+    //The dictionary itself, not a copy, for the capture that created the writer and doesn't write with it again.
+    internal Dictionary<string, object> TakeValues()
+    {
+        return _values;
+    }
 }

@@ -98,7 +98,8 @@ public class GameServerGameTests : IAsyncDisposable
 
         List<(string Type, int Size)> sent = _game.Recording.Sent.Skip(before).Where(x => x.Type is not "Ping" and not "Pong").ToList();
         _output.WriteLine(string.Join(", ", sent.Select(x => $"{x.Type}: {x.Size} bytes")));
-        Assert.All(sent, x => Assert.Equal(nameof(StateUpdate), x.Type));
+        //Who sent the action is also told that it left the queue.
+        Assert.All(sent, x => Assert.Contains(x.Type, new[] { nameof(StateUpdate), nameof(ActionResolved) }));
         Assert.All(sent, x => Assert.InRange(x.Size, 1, 2000));
     }
 
@@ -398,7 +399,11 @@ public class GameServerGameTests : IAsyncDisposable
         {
             ConversationChoice story = trader.Conversation.HomePage.Choices.OfType<ChangePageConversationChoice>().Single();
             await ActAsync(ana, new ExecuteConversationChoiceAction(new Dialog(trader), story), clients.ToArray());
-            Assert.Contains(_game.Events[ana].OfType<ConversationChoiceExecutedEvent>(), x => x.Choice.GetType() == story.GetType());
+            foreach (GameClient client in clients)
+            {
+                Assert.Contains(_game.Events[client].OfType<ConversationChoiceExecutedEvent>(),
+                                x => x.Choice.GetType() == story.GetType() && x.Character == client.World.Players[0]);
+            }
 
             //The banker sells nothing.
             Item item = trader.GetItemsForSale().OrderBy(x => x.Value).FirstOrDefault();
@@ -441,6 +446,73 @@ public class GameServerGameTests : IAsyncDisposable
         Assert.Equal(boGold + 120, bo.Hero.Gold);
         Assert.Empty(Vault(ana).GetItems());
         Assert.Contains(_game.Events[ana].OfType<CharacterWithdrewGoldEvent>(), x => x.Amount == 120);
+        await _game.AssertInSyncAsync(clients.ToArray());
+    }
+
+    [Fact]
+    public async Task LastLivingPlayerLeaving_WhileTheDeadAreConnected_TheGameWaitsUntilTheyComeBack()
+    {
+        List<GameClient> clients = await StartAsync(world =>
+        {
+            world.Players[0].Die(world, new EventBag());
+            world.AdvanceTurn();
+        }, "Ana", "Bo");
+        GameClient ana = clients[0];
+        int round = ana.World.CurrentRound;
+
+        await clients[1].LeaveAsync("Lunch");
+        await _game.UntilAsync(() => ana.AwayPlayers.Any(), ana);
+        await _game.SettleAsync(ana);
+
+        Assert.Equal(round, ana.World.CurrentRound);
+        Assert.Equal(100, ana.World.Players[1].GetResourceCurrentValue(CharacterResource.Food));
+        Assert.True(ana.Lobby.InGame);
+
+        GameClient back = _game.CreateClient();
+        Assert.True((await _game.TryJoinAsync(back, "Bo")).Joined);
+        await _game.UntilAsync(() => back.World is not null && back.IsMyTurn, ana, back);
+        await ActAsync(back, new PassAction(), ana, back);
+        Assert.True(back.World.CurrentRound > round);
+    }
+
+    [Fact]
+    public async Task LastLivingConnectedPlayerKilled_WhileTheAwayPassTheirTurns_TheGameWaits()
+    {
+        List<GameClient> clients = await StartAsync(world =>
+        {
+            world.Players[0].AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
+            Character wolf = world.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<Wolf>().First();
+            world.CurrentMap.MoveInhabitant(wolf, new Point(1, 2));
+        }, "Ana", "Bo");
+        GameClient ana = clients[0];
+        await clients[1].LeaveAsync("Lunch");
+        await _game.UntilAsync(() => ana.AwayPlayers.Any(), ana);
+        int round = ana.World.CurrentRound;
+
+        await ActAsync(ana, new PassAction(), ana);
+
+        Assert.True(ana.Hero.IsDead);
+        Assert.False(ana.World.Players[1].IsDead);
+        Assert.Equal(round + 1, ana.World.CurrentRound);
+        Assert.True(ana.Lobby.InGame);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task IntendedTarget_ReachesTheServer_WhichOnlyAttacksWhoWasMeant(bool meantBo)
+    {
+        List<GameClient> clients = await _game.StartGameAsync("Ana", "Bo", "Cy");
+        GameClient ana = clients[0];
+        List<ActionResult> rejections = new List<ActionResult>();
+        ana.ActionRejected += (reason, result) => rejections.Add(result);
+        Point east = ana.World.CurrentMap.GetInhabitantPosition(ana.Hero) + East;
+        PlayerCharacter meant = ana.World.Players[meantBo ? 1 : 2];
+
+        await ActAsync(ana, new MeleeAttackAction(east, meant), clients.ToArray());
+
+        Assert.Equal(meantBo, !rejections.OfType<InvalidTargetResult>().Any());
+        Assert.Equal(meantBo, !ana.IsMyTurn);
         await _game.AssertInSyncAsync(clients.ToArray());
     }
 }

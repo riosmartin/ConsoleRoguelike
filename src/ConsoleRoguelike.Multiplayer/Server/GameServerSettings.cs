@@ -1,15 +1,29 @@
-﻿using ConsoleRoguelike.Multiplayer.Messages;
+﻿using ConsoleRoguelike.GameRules.Engine.Time;
+using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.Networking.Connections;
 using ConsoleRoguelike.Networking.Server;
 
 namespace ConsoleRoguelike.Multiplayer.Server;
 
 /// <summary>
-/// Which game versions can join, how many players fit, whether the game ends when its host leaves, and the networking settings.
+/// Which game versions can join, how many players fit, whether the game ends when its host leaves, how time passes, and the
+/// networking settings.
 /// By default each client's messages are limited to 64 KiB and 50 a second: clients only send small messages now and then.
 /// </summary>
 public record GameServerSettings(string BuildFingerprint)
 {
+    /// <summary>
+    /// How often continuous time ticks unless the settings say otherwise. Nothing else may assume how long a tick is.
+    /// </summary>
+    public static readonly TimeSpan DefaultTickInterval = TimeSpan.FromMilliseconds(500);
+
+    public TimeSpan TickInterval { get; init; } = DefaultTickInterval;
+
+    /// <summary>
+    /// How time passes when a new game starts. A saved game keeps its own.
+    /// </summary>
+    public TimeMode StartingTimeMode { get; init; } = TimeMode.Continuous;
+
     public int ProtocolVersion { get; init; } = GameProtocol.Version;
     public bool AllowDifferentVersions { get; init; }
     public int MaxPlayers { get; init; } = 8;

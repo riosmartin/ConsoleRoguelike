@@ -23,6 +23,7 @@ public class BaseItem : Item, Restorable
     public ItemCategory Category { get; }
     public ItemEnchantment Enchantment { get; private set; }
     public ItemRarity Rarity { get; private set; }
+    public string CrafterName { get; private set; }
     public IList<ItemMutator> Mutators { get; }
     public BaseItem(Guid id,
                     ItemCategory category,
@@ -56,6 +57,7 @@ public class BaseItem : Item, Restorable
         writer.Write("rarity", Rarity);
         writer.Write("enchantment", Enchantment);
         writer.Write("mutators", Mutators);
+        writer.Write("crafterName", CrafterName);
     }
 
     public virtual void RestoreState(StateReader reader)
@@ -65,6 +67,7 @@ public class BaseItem : Item, Restorable
         BaseValue = reader.Read<int>("baseValue");
         Rarity = reader.Read<ItemRarity>("rarity");
         Enchantment = reader.Read<ItemEnchantment>("enchantment");
+        CrafterName = reader.Read<string>("crafterName");
         Mutators.Clear();
         foreach (ItemMutator mutator in reader.Read<List<ItemMutator>>("mutators"))
         {
@@ -117,6 +120,11 @@ public class BaseItem : Item, Restorable
         Enchantment = enchantment;
         enchantment.Apply(this);
         Rarity = enchantment.Rarity;
+    }
+
+    public void SetCrafterName(string crafterName)
+    {
+        CrafterName = crafterName;
     }
 
     public void SetRarity(ItemRarity rarity)

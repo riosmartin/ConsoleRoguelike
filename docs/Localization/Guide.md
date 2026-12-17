@@ -11,7 +11,7 @@ The texts are in `src/ConsoleRoguelike.Application/Files/Localization/`, with a 
 | 3 | `creation.ftl` | Creating or choosing a character |
 | 4 | `log.ftl` | The messages of the log |
 | 5 | `errors.ftl` | Problems with saves, the server and connections |
-| 6 | `items.ftl` | Items, categories, materials, fabrics, enchantments |
+| 6 | `items.ftl` | Items, categories, materials, fabrics, enchantments, recipe categories, crafting sources, ingredient groups |
 | 7 | `skills.ftl` | Skills and abilities |
 | 8 | `characters.ftl` | Attributes, resources, stats, body parts, factions, characters |
 | 9 | `combat.ftl` | Damage types, resistances, on hit effects |

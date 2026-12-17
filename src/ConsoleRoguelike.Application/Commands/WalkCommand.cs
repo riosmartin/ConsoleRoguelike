@@ -3,6 +3,7 @@ using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Actions;
 using ConsoleRoguelike.Demo.Inhabitants.Banking;
+using ConsoleRoguelike.Demo.Inhabitants.Campfires;
 using ConsoleRoguelike.Demo.Inhabitants.MapBoards;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.GameRules.Characters;
@@ -46,7 +47,7 @@ public class WalkCommand : Command
             }
             else if (tileInhabitant is Character enemy && IsHostileToHero(enemy, rootScreen.Session.Hero, world))
             {
-                rootScreen.Session.SubmitAction(new MeleeAttackAction(targetPosition));
+                rootScreen.Session.SubmitAction(new MeleeAttackAction(targetPosition, tileInhabitant));
             }
             else if (tileInhabitant is TownCrier crier && crier.RefusesToTalk(rootScreen.Session.Hero, world))
             {
@@ -61,9 +62,14 @@ public class WalkCommand : Command
                 //Walking only attacks hostile characters. Attacking anyone else has to be explicit (AttackState).
                 rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-character-in-the-way", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(peaceful))));
             }
+            else if (tileInhabitant is Campfire campfire)
+            {
+                //Putting it out has to be explicit (AttackState), or bumping into it would.
+                rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-character-in-the-way", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(campfire))));
+            }
             else if (tileInhabitant is Attackable)
             {
-                rootScreen.Session.SubmitAction(new MeleeAttackAction(targetPosition));
+                rootScreen.Session.SubmitAction(new MeleeAttackAction(targetPosition, tileInhabitant));
             }
             return;
         }

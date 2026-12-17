@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Worlds;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer;
@@ -197,7 +198,7 @@ public class DedicatedServer : IAsyncDisposable
             if (previous is null)
                 Write(player.Connected ? $"{player.Name} joined." : $"{player.Name} is one of the game's players, away.");
             else if (previous.Connected != player.Connected)
-                Write(player.Connected ? $"{player.Name} is back." : $"{player.Name} left: their character passes its turns until they come back.");
+                Write(player.Connected ? $"{player.Name} is back." : $"{player.Name} left: their character does nothing until they come back, or the game waits if nobody with a living character is left.");
 
             if (player.IsHost && previous?.IsHost != true)
                 Write($"{player.Name} leads the lobby.");
@@ -277,7 +278,7 @@ public class DedicatedServer : IAsyncDisposable
     {
         LobbyState lobby = Server.Lobby;
         string lan = _discovery is null ? "not announced in the local network" : $"announced on UDP port {_discovery.Port}";
-        Write($"TCP port {Port}, {lan}. {(lobby.InGame ? "A game is being played." : "In the lobby.")}");
+        Write($"TCP port {Port}, {lan}. {(lobby.InGame ? $"A game is being played{DescribeTime(Server.TimeMode)}." : "In the lobby.")}");
         if (lobby.Players.Count == 0)
         {
             Write("Nobody is here.");
@@ -288,6 +289,16 @@ public class DedicatedServer : IAsyncDisposable
             string state = player.IsHost ? "leads the lobby" : player.Ready ? "ready" : "not ready";
             Write($"  {player.Name}: {(player.Connected ? state : "away")}");
         }
+    }
+
+    private static string DescribeTime(TimeMode? timeMode)
+    {
+        return timeMode switch
+        {
+            TimeMode.Continuous => " in continuous time",
+            TimeMode.TurnBased => " in turn-based time",
+            _ => string.Empty,
+        };
     }
 
     private void WriteRequests()

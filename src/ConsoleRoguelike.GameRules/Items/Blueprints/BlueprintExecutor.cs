@@ -23,7 +23,7 @@ public class BlueprintExecutor
         MaxAmount = maxAmount;
     }
 
-    public List<Item> Execute(World world)
+    public virtual List<Item> Execute(World world)
     {
         List<Item> items = new List<Item>();
         if (Rng.Float(0, 100) < Chance) 

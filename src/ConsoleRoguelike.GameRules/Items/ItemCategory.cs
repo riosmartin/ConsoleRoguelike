@@ -28,5 +28,6 @@ public enum ItemCategory
     Valuable, 
     ValuableGold, 
     Misc,
-    ScrollBlank
+    ScrollBlank,
+    Recipe
 }

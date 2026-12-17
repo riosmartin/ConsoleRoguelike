@@ -107,4 +107,26 @@ public class GameServerDedicatedTests : IAsyncDisposable
         Assert.Equal("Bo", leader.Name);
         Assert.True(leader.IsHost);
     }
+
+    [Fact]
+    public async Task ADeadPlayerComingBackToAnEmptyGame_TheGameKeepsWaitingForTheLiving()
+    {
+        await using GameTestHost game = new GameTestHost(names => TestGames.CreateWorld(names, world =>
+        {
+            world.Players[0].Die(world, new EventBag());
+            world.AdvanceTurn();
+        }), dedicated: true);
+        List<GameClient> clients = await game.StartGameAsync("Ana", "Bo");
+        int round = clients[0].World.CurrentRound;
+        await clients[0].DisposeAsync();
+        await clients[1].DisposeAsync();
+        await game.UntilAsync(() => game.Server.Lobby.Players.All(x => !x.Connected));
+
+        GameClient ana = await game.JoinAsync("Ana");
+        await game.UntilAsync(() => ana.World is not null, ana);
+        await game.SettleAsync(ana);
+
+        Assert.Equal(round, ana.World.CurrentRound);
+        Assert.True(ana.Lobby.InGame);
+    }
 }

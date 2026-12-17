@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Demo.Worlds.MapBuilding;
 using ConsoleRoguelike.Shared;
+using ConsoleRoguelike.GameRules.Crafting;
 
 namespace ConsoleRoguelike.Demo.Tests.Worlds.MapBuilding;
 
@@ -38,7 +39,8 @@ public class MapLoaderTests
                                                              { typeof(Innkeeper), new InnkeeperBlueprint() },
                                                              { typeof(Banker), new BankerBlueprint() },
                                                              { typeof(TownCrier), new TownCrierBlueprint() },
-                                                         });
+                                                         },
+                                                         new CraftingRecipes(Array.Empty<Recipe>()));
         return new World(new List<PlayerCharacter> { TestCharacters.CreateHero() }, properties);
     }
 
@@ -239,6 +241,7 @@ public class MapLoaderTests
     [InlineData(114, 44, Tile.Bed)]
     [InlineData(112, 44, Tile.Bed)]
     [InlineData(97, 38, Tile.Hearth)]
+    [InlineData(98, 38, Tile.Water)]
     [InlineData(102, 44, Tile.Barrel)]
     [InlineData(103, 44, Tile.Barrel)]
     [InlineData(75, 51, Tile.Banner)]

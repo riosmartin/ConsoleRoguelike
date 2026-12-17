@@ -6,6 +6,8 @@ using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Players;
+using ConsoleRoguelike.Application.Presentation.Identities.TimeModes;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 
@@ -13,6 +15,13 @@ namespace ConsoleRoguelike.Application.Screens.Main;
 
 public class InhabitantInfoScreen : MarginContainer
 {
+    public delegate void OnSwitchTimeSignalEvent();
+
+    /// <summary>
+    /// Raised when the button that switches how time passes is clicked.
+    /// </summary>
+    public event OnSwitchTimeSignalEvent OnSwitchTimeSignal;
+
     private readonly Dictionary<CharacterResource, ProgressBar> _resourceBars;
     private readonly Dictionary<CharacterResource, Label> _resourceLabels;
     private readonly Dictionary<CharacterFaction, Label> _factionLabels;
@@ -20,19 +29,26 @@ public class InhabitantInfoScreen : MarginContainer
     private readonly Label _awayLabel;
     private readonly Label _deadLabel;
     private readonly Label _turnLabel;
+    private readonly Label _timeModeLabel;
     private readonly Label _nameLabel;
     private readonly World _world;
     private readonly PlayerCharacter _hero;
     private readonly Func<PlayerCharacter, bool> _isAway;
+    private readonly Func<bool> _isWaiting;
+    private readonly Func<bool> _isActionQueued;
     private TileInhabitant _currentInhabitant;
 
     /// <param name="isAway">Whether a player's connection is lost. Nobody is away when it isn't given.</param>
-    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant, PlayerCharacter hero, World world, Func<PlayerCharacter, bool> isAway = null) : base(GameTexts.Instance.Get("ui-character-title"), new ScreenSurface(width - 2, height - 2))
+    /// <param name="isWaiting">Whether the game waits for a living player to come back. It doesn't when it isn't given.</param>
+    /// <param name="isActionQueued">Whether the hero's action waits for the tick. None does when it isn't given.</param>
+    public InhabitantInfoScreen(int width, int height, TileInhabitant currentInhabitant, PlayerCharacter hero, World world, Func<PlayerCharacter, bool> isAway = null, Func<bool> isWaiting = null, Func<bool> isActionQueued = null) : base(GameTexts.Instance.Get("ui-character-title"), new ScreenSurface(width - 2, height - 2))
     {
         _currentInhabitant = currentInhabitant ?? throw new ArgumentException($"{nameof(currentInhabitant)} cannot be null");
         _world = world ?? throw new ArgumentNullException(nameof(world));
         _hero = hero ?? throw new ArgumentNullException(nameof(hero));
         _isAway = isAway ?? (_ => false);
+        _isWaiting = isWaiting ?? (() => false);
+        _isActionQueued = isActionQueued ?? (() => false);
         
         _resourceBars = new Dictionary<CharacterResource, ProgressBar>();
         _resourceLabels = new Dictionary<CharacterResource, Label>();
@@ -60,7 +76,21 @@ public class InhabitantInfoScreen : MarginContainer
         _awayLabel = CreateLabel(controls, GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker().Color, GameTexts.Instance.Get("ui-character-away"));
         _deadLabel = CreateLabel(controls, Color.Gray, GameTexts.Instance.Get("ui-character-dead"));
         _turnLabel = CreateLabel(controls, Color.White, string.Empty);
-        _turnLabel.Position = new Point(1, ContainedScreen.Height - 2);
+        _turnLabel.Position = new Point(1, ContainedScreen.Height - 6);
+        _timeModeLabel = CreateLabel(controls, Color.White, string.Empty);
+        _timeModeLabel.Position = new Point(1, ContainedScreen.Height - 5);
+
+        ContainedScreen.UseMouse = true;
+        ButtonBox switchButton = new ButtonBox(22, 3)
+        {
+            Text = GameTexts.Instance.Get("ui-time-switch"),
+            Position = new Point(1, ContainedScreen.Height - 4),
+            //The keys are for the map.
+            CanFocus = false,
+            FocusOnMouseClick = false,
+        };
+        switchButton.Click += (_, _) => OnSwitchTimeSignal?.Invoke();
+        controls.Add(switchButton);
     }
 
     private static Label CreateLabel(ControlHost controls, Color color, string text)
@@ -154,13 +184,50 @@ public class InhabitantInfoScreen : MarginContainer
         else
             UpdateViewWithInhabitant(_currentInhabitant);
 
+        UpdateTimeMode();
         UpdateTurn();
     }
 
-    //With other players, the bottom line tells whose turn it is, in the colour of that player.
+    private void UpdateTimeMode()
+    {
+        TimeModeIdentity identity = GameIdentities.Instance.TimeModeIdentityProvider.Get(_world.TimeMode);
+        _timeModeLabel.DisplayText = identity.Name;
+        _timeModeLabel.TextColor = identity.Color;
+        _timeModeLabel.IsVisible = true;
+    }
+
+    //With other players, the line over the time mode tells whose turn it is, in the colour of that player, or that the game waits.
+    //In continuous time there are no turns: it tells, also playing alone, that an action waits for the tick.
+    //Once every player is dead there is no turn, and there may be nobody left in the queue.
     private void UpdateTurn()
     {
-        if (_world.Players.Count < 2 || _world.CurrentCharacter() is not PlayerCharacter player)
+        if (_world.AllPlayersDead)
+            return;
+
+        bool hasOtherPlayers = _world.Players.Count > 1;
+        if (hasOtherPlayers && _isWaiting())
+        {
+            _turnLabel.DisplayText = GameTexts.Instance.Get("ui-turn-waiting");
+            _turnLabel.TextColor = Color.White;
+            _turnLabel.IsVisible = true;
+            return;
+        }
+
+        if (_world.TimeMode is TimeMode.Continuous)
+        {
+            if (!_isActionQueued())
+                return;
+
+            _turnLabel.DisplayText = GameTexts.Instance.Get("ui-turn-queued");
+            _turnLabel.TextColor = Color.White;
+            _turnLabel.IsVisible = true;
+            return;
+        }
+
+        if (!hasOtherPlayers)
+            return;
+
+        if (_world.CurrentCharacter() is not PlayerCharacter player)
             return;
 
         _turnLabel.DisplayText = player == _hero ? GameTexts.Instance.Get("ui-turn-hero") : GameTexts.Instance.Get("ui-turn-player", ("player", player.Name));

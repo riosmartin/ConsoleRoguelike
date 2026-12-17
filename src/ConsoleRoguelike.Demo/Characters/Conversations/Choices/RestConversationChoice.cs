@@ -14,6 +14,8 @@ public class RestConversationChoice : ConversationChoice
 
     }
 
+    public bool ChangesWorld => false;
+
     public void Execute(Dialog dialog, World world, EventBag eventBag)
     {
 

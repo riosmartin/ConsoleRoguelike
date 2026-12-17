@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Worlds;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer;
@@ -96,10 +97,12 @@ public class OnlineGame : IAsyncDisposable
     /// A single-player game: the server only accepts this process.
     /// </summary>
     /// <param name="savedWorld">The world to play instead of a new one, when loading a save.</param>
-    public static OnlineGame CreateSinglePlayer(Logger logger, World savedWorld = null, IReadOnlyDictionary<string, Guid> characterPreferences = null)
+    /// <param name="startingTimeMode">How time passes when a new game starts; by default, as <see cref="GameServerSettings"/> says.</param>
+    public static OnlineGame CreateSinglePlayer(Logger logger, World savedWorld = null, IReadOnlyDictionary<string, Guid> characterPreferences = null,
+                                                TimeMode? startingTimeMode = null)
     {
         InMemoryTransport transport = new InMemoryTransport();
-        GameServer server = CreateServer(transport, new AcceptEveryoneApprover(), logger, singlePlayer: true);
+        GameServer server = CreateServer(transport, new AcceptEveryoneApprover(), logger, singlePlayer: true, startingTimeMode: startingTimeMode);
         if (savedWorld is not null)
             _ = server.LoadGameAsync(savedWorld, characterPreferences);
         server.Start();
@@ -112,13 +115,15 @@ public class OnlineGame : IAsyncDisposable
     /// <exception cref="System.Net.Sockets.SocketException">The port can't be listened on, for example because it is in use.</exception>
     /// <param name="savedWorld">The world to play instead of a new one, when loading a save.</param>
     /// <param name="discovery">Where the game is announced on the local network; by default, UDP port <see cref="DiscoverySettings.DefaultPort"/>.</param>
+    /// <param name="startingTimeMode">How time passes when a new game starts; by default, as <see cref="GameServerSettings"/> says.</param>
     public static OnlineGame CreateHost(int port, BanList bans, Logger logger, World savedWorld = null, DiscoverySettings discovery = null,
-                                        IReadOnlyDictionary<string, Guid> characterPreferences = null, bool allowDifferentVersions = false)
+                                        IReadOnlyDictionary<string, Guid> characterPreferences = null, bool allowDifferentVersions = false,
+                                        TimeMode? startingTimeMode = null)
     {
         InMemoryTransport local = new InMemoryTransport();
         HostJoinRequests joinRequests = new HostJoinRequests(bans);
         GameServer server = CreateServer(new CombinedTransport(local, new TcpTransport("0.0.0.0", port)), joinRequests, logger,
-                                         allowDifferentVersions: allowDifferentVersions);
+                                         allowDifferentVersions: allowDifferentVersions, startingTimeMode: startingTimeMode);
         //Queued before the server starts listening, so it is in place before anyone asks to join.
         if (savedWorld is not null)
             _ = server.LoadGameAsync(savedWorld, characterPreferences);
@@ -178,7 +183,7 @@ public class OnlineGame : IAsyncDisposable
     /// </summary>
     /// <exception cref="SaveGameException">The saved world can't be restored, as can happen with a save from an older build.</exception>
     /// <exception cref="System.Net.Sockets.SocketException">Hosting, the port can't be listened on.</exception>
-    public static OnlineGame CreateFromSave(SaveGame save, int port, BanList bans, Logger logger, DiscoverySettings discovery = null)
+    public static OnlineGame CreateFromSave(SaveGame save, int port, BanList bans, Logger logger, DiscoverySettings discovery = null, TimeMode? startingTimeMode = null)
     {
         World world;
         try
@@ -191,8 +196,8 @@ public class OnlineGame : IAsyncDisposable
             throw new SaveGameException(SaveGameError.WorldNotRestorable, "This save can't be loaded by this version of the game", exception);
         }
         OnlineGame game = save.Info.SinglePlayer
-            ? CreateSinglePlayer(logger, world, save.World.PlayerCharacters)
-            : CreateHost(port, bans, logger, world, discovery, save.World.PlayerCharacters);
+            ? CreateSinglePlayer(logger, world, save.World.PlayerCharacters, startingTimeMode)
+            : CreateHost(port, bans, logger, world, discovery, save.World.PlayerCharacters, startingTimeMode: startingTimeMode);
         game.LoadedSave = save.Info;
         return game;
     }
@@ -206,7 +211,7 @@ public class OnlineGame : IAsyncDisposable
     }
 
     /// <summary>
-    /// Saves the game being played as a new save, from the server's world between two turns. Only the game's own server can,
+    /// Saves the game being played as a new save, from the server's world between two turns or ticks. Only the game's own server can,
     /// so only the host (or the single player) saves.
     /// </summary>
     /// <exception cref="SaveGameException">There is no game to save, or the save can't be written (a name already used, for example).</exception>
@@ -219,6 +224,14 @@ public class OnlineGame : IAsyncDisposable
         List<string> players = Client.World?.Players.Select(x => x.Name).ToList() ?? throw new SaveGameException(SaveGameError.NoGame, "There is no game to save");
         WorldState world = await Server.CaptureSaveAsync() ?? throw new SaveGameException(SaveGameError.NoGame, "There is no game to save");
         return await Task.Run(() => folder.Save(name, IsSinglePlayer, PlayerName, players, world));
+    }
+
+    /// <summary>
+    /// Pauses continuous time, as the pause menu does. Only in single player: the others keep playing behind a host's menu.
+    /// </summary>
+    public Task SetClockPausedAsync(bool paused)
+    {
+        return IsSinglePlayer && Server is not null ? Server.SetClockPausedAsync(paused) : Task.CompletedTask;
     }
 
     /// <summary>
@@ -274,13 +287,15 @@ public class OnlineGame : IAsyncDisposable
     }
 
     private static GameServer CreateServer(Transport transport, JoinApprover hostApprover, Logger logger, bool singlePlayer = false,
-                                           bool allowDifferentVersions = false)
+                                           bool allowDifferentVersions = false, TimeMode? startingTimeMode = null)
     {
         WorldGenerator generator = new WorldGenerator();
         WorldProperties properties = generator.CreateWorldProperties();
         GameServerSettings settings = singlePlayer
             ? new GameServerSettings(BuildFingerprint) { MaxPlayers = 1 }
             : new GameServerSettings(BuildFingerprint) { AllowDifferentVersions = allowDifferentVersions };
+        if (startingTimeMode is { } timeMode)
+            settings = settings with { StartingTimeMode = timeMode };
         return new GameServer(transport, settings, generator.GenerateWithCharacters,
                               (seed, name) => StarterCharacters.CreateDraft(properties, seed, name), TypeNames, hostApprover, logger);
     }

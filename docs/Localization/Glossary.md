@@ -95,6 +95,15 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 256 | Onion | **Cebolla** | feminine | Cebollas |  |
 | 257 | Garlic | **Ajo** | masculine | Ajos |  |
 | 258 | Blank Scroll | **Pergamino en blanco** | masculine | Pergaminos en blanco |  |
+| 331 | Hop | **Lúpulo** | masculine | Lúpulos |  |
+| 332 | Yeast | **Levadura** | feminine | Levaduras |  |
+| 333 | Wood Log | **Leño** | masculine | Leños |  |
+| 334 | Water Flask | **Frasco de agua** | masculine | Frascos de agua |  |
+| 335 | Torch | **Antorcha** | feminine | Antorchas |  |
+| 336 | Campfire Kit | **Kit de fogata** | masculine | Kits de fogata |  |
+| 337 | Iron Ingot | **Lingote de hierro** | masculine | Lingotes de hierro |  |
+| 338 | Steel Ingot | **Lingote de acero** | masculine | Lingotes de acero |  |
+| 339 | (Item) Recipe | **Receta de (objeto)** | feminine | Recetas de (objeto) | "Receta de poción azul" |
 
 ## Materials and fabrics
 
@@ -257,6 +266,7 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 312 | Town Crier | **Pregonero** |
 | 313 | Map Board | **Tablero con mapa** |
 | 314 | Bank Vault | **Caja fuerte del banco** |
+| 340 | Campfire | **Fogata** |
 
 ## Tiles and places of the city
 
@@ -350,6 +360,7 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 203 | Valuable | **Objeto de valor** |
 | 204 | Valuable - Gold | **Objeto de valor - Oro** |
 | 205 | Misc. | **Varios** |
+| 341 | Recipe | **Receta** |
 
 ## Words of the interface
 
@@ -407,3 +418,23 @@ Titles in capitals in English are in capitals in Spanish too.
 | 320 | Withdraw | **Retirar** |  |
 | 321 | Rest | **Descansar** |  |
 | 322 | Announce | **Anunciar** |  |
+| 323 | Living (a character) | **Vivo** | "un personaje vivo". For a player, whose gender isn't known, "con vida" |
+| 324 | Wait (the game, for players) | **Esperar** | "La partida espera a un jugador" |
+| 325 | Continuous time | **Tiempo continuo** | "Pasaste a tiempo continuo" |
+| 326 | Turn-based time | **Tiempo por turnos** |  |
+| 327 | Switch (how time passes) | **Cambiar** | The button. In the log, "pasar a" |
+| 328 | Queued (an action) | **En cola** | "Acción en cola" |
+| 329 | Area (of the world) | **Zona** | "llevó al grupo a otra zona" |
+| 330 | Target | **Objetivo** | "El objetivo se movió" |
+| 342 | Recipe | **Receta** | Feminine: "conocida", "aprendida", "Nueva" |
+| 343 | Already learned | **Ya aprendida** |  |
+| 344 | Crafted by | **Crafteado por** | Agrees with the item: "Crafteada por Ana" |
+| 345 | Used in | **Se usa en** |  |
+| 346 | Ingredients | **Ingredientes** | "los más baratos", "los más valiosos" |
+| 347 | Any vegetable | **Cualquier verdura** |  |
+| 348 | Ingots of one metal | **Lingotes de un metal** |  |
+| 349 | Unknown (a recipe) | **Desconocida** |  |
+| 350 | Survival | **Supervivencia** | A category of recipes |
+| 351 | Alchemy | **Alquimia** | A category of recipes |
+| 352 | Light, Put out (a fire) | **Encender, Apagar** |  |
+| 353 | Nearby | **Cerca** | "Yunque, cerca" |

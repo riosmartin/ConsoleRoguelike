@@ -6,6 +6,9 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 
 public class DefaultState : MainScreenState
 {
+    //The menu and the zoom are for the dead too.
+    private static readonly Keys[] _livingHeroKeys = { Keys.W, Keys.S, Keys.A, Keys.D, Keys.Space, Keys.I, Keys.G, Keys.Q, Keys.L, Keys.T, Keys.F, Keys.C };
+
     public DefaultState(MainScreen mainScreen, World world, RootScreen rootScreen) : base(mainScreen, world, rootScreen)
     {
 
@@ -13,6 +16,10 @@ public class DefaultState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
+        //A dead hero isn't on the map (its headstone is), and can only wait to be resurrected.
+        if (!_world.CurrentMap.InhabitantExists(_rootScreen.Session.Hero) && _livingHeroKeys.Any(keyboard.IsKeyPressed))
+            return true;
+
         //Every key works outside the hero's turn too: the session refuses the actions sent then.
         Command command = null;
 
@@ -50,6 +57,11 @@ public class DefaultState : MainScreenState
             _rootScreen.OpenSkillsScreen();
             return true;
         }
+        else if (keyboard.IsKeyPressed(Keys.C))
+        {
+            _rootScreen.OpenCraftingScreen();
+            return true;
+        }
         else if (keyboard.IsKeyPressed(Keys.L))
         {
             _mainScreen.SetState(new LookAtState(_mainScreen, _world, _rootScreen));
@@ -78,9 +90,7 @@ public class DefaultState : MainScreenState
 
         if (command is not null)
         {
-            //A dead hero isn't on the map (its headstone is), and can only wait to be resurrected.
-            if (_world.CurrentMap.InhabitantExists(_rootScreen.Session.Hero))
-                command.Execute(_world, _rootScreen);
+            command.Execute(_world, _rootScreen);
             return true;
         }
 

@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.Networking.Framing;
 using ConsoleRoguelike.Networking.Messages;
 using ConsoleRoguelike.Shared.Logging;
+using System.Threading.Channels;
 
 namespace ConsoleRoguelike.Networking.Connections;
 
@@ -8,7 +9,9 @@ namespace ConsoleRoguelike.Networking.Connections;
 /// Messages over a stream, in both directions.
 /// <list type="bullet">
 /// <item>Received messages are reported in order through <see cref="MessageReceived"/>, from a background task.</item>
-/// <item>Sends can come from any thread: they are written one at a time.</item>
+/// <item>Sends can come from any thread: they wait in a queue, and a background task writes them one at a time, in order.
+/// <see cref="Send"/> doesn't wait for that, and <see cref="SendAsync"/> does. A connection whose queue goes over
+/// <see cref="ConnectionSettings.MaxOutgoingQueueSize"/>, because the other side doesn't read fast enough, is closed.</item>
 /// <item>The heartbeat sends a <see cref="Ping"/> every interval and answers the other side's with a <see cref="Pong"/>.
 /// If nothing arrives for longer than the timeout, the connection closes as <see cref="CloseReason.TimedOut"/>.</item>
 /// <item>It closes only once, and <see cref="Closed"/> tells why.</item>
@@ -28,10 +31,11 @@ public class Connection : IAsyncDisposable
     private readonly MessageSerializer _serializer;
     private readonly ConnectionSettings _settings;
     private readonly Logger _logger;
-    private readonly SemaphoreSlim _sendLock = new SemaphoreSlim(1, 1);
+    private readonly Channel<OutgoingMessage> _outgoing = Channel.CreateUnbounded<OutgoingMessage>(new UnboundedChannelOptions { SingleReader = true });
     private readonly CancellationTokenSource _cancellation = new CancellationTokenSource();
     private readonly TaskCompletionSource<ConnectionClosure> _completion = new TaskCompletionSource<ConnectionClosure>(TaskCreationOptions.RunContinuationsAsynchronously);
     private long _lastReceived;
+    private long _queuedSize;
     private double _messageAllowance;
     private long _allowanceUpdated;
     private int _started;
@@ -53,6 +57,7 @@ public class Connection : IAsyncDisposable
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         RemoteAddress = remoteAddress;
         _logger = logger ?? new NullLogger();
+        _ = Task.Run(WriteLoopAsync);
     }
 
     /// <summary>
@@ -69,35 +74,67 @@ public class Connection : IAsyncDisposable
     }
 
     /// <summary>
-    /// Sends a message.
+    /// Queues a message without waiting for it to be written. It is serialized now, so it can't change afterwards.
+    /// </summary>
+    /// <returns>False if the connection is closed, or closed because its queue was full.</returns>
+    public bool Send(object message)
+    {
+        return Enqueue(message) is not null;
+    }
+
+    /// <summary>
+    /// Sends a message, and waits until it is written.
     /// </summary>
     /// <returns>False if the connection is closed, or was lost while sending (<see cref="Closed"/> tells why).</returns>
     public async Task<bool> SendAsync(object message)
     {
+        Task<bool> written = Enqueue(message);
+        return written is not null && await written;
+    }
+
+    private Task<bool> Enqueue(object message)
+    {
         if (!IsOpen)
-            return false;
+            return null;
 
         byte[] payload = _serializer.Serialize(message);
         if (payload.Length > _settings.MaxMessageSize)
             throw new ArgumentException($"A {message.GetType().Name} message of {payload.Length} bytes is beyond the limit of {_settings.MaxMessageSize}", nameof(message));
 
-        try
+        //A message bigger than the whole queue still fits in an empty one.
+        long queuedSize = Interlocked.Add(ref _queuedSize, payload.Length);
+        if (queuedSize > _settings.MaxOutgoingQueueSize && queuedSize > payload.Length)
         {
-            await _sendLock.WaitAsync(_cancellation.Token);
-            try
-            {
-                await MessageFraming.WriteFrameAsync(_stream, payload, _cancellation.Token);
-                return true;
-            }
-            finally
-            {
-                _sendLock.Release();
-            }
+            _logger.Warning($"Connection with {RemoteAddress} closed: {queuedSize} bytes are waiting to be sent");
+            Close(new ConnectionClosure(CloseReason.ConnectionLost, "The other side doesn't read what it is sent fast enough"));
+            return null;
         }
-        catch (Exception exception) when (exception is IOException or ObjectDisposedException or OperationCanceledException)
+
+        OutgoingMessage outgoing = new OutgoingMessage(payload);
+        return _outgoing.Writer.TryWrite(outgoing) ? outgoing.Written.Task : null;
+    }
+
+    //It ends when the connection closes, after answering whoever waits for what was left in the queue.
+    private async Task WriteLoopAsync()
+    {
+        await foreach (OutgoingMessage outgoing in _outgoing.Reader.ReadAllAsync())
         {
-            Close(new ConnectionClosure(CloseReason.ConnectionLost, exception.Message));
-            return false;
+            if (IsOpen)
+            {
+                try
+                {
+                    await MessageFraming.WriteFrameAsync(_stream, outgoing.Payload, _cancellation.Token);
+                    outgoing.Written.TrySetResult(true);
+                }
+                catch (Exception exception)
+                {
+                    outgoing.Written.TrySetResult(false);
+                    Close(new ConnectionClosure(CloseReason.ConnectionLost, exception.Message));
+                }
+            }
+
+            outgoing.Written.TrySetResult(false);
+            Interlocked.Add(ref _queuedSize, -outgoing.Payload.Length);
         }
     }
 
@@ -139,7 +176,7 @@ public class Connection : IAsyncDisposable
                 switch (message)
                 {
                     case Ping:
-                        _ = SendAsync(new Pong());
+                        Send(new Pong());
                         break;
                     case Pong:
                         break;
@@ -206,7 +243,8 @@ public class Connection : IAsyncDisposable
                     return;
                 }
 
-                await SendAsync(new Ping());
+                //Not awaited: the timeout has to be checked even if the other side stops reading.
+                Send(new Ping());
             }
         }
         catch (OperationCanceledException)
@@ -224,6 +262,7 @@ public class Connection : IAsyncDisposable
         if (closingReason is not null)
             closure = new ConnectionClosure(CloseReason.ClosedLocally, closingReason);
 
+        _outgoing.Writer.TryComplete();
         _cancellation.Cancel();
         _stream.Dispose();
         _completion.TrySetResult(closure);
@@ -234,6 +273,17 @@ public class Connection : IAsyncDisposable
         catch (Exception exception)
         {
             _logger.Error($"Handling the closing of the connection with {RemoteAddress} failed: {exception}");
+        }
+    }
+
+    private class OutgoingMessage
+    {
+        public byte[] Payload { get; }
+        public TaskCompletionSource<bool> Written { get; } = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public OutgoingMessage(byte[] payload)
+        {
+            Payload = payload;
         }
     }
 }

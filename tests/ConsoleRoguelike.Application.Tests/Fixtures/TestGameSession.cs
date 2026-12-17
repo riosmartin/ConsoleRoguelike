@@ -2,6 +2,7 @@ using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Engine;
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.Networking.Connections;
 using ConsoleRoguelike.Shared.Logging;
 
@@ -9,7 +10,7 @@ namespace ConsoleRoguelike.Application.Tests.Fixtures;
 
 /// <summary>
 /// A session over a local engine for worlds with several players, as a networked game would have. The hero is the first player.
-/// The test decides who is away, can take the turn away from the hero, and raises the network events.
+/// The test decides who is away, can take the turn away from the hero, ticks the clock, and raises the network events.
 /// </summary>
 public class TestGameSession : GameSession
 {
@@ -20,6 +21,10 @@ public class TestGameSession : GameSession
     public event GameSession.OnDisconnectedNotification OnDisconnected;
 
     private readonly GameEngine _engine;
+    private CharacterAction _lastAction;
+    private TimeMode? _wantedTimeMode;
+    private bool _tickPending;
+    private bool _failurePending;
 
     public World World { get; }
     public PlayerCharacter Hero { get; }
@@ -30,7 +35,9 @@ public class TestGameSession : GameSession
     /// </summary>
     public bool CanPlay { get; set; } = true;
 
-    public bool IsMyTurn => CanPlay && !World.AllPlayersDead && World.CurrentCharacter() == Hero && Hero.TurnState == TurnState.PlayingTurn;
+    public bool IsMyTurn => CanPlay && !World.AllPlayersDead && TimeSystems.Get(World.TimeMode).CanAct(World, Hero);
+    public TimeMode TimeMode => World.TimeMode;
+    public CharacterAction QueuedAction => World.TimeMode is TimeMode.Continuous && Hero.HasNextAction ? _lastAction : null;
 
     public TestGameSession(World world)
     {
@@ -54,8 +61,29 @@ public class TestGameSession : GameSession
         if (!CanPlay)
             return false;
 
-        _engine.Next(eventBag);
-        return eventBag.HasEvents();
+        bool played;
+        if (_failurePending)
+        {
+            _failurePending = false;
+            _engine.RecoverFromFailedTick(eventBag);
+            played = true;
+        }
+        else if (_wantedTimeMode is { } timeMode)
+        {
+            _wantedTimeMode = null;
+            played = _engine.SetTimeMode(timeMode, Hero, eventBag);
+        }
+        else if (_tickPending)
+        {
+            _tickPending = false;
+            played = _engine.Tick(eventBag);
+        }
+        else
+        {
+            played = _engine.Next(eventBag);
+        }
+
+        return played || eventBag.HasEvents();
     }
 
     public void SubmitAction(CharacterAction action)
@@ -66,7 +94,26 @@ public class TestGameSession : GameSession
             return;
         }
 
+        _lastAction = action;
         Hero.SetNextAction(action);
+    }
+
+    public void SetTimeMode(TimeMode timeMode)
+    {
+        _wantedTimeMode = timeMode;
+    }
+
+    public void Tick()
+    {
+        _tickPending = true;
+    }
+
+    /// <summary>
+    /// The next update is the server's way out of a tick that failed.
+    /// </summary>
+    public void FailTick()
+    {
+        _failurePending = true;
     }
 
     public void RaisePlayerConnectionChanged(PlayerCharacter player, bool connected)

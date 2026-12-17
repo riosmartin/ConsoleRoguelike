@@ -57,6 +57,10 @@ public class StealItemsAction : CharacterAction
         if (Items.Count == 0 || Target is not TileInhabitant tileInhabitant)
             return new InvalidTargetResult();
 
+        //It can die or be left behind after being chosen.
+        if (!world.CurrentMap.InhabitantExists(tileInhabitant))
+            return new InvalidTargetResult();
+
         if (world.CurrentMap.GetInhabitantPosition(tileInhabitant).Distance(world.CurrentMap.GetInhabitantPosition(performer)) > 1)
             return new OutOfRangeResult();
 

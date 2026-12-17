@@ -1,0 +1,8 @@
+{
+  "Vegetable": {
+    "NameKey": "ingredient-group-Vegetable"
+  },
+  "BaseMetalIngot": {
+    "NameKey": "ingredient-group-BaseMetalIngot"
+  }
+}

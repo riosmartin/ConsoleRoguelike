@@ -230,4 +230,48 @@ public class DialogStateTests
         Assert.Same(root.MainScreen, root.ActiveScreen);
         Assert.Contains("Blacksmith Rickard doesn't want to trade with you", GameScreens.LogText(root));
     }
+
+    [Theory]
+    [InlineData(typeof(ByeConversationChoice), false)]
+    [InlineData(typeof(ByeConversationChoice), true)]
+    [InlineData(typeof(TradeConversationChoice), false)]
+    [InlineData(typeof(TradeConversationChoice), true)]
+    public void AnotherPlayersChoice_DoesNotTouchTheHerosConversation(Type choiceType, bool withTheSameSpeaker)
+    {
+        Hero bo = new Hero(Guid.NewGuid(), "Bo", 100);
+        Blacksmith otherSpeaker = new Blacksmith(Guid.NewGuid(), "Voldo");
+        World world = new TestWorldBuilder().WithInhabitant(_blacksmith, new Point(6, 5))
+                                            .WithInhabitant(otherSpeaker, new Point(9, 8))
+                                            .WithPlayer(bo, new Point(8, 8))
+                                            .Build();
+        RootScreen root = GameScreens.Create(new TestGameSession(world));
+        GameScreens.Press(root, Keys.D);
+        MainScreenState conversation = Assert.IsType<DialogState>(root.MainScreen.State);
+        Dialog othersDialog = new Dialog(withTheSameSpeaker ? _blacksmith : otherSpeaker);
+        ConversationChoice choice = othersDialog.CurrentPage.Choices.First(x => choiceType.IsInstanceOfType(x));
+        EventBag eventBag = new EventBag();
+
+        new ExecuteConversationChoiceAction(othersDialog, choice).Perform(bo, world, eventBag);
+        GameScreens.Present(root, eventBag);
+
+        Assert.Same(conversation, root.MainScreen.State);
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void TheHerosChoice_AnsweredAfterTalkingToSomeoneElse_DoesNotTouchTheNewConversation()
+    {
+        Blacksmith previousSpeaker = new Blacksmith(Guid.NewGuid(), "Voldo");
+        World world = new TestWorldBuilder().WithInhabitant(_blacksmith, new Point(6, 5)).WithInhabitant(previousSpeaker, new Point(4, 5)).Build();
+        RootScreen root = GameScreens.Create(world);
+        GameScreens.Press(root, Keys.D);
+        Dialog previousDialog = new Dialog(previousSpeaker);
+        EventBag eventBag = new EventBag();
+
+        new ExecuteConversationChoiceAction(previousDialog, previousDialog.CurrentPage.Choices.First(x => x is TradeConversationChoice)).Perform(root.Session.Hero, world, eventBag);
+        GameScreens.Present(root, eventBag);
+
+        Assert.IsType<DialogState>(root.MainScreen.State);
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+    }
 }

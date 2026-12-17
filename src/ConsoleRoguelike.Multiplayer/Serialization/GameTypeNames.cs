@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
+using System.Collections.Concurrent;
 using System.Reflection;
 
 namespace ConsoleRoguelike.Multiplayer.Serialization;
@@ -12,6 +13,8 @@ namespace ConsoleRoguelike.Multiplayer.Serialization;
 public class GameTypeNames
 {
     private readonly Dictionary<string, Type> _uniqueTypes = new Dictionary<string, Type>();
+    //Every captured value object is written with its name, from the server's and the clients' threads.
+    private readonly ConcurrentDictionary<string, string> _shortNames = new ConcurrentDictionary<string, string>();
 
     public GameTypeNames(params Assembly[] contentAssemblies)
     {
@@ -26,6 +29,11 @@ public class GameTypeNames
     }
 
     public string Shorten(string fullName)
+    {
+        return _shortNames.GetOrAdd(fullName, FindShortName);
+    }
+
+    private string FindShortName(string fullName)
     {
         Type type = StateTypes.Resolve(fullName);
         return _uniqueTypes.TryGetValue(type.Name, out Type uniqueType) && uniqueType == type ? type.Name : fullName;

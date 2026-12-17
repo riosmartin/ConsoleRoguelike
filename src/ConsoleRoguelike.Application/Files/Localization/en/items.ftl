@@ -492,6 +492,7 @@ item-category-Valuable = Valuable
 item-category-ValuableGold = Valuable - Gold
 item-category-Misc = Misc.
 item-category-ScrollBlank = Scroll - Blank
+item-category-Recipe = Recipe
 
 ## Materials. The item name is the one of an item made of it.
 
@@ -522,3 +523,142 @@ enchantment-ArchmageEnchantment = { $itemName } of the Archmage
 enchantment-WardingEnchantment = { $itemName } of Warding
 enchantment-GildedEnchantment = Gilded { $itemName }
 enchantment-ScoutingEnchantment = Scouting { $itemName }
+
+## Crafting
+
+item-Hop = { $count ->
+    [one] Hop
+   *[other] Hops
+}
+    .description = A green cone from a climbing plant. Bitter on its own, it gives beer its taste
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-Yeast = { $count ->
+    [one] Yeast
+   *[other] Yeasts
+}
+    .description = A pale and crumbly paste that is alive. It turns water and grain into something better
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-WoodLog = { $count ->
+    [one] Wood Log
+   *[other] Wood Logs
+}
+    .description = A dry piece of a branch, good to burn or to work with
+
+item-WaterFlask = { $count ->
+    [one] Water Flask
+   *[other] Water Flasks
+}
+    .description = A flask of clean water, to craft where there is none
+    .crafting = emptied
+
+item-Torch = { $count ->
+    [one] Torch
+   *[other] Torches
+}
+    .description = Light for the off hand, and fire to craft with until it wears out
+    .crafting = -10 condition
+
+item-CampfireKit = { $count ->
+    [one] Campfire Kit
+   *[other] Campfire Kits
+}
+    .description = Logs and kindling tied together, ready to be lit on the ground
+    .use = Lights a campfire next to you for { $rounds } rounds
+
+item-IronIngot = { $count ->
+    [one] Iron Ingot
+   *[other] Iron Ingots
+}
+    .description = A bar of iron, ready for the anvil
+
+item-SteelIngot = { $count ->
+    [one] Steel Ingot
+   *[other] Steel Ingots
+}
+    .description = A bar of steel, harder to find and better to forge
+
+item-MeatStewRecipeItem = { $count ->
+    [one] Meat Stew Recipe
+   *[other] Meat Stew Recipes
+}
+
+item-BeerRecipeItem = { $count ->
+    [one] Beer Recipe
+   *[other] Beer Recipes
+}
+
+item-BluePotionRecipeItem = { $count ->
+    [one] Blue Potion Recipe
+   *[other] Blue Potion Recipes
+}
+
+item-ShortSwordRecipeItem = { $count ->
+    [one] Short Sword Recipe
+   *[other] Short Sword Recipes
+}
+
+item-LongSwordRecipeItem = { $count ->
+    [one] Long Sword Recipe
+   *[other] Long Sword Recipes
+}
+
+item-GreatSwordRecipeItem = { $count ->
+    [one] Great Sword Recipe
+   *[other] Great Sword Recipes
+}
+
+item-SparkWandRecipeItem = { $count ->
+    [one] Wand of Sparks Recipe
+   *[other] Wand of Sparks Recipes
+}
+
+# Every recipe item has these
+item-recipe =
+    .description = A page with steps, amounts and the stains of whoever followed them before
+    .use = Read it to learn how to craft: { $recipe }
+
+# The categories of the crafting screen
+recipe-category-Survival = Survival
+    .description = What keeps you alive away from the city
+recipe-category-Food = Food
+    .description = Meals worth more than their ingredients
+recipe-category-Drinks = Drinks
+    .description = Brews to drink
+recipe-category-Alchemy = Alchemy
+    .description = Potions and other mixtures
+recipe-category-Wands = Wands
+    .description = Magic put into wands
+recipe-category-Scrolls = Scrolls
+    .description = Magic written on scrolls
+recipe-category-Swords = Swords
+    .description = Swords, forged at an anvil
+recipe-category-Axes = Axes
+    .description = Axes, forged at an anvil
+recipe-category-BluntWeapons = Blunt Weapons
+    .description = Maces, hammers and flails
+recipe-category-Daggers = Daggers
+    .description = Short blades
+recipe-category-Bows = Bows
+    .description = Bows and what they shoot
+recipe-category-Crossbows = Crossbows
+    .description = Crossbows and what they shoot
+recipe-category-HeavyArmor = Heavy Armor
+    .description = Protection made of metal
+recipe-category-LightArmor = Light Armor
+    .description = Protection made of fabric
+recipe-category-Jewelry = Jewelry
+    .description = Rings and necklaces
+
+# What recipes need besides ingredients, and what gives it. 36 characters at most for the providers.
+crafting-source-Fire = Fire
+    .providers = hearth, campfire, torch, Spark
+crafting-source-Water = Water
+    .providers = water, water flask
+crafting-source-Anvil = Anvil
+    .providers = an anvil nearby
+
+# The groups of ingredients
+ingredient-group-Vegetable = Any vegetable
+ingredient-group-BaseMetalIngot = Ingots of one metal

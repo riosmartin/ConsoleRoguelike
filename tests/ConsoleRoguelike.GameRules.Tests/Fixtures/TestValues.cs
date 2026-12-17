@@ -1,3 +1,5 @@
+using ConsoleRoguelike.GameRules.Crafting;
+
 namespace ConsoleRoguelike.GameRules.Tests.Fixtures;
 
 /// <summary>
@@ -18,6 +20,8 @@ public static class TestValues
             return TestItems.Create();
         if (type == typeof(List<Item>))
             return new List<Item> { TestItems.Create() };
+        if (type == typeof(Recipe))
+            return new TestRecipe();
         if (type == typeof(TileMap))
             return new TileMap(new Tile[2, 2]);
         if (type == typeof(ItemContainer))

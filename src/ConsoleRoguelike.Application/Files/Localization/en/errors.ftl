@@ -23,6 +23,7 @@ error-choice-invalid-character = Check the name, point budgets, and equipment pu
 error-choice-not-a-saved-game = Character selection is available in the saved game's lobby.
 error-choice-character-unavailable = Each player needs their own character. That character is unavailable.
 error-choice-world-not-created = The world could not be created. Try starting again.
+error-choice-no-living-character = The game can't start until someone chooses a living character.
 
 ## Why the connection ended. They go after "Couldn't connect: " and "The connection with the game was lost: ".
 

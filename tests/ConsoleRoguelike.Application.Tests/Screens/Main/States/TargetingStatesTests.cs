@@ -42,6 +42,7 @@ public class TargetingStatesTests
     [Theory]
     [InlineData(Keys.L)]
     [InlineData(Keys.T)]
+    [InlineData(Keys.F)]
     public void Escape_ClearsTargetingBeforeItCanOpenThePauseMenu(Keys targetingKey)
     {
         RootScreen root = CreateRoot(new Point(8, 8));
@@ -328,6 +329,7 @@ public class TargetingStatesTests
         root.Session.Hero.AlterResourceMaxValue(CharacterResource.RedMana, 5, new EventBag());
         root.Session.Hero.AlterResourceCurrentValue(CharacterResource.RedMana, 5, new EventBag());
         SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+        root.Session.Hero.AddItem(wand);
         int condition = wand.Condition.CurrentValue;
 
         Enter(root, new TileTargetAbilityState(root.MainScreen, root.World, root, new SparkAbility())).OnTileClicked(behindTheWall);
@@ -370,5 +372,62 @@ public class TargetingStatesTests
         root.MainScreen.UpdateUI();
 
         Assert.IsType<TileTargetItemState>(root.MainScreen.State);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Escape_WhileTargetingATile_CancelsWithoutUsingAnything(bool withAnItem)
+    {
+        RootScreen root = CreateRoot(new Point(8, 8));
+        SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+        root.Session.Hero.AddItem(wand);
+        Enter<MainScreenState>(root, withAnItem ? new TileTargetItemState(root.MainScreen, root.World, root, wand)
+                                                : new TileTargetAbilityState(root.MainScreen, root.World, root, new SparkAbility()));
+
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.Escape));
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.Empty(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.Null(root.Session.Hero.GetAction(root.World));
+    }
+
+    [Fact]
+    public void AttackTarget_Click_SendsWhoIsOnTheTileAsTheIntendedTarget()
+    {
+        RootScreen root = CreateRoot(new Point(6, 5));
+
+        Enter(root, new AttackState(root.MainScreen, root.World, root)).OnTileClicked(new Point(6, 5));
+
+        Assert.Same(_citizen, Assert.IsType<MeleeAttackAction>(root.Session.Hero.GetAction(root.World)).IntendedTarget);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TileTargetAbility_Click_SendsWhoIsOnTheTileOrNobody(bool occupied)
+    {
+        RootScreen root = CreateRoot(new Point(6, 5));
+        Point tile = occupied ? new Point(6, 5) : new Point(6, 6);
+
+        Enter(root, new TileTargetAbilityState(root.MainScreen, root.World, root, new SparkAbility())).OnTileClicked(tile);
+
+        Assert.Same(occupied ? _citizen : null, Assert.IsType<CastTileTargetAbilityAction>(root.Session.Hero.GetAction(root.World)).IntendedTarget);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TileTargetItem_Click_SendsWhoIsOnTheTileOrNobody(bool occupied)
+    {
+        RootScreen root = CreateRoot(new Point(6, 5));
+        Point tile = occupied ? new Point(6, 5) : new Point(6, 6);
+        SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+        root.Session.Hero.AddItem(wand);
+
+        Enter(root, new TileTargetItemState(root.MainScreen, root.World, root, wand)).OnTileClicked(tile);
+
+        Assert.Same(occupied ? _citizen : null, Assert.IsType<UseItemOnTileAction>(root.Session.Hero.GetAction(root.World)).IntendedTarget);
     }
 }

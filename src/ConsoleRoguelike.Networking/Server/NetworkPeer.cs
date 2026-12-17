@@ -19,6 +19,14 @@ public class NetworkPeer
         Connection = connection ?? throw new ArgumentNullException(nameof(connection));
     }
 
+    /// <summary>
+    /// Queues a message without waiting for it to be written.
+    /// </summary>
+    public bool Send(object message)
+    {
+        return Connection.Send(message);
+    }
+
     public Task<bool> SendAsync(object message)
     {
         return Connection.SendAsync(message);

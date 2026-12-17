@@ -13,6 +13,8 @@ public class ChangePageConversationChoice : ConversationChoice
         NextPage = nextPage ?? throw new ArgumentNullException(nameof(nextPage));
     }
 
+    public bool ChangesWorld => false;
+
     public void Execute(Dialog dialog, World world, EventBag eventBag)
     {
         dialog.SetPage(NextPage, eventBag);

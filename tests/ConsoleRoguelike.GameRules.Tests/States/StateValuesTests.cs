@@ -87,6 +87,18 @@ public class StateValuesTests
     public void ValueObjects_WithoutAMatchingConstructor_CantBeCaptured()
     {
         Assert.Throws<NotSupportedException>(() => StateValues.Capture(new UncapturableValue(1)));
+        //Nor the next time, as what is found of each type is kept.
+        Assert.Throws<NotSupportedException>(() => StateValues.Capture(new UncapturableValue(2)));
+    }
+
+    [Fact]
+    public void ValueObjects_OfTheSameType_AreCapturedWithTheirOwnValues()
+    {
+        AttributeMutator first = (AttributeMutator)RoundTrip(new AttributeMutator(CharacterAttribute.Agility, 3), typeof(AttributeMutator));
+        AttributeMutator second = (AttributeMutator)RoundTrip(new AttributeMutator(CharacterAttribute.Vitality, 7), typeof(AttributeMutator));
+
+        Assert.Equal(new object[] { CharacterAttribute.Agility, 3 }, ((ValueState)StateValues.Capture(first)).Arguments.Values);
+        Assert.Equal(new object[] { CharacterAttribute.Vitality, 7 }, ((ValueState)StateValues.Capture(second)).Arguments.Values);
     }
 
     [Fact]

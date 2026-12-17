@@ -19,7 +19,7 @@ public class ExecuteConversationChoiceAction : CharacterAction
     public void Perform(Character performer, World world, EventBag eventBag)
     {
         Choice.Execute(Dialog, world, eventBag);
-        eventBag.AddEvent(new ConversationChoiceExecutedEvent(Dialog, Choice));
+        eventBag.AddEvent(new ConversationChoiceExecutedEvent(performer, Dialog, Choice));
     }
 
     public ActionResult Validate(Character performer, World world)

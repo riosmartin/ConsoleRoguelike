@@ -2,6 +2,9 @@ using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Characters.Creation;
+using ConsoleRoguelike.GameRules.Engine.Time;
+using ConsoleRoguelike.GameRules.States;
+using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Multiplayer.Client;
 using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.Multiplayer.Saves;
@@ -77,7 +80,11 @@ public class DedicatedServerTests : IAsyncLifetime
                 }
             }
             if (condition())
+            {
+                //What the condition waited for may have happened after the last update, so it isn't written yet.
+                server.Update();
                 return;
+            }
             if (DateTime.UtcNow > limit)
                 throw new TimeoutException("The condition didn't hold in time");
             await Task.Delay(10);
@@ -395,5 +402,74 @@ public class DedicatedServerTests : IAsyncLifetime
         await UntilAsync(server, () => ana.Disconnection is not null, ana);
 
         Assert.Equal("The server is shutting down", ana.Disconnection.Detail);
+    }
+
+    [Fact]
+    public async Task WaitingForTheLiving_SavedFromTheConsole_StartsAgainOnlyWithALivingCharacter()
+    {
+        World world = new WorldGenerator().Generate(new List<string> { "Lantern", "Flint" });
+        Guid lantern = world.Players[0].Id;
+        Guid flint = world.Players[1].Id;
+        world.Players[0].Die(world, new EventBag());
+        WorldState state = world.CaptureState() with { PlayerCharacters = new Dictionary<string, Guid> { ["Ana"] = lantern, ["Bo"] = flint } };
+        SaveGameFolder saves = new SaveGameFolder(_savesDirectory, new StateJsonSerializer(new GameTypeNames(typeof(Hero).Assembly)), DedicatedServer.BuildFingerprint);
+        saves.Save("Fallen", false, "Ana", new List<string> { "Lantern", "Flint" }, state);
+
+        DedicatedServer server = await StartAsync(new ServerOptions { AcceptEveryone = true, LoadSave = "Fallen" });
+        GameClient ana = await JoinFirstAsync(server);
+        GameClient bo = await JoinFirstAsync(server, "Bo");
+        await bo.SetReadyAsync(true);
+        await UntilAsync(server, () => ana.Lobby.Players.Any(x => x.Name == "Bo" && x.Ready), ana, bo);
+        await ana.StartGameAsync();
+        await UntilAsync(server, () => ana.World is not null && bo.World is not null, ana, bo);
+        await bo.DisposeAsync();
+        await UntilAsync(server, () => ana.AwayPlayers.Any() && Output.Contains("Bo left"), ana);
+        int round = ana.World.CurrentRound;
+        await server.ExecuteAsync("save Waiting");
+        Assert.Equal(round, ana.World.CurrentRound);
+        await server.DisposeAsync();
+
+        DedicatedServer loaded = await StartAsync(new ServerOptions { AcceptEveryone = true, LoadSave = "Waiting" });
+        GameClient again = await JoinFirstAsync(loaded);
+        await again.StartGameAsync();
+        await UntilAsync(loaded, () => again.CharacterChoice is { RequestId: 0 }, again);
+        Assert.Equal(CharacterChoiceError.NoLivingCharacter, again.CharacterChoice.Error);
+
+        await again.SelectCharacterAsync(1, flint);
+        await UntilAsync(loaded, () => again.CharacterChoice?.RequestId == 1, again);
+        await again.StartGameAsync();
+        await UntilAsync(loaded, () => again.World is not null && again.IsMyTurn, again);
+        Assert.Equal(flint, again.Hero.Id);
+        Assert.Equal(round, again.World.CurrentRound);
+    }
+
+    [Fact]
+    public async Task ContinuousTime_IsInTheStatus_AndASaveResumesInIt()
+    {
+        DedicatedServer server = await StartAsync(new ServerOptions { AcceptEveryone = true });
+        GameClient ana = await JoinFirstAsync(server);
+        await CreateCharacterAsync(server, ana, "Lantern");
+        await ana.StartGameAsync();
+        await UntilAsync(server, () => ana.World is not null, ana);
+        await ana.SetTimeModeAsync(TimeMode.TurnBased);
+        await UntilAsync(server, () => ana.World.TimeMode is TimeMode.TurnBased, ana);
+        await server.ExecuteAsync("status");
+        Assert.Contains("A game is being played in turn-based time.", Output);
+
+        await ana.SetTimeModeAsync(TimeMode.Continuous);
+        await UntilAsync(server, () => ana.World.TimeMode is TimeMode.Continuous && ana.World.CurrentRound > 0, ana);
+        await server.ExecuteAsync("status");
+        Assert.Contains("A game is being played in continuous time.", Output);
+        await server.ExecuteAsync("save Running");
+        await server.DisposeAsync();
+
+        DedicatedServer loaded = await StartAsync(new ServerOptions { AcceptEveryone = true, LoadSave = "Running" });
+        GameClient again = await JoinFirstAsync(loaded);
+        await again.StartGameAsync();
+        await UntilAsync(loaded, () => again.World is not null, again);
+        int round = again.World.CurrentRound;
+
+        Assert.Equal(TimeMode.Continuous, again.World.TimeMode);
+        await UntilAsync(loaded, () => again.World.CurrentRound > round, again);
     }
 }

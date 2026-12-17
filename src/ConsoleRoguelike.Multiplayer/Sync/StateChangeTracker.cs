@@ -25,7 +25,7 @@ public class StateChangeTracker
         _maps.Clear();
         state.Entities.ForEach(x => _entities.Add(x.Id, x));
         state.Maps.ForEach(x => _maps.Add(x.Id, x));
-        _progress = new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TurnQueue, state.HostileFactions);
+        _progress = new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TimeMode, state.TurnQueue, state.HostileFactions);
     }
 
     public TrackedChanges Capture(World world, TileMap previousMap, IEnumerable<Entity> eventEntities)
@@ -52,7 +52,12 @@ public class StateChangeTracker
         List<TrackedMapChange> maps = new List<TrackedMapChange>();
         foreach (MapState map in scope.Maps)
         {
-            TrackedMapChange change = Compare(_maps[map.Id], map);
+            MapState previous = _maps[map.Id];
+            TrackedMapChange change = Compare(previous, map);
+            //Clients compute what is seen from where everybody ended. They can't know what was seen on the way by who left the map
+            //or died in the same update.
+            if (map.Id != world.CurrentMap.Id || world.Players.Any(x => change.Removed.Contains(x.Id)))
+                change = WithVisibility(change, previous, map);
             if (!change.IsEmpty)
                 maps.Add(change);
             _maps[map.Id] = map;
@@ -61,7 +66,7 @@ public class StateChangeTracker
         WorldProgressState progress = world.CaptureProgress();
         bool turnQueueChanged = !_progress.TurnQueue.Characters.SequenceEqual(progress.TurnQueue.Characters);
         bool hostileFactionsChanged = !_progress.HostileFactions.SequenceEqual(progress.HostileFactions);
-        bool progressChanged = turnQueueChanged || hostileFactionsChanged || _progress.CurrentMapId != progress.CurrentMapId || _progress.CurrentRound != progress.CurrentRound
+        bool progressChanged = turnQueueChanged || hostileFactionsChanged || _progress.TimeMode != progress.TimeMode || _progress.CurrentMapId != progress.CurrentMapId || _progress.CurrentRound != progress.CurrentRound
                                || _progress.TurnQueue.CurrentIndex != progress.TurnQueue.CurrentIndex || _progress.TurnQueue.CurrentCharacterRemoved != progress.TurnQueue.CurrentCharacterRemoved;
         _progress = progress;
 
@@ -81,5 +86,20 @@ public class StateChangeTracker
                                     after.ItemPiles.Where(x => !previousPiles.TryGetValue(x.Position, out List<Guid> items) || !items.SequenceEqual(x.Items)).ToList(),
                                     before.ItemPiles.Select(x => x.Position).Where(x => !currentPiles.Contains(x)).ToList(),
                                     before.Tiles.SequenceEqual(after.Tiles) ? null : after.Tiles);
+    }
+
+    private static TrackedMapChange WithVisibility(TrackedMapChange change, MapState before, MapState after)
+    {
+        List<Point> explored = new List<Point>();
+        for (int i = 0; i < after.Visibility.Length; i++)
+        {
+            if (before.Visibility[i] == (byte)TileVisibility.Hidden && after.Visibility[i] != (byte)TileVisibility.Hidden)
+                explored.Add(new Point(i % after.Width, i / after.Width));
+        }
+
+        if (!explored.Any() && before.VisibleTiles.ToHashSet().SetEquals(after.VisibleTiles))
+            return change;
+
+        return change with { Explored = explored, Visible = after.VisibleTiles };
     }
 }

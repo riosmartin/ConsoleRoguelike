@@ -128,4 +128,30 @@ public class ResurrectActionTests
         Assert.Equal(1, friendTurns);
         Assert.Equal(TurnState.PlayingTurn, _hero.TurnState);
     }
+
+    [Theory]
+    [InlineData(0, 10)]
+    [InlineData(9, 10)]
+    [InlineData(10, 10)]
+    [InlineData(64, 64)]
+    public void Perform_TheFriendComesBackWithAtLeastTenFood(int foodWhenItDied, int expected)
+    {
+        _friend.AlterResourceCurrentValue(CharacterResource.Food, foodWhenItDied - 100, new EventBag());
+        (World world, Headstone headstone) = CreateWorldWithDeadFriend(NextToTheHeadstone);
+
+        new ResurrectAction(headstone).Perform(_hero, world, _eventBag);
+
+        Assert.Equal(expected, _friend.GetResourceCurrentValue(CharacterResource.Food));
+    }
+
+    [Fact]
+    public void Dying_ForgetsTheQueuedAction()
+    {
+        World world = new TestWorldBuilder().WithHero(_hero, NextToTheHeadstone).WithPlayer(_friend, HeadstonePosition).Build();
+        _friend.SetNextAction(new PassAction());
+
+        _friend.Die(world, _eventBag);
+
+        Assert.False(_friend.HasNextAction);
+    }
 }

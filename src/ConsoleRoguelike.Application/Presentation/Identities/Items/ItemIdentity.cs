@@ -11,6 +11,11 @@ public class ItemIdentity
 {
     public string NameKey { get; set; }
     public string DescriptionKey { get; set; }
+
+    /// <summary>
+    /// What using it as a source to craft does to it. Only for the items that are spent.
+    /// </summary>
+    public string CraftingUseKey { get; set; }
     [JsonConverter(typeof(DescriptorJsonConverter))]
     public Descriptor UseOnSelfDescriptor { get; set; }
     [JsonConverter(typeof(DescriptorJsonConverter))]
@@ -20,6 +25,9 @@ public class ItemIdentity
     public string Name => GetName(1);
     [JsonIgnore]
     public string Description => GameTexts.Instance.Get(DescriptionKey);
+
+    [JsonIgnore]
+    public string CraftingUse => CraftingUseKey is null ? null : GameTexts.Instance.Get(CraftingUseKey);
 
     /// <summary>
     /// See <see cref="GameTexts.GetGender"/>.

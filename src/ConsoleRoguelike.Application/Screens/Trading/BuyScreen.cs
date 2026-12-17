@@ -151,7 +151,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.B))
         {
-            if (_rootScreen.EventPresentationEngine.IsPresenting)
+            if (_rootScreen.IsInputBlocked)
                 return true;
             
             if (_selectedItems.Sum(x => BuyItemsAction.CalculateBuyPrice(x, _rootScreen.Session.Hero, _seller)) > _rootScreen.Session.Hero.Gold)

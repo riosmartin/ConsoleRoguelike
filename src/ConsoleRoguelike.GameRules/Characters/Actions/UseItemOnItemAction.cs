@@ -27,6 +27,12 @@ public class UseItemOnItemAction : CharacterAction
         if (performer is not Humanoid humanoid)
             return new InvalidPerformerResult(performer);
 
+        if (!humanoid.HasItem((Item)Item))
+            return new ItemNotFoundResult((Item)Item);
+
+        if (!humanoid.HasItem(TargetItem))
+            return new ItemNotFoundResult(TargetItem);
+
         return Item.ValidateUse(humanoid, TargetItem, world);
     }
 

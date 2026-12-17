@@ -2,7 +2,7 @@ using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Items.Instances.Food;
 
-public class Tomato : BaseFoodIngredient
+public class Tomato : BaseFoodIngredient, Vegetable
 {
     public Tomato(Guid id,
                   ItemCondition condition,

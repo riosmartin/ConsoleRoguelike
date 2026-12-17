@@ -1,3 +1,6 @@
+using ConsoleRoguelike.GameRules.Characters.Factions;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Xunit.Abstractions;
 
 namespace ConsoleRoguelike.Multiplayer.Tests.Serialization;
@@ -80,5 +83,57 @@ public class WorldJsonTests
         string json = _serializer.SerializeCanonical(value);
 
         Assert.Equal("{\"A\":{\"$t\":\"ItemCondition\",\"currentValue\":50},\"child\":{\"a\":{\"$e\":\"00000000-0000-0000-0000-000000000001\"},\"b\":{\"$m\":\"00000000-0000-0000-0000-000000000002\"}},\"z\":[2,1]}", json);
+    }
+
+    [Fact]
+    public void CanonicalJson_OfARecord_SortsItsPropertiesAndKeepsTheFormats()
+    {
+        Guid id = Guid.Parse("00000000-0000-0000-0000-000000000003");
+        EntityState state = new EntityState("Type", id, new Dictionary<string, object>
+        {
+            { "position", new Point(-1, 2) },
+            { "faction", CharacterFaction.Player },
+            { "chance", 0.1f },
+            { "bytes", new byte[] { 1, 2, 255 } },
+            { "none", null },
+        });
+
+        string json = _serializer.SerializeCanonical(state);
+
+        Assert.Equal("{\"Id\":\"00000000-0000-0000-0000-000000000003\",\"Type\":\"Type\",\"Values\":{\"bytes\":\"AQL/\",\"chance\":0.1,\"faction\":\"Player\",\"none\":null,\"position\":[-1,2]}}", json);
+    }
+
+    [Fact]
+    public void CanonicalJson_OfNullablePoints_IsTheSameAsTheSerializers()
+    {
+        //The converter only matches points that aren't declared as nullable.
+        Assert.Equal("[null,{\"X\":3,\"Y\":4}]", _serializer.SerializeCanonical(new Point?[] { null, new Point(3, 4) }));
+        Assert.Equal("{\"A\":1,\"P\":{\"X\":5,\"Y\":6}}", _serializer.SerializeCanonical(new { P = (Point?)new Point(5, 6), A = 1 }));
+    }
+
+    [Fact]
+    public void CanonicalJson_OfAWorldWithEveryItem_IsTheWorldsJsonWithItsKeysSorted()
+    {
+        World world = new WorldGenerator().Generate(new List<string> { "Ána \"the cook\"" });
+        foreach (Type itemType in DemoContent.ConcreteTypes<Item>())
+        {
+            world.Players[0].AddItem(DemoContent.CreateItem(itemType));
+        }
+        WorldState state = world.CaptureState();
+        using JsonTextReader reader = new JsonTextReader(new StringReader(_serializer.SerializeWorld(state))) { DateParseHandling = DateParseHandling.None };
+
+        string json = _serializer.SerializeCanonical(state);
+
+        Assert.Equal(SortKeys(JToken.Load(reader)).ToString(Formatting.None), json);
+    }
+
+    private static JToken SortKeys(JToken token)
+    {
+        return token switch
+        {
+            JObject json => new JObject(json.Properties().OrderBy(x => x.Name, StringComparer.Ordinal).Select(x => new JProperty(x.Name, SortKeys(x.Value)))),
+            JArray array => new JArray(array.Select(SortKeys)),
+            _ => token,
+        };
     }
 }

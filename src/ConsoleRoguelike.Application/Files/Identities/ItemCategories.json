@@ -133,5 +133,10 @@
     "NameKey": "item-category-ScrollBlank",
     "Symbol": 256,
     "SymbolColor": [ 123, 123, 123 ]
+  },
+  "Recipe": {
+    "NameKey": "item-category-Recipe",
+    "Symbol": 20,
+    "SymbolColor": [ 235, 215, 160 ]
   }
 }

@@ -6,7 +6,7 @@ using ConsoleRoguelike.GameRules.Items;
 namespace ConsoleRoguelike.Demo.Characters;
 
 /// <summary>
-/// Trades wands, also inert ones, and scrolls.
+/// Trades wands, also inert ones, scrolls and magic recipes.
 /// </summary>
 public class MagicMerchant : BaseTrader
 {
@@ -17,6 +17,7 @@ public class MagicMerchant : BaseTrader
 
     public override bool Buys(Item item)
     {
-        return ItemPool.Wands.Contains(item.GetType()) || ItemPool.Scrolls.Contains(item.GetType()) || item is InertWand;
+        Type type = item.GetType();
+        return ItemPool.Wands.Contains(type) || ItemPool.Scrolls.Contains(type) || ItemPool.MagicRecipes.Contains(type) || item is InertWand;
     }
 }

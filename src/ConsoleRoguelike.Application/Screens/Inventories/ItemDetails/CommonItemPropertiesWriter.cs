@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.Demo.Items.Recipes;
 using ConsoleRoguelike.GameRules.Items;
 using SadConsole.UI;
 
@@ -35,6 +36,13 @@ public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
         ListDetailsWriterUtils.CreateCompoundLabel(GameTexts.Instance.Get("ui-item-condition"), Color.AnsiWhite, $" {element.Condition.CurrentValue}/{element.Condition.MaxValue}", ItemPresentationUtils.ColorFromCondition(element.Condition.CurrentValue), new Point(1, row++), controls);
         ListDetailsWriterUtils.CreateCompoundLabel(GameTexts.Instance.Get("ui-item-quality"), Color.AnsiWhite, $" {element.Quality.CurrentValue}", ItemPresentationUtils.ColorFromQuality(element.Quality.CurrentValue), new Point(1, row++), controls);
         ListDetailsWriterUtils.CreateCompoundLabel(GameTexts.Instance.Get("ui-item-value"), Color.AnsiWhite, $" ${element.Value}", Color.AnsiYellowBright, new Point(1, row++), controls);
+
+        if (element.CrafterName is not null)
+            ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-crafted-by", ("crafter", element.CrafterName), ("gender", itemIdentity.Gender)), new Point(1, row++), Color.AnsiWhite, controls);
+
+        if (element is BaseRecipeItem recipeItem && context.Hero.KnowsRecipe(recipeItem.Recipe))
+            ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-recipe-known"), new Point(1, row++), Color.AnsiYellowBright, controls);
+
         row++;
     }
 }

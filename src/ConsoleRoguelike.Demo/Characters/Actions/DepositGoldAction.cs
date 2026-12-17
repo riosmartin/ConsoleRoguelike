@@ -33,6 +33,9 @@ public class DepositGoldAction : CharacterAction
         if (performer is not Humanoid humanoid)
             return new InvalidPerformerResult(performer);
 
+        if (!Vault.Serves(performer, world))
+            return new InvalidTargetResult();
+
         if (humanoid.Gold < Amount)
             return new InsufficientGoldResult();
 

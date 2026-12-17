@@ -24,7 +24,8 @@ public class ConversationChoiceExecutedEventPresenter : EventPresenter<Conversat
 
     protected override void Start()
     {        
-        if (_rootScreen.MainScreen.State is DialogState dialogState)
+        //Every player gets the choices of all of them, but each one is in its own conversation.
+        if (_evt.Character == _rootScreen.Session.Hero && _rootScreen.MainScreen.State is DialogState dialogState)
         {
             dialogState.AfterChoiceExecuted(_evt.Dialog, _evt.Choice);
         }

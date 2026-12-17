@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Menus;
 using ConsoleRoguelike.Application.Sessions;
@@ -13,6 +14,7 @@ using ConsoleRoguelike.Multiplayer.Server;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.States;
+using ConsoleRoguelike.Application.Screens.Main.States;
 using SadConsole.UI;
 using SadConsole.UI.Controls;
 using ConsoleRoguelike.Multiplayer.Serialization;
@@ -61,7 +63,7 @@ public class ApplicationScreenTests : IAsyncLifetime
 
     private ApplicationScreen Create()
     {
-        ApplicationScreen application = new ApplicationScreen(new NullLogger(), _savesDirectory, _discovery);
+        ApplicationScreen application = new ApplicationScreen(new NullLogger(), _savesDirectory, _discovery, startingTimeMode: TimeMode.TurnBased);
         _applications.Add(application);
         return application;
     }
@@ -702,7 +704,7 @@ public class ApplicationScreenTests : IAsyncLifetime
     public void NewGame_AsksTheServerToStartItOnce()
     {
         RecordingLogger logger = new RecordingLogger();
-        ApplicationScreen application = new ApplicationScreen(logger, _savesDirectory, _discovery);
+        ApplicationScreen application = new ApplicationScreen(logger, _savesDirectory, _discovery, startingTimeMode: TimeMode.TurnBased);
         _applications.Add(application);
 
         Press(application, Keys.N);
@@ -791,7 +793,7 @@ public class ApplicationScreenTests : IAsyncLifetime
     //A server with no player of its own, as ConsoleRoguelike.Server runs it, letting everyone in.
     private async Task<(GameServer Server, int Port)> StartDedicatedServerAsync()
     {
-        GameServerSettings settings = new GameServerSettings(OnlineGame.BuildFingerprint) { EndsWhenHostLeaves = false };
+        GameServerSettings settings = new GameServerSettings(OnlineGame.BuildFingerprint) { EndsWhenHostLeaves = false, StartingTimeMode = TimeMode.TurnBased };
         WorldGenerator generator = new WorldGenerator();
         GameServer server = new GameServer(new TcpTransport("0.0.0.0", 0), settings, names => generator.Generate(names), new GameTypeNames(typeof(Hero).Assembly), new AcceptEveryoneApprover());
         int port = ((TcpTransportListener)server.Start()).Port;
@@ -823,5 +825,99 @@ public class ApplicationScreenTests : IAsyncLifetime
 
         Until(() => bo.CurrentScreen == bo.RootScreen, "the game");
         Assert.Equal("Bo", bo.RootScreen.Session.Hero.Name);
+    }
+
+    private void SaveWithTheHostDead(string name)
+    {
+        World world = new WorldGenerator().Generate(new List<string> { "Ana", "Bo" });
+        bool wasTheirTurn = world.CurrentCharacter() == world.Players[0];
+        world.Players[0].Die(world, new EventBag());
+        if (wasTheirTurn)
+            world.AdvanceTurn();
+        WorldState state = world.CaptureState() with
+        {
+            PlayerCharacters = new Dictionary<string, Guid> { ["Ana"] = world.Players[0].Id, ["Bo"] = world.Players[1].Id },
+        };
+        OnlineGame.CreateSaveFolder(_savesDirectory).Save(name, false, "Ana", new List<string> { "Ana", "Bo" }, state);
+    }
+
+    private int LoadIntoTheLobby(ApplicationScreen host)
+    {
+        int port = FreePort();
+        Press(host, Keys.L);
+        host.LoadGameScreen.PortField.Text = port.ToString();
+        Press(host, Keys.Enter);
+        Until(() => host.CurrentScreen == host.LobbyScreen && host.Game.Client.Lobby?.Players.Any(x => x.CharacterId is not null) == true, "the saved game's lobby");
+        return port;
+    }
+
+    [Fact]
+    public void GameWaitingForTheLiving_SavedAndLoaded_StartsOnceALivingCharacterIsChosen()
+    {
+        SaveWithTheHostDead("Fallen");
+        ApplicationScreen host = Create();
+        int port = LoadIntoTheLobby(host);
+        Until(() => host.LobbyScreen.Status == "Someone has to choose a living character to start", "the lobby saying why it can't start");
+
+        ApplicationScreen guest = Join(port);
+        Until(() => host.Game.JoinRequests.Pending.Count == 1, "the join request");
+        Press(host, Keys.F1);
+        Until(() => guest.CurrentScreen == guest.LobbyScreen && guest.Game.Client.Lobby?.Players.Any(x => x.Name == "Bo" && x.CharacterId is not null) == true, "the guest with the living character");
+        Press(guest, Keys.R);
+        Until(() => host.LobbyScreen.Status == "Everyone is ready", "the guest ready");
+        Press(host, Keys.Enter);
+        Until(() => host.CurrentScreen == host.RootScreen && guest.CurrentScreen == guest.RootScreen, "the game");
+
+        Leave(guest);
+        Until(() => GameScreens.LogText(host.RootScreen).Contains("The game waits"), "the game saying that it waits");
+        int round = host.RootScreen.World.CurrentRound;
+        Assert.Contains("Waiting for players", ScreenText.All(host.RootScreen.MainScreen.InhabitantInfoScreen));
+
+        Save(host, "Waiting");
+        Assert.Equal(round, host.RootScreen.World.CurrentRound);
+        Leave(host);
+        LoadIntoTheLobby(host);
+        Until(() => host.LobbyScreen.Status == "Someone has to choose a living character to start", "the lobby of the new save saying why");
+        Press(host, Keys.Enter);
+        host.Update(Frame);
+        Assert.Same(host.LobbyScreen, host.CurrentScreen);
+
+        Press(host, Keys.C);
+        Until(() => host.CurrentScreen != host.LobbyScreen, "the choice of character");
+        Press(host, Keys.Down);
+        Press(host, Keys.Enter);
+        Until(() => host.CurrentScreen == host.LobbyScreen && host.LobbyScreen.Status == "Everyone is ready", "the living character chosen");
+        Press(host, Keys.Enter);
+        Until(() => host.CurrentScreen == host.RootScreen && host.RootScreen.Session.IsMyTurn, "playing the living character");
+
+        Assert.Equal("Bo", host.RootScreen.Session.Hero.Name);
+        Assert.IsType<DefaultState>(host.RootScreen.MainScreen.State);
+        host.RootScreen.Session.SubmitAction(new PassAction());
+        Until(() => host.RootScreen.World.CurrentRound > round, "the game going on");
+    }
+
+    [Fact]
+    public void Resync_IgnoresTheKeysHeldUntilTheyAreReleased()
+    {
+        ApplicationScreen application = PlayAlone();
+        RootScreen previous = application.RootScreen;
+        Until(() => previous.Session.IsMyTurn, "the hero's turn");
+        KeyboardInput.Hold(TimeSpan.FromMilliseconds(16), Keys.I);
+
+        //Only in this copy of the world, so the next update doesn't match the server's.
+        TileMap map = previous.World.CurrentMap;
+        map.SetTile(0, 0, map.GetTile(0, 0) == Tile.StoneWall ? Tile.StoneFloor : Tile.StoneWall);
+        previous.Session.SubmitAction(new PassAction());
+        Until(() => application.RootScreen != previous, "the resync");
+        for (int i = 0; i < 20; i++)
+        {
+            application.RootScreen.ProcessKeyboard(KeyboardInput.Hold(TimeSpan.FromMilliseconds(100), Keys.I));
+        }
+        Assert.Same(application.RootScreen.MainScreen, application.RootScreen.ActiveScreen);
+
+        application.RootScreen.ProcessKeyboard(KeyboardInput.Hold(TimeSpan.FromMilliseconds(16)));
+        application.RootScreen.ProcessKeyboard(KeyboardInput.Hold(TimeSpan.FromMilliseconds(16), Keys.I));
+        KeyboardInput.Hold(TimeSpan.FromMilliseconds(16));
+        Assert.Same(application.RootScreen.InventoryScreen, application.RootScreen.ActiveScreen);
     }
 }

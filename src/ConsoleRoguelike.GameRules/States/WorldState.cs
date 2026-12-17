@@ -1,4 +1,6 @@
-﻿namespace ConsoleRoguelike.GameRules.States;
+﻿using ConsoleRoguelike.GameRules.Engine.Time;
+
+namespace ConsoleRoguelike.GameRules.States;
 
 /// <summary>
 /// The whole captured game: every map reachable from the current one, and every entity on them or referenced by another one
@@ -6,6 +8,7 @@
 /// </summary>
 public record WorldState(Guid CurrentMapId,
                          int CurrentRound,
+                         TimeMode TimeMode,
                          List<Guid> Players,
                          TurnQueueState TurnQueue,
                          List<FactionHostilityState> HostileFactions,

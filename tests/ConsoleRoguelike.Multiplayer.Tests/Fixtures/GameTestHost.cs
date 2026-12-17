@@ -32,14 +32,22 @@ public class GameTestHost : IAsyncDisposable
     /// </summary>
     public RecordingTransport Recording { get; }
     public GameServer Server { get; }
+
+    /// <summary>
+    /// The server's clock: continuous time only moves when the test ticks it.
+    /// </summary>
+    public ManualTickClock Clock { get; } = new ManualTickClock();
     public Dictionary<GameClient, List<Event>> Events { get; } = new Dictionary<GameClient, List<Event>>();
 
     /// <param name="dedicated">A dedicated server: the game goes on when its host leaves.</param>
-    public GameTestHost(Func<List<string>, World> createWorld = null, JoinApprover hostApprover = null, int maxPlayers = 8, ConsoleRoguelike.Shared.Logging.Logger logger = null, bool dedicated = false)
+    /// <param name="timeMode">How time passes when a new game starts.</param>
+    /// <param name="serverConnection">The server's limits, when the test needs others.</param>
+    public GameTestHost(Func<List<string>, World> createWorld = null, JoinApprover hostApprover = null, int maxPlayers = 8, ConsoleRoguelike.Shared.Logging.Logger logger = null, bool dedicated = false,
+                        TimeMode timeMode = TimeMode.TurnBased, ConnectionSettings serverConnection = null)
     {
-        GameServerSettings settings = new GameServerSettings(Build) { MaxPlayers = maxPlayers, HandshakeTimeout = TimeSpan.FromSeconds(2), Connection = Connection, EndsWhenHostLeaves = !dedicated };
+        GameServerSettings settings = new GameServerSettings(Build) { MaxPlayers = maxPlayers, HandshakeTimeout = TimeSpan.FromSeconds(2), Connection = serverConnection ?? Connection, EndsWhenHostLeaves = !dedicated, StartingTimeMode = timeMode };
         Recording = new RecordingTransport(Transport);
-        Server = new GameServer(Recording, settings, createWorld ?? TestGames.CreateWorld, DemoContent.TypeNames, hostApprover, logger);
+        Server = new GameServer(Recording, settings, createWorld ?? TestGames.CreateWorld, DemoContent.TypeNames, hostApprover, logger, Clock);
         Server.Start();
     }
 
@@ -137,6 +145,16 @@ public class GameTestHost : IAsyncDisposable
     }
 
     /// <summary>
+    /// Ticks the clock once it runs, and waits until every client has what the tick did.
+    /// </summary>
+    public async Task TickAsync(params GameClient[] clients)
+    {
+        await UntilAsync(() => Clock.IsRunning, clients);
+        Clock.Tick();
+        await SettleAsync(clients);
+    }
+
+    /// <summary>
     /// Every client's whole world is the server's: maps, visibility, entities and progress.
     /// </summary>
     public async Task AssertInSyncAsync(params GameClient[] clients)
@@ -164,6 +182,7 @@ public class GameTestHost : IAsyncDisposable
         {
             state.CurrentMapId,
             state.CurrentRound,
+            state.TimeMode,
             state.Players,
             state.TurnQueue,
             state.HostileFactions,

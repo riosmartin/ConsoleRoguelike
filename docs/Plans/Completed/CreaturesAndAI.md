@@ -2,7 +2,7 @@
 
 **Status: finished.** All the phases in [§9](#9-implementation-phases) are done. The known limitations, accepted or left for later, are in [§8](#8-shortcomings-and-risks).
 
-Paths are relative to `src/`. See [Architecture.md](../Architecture.md) for the existing systems.
+Paths are relative to `src/`. See [Architecture.md](../../Architecture.md) for the existing systems.
 
 ## 1. Summary
 

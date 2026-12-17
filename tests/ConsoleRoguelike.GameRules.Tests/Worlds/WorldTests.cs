@@ -1,3 +1,5 @@
+using ConsoleRoguelike.GameRules.Crafting;
+
 namespace ConsoleRoguelike.GameRules.Tests.Worlds;
 
 public class WorldTests
@@ -11,7 +13,7 @@ public class WorldTests
         World world = new World(new List<PlayerCharacter> { _hero }, new WorldProperties(new CharacterAbilities(new Dictionary<Type, CharacterAbility>()),
                                                            new ItemEnchantments(new List<ItemEnchantment>()),
                                                            new List<Type>(),
-                                                           new Dictionary<Type, HumanoidBlueprint>()));
+                                                           new Dictionary<Type, HumanoidBlueprint>(), new CraftingRecipes(Array.Empty<Recipe>())));
         TileMap map = new TileMap(new Tile[5, 5]);
         for (int i = 0; i < characters.Length; i++)
         {
@@ -152,5 +154,42 @@ public class WorldTests
         World world = new TestWorldBuilder().WithInhabitant(_first, new Point(1, 1)).Build();
 
         Assert.Empty(world.GetVisibleCharacters(_first));
+    }
+
+    [Fact]
+    public void MovePlayersFirst_WhenARoundIsAboutToStart_RotatesTheQueue()
+    {
+        TestPlayer player = new TestPlayer();
+        TestCreature creature = new TestCreature();
+        World world = new TestWorldBuilder().WithInhabitant(creature, new Point(1, 1)).WithHero(player, new Point(2, 2)).Build();
+
+        world.MovePlayersFirst();
+
+        Assert.Same(player, world.CurrentCharacter());
+    }
+
+    [Fact]
+    public void MovePlayersFirst_AfterTheFirstTurnOfTheRound_ChangesNothing()
+    {
+        TestCreature first = new TestCreature("First");
+        TestCreature second = new TestCreature("Second");
+        World world = new TestWorldBuilder().WithInhabitant(first, new Point(1, 1)).WithInhabitant(second, new Point(3, 3)).WithHero(new TestPlayer(), new Point(2, 2)).Build();
+        world.AdvanceTurn();
+
+        world.MovePlayersFirst();
+
+        Assert.Same(second, world.CurrentCharacter());
+    }
+
+    [Fact]
+    public void MovePlayersFirst_DuringTheFirstTurnOfTheRound_ChangesNothing()
+    {
+        TestCreature creature = new TestCreature();
+        World world = new TestWorldBuilder().WithInhabitant(creature, new Point(1, 1)).WithHero(new TestPlayer(), new Point(2, 2)).Build();
+        creature.StartTurn(world, new EventBag());
+
+        world.MovePlayersFirst();
+
+        Assert.Same(creature, world.CurrentCharacter());
     }
 }

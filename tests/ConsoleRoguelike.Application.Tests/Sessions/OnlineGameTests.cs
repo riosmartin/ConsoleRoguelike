@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.Multiplayer.Saves;
@@ -40,7 +41,7 @@ public class OnlineGameTests : IAsyncLifetime
 
     private OnlineGame Host(BanList bans = null)
     {
-        return Track(OnlineGame.CreateHost(0, bans ?? new BanList(), new NullLogger()));
+        return Track(OnlineGame.CreateHost(0, bans ?? new BanList(), new NullLogger(), startingTimeMode: TimeMode.TurnBased));
     }
 
     private async Task<(OnlineGame Host, OnlineGame Guest)> HostWithGuestAsync()
@@ -58,7 +59,7 @@ public class OnlineGameTests : IAsyncLifetime
     [Fact]
     public async Task SinglePlayer_CreatingACharacter_StartsTheGame()
     {
-        OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger()));
+        OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger(), startingTimeMode: TimeMode.TurnBased));
 
         JoinResult result = await game.JoinAsync(OnlineGame.SinglePlayerName);
         await StartOnlineGame.PlayAsync(game);
@@ -74,7 +75,7 @@ public class OnlineGameTests : IAsyncLifetime
     [Fact]
     public async Task GetSession_IsTheSameUntilEnded()
     {
-        OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger()));
+        OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger(), startingTimeMode: TimeMode.TurnBased));
         await game.JoinAsync(OnlineGame.SinglePlayerName);
         await StartOnlineGame.PlayAsync(game);
 
@@ -214,7 +215,7 @@ public class OnlineGameTests : IAsyncLifetime
     [Fact]
     public async Task DisposeAsync_Twice_DoesNothingTheSecondTime()
     {
-        OnlineGame game = OnlineGame.CreateSinglePlayer(new NullLogger());
+        OnlineGame game = OnlineGame.CreateSinglePlayer(new NullLogger(), startingTimeMode: TimeMode.TurnBased);
         await game.JoinAsync(OnlineGame.SinglePlayerName);
 
         await game.DisposeAsync();
@@ -234,7 +235,7 @@ public class OnlineGameTests : IAsyncLifetime
         string directory = Path.Combine(Path.GetTempPath(), "ConsoleRoguelikeSaves-" + Guid.NewGuid().ToString("N"));
         try
         {
-            OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger()));
+            OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger(), startingTimeMode: TimeMode.TurnBased));
             await game.JoinAsync(OnlineGame.SinglePlayerName);
             await StartOnlineGame.PlayAsync(game);
             Point position = game.Client.World.CurrentMap.GetInhabitantPosition(game.Client.Hero);
@@ -349,5 +350,16 @@ public class OnlineGameTests : IAsyncLifetime
         Assert.True(OnlineGame.IsCompatible(same));
         Assert.False(OnlineGame.IsCompatible(same with { BuildFingerprint = "other" }));
         Assert.False(OnlineGame.IsCompatible(same with { ProtocolVersion = GameProtocol.Version + 1 }));
+    }
+
+    [Fact]
+    public async Task NewGame_StartsInContinuousTime()
+    {
+        OnlineGame game = Track(OnlineGame.CreateSinglePlayer(new NullLogger()));
+        await game.JoinAsync(OnlineGame.SinglePlayerName);
+
+        await StartOnlineGame.PlayAsync(game);
+
+        Assert.Equal(TimeMode.Continuous, game.Client.World.TimeMode);
     }
 }

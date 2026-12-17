@@ -23,6 +23,7 @@ error-choice-invalid-character = Revisá el nombre, los puntos usados y las comp
 error-choice-not-a-saved-game = Los personajes se eligen en la sala de una partida guardada.
 error-choice-character-unavailable = Cada jugador necesita su propio personaje. Ese no está disponible.
 error-choice-world-not-created = No se pudo crear el mundo. Probá iniciar de nuevo.
+error-choice-no-living-character = La partida no puede empezar hasta que alguien elija un personaje vivo.
 
 ## Por qué terminó la conexión. Van después de "No se pudo conectar: " y "Se perdió la conexión con la partida: ".
 

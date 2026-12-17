@@ -108,6 +108,10 @@
     "NameKey": "inhabitant-BankVault",
     "Symbol": 281,
     "Color": [ 255, 210, 80 ]
+  },
+  "Campfire": {
+    "NameKey": "inhabitant-Campfire",
+    "Symbol": 275,
+    "Color": [ 255, 170, 40 ]
   }
 }
-

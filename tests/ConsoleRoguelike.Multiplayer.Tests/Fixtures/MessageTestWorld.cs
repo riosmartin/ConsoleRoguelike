@@ -3,12 +3,15 @@ using ConsoleRoguelike.Demo.Inhabitants.Banking;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
+using ConsoleRoguelike.Demo.Crafting.Recipes;
+using ConsoleRoguelike.Demo.Inhabitants.Campfires;
+using ConsoleRoguelike.GameRules.Crafting;
 
 namespace ConsoleRoguelike.Multiplayer.Tests.Fixtures;
 
 /// <summary>
 /// A small world with every kind of entity a message can refer to: two players (the second one dead, so it has a headstone),
-/// a blacksmith, an innkeeper, a bandit, a wolf, a signpost, a bank vault, a pile of items, and the hero carrying one item of
+/// a blacksmith, an innkeeper, a bandit, a wolf, a signpost, a bank vault, a campfire, a pile of items, and the hero carrying one item of
 /// every Demo type.
 /// <see cref="ValueFor"/> gives a value of any type an action or event needs.
 /// </summary>
@@ -23,6 +26,7 @@ public class MessageTestWorld
     public Signpost Signpost { get; } = new Signpost(Guid.NewGuid(), SignpostMessage.RickardsArmory);
     public Innkeeper Innkeeper { get; } = new Innkeeper(Guid.NewGuid(), "Marla");
     public BankVault Vault { get; } = new BankVault(Guid.NewGuid());
+    public Campfire Campfire { get; } = new Campfire(Guid.NewGuid(), 300);
     public Headstone Headstone { get; }
     public ItemContainer Pile { get; }
     public List<Item> HeroItems { get; }
@@ -47,6 +51,7 @@ public class MessageTestWorld
         map.AddInhabitant(DeadFriend, new Point(7, 1));
         map.AddInhabitant(Innkeeper, new Point(8, 1));
         map.AddInhabitant(Vault, new Point(9, 1));
+        map.AddInhabitant(Campfire, new Point(10, 1));
 
         HeroItems = DemoContent.ConcreteTypes<Item>().Select(DemoContent.CreateItem).ToList();
         HeroItems.Add(new TestUsableOnItemItem(Guid.NewGuid(), new ItemCondition(50), new ItemQuality(50)));
@@ -93,6 +98,8 @@ public class MessageTestWorld
             return World.CurrentMap;
         if (type == typeof(ItemContainer))
             return Pile;
+        if (type == typeof(Recipe))
+            return new MeatStewRecipe();
         if (type == typeof(Dialog))
             return new Dialog(Blacksmith);
         if (type == typeof(ConversationPage))
@@ -106,7 +113,7 @@ public class MessageTestWorld
         if (typeof(Ability).IsAssignableFrom(type))
             return World.Properties.CharacterAbilities.GetAllAbilities().First(type.IsInstanceOfType);
 
-        object[] entities = { Blacksmith, Bandit, Wolf, Hero, Signpost, Headstone, Innkeeper, Vault };
+        object[] entities = { Blacksmith, Bandit, Wolf, Hero, Signpost, Headstone, Innkeeper, Vault, Campfire };
         return entities.Concat(HeroItems).FirstOrDefault(type.IsInstanceOfType)
                ?? throw new NotSupportedException($"No test value for {type.Name}");
     }

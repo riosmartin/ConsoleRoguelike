@@ -6,7 +6,7 @@ using ConsoleRoguelike.GameRules.Items;
 namespace ConsoleRoguelike.Demo.Characters;
 
 /// <summary>
-/// Trades potions and berries, and buys the empty flasks back.
+/// Trades potions, berries, flasks and alchemy recipes.
 /// </summary>
 public class Alchemist : BaseTrader
 {
@@ -17,6 +17,8 @@ public class Alchemist : BaseTrader
 
     public override bool Buys(Item item)
     {
-        return ItemPool.Potions.Contains(item.GetType()) || ItemPool.Berries.Contains(item.GetType()) || item is EmptyFlask;
+        Type type = item.GetType();
+        return ItemPool.Potions.Contains(type) || ItemPool.Berries.Contains(type) || ItemPool.AlchemyRecipes.Contains(type)
+               || item is EmptyFlask or WaterFlask;
     }
 }

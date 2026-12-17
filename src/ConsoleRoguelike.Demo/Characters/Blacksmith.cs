@@ -1,11 +1,12 @@
 ﻿using ConsoleRoguelike.Demo.Characters.Conversations.Blacksmith;
 using ConsoleRoguelike.Demo.Items;
+using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.GameRules.Items;
 
 namespace ConsoleRoguelike.Demo.Characters;
 
 /// <summary>
-/// Trades weapons and armor.
+/// Trades weapons and armor, what is needed to forge and to make fire, and smithing recipes.
 /// </summary>
 public class Blacksmith : BaseTrader
 {
@@ -16,6 +17,8 @@ public class Blacksmith : BaseTrader
 
     public override bool Buys(Item item)
     {
-        return ItemPool.WeaponsAndArmors.Contains(item.GetType());
+        Type type = item.GetType();
+        return ItemPool.WeaponsAndArmors.Contains(type) || ItemPool.MetalIngots.Contains(type) || ItemPool.SmithingRecipes.Contains(type)
+               || item is WoodLog or Torch or CampfireKit;
     }
 }

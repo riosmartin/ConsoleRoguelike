@@ -17,9 +17,9 @@ namespace ConsoleRoguelike.Multiplayer.Serialization;
 /// </summary>
 public class CapturedValueJsonConverter : JsonConverter
 {
-    private const string EntityKey = "$e";
-    private const string MapKey = "$m";
-    private const string TypeKey = "$t";
+    internal const string EntityKey = "$e";
+    internal const string MapKey = "$m";
+    internal const string TypeKey = "$t";
 
     private readonly GameTypeNames _typeNames;
     private readonly NetworkIds _networkIds;

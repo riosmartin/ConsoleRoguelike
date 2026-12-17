@@ -31,7 +31,7 @@ public class GameOverScreenTests
         hero.AlterResourceMaxValue(CharacterResource.RedMana, 1, new EventBag());
         hero.AlterResourceCurrentValue(CharacterResource.RedMana, 1, new EventBag());
         hero.AlterResourceCurrentValue(CharacterResource.Hp, -99, new EventBag());
-        hero.SetNextAction(new CastTileTargetAbilityAction(new SparkAbility(), root.World.CurrentMap.GetInhabitantPosition(hero)));
+        hero.SetNextAction(new CastTileTargetAbilityAction(new SparkAbility(), root.World.CurrentMap.GetInhabitantPosition(hero), hero));
         GameLoop.Settle(root);
     }
 

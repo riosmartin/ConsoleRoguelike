@@ -28,6 +28,16 @@ public class CapturedValuesTests
     }
 
     [Fact]
+    public void AreEqual_IgnoresTheOrderOfKeysAndTheKindOfCollection()
+    {
+        Assert.True(CapturedValues.AreEqual(Values(("a", 1), ("b", 2)), Values(("b", 2), ("a", 1))));
+        Assert.False(CapturedValues.AreEqual(Values(("a", null)), Values(("b", null))));
+        Assert.False(CapturedValues.AreEqual(new List<object> { 1 }, new List<object> { 1, 2 }));
+        Assert.True(CapturedValues.AreEqual(new List<object> { 1, 2 }, new[] { 1, 2 }));
+        Assert.True(CapturedValues.AreEqual(Values(("a", 1)), new Dictionary<string, int> { { "a", 1 } }));
+    }
+
+    [Fact]
     public void Diff_OnlyHasWhatChangedByPathIntoNestedDictionaries()
     {
         Dictionary<string, object> before = Values(("gold", 10), ("resources", Values(("Hp", 100), ("Food", 50))), ("factions", new List<object> { "Player" }));
@@ -101,6 +111,6 @@ public class CapturedValuesTests
 
         string hash = StateHash.Compute(SyncScope.Capture(world, null, null), world.CaptureProgress(), serializer);
 
-        Assert.Equal("3801174FC055FA67", hash);
+        Assert.Equal("FE838D8902073E4E", hash);
     }
 }

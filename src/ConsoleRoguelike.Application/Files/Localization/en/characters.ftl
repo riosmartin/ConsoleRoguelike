@@ -109,3 +109,5 @@ inhabitant-BankVault = Bank Vault
 inhabitant-with-name = { $inhabitant } { $name }
 # The headstone of a dead player: "Headstone of Ana"
 inhabitant-headstone-of = { $headstone } of { $player }
+
+inhabitant-Campfire = Campfire

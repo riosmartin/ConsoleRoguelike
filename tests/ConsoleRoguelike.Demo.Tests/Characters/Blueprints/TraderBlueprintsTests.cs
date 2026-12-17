@@ -1,3 +1,7 @@
+using ConsoleRoguelike.Demo.Items.Instances.Ingots;
+using ConsoleRoguelike.Demo.Items.Instances.Recipes;
+using ConsoleRoguelike.Demo.Items.Recipes;
+
 namespace ConsoleRoguelike.Demo.Tests.Characters.Blueprints;
 
 /// <summary>
@@ -83,7 +87,12 @@ public class TraderBlueprintsTests
         List<List<Item>> stocks = CreateStocks(new BlacksmithBlueprint());
         List<int> Counts(Func<Item, bool> predicate) => stocks.Select(x => x.Count(predicate)).Distinct().OrderBy(x => x).ToList();
 
-        Assert.All(stocks, stock => Assert.All(stock, x => Assert.True(IsWeapon(x) || IsArmor(x))));
+        Assert.All(stocks, stock => Assert.All(stock, x => Assert.True(IsWeapon(x) || IsArmor(x) || x is WoodLog or Torch or BaseMetalIngot or BaseSmithingRecipeItem)));
+        Assert.Equal(new[] { 10 }, Counts(x => x is WoodLog));
+        Assert.Equal(new[] { 3 }, Counts(x => x is Torch));
+        Assert.Equal(new[] { 10 }, Counts(x => x is IronIngot));
+        Assert.Equal(new[] { 3 }, Counts(x => x is SteelIngot));
+        Assert.Equal(new[] { 3 }, Counts(x => x is BaseSmithingRecipeItem));
         Assert.Equal(Enumerable.Range(8, 5), Counts(x => IsWeapon(x) && x.Enchantment is null));
         Assert.Equal(Enumerable.Range(8, 5), Counts(x => IsArmor(x) && x.Enchantment is null));
         Assert.Equal(new[] { 2, 3, 4 }, Counts(x => x.Enchantment?.Rarity == ItemRarity.Uncommon));
@@ -94,18 +103,21 @@ public class TraderBlueprintsTests
     }
 
     [Fact]
-    public void Alchemist_Stocks15PotionsAnd10Berries()
+    public void Alchemist_Stocks15Potions10BerriesWhatTheBluePotionNeedsAndItsRecipe()
     {
         Assert.All(CreateStocks(new AlchemistBlueprint()), stock =>
         {
-            Assert.Equal(25, stock.Count);
+            Assert.Equal(46, stock.Count);
             Assert.Equal(15, stock.Count(x => x is BasePotion));
-            Assert.Equal(10, stock.Count(x => x is Berry));
+            Assert.Equal(20, stock.Count(x => x is Berry));
+            Assert.InRange(stock.Count(x => x is BlueBerry), 10, 20);
+            Assert.Equal(10, stock.Count(x => x is EmptyFlask));
+            Assert.Single(stock.OfType<BluePotionRecipeItem>());
         });
     }
 
     [Fact]
-    public void MagicMerchant_Stocks5Wands1Or2InertWandsAnd5Scrolls()
+    public void MagicMerchant_Stocks5Wands1Or2InertWands5ScrollsAndItsRecipe()
     {
         List<List<Item>> stocks = CreateStocks(new MagicMerchantBlueprint());
 
@@ -114,21 +126,24 @@ public class TraderBlueprintsTests
             Assert.Equal(5, stock.Count(x => x is BaseMagicWand));
             Assert.Equal(5, stock.Count(x => x is BaseScroll));
             Assert.InRange(stock.Count(x => x is InertWand), 1, 2);
-            Assert.Equal(10 + stock.Count(x => x is InertWand), stock.Count);
+            Assert.Single(stock.OfType<SparkWandRecipeItem>());
+            Assert.Equal(11 + stock.Count(x => x is InertWand), stock.Count);
         });
         Assert.Equal(2, stocks.Select(x => x.Count).Distinct().Count());
     }
 
     [Fact]
-    public void FoodVendor_Stocks30To45IngredientsWithBerriesAmongThem()
+    public void FoodVendor_Stocks90To135IngredientsWithBerriesAmongThem()
     {
         List<List<Item>> stocks = CreateStocks(new FoodVendorBlueprint());
         List<Item> all = stocks.SelectMany(x => x).ToList();
 
         Assert.All(all, x => Assert.IsAssignableFrom<FoodIngredient>(x));
-        Assert.Equal((30, 45), (stocks.Min(x => x.Count), stocks.Max(x => x.Count)));
-        //Every one of the types is as likely, and 5 of the 13 are berries.
-        Assert.InRange(all.Count(x => x is Berry) / (float)all.Count, 0.34f, 0.43f);
+        //Of 46 amounts, some may not come out in the iterations, so the ends have a margin.
+        Assert.InRange(stocks.Min(x => x.Count), 90, 95);
+        Assert.InRange(stocks.Max(x => x.Count), 130, 135);
+        //Every one of the types is as likely, and 5 of the 15 are berries.
+        Assert.InRange(all.Count(x => x is Berry) / (float)all.Count, 0.30f, 0.37f);
     }
 
     [Fact]
@@ -142,7 +157,7 @@ public class TraderBlueprintsTests
     }
 
     [Fact]
-    public void Innkeeper_StocksDrinksDishesAndBasicFood()
+    public void Innkeeper_StocksDrinksDishesBasicFoodAndItsRecipes()
     {
         List<List<Item>> stocks = CreateStocks(new InnkeeperBlueprint());
         (int, int) Range(Func<Item, bool> predicate) => (stocks.Min(x => x.Count(predicate)), stocks.Max(x => x.Count(predicate)));
@@ -150,7 +165,8 @@ public class TraderBlueprintsTests
         Assert.Equal((10, 15), Range(x => x is BaseDrink));
         Assert.Equal((5, 10), Range(x => x is BaseDish));
         Assert.Equal((10, 15), Range(x => x is BaseFoodBasic));
-        Assert.All(stocks.SelectMany(x => x), x => Assert.True(x is BaseDrink or BaseDish or BaseFoodBasic, x.GetType().Name));
+        Assert.Equal((2, 2), Range(x => x is BaseCookingRecipeItem));
+        Assert.All(stocks.SelectMany(x => x), x => Assert.True(x is BaseDrink or BaseDish or BaseFoodBasic or BaseCookingRecipeItem, x.GetType().Name));
     }
 
     [Fact]
@@ -182,6 +198,17 @@ public class TraderBlueprintsTests
         Assert.InRange(materials.Count(x => x == Material.Steel) / (float)materials.Count, 0.005f, 0.06f);
         Assert.InRange(fabrics.Count(x => x == Fabric.Cloth) / (float)fabrics.Count, 0.52f, 0.68f);
         Assert.InRange(fabrics.Count(x => x == Fabric.Hardleather) / (float)fabrics.Count, 0.002f, 0.07f);
+    }
+
+    [Fact]
+    public void Recipes_ThereIsACopyOfEachForEveryPlayer()
+    {
+        List<PlayerCharacter> players = Enumerable.Range(0, 3).Select(x => (PlayerCharacter)new Hero(Guid.NewGuid(), $"Player{x}", 100)).ToList();
+        World world = new World(players, _world.Properties);
+
+        List<Item> stock = new BlacksmithBlueprint().Create(Guid.NewGuid(), "Trader", world).GetItemsForSale();
+
+        Assert.Equal(new[] { 3, 3, 3 }, stock.OfType<BaseSmithingRecipeItem>().GroupBy(x => x.GetType()).Select(x => x.Count()));
     }
 
     public static TheoryData<BaseTraderBlueprint, Type> NewItems => new TheoryData<BaseTraderBlueprint, Type>

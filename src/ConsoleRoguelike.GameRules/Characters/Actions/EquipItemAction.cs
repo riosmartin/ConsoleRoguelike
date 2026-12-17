@@ -28,6 +28,10 @@ public class EquipItemAction : CharacterAction
         if (performer is not Humanoid humanoid)
             return new InvalidPerformerResult(performer);
 
+        //NPCs can equip what they don't own yet.
+        if (performer is PlayerCharacter && !humanoid.HasItem(Item))
+            return new ItemNotFoundResult(Item);
+
         if (!humanoid.CanEquip(Item, BodyPart))
             return new UnableToEquipItemResult(performer, Item, BodyPart);
 

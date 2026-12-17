@@ -13,6 +13,7 @@ using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Crafting;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
@@ -33,12 +34,12 @@ public class WorldGenerator
     }
 
     /// <summary>
-    /// The registries of the Demo content: abilities, enchantments, item types and humanoid blueprints. A world restored from a
+    /// The registries of the Demo content: abilities, enchantments, item types, humanoid blueprints and recipes. A world restored from a
     /// snapshot gets them from here, since they aren't part of its state.
     /// </summary>
     public WorldProperties CreateWorldProperties()
     {
-        return new WorldProperties(CreateAbilities(), CreateItemEnchantments(), CreateItemTypes(), CreateHumanoidBlueprints());
+        return new WorldProperties(CreateAbilities(), CreateItemEnchantments(), CreateItemTypes(), CreateHumanoidBlueprints(), CreateRecipes());
     }
 
     /// <summary>
@@ -157,6 +158,24 @@ public class WorldGenerator
             .ToList();
 
         return types;
+    }
+
+    private static CraftingRecipes CreateRecipes()
+    {
+        var interfaceType = typeof(Recipe);
+        var types = AppDomain.CurrentDomain.GetAssemblies()
+            .SelectMany(s => s.GetTypes())
+            .Where(p => interfaceType.IsAssignableFrom(p) && !p.IsInterface && !p.IsAbstract);
+
+        List<Recipe> recipes = new List<Recipe>();
+
+        foreach (Type type in types)
+        {
+            recipes.Add((Recipe)Activator.CreateInstance(type));
+        }
+        CraftingRecipes craftingRecipes = new CraftingRecipes(recipes);
+
+        return craftingRecipes;
     }
 
     private static Dictionary<Type, HumanoidBlueprint> CreateHumanoidBlueprints()
