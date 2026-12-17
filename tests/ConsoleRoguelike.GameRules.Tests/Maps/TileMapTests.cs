@@ -646,4 +646,47 @@ public class TileMapTests
         Assert.DoesNotContain(new Point(2, 1), path);
         Assert.Contains(new Point(2, 1), map.FindPath(new Point(0, 1), new Point(4, 1)));
     }
+
+    [Fact]
+    public void MoveInhabitant_FreesTheTileItLeftAndTakesTheNewOne()
+    {
+        TileMap map = CreateMap(5, 5);
+        TestCreature creature = new TestCreature();
+        map.AddInhabitant(creature, new Point(1, 1));
+
+        map.MoveInhabitant(creature, new Point(2, 1));
+
+        Assert.False(map.IsOccupied(new Point(1, 1)));
+        Assert.True(map.IsOccupied(new Point(2, 1)));
+        Assert.True(map.IsOccupied(2, 1));
+    }
+
+    [Fact]
+    public void MoveInhabitant_OntoAnotherInhabitant_TheTileStaysOccupiedUntilBothLeave()
+    {
+        TileMap map = CreateMap(5, 5);
+        TestCreature first = new TestCreature("First");
+        TestCreature second = new TestCreature("Second");
+        map.AddInhabitant(first, new Point(1, 1));
+        map.AddInhabitant(second, new Point(2, 2));
+
+        map.MoveInhabitant(second, new Point(1, 1));
+        map.MoveInhabitant(first, new Point(3, 3));
+
+        Assert.True(map.IsOccupied(new Point(1, 1)));
+        Assert.Same(second, map.GetInhabitantAt(new Point(1, 1)));
+        map.RemoveInhabitant(second);
+        Assert.False(map.IsOccupied(new Point(1, 1)));
+    }
+
+    [Fact]
+    public void SetTile_ChangesTheTerrainVersion()
+    {
+        TileMap map = CreateMap(5, 5);
+        int version = map.TerrainVersion;
+
+        map.SetTile(1, 1, Tile.StoneWall);
+
+        Assert.NotEqual(version, map.TerrainVersion);
+    }
 }

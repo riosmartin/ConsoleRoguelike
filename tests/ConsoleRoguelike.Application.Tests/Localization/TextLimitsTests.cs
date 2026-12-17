@@ -25,7 +25,7 @@ public class TextLimitsTests
         ("manaRestoration", 99), ("manaSymbol", "x"), ("manaGains", "3x, 7x, 12x, 0x"), ("manaSymbols", "xxxx"), ("shortcut", "T"), ("max", 99), ("maxHealing", 99), ("message", "x"), ("minHealing", 99), ("name", "x"), ("performer", Name), ("player", PlayerName),
         ("points", 99), ("port", 65535), ("price", 99999), ("quality", 99), ("qualityImprovement", 99), ("quantity", 99), ("reason", "x"), ("resistance", "Phantasmal Resistance"), ("resource", "x"),
         ("resurrected", Name), ("bonus", 100), ("craftable", 99), ("crafter", CharacterName), ("items", "Ajo"), ("known", 99), ("missing", "Lingotes de un metal"),
-        ("provider", "Antorcha"), ("providers", "x"), ("recipe", "Varita de chispas"), ("recipes", "Guiso de carne"), ("rounds", 300), ("skill", "Armas contundentes"), ("skills", "Espadas 15"), ("use", "-10 de estado"), ("save", new string('S', 40)), ("scaledDamage", 999), ("stealing", "999"), ("target", Name), ("total", 99999), ("traderGold", 99999), ("value", 999), ("weight", "999.99"), ("xp", 99)
+        ("provider", "Antorcha"), ("providers", "x"), ("recipe", "Varita de chispas"), ("recipes", "Guiso de carne"), ("rounds", 300), ("skill", "Armas contundentes"), ("speed", 3), ("skills", "Espadas 15"), ("use", "-10 de estado"), ("save", new string('S', 40)), ("scaledDamage", 999), ("stealing", "999"), ("target", Name), ("total", 99999), ("traderGold", 99999), ("value", 999), ("weight", "999.99"), ("xp", 99)
     };
 
     private static readonly (string Keys, int Max)[] Limits =
@@ -50,8 +50,8 @@ public class TextLimitsTests
         ("creation-keys-.*|creation-.*-question|error-choice-.*", 154),
         ("creation-(value|maximum)", 10),
         ("ui-character-(none|hostile|away|dead)|ui-turn-(hero|waiting)|faction-.*", 22),
-        ("log-game-waiting|log-party-taken|log-target-moved|log-player-left-continuous|log-time-.*", 149),
-        ("ui-turn-queued|time-mode-.*", 22),
+        ("log-game-waiting|log-party-taken|log-target-moved|log-player-left-continuous|log-time-.*|log-speed-.*", 149),
+        ("ui-turn-queued|time-mode-.*|ui-speed", 22),
         ("ui-time-switch", 20),
         ("menu-lobby-living-needed", 154),
         ("ui-game-over-(main-menu|lobby)|ui-switch-.*", 38),

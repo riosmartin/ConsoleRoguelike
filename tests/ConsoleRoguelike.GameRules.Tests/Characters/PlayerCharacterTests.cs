@@ -1,4 +1,4 @@
-namespace ConsoleRoguelike.GameRules.Tests.Characters;
+﻿namespace ConsoleRoguelike.GameRules.Tests.Characters;
 
 public class PlayerCharacterTests
 {
@@ -39,7 +39,7 @@ public class PlayerCharacterTests
     }
 
     [Fact]
-    public void EndTurn_OnARoundMultipleOfTen_ConsumesFoodAndWaits()
+    public void EndTurn_OnARoundMultipleOfFifty_ConsumesFoodAndWaits()
     {
         World world = new TestWorldBuilder().WithHero(_player, new Point(1, 1)).Build();
         _player.StartTurn(world, new EventBag());
@@ -55,11 +55,14 @@ public class PlayerCharacterTests
     public void EndTurn_OnOtherRounds_DoesNotConsumeFood()
     {
         World world = new TestWorldBuilder().WithHero(_player, new Point(1, 1)).Build();
-        world.AdvanceTurn();
+        for (int i = 0; i < 10; i++)
+        {
+            world.AdvanceTurn();
+        }
 
         _player.EndTurn(world, new EventBag());
 
-        Assert.Equal(1, world.CurrentRound);
+        Assert.Equal(10, world.CurrentRound);
         Assert.Equal(100, _player.GetResourceCurrentValue(CharacterResource.Food));
     }
 

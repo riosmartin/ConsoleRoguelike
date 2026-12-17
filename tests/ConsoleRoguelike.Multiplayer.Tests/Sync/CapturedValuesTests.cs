@@ -111,6 +111,7 @@ public class CapturedValuesTests
 
         string hash = StateHash.Compute(SyncScope.Capture(world, null, null), world.CaptureProgress(), serializer);
 
-        Assert.Equal("FE838D8902073E4E", hash);
+        //It changed with protocol 7, when the progress got the speed.
+        Assert.Equal("764138D0C358DC82", hash);
     }
 }

@@ -74,9 +74,11 @@ public class GameServer : JoinApprover, IAsyncDisposable
     private int _clockRun;
     private int _tickQueued;
     private bool _clockRunning;
+    private TimeSpan _clockInterval;
     private bool _clockPaused;
     private bool _sendingWorld;
     private int _stopped;
+    private long _lastVerification;
 
     /// <summary>
     /// The lobby as it was last sent to the players.
@@ -124,7 +126,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _network.PeerJoined += peer => Post(() => OnPeerJoined(peer));
         _network.PeerLeft += (peer, closure) => Post(() => OnPeerLeft(peer));
         _network.MessageReceived += (peer, message) => Post(() => OnMessage(peer, message));
-        _clock = clock ?? new IntervalTickClock(settings.TickInterval);
+        _clock = clock ?? new IntervalTickClock();
         _clock.Ticked += OnClockTicked;
     }
 
@@ -356,8 +358,9 @@ public class GameServer : JoinApprover, IAsyncDisposable
         }
 
         player.Peer = null;
-        //Who is away does nothing on the ticks.
+        //Who is away does nothing on the ticks, nor makes them wait.
         player.QueuedRequestId = null;
+        player.IsPresenting = false;
         GetCharacter(player)?.SetNextAction(null);
         ChooseConnectedHost();
         Broadcast(new PlayerConnectionChanged(player.PlayerId, false));
@@ -403,6 +406,12 @@ public class GameServer : JoinApprover, IAsyncDisposable
                 break;
             case SetTimeMode change when _world is not null:
                 ChangeTimeMode(player, change.TimeMode);
+                break;
+            case SetGameSpeed change when _world is not null:
+                ChangeSpeed(player, change.Speed);
+                break;
+            case PresentingChanged presenting when _world is not null:
+                player.IsPresenting = presenting.Presenting;
                 break;
             case RequestResync when _world is not null:
                 SendSnapshot(peer);
@@ -528,6 +537,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
             player.Ready = false;
             player.DraftCharacter = null;
             player.QueuedRequestId = null;
+            player.IsPresenting = false;
         }
 
         _world = world;
@@ -658,6 +668,13 @@ public class GameServer : JoinApprover, IAsyncDisposable
             Advance(eventBag => _engine.SetTimeMode(timeMode, character, eventBag));
     }
 
+    private void ChangeSpeed(ServerPlayer player, int speed)
+    {
+        PlayerCharacter character = GetCharacter(player);
+        if (character is not null)
+            Advance(eventBag => _engine.SetSpeed(speed, character, eventBag));
+    }
+
     //From the clock's thread.
     private void OnClockTicked()
     {
@@ -670,8 +687,9 @@ public class GameServer : JoinApprover, IAsyncDisposable
         {
             try
             {
-                //One that was already waiting when the clock stopped or started again does nothing.
-                if (_clockRunning && clockRun == _clockRun)
+                //One that was already waiting when the clock stopped or started again does nothing. Nor does one while a player
+                //presents something that takes time, so everyone sees it whole.
+                if (_clockRunning && clockRun == _clockRun && !_players.Any(x => x.Peer is not null && x.IsPresenting))
                     Advance(PlayTick);
             }
             finally
@@ -802,13 +820,15 @@ public class GameServer : JoinApprover, IAsyncDisposable
         TimeMode = _world?.TimeMode;
         bool shouldRun = _world is not null && !_sendingWorld && !_clockPaused
                          && CurrentTimeSystem.UsesClock && !_world.AllPlayersDead && IsLivingPlayerConnected();
-        if (shouldRun == _clockRunning)
+        TimeSpan interval = shouldRun ? _settings.TickIntervals[_world.Speed - GameSpeed.Fastest] : _clockInterval;
+        if (shouldRun == _clockRunning && interval == _clockInterval)
             return;
 
         _clockRunning = shouldRun;
+        _clockInterval = interval;
         Interlocked.Increment(ref _clockRun);
         if (shouldRun)
-            _clock.Start();
+            _clock.Start(interval);
         else
             _clock.Stop();
     }
@@ -824,7 +844,12 @@ public class GameServer : JoinApprover, IAsyncDisposable
         if (changes.IsEmpty && !events.Any())
             return;
 
-        string hash = StateHash.Compute(changes.Scope, changes.Progress, _states);
+        string hash = null;
+        if (IsVerified(previousMap))
+        {
+            hash = StateHash.Compute(changes.Scope, changes.Progress, _states);
+            _lastVerification = Environment.TickCount64;
+        }
         changes.Created.ForEach(x => _ids.Assign(x.Id));
         _version++;
         if (_ids.Count > _announcedIds)
@@ -834,6 +859,14 @@ public class GameServer : JoinApprover, IAsyncDisposable
         }
 
         Broadcast(ToUpdate(changes, events, hash));
+    }
+
+    private bool IsVerified(TileMap previousMap)
+    {
+        if (!CurrentTimeSystem.UsesClock || _world.CurrentMap != previousMap)
+            return true;
+
+        return Environment.TickCount64 - _lastVerification >= _settings.VerificationInterval.TotalMilliseconds;
     }
 
     private StateUpdate ToUpdate(TrackedChanges changes, List<object> events, string hash)
@@ -853,7 +886,10 @@ public class GameServer : JoinApprover, IAsyncDisposable
                                                            progress.TurnQueue.CurrentIndex,
                                                            progress.TurnQueue.CurrentCharacterRemoved,
                                                            changes.TurnQueueChanged ? progress.TurnQueue.Characters.Select(_ids.GetId).ToList() : null,
-                                                           changes.HostileFactionsChanged ? progress.HostileFactions : null);
+                                                           changes.HostileFactionsChanged ? progress.HostileFactions : null)
+        {
+            Speed = progress.Speed,
+        };
 
         return new StateUpdate(_version,
                                changes.Created,
@@ -891,6 +927,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
             player.CharacterId = Guid.Empty;
             player.Ready = false;
             player.QueuedRequestId = null;
+            player.IsPresenting = false;
         }
         _characterPreferences.Clear();
         _catalogSeed = Random.Shared.Next();

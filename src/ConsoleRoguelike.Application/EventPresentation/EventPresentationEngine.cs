@@ -7,7 +7,8 @@ public class EventPresentationEngine
 {
     private readonly RootScreen _rootScreen;
     private readonly Queue<Event> _pendingEvents = new Queue<Event>();
-    private readonly List<Type> _eventPresenters = new List<Type>();
+    //By the name of the event they present: every event looks for its presenter.
+    private readonly Dictionary<string, Type> _eventPresenters = new Dictionary<string, Type>();
     private IEventPresenter _currentEventPresenter;
     public bool HasPendingEvents => _pendingEvents.Any();
 
@@ -36,14 +37,13 @@ public class EventPresentationEngine
 
         foreach (Type type in types)
         {
-            _eventPresenters.Add(type);
+            _eventPresenters.TryAdd(type.BaseType.GenericTypeArguments[0].Name, type);
         }
     }
 
     private IEventPresenter GetEventPresenter(Event evt)
     {
-        Type presenterType = _eventPresenters.FirstOrDefault(presenter => presenter.BaseType.GenericTypeArguments[0].Name == evt.GetType().Name);
-        if (presenterType is null)
+        if (!_eventPresenters.TryGetValue(evt.GetType().Name, out Type presenterType))
             return null;
 
         IEventPresenter presenter = (IEventPresenter)Activator.CreateInstance(presenterType, evt);

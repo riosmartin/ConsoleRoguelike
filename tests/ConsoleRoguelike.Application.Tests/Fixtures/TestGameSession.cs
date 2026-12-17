@@ -23,6 +23,7 @@ public class TestGameSession : GameSession
     private readonly GameEngine _engine;
     private CharacterAction _lastAction;
     private TimeMode? _wantedTimeMode;
+    private int? _wantedSpeed;
     private bool _tickPending;
     private bool _failurePending;
 
@@ -73,6 +74,11 @@ public class TestGameSession : GameSession
             _wantedTimeMode = null;
             played = _engine.SetTimeMode(timeMode, Hero, eventBag);
         }
+        else if (_wantedSpeed is { } speed)
+        {
+            _wantedSpeed = null;
+            played = _engine.SetSpeed(speed, Hero, eventBag);
+        }
         else if (_tickPending)
         {
             _tickPending = false;
@@ -101,6 +107,21 @@ public class TestGameSession : GameSession
     public void SetTimeMode(TimeMode timeMode)
     {
         _wantedTimeMode = timeMode;
+    }
+
+    public void SetSpeed(int speed)
+    {
+        _wantedSpeed = speed;
+    }
+
+    /// <summary>
+    /// What the screens last told: the test ticks it, so nothing waits.
+    /// </summary>
+    public bool IsPresenting { get; private set; }
+
+    public void SetPresenting(bool presenting)
+    {
+        IsPresenting = presenting;
     }
 
     public void Tick()

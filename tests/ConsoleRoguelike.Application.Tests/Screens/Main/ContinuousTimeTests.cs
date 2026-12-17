@@ -55,6 +55,12 @@ public class ContinuousTimeTests
         GameScreens.Press(root, Keys.Tab);
     }
 
+    private static void PressKey(RootScreen root, Keys key)
+    {
+        root.ProcessKeyboard(KeyboardInput.Press());
+        GameScreens.Press(root, key);
+    }
+
     private static Point HeroAt(RootScreen root)
     {
         return root.World.CurrentMap.GetInhabitantPosition(root.Session.Hero);
@@ -108,6 +114,79 @@ public class ContinuousTimeTests
 
         Assert.Equal(TimeMode.TurnBased, root.World.TimeMode);
         Assert.Contains("You switched to turn-based time", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void F1SlowsAndF2Hastens_StoppingAtTheLimits_AndTheLogAndPanelSayIt()
+    {
+        (RootScreen root, _) = Create();
+        Assert.True(PanelShows(root, "[F1][F2] Speed 1"));
+
+        PressKey(root, Keys.F1);
+        PressKey(root, Keys.F1);
+        PressKey(root, Keys.F1);
+
+        Assert.Equal(3, root.World.Speed);
+        Assert.True(PanelShows(root, "[F1][F2] Speed 3"));
+        Assert.Equal(2, ScreenText.Lines(root.MainScreen.LogScreen).Count(x => x.Contains("You set the speed to")));
+
+        PressKey(root, Keys.F2);
+
+        Assert.Equal(2, root.World.Speed);
+        Assert.Contains("You set the speed to 2", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void F2_AtTheFastestSpeed_DoesNothing()
+    {
+        (RootScreen root, _) = Create();
+
+        PressKey(root, Keys.F2);
+
+        Assert.Equal(GameSpeed.Fastest, root.World.Speed);
+        Assert.DoesNotContain("speed", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void AnotherPlayerChangesTheSpeed_TheLogSaysWho()
+    {
+        (RootScreen root, _, Hero bo) = CreateWithBo();
+        root.World.SetSpeed(3);
+        EventBag eventBag = new EventBag();
+        eventBag.AddEvent(new GameSpeedChangedEvent(3, bo));
+
+        GameScreens.Present(root, eventBag);
+
+        Assert.Contains("Bo set the speed to 3", GameScreens.LogText(root));
+    }
+
+    [Fact]
+    public void AnAnimation_IsToldWhileItPlays_SoTheClockWaits()
+    {
+        (RootScreen root, TestGameSession session, Hero bo) = CreateWithBo();
+        EventBag eventBag = new EventBag();
+        eventBag.AddEvent(new MeleeAttackEvent(bo, root.Session.Hero, new AttackResult(1)));
+        root.EventPresentationEngine.AddEvents(eventBag);
+
+        root.MainScreen.Update(Frame);
+        Assert.True(session.IsPresenting);
+        GameLoop.Settle(root);
+
+        Assert.False(session.IsPresenting);
+    }
+
+    [Fact]
+    public void InTurnBasedTime_AnAnimation_IsNotTold()
+    {
+        (RootScreen root, TestGameSession session, Hero bo) = CreateWithBo(TimeMode.TurnBased);
+        EventBag eventBag = new EventBag();
+        eventBag.AddEvent(new MeleeAttackEvent(bo, root.Session.Hero, new AttackResult(1)));
+        root.EventPresentationEngine.AddEvents(eventBag);
+
+        root.MainScreen.Update(Frame);
+
+        Assert.True(root.EventPresentationEngine.IsPresenting);
+        Assert.False(session.IsPresenting);
     }
 
     [Fact]

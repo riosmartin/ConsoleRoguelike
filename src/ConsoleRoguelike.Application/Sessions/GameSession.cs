@@ -89,4 +89,14 @@ public interface GameSession
     /// Asks for time to pass this way. The world has the mode on a following <see cref="Update"/>.
     /// </summary>
     void SetTimeMode(TimeMode timeMode);
+
+    /// <summary>
+    /// Asks for continuous time to pass at this speed. The world has it on a following <see cref="Update"/>.
+    /// </summary>
+    void SetSpeed(int speed);
+
+    /// <summary>
+    /// Tells whether something that takes time is being presented, so the clock of continuous time waits for it.
+    /// </summary>
+    void SetPresenting(bool presenting);
 }

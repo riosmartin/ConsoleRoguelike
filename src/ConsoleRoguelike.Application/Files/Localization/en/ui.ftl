@@ -21,6 +21,8 @@ time-mode-TurnBased = Turn-based time
 time-mode-Continuous = Continuous time
 # The button has 20 characters at most
 ui-time-switch = [Tab] Switch time
+# 1 is the fastest speed of continuous time, and 3 the slowest
+ui-speed = [F1][F2] Speed { $speed }
 
 ## Conversations
 

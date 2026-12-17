@@ -8,14 +8,16 @@ namespace ConsoleRoguelike.GameRules.States;
 /// </summary>
 public class StateWriter
 {
-    private readonly Dictionary<string, object> _values = new Dictionary<string, object>();
+    private readonly Dictionary<string, object> _values;
     private readonly Action<Entity> _onEntityReferenced;
 
     public IReadOnlyDictionary<string, object> Values => _values;
 
-    public StateWriter(Action<Entity> onEntityReferenced = null)
+    /// <param name="capacity">How many values are expected, so the dictionary doesn't grow while they are written.</param>
+    public StateWriter(Action<Entity> onEntityReferenced = null, int capacity = 0)
     {
         _onEntityReferenced = onEntityReferenced;
+        _values = new Dictionary<string, object>(capacity);
     }
 
     public void Write(string key, object value)

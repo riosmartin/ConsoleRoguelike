@@ -51,6 +51,16 @@ public class EventPresentersTests
         return GameScreens.LogText(_root);
     }
 
+    //For what takes some frames, as an animation.
+    private string PresentWhole(Event evt)
+    {
+        EventBag bag = new EventBag();
+        bag.AddEvent(evt);
+        _root.EventPresentationEngine.AddEvents(bag);
+        GameLoop.Settle(_root);
+        return GameScreens.LogText(_root);
+    }
+
     private List<Item> Items(int count)
     {
         return Enumerable.Range(0, count).Select(_ => DemoItemFactory.Create(typeof(Apple))).ToList();
@@ -272,8 +282,9 @@ public class EventPresentersTests
     {
         int childrenBefore = _root.MainScreen.MapScreen.Children.Count;
 
-        Assert.Contains("You attacked Citizen Bob for 4 Damage", Present(new MeleeAttackEvent(_hero, _citizen, new AttackResult(4))));
-        Assert.Contains("Citizen Bob attacked you for 3 Damage", Present(new MeleeAttackEvent(_citizen, _hero, new AttackResult(3))));
+        Assert.Contains("You attacked Citizen Bob for 4 Damage", PresentWhole(new MeleeAttackEvent(_hero, _citizen, new AttackResult(4))));
+        Assert.Contains("Citizen Bob attacked you for 3 Damage", PresentWhole(new MeleeAttackEvent(_citizen, _hero, new AttackResult(3))));
+        //The animation was played whole and then taken away.
         Assert.Equal(childrenBefore, _root.MainScreen.MapScreen.Children.Count);
     }
 
@@ -289,8 +300,9 @@ public class EventPresentersTests
         bag.AddEvent(new CharacterBecameHostileEvent(rat, root.Session.Hero));
         bag.AddEvent(new CharacterDiedEvent(rat));
 
+        //The attacks' animations take some frames.
         root.EventPresentationEngine.AddEvents(bag);
-        root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(16), true);
+        GameLoop.Settle(root);
 
         string log = GameScreens.LogText(root);
         Assert.Contains("You attacked Giant Rat for 4 Damage", log);

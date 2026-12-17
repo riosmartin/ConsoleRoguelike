@@ -23,6 +23,11 @@ public class ServerPlayer
     /// </summary>
     public int? QueuedRequestId { get; set; }
 
+    /// <summary>
+    /// Its game is presenting something that takes time, which the clock waits for.
+    /// </summary>
+    public bool IsPresenting { get; set; }
+
     public ServerPlayer(int playerId, string name, bool isHost)
     {
         PlayerId = playerId;

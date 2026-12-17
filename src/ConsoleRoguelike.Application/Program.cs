@@ -56,6 +56,8 @@ Game.Instance.Dispose();
 IScreenObject CreateStartingScreen(GameHost host)
 {
     //Game.Instance.ToggleFullScreen();
+    //A held key repeats almost at once, instead of after 0.8 s, and a tap is still one press.
+    host.Keyboard.InitialRepeatDelay = 0.12f;
     //The identities look for the Demo's types among the assemblies already loaded, so the Demo is loaded first.
     _ = typeof(WorldGenerator).Assembly;
     GameIdentities gameIdentities = GameIdentities.Instance;

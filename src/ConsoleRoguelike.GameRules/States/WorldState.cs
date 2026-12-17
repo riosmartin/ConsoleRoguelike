@@ -16,4 +16,9 @@ public record WorldState(Guid CurrentMapId,
                          List<EntityState> Entities)
 {
     public Dictionary<string, Guid> PlayerCharacters { get; init; }
+
+    /// <summary>
+    /// Saves from before there were speeds play at the fastest one.
+    /// </summary>
+    public int Speed { get; init; } = GameSpeed.Fastest;
 }

@@ -63,19 +63,15 @@ public class MeleeAttackEventPresenter : EventPresenter<MeleeAttackEvent>
         _animation.AnimationStateChanged += OnAnimationStateChanged;
         _animation.Start();
 
-        //A negated attack did no damage, and what it did has its own message, like putting out a campfire.
+        //A negated attack did no damage, and what it did has its own message, like putting out a campfire. It ends with its animation,
+        //as every attack.
         if (_evt.AttackResult.Type is AttackResultType.Negated)
-        {
-            _ended = true;
             return;
-        }
         
 
         if (_evt.Attacker == _rootScreen.Session.Hero)
             _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-attack-by-hero", ("target", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Target)), ("damage", _evt.AttackResult.DamageDealt)));
         else if (_evt.Target == _rootScreen.Session.Hero)
             _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-attack-on-hero", ("attacker", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(_evt.Attacker)), ("damage", _evt.AttackResult.DamageDealt)));
-
-        _ended = true;
     }
 }

@@ -13,11 +13,18 @@ namespace ConsoleRoguelike.Multiplayer.Server;
 public record GameServerSettings(string BuildFingerprint)
 {
     /// <summary>
-    /// How often continuous time ticks unless the settings say otherwise. Nothing else may assume how long a tick is.
+    /// How often continuous time ticks at each speed, from the fastest (<see cref="GameSpeed"/>), unless the settings say otherwise.
+    /// Nothing else may assume how long a tick is.
     /// </summary>
-    public static readonly TimeSpan DefaultTickInterval = TimeSpan.FromMilliseconds(500);
+    public static readonly IReadOnlyList<TimeSpan> DefaultTickIntervals = new[] { TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(500) };
 
-    public TimeSpan TickInterval { get; init; } = DefaultTickInterval;
+    public IReadOnlyList<TimeSpan> TickIntervals { get; init; } = DefaultTickIntervals;
+
+    /// <summary>
+    /// The least time between two updates the clients verify: the others carry no hash, which saves hashing on both sides. Updates
+    /// that change the map, and every update in turn-based time, are always verified. Zero verifies every update.
+    /// </summary>
+    public TimeSpan VerificationInterval { get; init; } = TimeSpan.FromMilliseconds(500);
 
     /// <summary>
     /// How time passes when a new game starts. A saved game keeps its own.

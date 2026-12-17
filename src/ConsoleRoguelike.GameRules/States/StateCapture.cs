@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.GameRules.Shared;
+using System.Collections.Concurrent;
 
 namespace ConsoleRoguelike.GameRules.States;
 
@@ -12,6 +13,8 @@ namespace ConsoleRoguelike.GameRules.States;
 /// </summary>
 public class StateCapture : StateResolver
 {
+    //How many values each type wrote the last time, as entities of a type write the same ones.
+    private static readonly ConcurrentDictionary<Type, int> _valueCounts = new ConcurrentDictionary<Type, int>();
     private readonly List<MapState> _maps = new List<MapState>();
     private readonly Dictionary<Guid, TileMap> _mapObjects = new Dictionary<Guid, TileMap>();
     private readonly Dictionary<Guid, Entity> _entityObjects = new Dictionary<Guid, Entity>();
@@ -109,9 +112,12 @@ public class StateCapture : StateResolver
             if (entity is not Restorable restorable)
                 throw new NotSupportedException($"{entity.GetType().Name} can't be captured because it isn't {nameof(Restorable)}");
 
-            StateWriter writer = new StateWriter(Enqueue);
+            Type type = entity.GetType();
+            StateWriter writer = new StateWriter(Enqueue, _valueCounts.GetValueOrDefault(type));
             restorable.CaptureState(writer);
-            _entities.Add(new EntityState(StateTypes.GetName(entity.GetType()), entity.Id, writer.TakeValues()));
+            Dictionary<string, object> values = writer.TakeValues();
+            _valueCounts[type] = values.Count;
+            _entities.Add(new EntityState(StateTypes.GetName(type), entity.Id, values));
         }
     }
 

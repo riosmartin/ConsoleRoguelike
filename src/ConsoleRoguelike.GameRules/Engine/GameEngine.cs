@@ -70,6 +70,20 @@ public class GameEngine
     }
 
     /// <summary>
+    /// Changes how fast continuous time passes. It can change in turn-based time too, for when time is continuous again.
+    /// </summary>
+    /// <returns>Whether it changed.</returns>
+    public bool SetSpeed(int speed, PlayerCharacter changedBy, EventBag eventBag)
+    {
+        if (World.Speed == speed)
+            return false;
+
+        World.SetSpeed(speed);
+        eventBag.AddEvent(new GameSpeedChangedEvent(speed, changedBy));
+        return true;
+    }
+
+    /// <summary>
     /// After playing a tick failed, switches to turn-based time, so it doesn't fail again on every tick: the turn of the NPC that was
     /// playing is given up, and a player is waited for. Nobody chose the switch, so there is no <see cref="TimeModeChangedEvent"/>.
     /// </summary>

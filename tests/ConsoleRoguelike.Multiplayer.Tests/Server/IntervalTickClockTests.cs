@@ -7,13 +7,13 @@ public class IntervalTickClockTests
     [Fact]
     public async Task Started_TicksEveryInterval_UntilStopped()
     {
-        using IntervalTickClock clock = new IntervalTickClock(TimeSpan.FromMilliseconds(20));
+        using IntervalTickClock clock = new IntervalTickClock();
         using SemaphoreSlim ticks = new SemaphoreSlim(0);
         clock.Ticked += () => ticks.Release();
 
         Assert.False(await ticks.WaitAsync(TimeSpan.FromMilliseconds(60)));
 
-        clock.Start();
+        clock.Start(TimeSpan.FromMilliseconds(20));
         Assert.True(await ticks.WaitAsync(GameTestHost.Timeout));
         Assert.True(await ticks.WaitAsync(GameTestHost.Timeout));
 
@@ -24,8 +24,16 @@ public class IntervalTickClockTests
     }
 
     [Fact]
-    public void DefaultInterval_IsHalfASecond()
+    public void Start_AnIntervalUnderAMillisecond_Throws()
     {
-        Assert.Equal(TimeSpan.FromMilliseconds(500), new GameServerSettings("build").TickInterval);
+        using IntervalTickClock clock = new IntervalTickClock();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => clock.Start(TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void DefaultIntervals_AreATenthAQuarterAndHalfASecond_FromTheFastestSpeed()
+    {
+        Assert.Equal(new[] { TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(500) }, new GameServerSettings("build").TickIntervals);
     }
 }

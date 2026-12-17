@@ -8,7 +8,8 @@ namespace ConsoleRoguelike.GameRules.Characters;
 
 public abstract class PlayerCharacter : BaseHumanoid, Humanoid
 {
-    private const int FoodConsumptionRounds = 10;
+    //Slow for continuous time at its fastest speed, until it is balanced.
+    private const int FoodConsumptionRounds = 50;
     private const int StarvingDamage = 1;
     private const int ResurrectionHp = 1;
     //Enough to survive the end of the turn in which it comes back, and some more.

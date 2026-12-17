@@ -749,4 +749,31 @@ public class MapScreenTests
 
         Assert.Equal(glyph, GlyphAt(map, floor));
     }
+
+    [Fact]
+    public void UpdateView_NothingButCharactersMoved_DoesNotDrawTheTerrainAgain()
+    {
+        RootScreen root = Create(new Point(5, 5));
+        MapScreen map = root.MainScreen.MapScreen;
+        TileSurface(map).IsDirty = false;
+
+        map.MoveInhabitant(_citizen, new Point(7, 7));
+        map.UpdateView();
+
+        Assert.False(TileSurface(map).IsDirty);
+        Assert.True(CharacterSurface(map).IsDirty);
+    }
+
+    [Fact]
+    public void UpdateView_ATileChanged_DrawsTheTerrainAgain()
+    {
+        RootScreen root = Create(new Point(5, 5));
+        MapScreen map = root.MainScreen.MapScreen;
+        TileSurface(map).IsDirty = false;
+
+        root.World.CurrentMap.SetTile(6, 5, Tile.StoneWall);
+        map.UpdateView();
+
+        Assert.True(TileSurface(map).IsDirty);
+    }
 }

@@ -30,6 +30,7 @@ public class InhabitantInfoScreen : MarginContainer
     private readonly Label _deadLabel;
     private readonly Label _turnLabel;
     private readonly Label _timeModeLabel;
+    private readonly Label _speedLabel;
     private readonly Label _nameLabel;
     private readonly World _world;
     private readonly PlayerCharacter _hero;
@@ -37,6 +38,9 @@ public class InhabitantInfoScreen : MarginContainer
     private readonly Func<bool> _isWaiting;
     private readonly Func<bool> _isActionQueued;
     private TileInhabitant _currentInhabitant;
+    //The controls the last update showed, which may hide. A control is only changed when what it shows changes, as any change
+    //makes the whole panel be drawn again, and it is updated with every update of the world.
+    private readonly HashSet<ControlBase> _shown = new HashSet<ControlBase>();
 
     /// <param name="isAway">Whether a player's connection is lost. Nobody is away when it isn't given.</param>
     /// <param name="isWaiting">Whether the game waits for a living player to come back. It doesn't when it isn't given.</param>
@@ -79,6 +83,8 @@ public class InhabitantInfoScreen : MarginContainer
         _turnLabel.Position = new Point(1, ContainedScreen.Height - 6);
         _timeModeLabel = CreateLabel(controls, Color.White, string.Empty);
         _timeModeLabel.Position = new Point(1, ContainedScreen.Height - 5);
+        _speedLabel = CreateLabel(controls, Color.White, string.Empty);
+        _speedLabel.Position = new Point(1, ContainedScreen.Height - 7);
 
         ContainedScreen.UseMouse = true;
         ButtonBox switchButton = new ButtonBox(22, 3)
@@ -134,48 +140,77 @@ public class InhabitantInfoScreen : MarginContainer
         UpdateView();
     }
 
-    public void ClearControls()
+    //The ones that come and go: the others are always shown.
+    private void HideTheOnesNotShown()
     {
-        foreach (ControlBase resourceBar in _resourceBars.Values)
+        IEnumerable<ControlBase> controls = _resourceBars.Values.Cast<ControlBase>()
+                                                                .Concat(_resourceLabels.Values)
+                                                                .Concat(_factionLabels.Values)
+                                                                .Append(_hostileLabel)
+                                                                .Append(_awayLabel)
+                                                                .Append(_deadLabel)
+                                                                .Append(_turnLabel);
+        foreach (ControlBase control in controls.Where(x => !_shown.Contains(x)))
         {
-            resourceBar.IsVisible = false;
+            SetVisible(control, false);
         }
-
-        foreach (ControlBase resourceLabel in _resourceLabels.Values)
-        {
-            resourceLabel.IsVisible = false;
-        }
-
-        foreach (ControlBase factionLabel in _factionLabels.Values)
-        {
-            factionLabel.IsVisible = false;
-        }
-
-        _hostileLabel.IsVisible = false;
-        _awayLabel.IsVisible = false;
-        _deadLabel.IsVisible = false;
-        _turnLabel.IsVisible = false;
     }
 
-    private static void ShowLabel(Label label, int y)
+    private void Show(ControlBase control)
     {
-        label.IsVisible = true;
-        label.Position = new Point(1, y);
+        _shown.Add(control);
+        SetVisible(control, true);
+    }
+
+    private static void SetVisible(ControlBase control, bool visible)
+    {
+        if (control.IsVisible != visible)
+            control.IsVisible = visible;
+    }
+
+    private static void SetPosition(ControlBase control, Point position)
+    {
+        if (control.Position != position)
+            control.Position = position;
+    }
+
+    private static void SetText(Label label, string text)
+    {
+        if (label.DisplayText != text)
+            label.DisplayText = text;
+    }
+
+    private static void SetText(Label label, string text, Color color)
+    {
+        SetText(label, text);
+        if (label.TextColor != color)
+            label.TextColor = color;
+    }
+
+    private void ShowLabel(Label label, int y)
+    {
+        Show(label);
+        SetPosition(label, new Point(1, y));
     }
 
     private void UpdateResourceBar(CharacterResource resource, int currentValue, int maxValue, int y)
     {
-        _resourceBars[resource].IsVisible = true;
-        _resourceBars[resource].DisplayText = $"{currentValue}/{maxValue}";
-        _resourceBars[resource].Progress = currentValue / (float)maxValue;
-        _resourceBars[resource].Position = new Point(_resourceBars[resource].Position.X, y);
-        _resourceLabels[resource].IsVisible = true;
-        _resourceLabels[resource].Position = new Point(_resourceLabels[resource].Position.X, y);
+        ProgressBar bar = _resourceBars[resource];
+        Show(bar);
+        string text = $"{currentValue}/{maxValue}";
+        if (bar.DisplayText != text)
+            bar.DisplayText = text;
+        float progress = currentValue / (float)maxValue;
+        if (bar.Progress != progress)
+            bar.Progress = progress;
+        SetPosition(bar, new Point(bar.Position.X, y));
+        Show(_resourceLabels[resource]);
+        SetPosition(_resourceLabels[resource], new Point(_resourceLabels[resource].Position.X, y));
     }
 
     public void UpdateView()
     {
-        ClearControls();
+        _shown.Clear();
 
         if (_currentInhabitant is null)
             UpdateViewWithNullInhabitant();
@@ -186,14 +221,16 @@ public class InhabitantInfoScreen : MarginContainer
 
         UpdateTimeMode();
         UpdateTurn();
+        HideTheOnesNotShown();
     }
 
     private void UpdateTimeMode()
     {
         TimeModeIdentity identity = GameIdentities.Instance.TimeModeIdentityProvider.Get(_world.TimeMode);
-        _timeModeLabel.DisplayText = identity.Name;
-        _timeModeLabel.TextColor = identity.Color;
-        _timeModeLabel.IsVisible = true;
+        SetText(_timeModeLabel, identity.Name, identity.Color);
+        SetVisible(_timeModeLabel, true);
+        SetText(_speedLabel, GameTexts.Instance.Get("ui-speed", ("speed", _world.Speed)));
+        SetVisible(_speedLabel, true);
     }
 
     //With other players, the line over the time mode tells whose turn it is, in the colour of that player, or that the game waits.
@@ -207,9 +244,8 @@ public class InhabitantInfoScreen : MarginContainer
         bool hasOtherPlayers = _world.Players.Count > 1;
         if (hasOtherPlayers && _isWaiting())
         {
-            _turnLabel.DisplayText = GameTexts.Instance.Get("ui-turn-waiting");
-            _turnLabel.TextColor = Color.White;
-            _turnLabel.IsVisible = true;
+            SetText(_turnLabel, GameTexts.Instance.Get("ui-turn-waiting"), Color.White);
+            Show(_turnLabel);
             return;
         }
 
@@ -218,9 +254,8 @@ public class InhabitantInfoScreen : MarginContainer
             if (!_isActionQueued())
                 return;
 
-            _turnLabel.DisplayText = GameTexts.Instance.Get("ui-turn-queued");
-            _turnLabel.TextColor = Color.White;
-            _turnLabel.IsVisible = true;
+            SetText(_turnLabel, GameTexts.Instance.Get("ui-turn-queued"), Color.White);
+            Show(_turnLabel);
             return;
         }
 
@@ -230,31 +265,31 @@ public class InhabitantInfoScreen : MarginContainer
         if (_world.CurrentCharacter() is not PlayerCharacter player)
             return;
 
-        _turnLabel.DisplayText = player == _hero ? GameTexts.Instance.Get("ui-turn-hero") : GameTexts.Instance.Get("ui-turn-player", ("player", player.Name));
-        _turnLabel.TextColor = GameIdentities.Instance.PlayerIdentityProvider.GetColor(PlayerIdentityProvider.GetSlot(_world, player));
-        _turnLabel.IsVisible = true;
+        SetText(_turnLabel, player == _hero ? GameTexts.Instance.Get("ui-turn-hero") : GameTexts.Instance.Get("ui-turn-player", ("player", player.Name)),
+                GameIdentities.Instance.PlayerIdentityProvider.GetColor(PlayerIdentityProvider.GetSlot(_world, player)));
+        Show(_turnLabel);
     }
 
     private void UpdateViewWithNullInhabitant()
     {
-        _nameLabel.Position = new Point(1, 1);
-        _nameLabel.DisplayText = GameTexts.Instance.Get("ui-character-none");
+        SetPosition(_nameLabel, new Point(1, 1));
+        SetText(_nameLabel, GameTexts.Instance.Get("ui-character-none"));
     }
 
     private void UpdateViewWithInhabitant(TileInhabitant inhabitant)
     {
         int y = 1;
-        _nameLabel.Position = new Point(1, y);
+        SetPosition(_nameLabel, new Point(1, y));
         TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitant);
-        _nameLabel.DisplayText = inhabitantIdentity.Name;
+        SetText(_nameLabel, inhabitantIdentity.Name);
     }
 
     private void UpdateViewWithCharacter(Character character)
     {
         int y = 1;
-        _nameLabel.Position = new Point(1, y);
+        SetPosition(_nameLabel, new Point(1, y));
         TileInhabitantIdentity characterIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(character);
-        _nameLabel.DisplayText = characterIdentity.GetFullName(character);
+        SetText(_nameLabel, characterIdentity.GetFullName(character));
         y += 2;
 
         foreach (CharacterResource resource in Enum.GetValues(typeof(CharacterResource)))
@@ -262,11 +297,7 @@ public class InhabitantInfoScreen : MarginContainer
 
             //Only the player consumes food.
             if (character.GetResourceMaxValue(resource) == 0 || (resource is CharacterResource.Food && character is not PlayerCharacter))
-            {
-                _resourceBars[resource].IsVisible = false;
-                _resourceLabels[resource].IsVisible = false;
                 continue;
-            }
             UpdateResourceBar(resource, character.GetResourceCurrentValue(resource), character.GetResourceMaxValue(resource), y);
             y += 2;
         }
