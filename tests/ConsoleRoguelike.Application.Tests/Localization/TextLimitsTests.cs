@@ -20,6 +20,7 @@ public class TextLimitsTests
     private static readonly (string, object)[] Arguments =
     {
         ("ammo", "Virote"), ("range", 10), ("hit", "99.9"), ("crit", "99.9"), ("expectedDamage", "999.9"),
+        ("tool", "Pico de hierro"), ("condition", 99), ("min", 30),
         ("ability", "Chispa"), ("address", "255.255.255.255"), ("announcement", "x"), ("attacker", Name), ("available", 99), ("bodyPart", Name), ("bodyParts", "Legs"), ("capacity", 8), ("chance", "100%"),
         ("character", Name), ("cost", "99"), ("count", 99), ("damage", 999), ("damageType", "Phantasmal"), ("detection", 999), ("effect", "x"), ("food", 99), ("foodRestoration", 99), ("gender", "masculine"),
         ("gold", 99999), ("headstone", "x"), ("healing", 99), ("heroGold", 99999), ("inhabitant", "x"), ("item", Name), ("itemName", "x"), ("language", "Portuguese"), ("level", 999), ("mana", 99),

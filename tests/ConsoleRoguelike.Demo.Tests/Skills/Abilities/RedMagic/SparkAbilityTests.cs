@@ -130,7 +130,7 @@ public class SparkAbilityTests
 
     [Theory]
     [InlineData(Tile.StoneWall)]
-    [InlineData(Tile.Tree)]
+    [InlineData(Tile.DenseUnderbrush)]
     [InlineData(Tile.Door)]
     public void CastTileTargetAbilityAction_TargetBehindSomethingOpaque_IsOutOfLineOfSightForHeroAndNpcs(Tile obstacle)
     {

@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.Demo.Worlds.MapGenerators;
+using ConsoleRoguelike.GameRules.Gathering;
 
 namespace ConsoleRoguelike.Demo.Tests.Worlds.MapGenerators;
 
@@ -46,8 +47,11 @@ public class MapGeneratorsTests
             Assert.Equal(width, map.Width);
             Assert.Equal(height, map.Height);
             Assert.DoesNotContain(MapAnalysis.Positions(map), x => (x.X == 0 || x.Y == 0 || x.X == width - 1 || x.Y == height - 1) && map.GetTile(x).IsWalkable());
-            Assert.Single(MapAnalysis.Regions(map, x => x.IsWalkable()));
-            Assert.Empty(map.Inhabitants);
+            Assert.Single(MapAnalysis.Regions(map, x => x.IsWalkable(), false));
+            if (kind == "Forest")
+                Assert.All(map.Inhabitants.Values, x => Assert.IsAssignableFrom<ResourceNode>(x.Object));
+            else
+                Assert.Empty(map.Inhabitants);
             Assert.Empty(map.ItemContainers);
             Assert.Empty(map.Transitions);
         }

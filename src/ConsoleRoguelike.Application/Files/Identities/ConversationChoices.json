@@ -1,4 +1,10 @@
 {
+  "GeneralTraderStoryChoice": {
+    "TextKey": "conversation-choice-story"
+  },
+  "TownCrierBobChoice": {
+    "TextKey": "conversation-choice-TownCrierBobChoice"
+  },
   "ByeConversationChoice": {
     "TextKey": "conversation-choice-ByeConversationChoice"
   },

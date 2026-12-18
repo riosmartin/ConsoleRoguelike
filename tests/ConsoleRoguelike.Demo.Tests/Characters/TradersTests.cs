@@ -150,7 +150,7 @@ public class TradersTests
         Item rotten = DemoItems.Create(typeof(RottenMatter));
         List<Type> types = typeof(BaseTrader).Assembly.GetTypes().Where(x => x.IsSubclassOf(typeof(BaseTrader)) && !x.IsAbstract).ToList();
 
-        Assert.Equal(7, types.Count);
+        Assert.Equal(8, types.Count);
         Assert.All(types, x => Assert.False(Create(x).Buys(rotten)));
     }
 }

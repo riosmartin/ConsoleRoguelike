@@ -11,6 +11,7 @@ using ConsoleRoguelike.Application.Presentation.Identities.TimeModes;
 using ConsoleRoguelike.Application.Shared;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Engine.Time;
+using ConsoleRoguelike.GameRules.Gathering;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 
@@ -40,6 +41,7 @@ public class InhabitantInfoScreen : MarginContainer
     private readonly List<Label> _attackLabels = new List<Label>();
     private IReadOnlyList<AttackPrediction> _attackPredictions;
     private string _attackError;
+    private IReadOnlyList<string> _gatheringPreview;
     private readonly Label _itemCountLabel;
     private readonly World _world;
     private readonly PlayerCharacter _hero;
@@ -147,13 +149,14 @@ public class InhabitantInfoScreen : MarginContainer
         return (barTitle, bar);
     }
 
-    public void SetInhabitant(TileInhabitant inhabitant, Tile? tile = null, int? itemCount = null, IReadOnlyList<AttackPrediction> attackPredictions = null, string attackError = null)
+    public void SetInhabitant(TileInhabitant inhabitant, Tile? tile = null, int? itemCount = null, IReadOnlyList<AttackPrediction> attackPredictions = null, string attackError = null, IReadOnlyList<string> gatheringPreview = null)
     {
         _currentInhabitant = inhabitant;
         _currentTile = tile;
         _currentItemCount = itemCount;
         _attackPredictions = attackPredictions;
         _attackError = attackError;
+        _gatheringPreview = gatheringPreview;
         UpdateView();
     }
 
@@ -295,7 +298,7 @@ public class InhabitantInfoScreen : MarginContainer
         _shown.Clear();
 
         int y = 1;
-        string title = GameTexts.Instance.Get(_currentTile.HasValue ? "ui-look-title" : "ui-character-title");
+        string title = GameTexts.Instance.Get(_gatheringPreview is not null ? "ui-gather-title" : _currentTile.HasValue ? "ui-look-title" : "ui-character-title");
         if (Title != title)
             SetTitle(title);
 
@@ -442,7 +445,11 @@ public class InhabitantInfoScreen : MarginContainer
     private void UpdateAttackPreview(int y)
     {
         List<string> rows = new List<string>();
-        if (_attackError is not null)
+        if (_gatheringPreview is not null)
+            rows.AddRange(_gatheringPreview.SelectMany(x => x.SplitElegantly(22)));
+        else if (_currentInhabitant is ResourceNode)
+            rows.Add(GameTexts.Instance.Get("ui-gather-hint"));
+        else if (_attackError is not null)
             rows.AddRange(_attackError.SplitElegantly(22));
         else if (_attackPredictions is not null)
         {

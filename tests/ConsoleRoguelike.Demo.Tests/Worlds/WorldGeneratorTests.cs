@@ -76,7 +76,7 @@ public class WorldGeneratorTests
         Assert.Equal(128, _world.CurrentMap.Width);
         Assert.Equal(64, _world.CurrentMap.Height);
         Assert.Single(_world.CurrentMap.Inhabitants.Values, x => x.Object is Blacksmith);
-        Assert.Equal(7, _world.CurrentMap.Inhabitants.Values.Count(x => x.Object is BaseTrader));
+        Assert.Equal(8, _world.CurrentMap.Inhabitants.Values.Count(x => x.Object is BaseTrader));
         Assert.Equal(13, _world.CurrentMap.Inhabitants.Values.Count(x => x.Object is Signpost));
     }
 
@@ -197,7 +197,7 @@ public class WorldGeneratorTests
 
             if (map == _world.CurrentMap)
                 {
-                Assert.Subset(new HashSet<Type>(characterTypes), new HashSet<Type> { typeof(Alchemist), typeof(Blacksmith), typeof(FoodVendor), typeof(Hero), typeof(Jeweller), typeof(MagicMerchant), typeof(PatrolGuard), typeof(SentryGuard), typeof(Innkeeper), typeof(Banker), typeof(TownCrier) });
+                Assert.Subset(new HashSet<Type>(characterTypes), new HashSet<Type> { typeof(Alchemist), typeof(Blacksmith), typeof(FoodVendor), typeof(Hero), typeof(Jeweller), typeof(MagicMerchant), typeof(PatrolGuard), typeof(SentryGuard), typeof(Innkeeper), typeof(Banker), typeof(TownCrier), typeof(GeneralTrader) });
                 Assert.DoesNotContain(typeof(Guard), characterTypes);
                 Assert.Contains(characterTypes, x => x == typeof(Citizen) || x == typeof(FemaleCitizen));
             }
@@ -223,7 +223,7 @@ public class WorldGeneratorTests
         foreach (TileMap map in GetEveryMap(_world))
         {
             if (map != _world.CurrentMap)
-                _world.ChangeMap(map, MapAnalysis.Neighbors(map.Transitions.Keys.First()).First(map.IsWalkable), _world.Players[0]);
+                _world.ChangeMap(map, MapAnalysis.Neighbors(map.Transitions.Keys.First()).First(x => map.IsWalkable(x) && !map.IsOccupied(x)), _world.Players[0]);
 
             int firstRound = _world.CurrentRound;
             EventBag eventBag = new EventBag();
@@ -259,19 +259,19 @@ public class WorldGeneratorTests
         {
             foreach ((Point position, MapTransition transition) in map.Transitions)
             {
-                Point origin = MapAnalysis.Neighbors(position).First(x => map.IsWalkable(x) && map.GetTransitionAt(x) is null);
+                Point origin = MapAnalysis.Neighbors(position).First(x => map.IsWalkable(x) && !map.IsOccupied(x) && map.GetTransitionAt(x) is null);
                 _world.ChangeMap(map, origin, _world.Players[0]);
 
                 new WalkAction(position - origin).Perform(_world.Players[0], _world, new EventBag());
 
                 TileMap destination = _world.CurrentMap;
                 Point arrival = destination.GetInhabitantPosition(_world.Players[0]);
-                Assert.Same(transition.DestinationMap, destination);
+                Assert.Equal(transition.DestinationMap.Id, destination.Id);
 
                 Point wayBack = MapAnalysis.Neighbors(arrival).Single(x => destination.GetTransitionAt(x)?.DestinationMap == map);
                 new WalkAction(wayBack - arrival).Perform(_world.Players[0], _world, new EventBag());
 
-                Assert.Same(map, _world.CurrentMap);
+                Assert.Equal(map.Id, _world.CurrentMap.Id);
                 Assert.Contains(map.GetInhabitantPosition(_world.Players[0]), MapAnalysis.Neighbors(position));
             }
         }

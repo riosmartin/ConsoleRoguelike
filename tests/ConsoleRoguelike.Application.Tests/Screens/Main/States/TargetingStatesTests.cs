@@ -3,6 +3,9 @@ using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Inhabitants.Campfires;
+using ConsoleRoguelike.Demo.Inhabitants.Resources;
+using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Axes;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
 using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
@@ -109,6 +112,7 @@ public class TargetingStatesTests
     [Theory]
     [InlineData(Keys.T)]
     [InlineData(Keys.F)]
+    [InlineData(Keys.H)]
     public void Escape_ClearsTargetingBeforeItCanOpenThePauseMenu(Keys targetingKey)
     {
         RootScreen root = CreateRoot(new Point(8, 8));
@@ -124,6 +128,49 @@ public class TargetingStatesTests
         Assert.DoesNotContain(cursor, root.MainScreen.MapScreen.ContainedScreen.Children);
         GameScreens.Press(root, Keys.Escape);
         Assert.Same(root.PauseMenuScreen, root.ActiveScreen);
+    }
+
+    [Fact]
+    public void Gather_PreviewsTheBestToolAndCollectsWood()
+    {
+        Point position = new Point(6, 5);
+        Tree tree = new Tree(Guid.NewGuid());
+        RootScreen root = GameScreens.Create(_builder.WithInhabitant(tree, position).WithTile(position, Tile.ForestFloor).Build());
+        HandAxe axe = new HandAxe(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(50), Material.Iron);
+        root.Session.Hero.AddItem(axe);
+        GameScreens.Press(root, Keys.H);
+        GatherState state = Assert.IsType<GatherState>(root.MainScreen.State);
+        state.OnTileMouseOver(position);
+        string preview = ScreenText.All(root.MainScreen.InhabitantInfoScreen);
+        Assert.Contains("Tree", preview);
+        Assert.Contains("Wood Log", preview);
+        Assert.Contains("Iron Hand Axe", preview);
+        Assert.Contains("Condition 100 (-1)", preview);
+        Assert.Contains("Quality 48-58", preview);
+
+        state.OnTileClicked(position);
+        GameLoop.Settle(root);
+        Assert.Single(root.Session.Hero.GetItems().OfType<WoodLog>());
+        Assert.Equal(99, axe.Condition.CurrentValue);
+        Assert.Contains("Gathered", GameScreens.LogText(root));
+        Assert.Equal(root.World.CurrentMap.InhabitantExists(tree), root.MainScreen.MapScreen.InhabitantExists(tree));
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void Gather_MissingToolShowsTheReasonAndDoesNotGather()
+    {
+        Point position = new Point(6, 5);
+        IronVein vein = new IronVein(Guid.NewGuid());
+        RootScreen root = GameScreens.Create(_builder.WithInhabitant(vein, position).WithTile(position, Tile.CavernWall).Build());
+        GameScreens.Press(root, Keys.H);
+        GatherState state = Assert.IsType<GatherState>(root.MainScreen.State);
+        state.OnTileMouseOver(position);
+        Assert.Contains("You need a pickaxe", ScreenText.All(root.MainScreen.InhabitantInfoScreen));
+        state.OnTileClicked(position);
+        Assert.Contains("You need a pickaxe", GameScreens.LogText(root));
+        Assert.Same(vein, root.World.CurrentMap.GetInhabitantAt(position));
+        Assert.Empty(root.Session.Hero.GetItems());
     }
 
     [Fact]

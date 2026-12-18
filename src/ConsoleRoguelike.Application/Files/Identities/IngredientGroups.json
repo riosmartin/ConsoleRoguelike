@@ -1,4 +1,7 @@
 {
+  "Fish": {
+    "NameKey": "ingredient-group-Fish"
+  },
   "Vegetable": {
     "NameKey": "ingredient-group-Vegetable"
   },

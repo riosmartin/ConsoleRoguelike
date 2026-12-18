@@ -1,4 +1,7 @@
 {
+  "BobsGeneralStore": {
+    "TextKey": "signpost-BobsGeneralStore"
+  },
   "RickardsArmory": {
     "TextKey": "signpost-RickardsArmory"
   },

@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Demo.Worlds;
+using ConsoleRoguelike.GameRules.Gathering;
 
 namespace ConsoleRoguelike.Demo.Tests.Worlds;
 
@@ -36,7 +37,7 @@ public class OverworldGeneratorTests
     }
 
     [Fact]
-    public void Surround_ExposesTheForestsAndTheirCavernsWithoutInhabitants()
+    public void Surround_ExposesTheForestsAndTheirCavernsWithForestResourceNodes()
     {
         OverworldGenerator generator = new OverworldGenerator(new Random(1));
 
@@ -44,7 +45,8 @@ public class OverworldGeneratorTests
 
         Assert.Equal(8, generator.Forests.Distinct().Count());
         Assert.True(generator.Forests.Select(x => x.Transitions.Values.Single().DestinationMap).SequenceEqual(generator.Caverns));
-        Assert.True(generator.Forests.Concat(generator.Caverns).All(x => !x.Inhabitants.Any()));
+        Assert.All(generator.Forests.SelectMany(x => x.Inhabitants.Values), x => Assert.IsAssignableFrom<ResourceNode>(x.Object));
+        Assert.All(generator.Caverns, x => Assert.Empty(x.Inhabitants));
     }
 
     [Fact]

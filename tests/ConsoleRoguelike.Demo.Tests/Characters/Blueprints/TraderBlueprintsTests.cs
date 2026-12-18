@@ -22,6 +22,7 @@ public class TraderBlueprintsTests
         { new FoodVendorBlueprint(), 300 },
         { new JewellerBlueprint(), 1500 },
         { new InnkeeperBlueprint(), 500 },
+        { new GeneralTraderBlueprint(), 1000 },
     };
 
     private List<List<Item>> CreateStocks(BaseTraderBlueprint blueprint)
@@ -145,8 +146,26 @@ public class TraderBlueprintsTests
         //Of 46 amounts, some may not come out in the iterations, so the ends have a margin.
         Assert.InRange(stocks.Min(x => x.Count), 90, 95);
         Assert.InRange(stocks.Max(x => x.Count), 130, 135);
-        //Every one of the types is as likely, and 5 of the 15 are berries.
-        Assert.InRange(all.Count(x => x is Berry) / (float)all.Count, 0.30f, 0.37f);
+        //Every one of the types is as likely, and 5 of the 17 are berries.
+        Assert.InRange(all.Count(x => x is Berry) / (float)all.Count, 0.26f, 0.33f);
+        Assert.Contains(all, x => x is SmallFish);
+        Assert.Contains(all, x => x is BigFish);
+    }
+
+    [Fact]
+    public void GeneralTrader_AlwaysStocksGatheringToolsMineralsIngotsLogsAndTorches()
+    {
+        foreach (List<Item> stock in CreateStocks(new GeneralTraderBlueprint()))
+        {
+            Assert.InRange(stock.Count(x => x is Pickaxe), 4, 6);
+            Assert.InRange(stock.Count(x => x is FishingRod), 4, 6);
+            Assert.InRange(stock.Count(x => x is BaseAxe), 4, 6);
+            Assert.Contains(stock, x => x is Pickaxe { Material: Material.Iron });
+            Assert.Contains(stock, x => x is FishingRod { Material: Material.Wood });
+            Assert.Contains(stock, x => x is HandAxe);
+            foreach (Type type in new[] { typeof(CopperOre), typeof(TinOre), typeof(Coal), typeof(IronOre), typeof(BronzeIngot), typeof(IronIngot), typeof(SteelIngot), typeof(WoodLog), typeof(Torch) })
+                Assert.Contains(stock, x => x.GetType() == type);
+        }
     }
 
     [Fact]

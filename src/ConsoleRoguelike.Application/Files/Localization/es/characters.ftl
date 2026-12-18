@@ -167,5 +167,21 @@ inhabitant-with-name = { $inhabitant } { $name }
 # La lápida de un jugador muerto: "Lápida de Ana"
 inhabitant-headstone-of = { $headstone } de { $player }
 
+inhabitant-Tree = Árbol
+    .gender = masculine
+inhabitant-CopperVein = Veta de cobre
+    .gender = feminine
+inhabitant-TinVein = Veta de estaño
+    .gender = feminine
+inhabitant-CoalVein = Veta de carbón
+    .gender = feminine
+inhabitant-IronVein = Veta de hierro
+    .gender = feminine
+inhabitant-SmallFishingSpot = Pesca chica
+    .gender = feminine
+inhabitant-BigFishingSpot = Pesca grande
+    .gender = feminine
+inhabitant-GeneralTrader = Comerciante
+    .gender = masculine
 inhabitant-Campfire = Fogata
     .gender = feminine

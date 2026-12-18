@@ -44,7 +44,7 @@ public class CharacterDetectorTests
     [Fact]
     public void Detect_BehindATree_IsNotDetected()
     {
-        World world = CreateWorldBuilder().WithInhabitant(_citizen, new Point(2, 5)).WithTile(new Point(1, 5), Tile.Tree).Build();
+        World world = CreateWorldBuilder().WithInhabitant(_citizen, new Point(2, 5)).WithTile(new Point(1, 5), Tile.DenseUnderbrush).Build();
 
         Assert.Empty(_detector.Detect(_performer, world));
     }

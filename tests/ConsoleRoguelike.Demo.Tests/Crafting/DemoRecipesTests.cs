@@ -49,9 +49,31 @@ public class DemoRecipesTests
     {
         List<Item> steel = new List<Item> { Create<SteelIngot>(), Create<SteelIngot>() };
         List<Item> iron = new List<Item> { Create<IronIngot>(), Create<IronIngot>() };
+        List<Item> bronze = new List<Item> { Create<BronzeIngot>(), Create<BronzeIngot>() };
 
         Assert.Equal(Material.Steel, ((ShortSword)new ShortSwordRecipe().CreateProducts(_hero, steel).Single()).Material);
         Assert.Equal(Material.Iron, ((ShortSword)new ShortSwordRecipe().CreateProducts(_hero, iron).Single()).Material);
+        Assert.Equal(Material.Bronze, ((ShortSword)new ShortSwordRecipe().CreateProducts(_hero, bronze).Single()).Material);
+    }
+
+    [Fact]
+    public void MineralRecipes_UseTheSpecifiedIngredients()
+    {
+        Assert.Equal(new[] { (typeof(CopperOre), 1), (typeof(TinOre), 1) }, new BronzeIngotRecipe().Requirements.OfType<IngredientRequirement>().Select(x => (x.ItemType, x.Amount)));
+        Assert.Equal(new[] { (typeof(IronOre), 2) }, new IronIngotRecipe().Requirements.OfType<IngredientRequirement>().Select(x => (x.ItemType, x.Amount)));
+        Assert.Equal(new[] { (typeof(IronIngot), 2), (typeof(Coal), 2) }, new SteelIngotRecipe().Requirements.OfType<IngredientRequirement>().Select(x => (x.ItemType, x.Amount)));
+    }
+
+    [Fact]
+    public void CookedFish_AcceptsBothRawFishSizes()
+    {
+        CookedFishRecipe recipe = new CookedFishRecipe();
+        IngredientRequirement requirement = Assert.Single(recipe.Requirements.OfType<IngredientRequirement>());
+        foreach (Item fish in new Item[] { Create<SmallFish>(), Create<BigFish>() })
+        {
+            Assert.True(requirement.Accepts(fish));
+            Assert.IsType<CookedFish>(Assert.Single(recipe.CreateProducts(_hero, new List<Item> { fish })));
+        }
     }
 
     [Fact]

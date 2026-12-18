@@ -112,6 +112,13 @@ ui-attack-preview-first = Primer ataque
 ui-attack-preview-second = Segundo ataque
 ui-attack-preview-chances = Prec { $hit }% Crít { $crit }%
 ui-attack-preview-damage = Daño esp.: { $expectedDamage }
+ui-gather-hint = [H] Recolectar
+ui-gather-title = RECOLECCIÓN
+ui-gather-select = Elegí un recurso
+ui-gather-yield = Produce: { $item }
+ui-gather-tool = Usás: { $tool }
+ui-gather-condition = Estado { $condition } (-{ $cost })
+ui-gather-quality = Calidad { $min }-{ $max }
 ui-item-damage = Daño: { $damage }
 ui-item-on-hit = <Al golpear>
 ui-item-use = [Usar]
@@ -192,6 +199,7 @@ ui-map-board-castle = Castillo y mazmorra
 ui-map-board-crier = Pregonero
 ui-map-board-park = Parque
 ui-map-board-premises = Se alquila
+ui-map-board-general-store = Almacén de Bob
 
 ## Crafteo. 46 caracteres como máximo, menos el título, la columna y el pie.
 

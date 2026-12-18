@@ -132,12 +132,19 @@ public class DialogStateServicesTests
         Assert.Contains("1) Tell me about Rickard, the blacksmith", ScreenText.Lines(_root.MainScreen));
 
         GameScreens.Press(_root, Keys.D1);
-        Assert.Contains("1) Who else sells equipment or jewels?", ScreenText.Lines(_root.MainScreen));
+        Assert.Contains("1) Who else sells equipment or supplies?", ScreenText.Lines(_root.MainScreen));
 
         GameScreens.Press(_root, Keys.D1);
         Assert.Contains("1) Tell me about Rickard, the blacksmith", ScreenText.Lines(_root.MainScreen));
 
         GameScreens.Press(_root, Keys.D3);
+        Assert.Contains("1) Who else sells equipment or supplies?", ScreenText.Lines(_root.MainScreen));
+        Assert.Contains("Bob sells tools, wood, minerals, ingots and torches.", string.Join(" ", ScreenText.Lines(_root.MainScreen)));
+
+        GameScreens.Press(_root, Keys.D1);
+        Assert.Contains("3) Tell me about Bob, the general trader", ScreenText.Lines(_root.MainScreen));
+
+        GameScreens.Press(_root, Keys.D4);
         Assert.Contains("6) Bye bye!", ScreenText.Lines(_root.MainScreen));
     }
 }

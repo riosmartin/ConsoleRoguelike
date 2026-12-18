@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Demo.Items.Fabrics;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
+using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
@@ -23,6 +24,16 @@ public class StarterCharactersTests
     }
 
     [Fact]
+    public void Shop_HasAffordableToolsForAllGatheringActivities()
+    {
+        CharacterDraft draft = StarterCharacters.CreateDraft(new WorldGenerator().CreateWorldProperties(), 5, "Gatherer");
+        StarterOffer pickaxe = draft.InStock.First(x => x.Item is Pickaxe { Material: Material.Iron });
+        StarterOffer rod = draft.InStock.First(x => x.Item is FishingRod { Material: Material.Wood });
+        StarterOffer axe = draft.InStock.First(x => x.Item is ConsoleRoguelike.Demo.Items.Instances.Weapons.Axes.HandAxe);
+        Assert.True(draft.TryTrade(new[] { pickaxe.Id, rod.Id, axe.Id }, true));
+    }
+
+    [Fact]
     public void DraftsSharePricesButHaveIndependentInventory()
     {
         var properties = new WorldGenerator().CreateWorldProperties();
@@ -39,7 +50,7 @@ public class StarterCharactersTests
             Assert.Equal(50, x.Item.Quality.CurrentValue);
             Assert.Equal(x.Item.Value, x.Price);
             if (x.Item is MadeOfMaterial material)
-                Assert.Equal(Material.Wood, material.Material);
+                Assert.Equal(x.Item is Pickaxe ? Material.Iron : Material.Wood, material.Material);
             if (x.Item is MadeOfFabric fabric)
                 Assert.Equal(Fabric.Cloth, fabric.Fabric);
         });

@@ -17,4 +17,5 @@ public enum RecipeCategory
     HeavyArmor,
     LightArmor,
     Jewelry,
+    Ingots,
 }

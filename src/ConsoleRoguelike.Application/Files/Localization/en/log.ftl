@@ -135,3 +135,14 @@ log-campfire-placed = You lit a campfire
 log-campfire-put-out = You put out the campfire
 log-action-source-not-found = What you need to craft it isn't near anymore
 log-action-recipe-known = You already know that recipe
+
+## Gathering
+
+log-gather-hint = Press [H] and click the resource to gather it
+log-nothing-to-gather = There's nothing to gather there
+log-gather-needs-pickaxe = You need a pickaxe
+log-gather-needs-rod = You need a fishing rod
+log-gather-needs-axe = You need an axe, sword or dagger
+log-action-not-enough-condition = The tool is too worn
+log-resource-gathered = Gathered { $item } (quality { $quality }). { $tool } condition: { $condition }
+log-resource-gathered-depleted = Gathered { $item } (quality { $quality }), node depleted. { $tool } condition: { $condition }

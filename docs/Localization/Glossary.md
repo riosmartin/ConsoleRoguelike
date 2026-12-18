@@ -105,6 +105,16 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 338 | Steel Ingot | **Lingote de acero** | masculine | Lingotes de acero |  |
 | 355 | Arrow | **Flecha** | feminine | Flechas | |
 | 356 | Bolt | **Virote** | masculine | Virotes | |
+| 357 | Pickaxe | **Pico** | masculine | Picos | |
+| 358 | Fishing Rod | **Caña de pescar** | feminine | Cañas de pescar | |
+| 359 | Copper Ore | **Mineral de cobre** | masculine | Minerales de cobre | |
+| 360 | Tin Ore | **Mineral de estaño** | masculine | Minerales de estaño | |
+| 361 | Coal | **Carbón** | masculine | Trozos de carbón | |
+| 362 | Iron Ore | **Mineral de hierro** | masculine | Minerales de hierro | |
+| 363 | Bronze Ingot | **Lingote de bronce** | masculine | Lingotes de bronce | |
+| 364 | Small Fish | **Pescado chico** | masculine | Pescados chicos | |
+| 365 | Big Fish | **Pescado grande** | masculine | Pescados grandes | |
+| 366 | Cooked Fish | **Pescado cocido** | masculine | Pescados cocidos | |
 | 339 | (Item) Recipe | **Receta de (objeto)** | feminine | Recetas de (objeto) | "Receta de poción azul" |
 
 ## Materials and fabrics
@@ -114,6 +124,7 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 67 | Wood | **Madera** | Espada larga de madera |
 | 68 | Iron | **Hierro** | Espada larga de hierro |
 | 69 | Steel | **Acero** | Espada larga de acero |
+| 367 | Bronze | **Bronce** | Espada larga de bronce |
 | 70 | Cloth | **Tela** | Chaleco de tela |
 | 71 | Leather | **Cuero** | Chaleco de cuero |
 | 72 | Hardleather | **Cuero duro** | Chaleco de cuero duro |
@@ -442,3 +453,10 @@ Titles in capitals in English are in capitals in Spanish too.
 | 352 | Light, Put out (a fire) | **Encender, Apagar** |  |
 | 353 | Nearby | **Cerca** | "Yunque, cerca" |
 | 354 | Speed (of continuous time) | **Velocidad** | "Velocidad 1", "Pusiste la velocidad en 2" |
+| 368 | Gather | **Recolectar** | [H] Recolectar |
+| 369 | Any fish | **Cualquier pescado** | Ingredient group |
+| 370 | Ingots | **Lingotes** | Recipe category |
+| 371 | Dense Underbrush | **Maleza densa** | Permanent forest terrain |
+| 372 | Mineral vein | **Veta de (mineral)** | Veta de hierro |
+| 373 | Fishing spot | **Pesca** | Pesca chica, pesca grande |
+| 374 | General Store | **Almacén** | Almacén de Bob |

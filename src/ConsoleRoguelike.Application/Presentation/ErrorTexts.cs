@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using ConsoleRoguelike.Demo.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Gathering;
 using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.Multiplayer.Saves;
 using ConsoleRoguelike.Networking.Connections;
@@ -23,10 +24,14 @@ public static class ErrorTexts
             InsufficientGoldResult => "log-action-insufficient-gold",
             InvalidMovementResult => "log-action-invalid-movement",
             InvalidTargetResult => "log-action-invalid-target",
+            GatheringToolRequiredResult { Activity: GatheringActivity.Mining } => "log-gather-needs-pickaxe",
+            GatheringToolRequiredResult { Activity: GatheringActivity.Fishing } => "log-gather-needs-rod",
+            GatheringToolRequiredResult { Activity: GatheringActivity.Woodcutting } => "log-gather-needs-axe",
             ItemContainerNotFoundResult or ItemNotFoundResult => "log-action-item-not-found",
             NoItemEquippedResult => "log-action-nothing-equipped",
             NoRangedWeaponResult => "log-action-no-ranged-weapon",
             NotEnoughAmmoResult => "log-action-not-enough-ammo",
+            NotEnoughConditionResult => "log-action-not-enough-condition",
             NotEnoughResourcesResult => "log-action-not-enough-resources",
             NotEnoughSkillResult => "log-action-not-enough-skill",
             OutOfLineOfSightResult => "log-action-out-of-sight",

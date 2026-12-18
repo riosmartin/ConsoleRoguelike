@@ -110,6 +110,13 @@ ui-attack-preview-first = First attack
 ui-attack-preview-second = Second attack
 ui-attack-preview-chances = Hit { $hit }% Crit { $crit }%
 ui-attack-preview-damage = Exp. damage: { $expectedDamage }
+ui-gather-hint = [H] Gather
+ui-gather-title = GATHERING
+ui-gather-select = Select a resource
+ui-gather-yield = Yield: { $item }
+ui-gather-tool = Tool: { $tool }
+ui-gather-condition = Condition { $condition } (-{ $cost })
+ui-gather-quality = Quality { $min }-{ $max }
 ui-item-damage = Damage: { $damage }
 ui-item-on-hit = <On Hit>
 ui-item-use = [Use]
@@ -190,6 +197,7 @@ ui-map-board-castle = Castle and dungeon
 ui-map-board-crier = Town crier
 ui-map-board-park = Park
 ui-map-board-premises = For rent
+ui-map-board-general-store = Bob's General Store
 
 ## Crafting. 46 characters at most, except the title, the column and the footer.
 

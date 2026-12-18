@@ -111,3 +111,11 @@ inhabitant-with-name = { $inhabitant } { $name }
 inhabitant-headstone-of = { $headstone } of { $player }
 
 inhabitant-Campfire = Campfire
+inhabitant-Tree = Tree
+inhabitant-CopperVein = Copper Vein
+inhabitant-TinVein = Tin Vein
+inhabitant-CoalVein = Coal Vein
+inhabitant-IronVein = Iron Vein
+inhabitant-SmallFishingSpot = Small Fishing Spot
+inhabitant-BigFishingSpot = Big Fishing Spot
+inhabitant-GeneralTrader = General Trader

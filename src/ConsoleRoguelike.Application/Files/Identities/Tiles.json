@@ -24,10 +24,10 @@
     "Color": [ 48, 135, 42 ],
     "Symbol": 292
   },
-  "Tree": {
-    "NameKey": "tile-Tree",
-    "Color": [ 40, 255, 40 ],
-    "Symbol": 157
+  "DenseUnderbrush": {
+    "NameKey": "tile-DenseUnderbrush",
+    "Color": [ 30, 110, 35 ],
+    "Symbol": 177
   },
   "Water": {
     "NameKey": "tile-Water",
@@ -285,4 +285,4 @@
     "Color": [ 255, 210, 80 ],
     "Symbol": 281
   }
-} 
+}

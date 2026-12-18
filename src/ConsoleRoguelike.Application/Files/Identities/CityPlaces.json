@@ -1,4 +1,7 @@
 {
+  "GeneralStore": {
+    "TextKey": "ui-map-board-general-store"
+  },
   "Armory": {
     "TextKey": "ui-map-board-armory"
   },

@@ -1,4 +1,56 @@
 {
+  "Pickaxe": {
+    "NameKey": "item-Pickaxe",
+    "DescriptionKey": "item-Pickaxe.description"
+  },
+  "FishingRod": {
+    "NameKey": "item-FishingRod",
+    "DescriptionKey": "item-FishingRod.description"
+  },
+  "CopperOre": {
+    "NameKey": "item-CopperOre",
+    "DescriptionKey": "item-CopperOre.description"
+  },
+  "TinOre": {
+    "NameKey": "item-TinOre",
+    "DescriptionKey": "item-TinOre.description"
+  },
+  "Coal": {
+    "NameKey": "item-Coal",
+    "DescriptionKey": "item-Coal.description"
+  },
+  "IronOre": {
+    "NameKey": "item-IronOre",
+    "DescriptionKey": "item-IronOre.description"
+  },
+  "BronzeIngot": {
+    "NameKey": "item-BronzeIngot",
+    "DescriptionKey": "item-BronzeIngot.description"
+  },
+  "SmallFish": {
+    "NameKey": "item-SmallFish",
+    "DescriptionKey": "item-SmallFish.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-SmallFish.use"
+    }
+  },
+  "BigFish": {
+    "NameKey": "item-BigFish",
+    "DescriptionKey": "item-BigFish.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-BigFish.use"
+    }
+  },
+  "CookedFish": {
+    "NameKey": "item-CookedFish",
+    "DescriptionKey": "item-CookedFish.description",
+    "UseOnSelfDescriptor": {
+      "Type": "FoodDescriptor",
+      "TemplateKey": "item-CookedFish.use"
+    }
+  },
   "RawMeat": {
     "NameKey": "item-RawMeat",
     "DescriptionKey": "item-RawMeat.description",

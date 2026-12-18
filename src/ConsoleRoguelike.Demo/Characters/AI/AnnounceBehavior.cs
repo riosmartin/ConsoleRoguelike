@@ -27,6 +27,7 @@ public class AnnounceBehavior : AIBehavior
         { CrierAnnouncement.RingsFreeOfCurses, typeof(Jeweller) },
         { CrierAnnouncement.StewAndBeer, typeof(Innkeeper) },
         { CrierAnnouncement.CountedCoins, typeof(Banker) },
+        { CrierAnnouncement.BobsSupplies, typeof(GeneralTrader) },
     };
 
     private readonly Random _random;

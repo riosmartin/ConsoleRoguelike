@@ -40,7 +40,7 @@ public class CraftingContentTests
         IEnumerable<Type> registered = new WorldGenerator().CreateWorldProperties().CraftingRecipes.GetAllRecipes().Select(x => x.GetType());
 
         Assert.Empty(GetRecipeTypes().Except(registered));
-        Assert.Equal(11, GetRecipeTypes().Count());
+        Assert.Equal(15, GetRecipeTypes().Count());
     }
 
     [Theory]

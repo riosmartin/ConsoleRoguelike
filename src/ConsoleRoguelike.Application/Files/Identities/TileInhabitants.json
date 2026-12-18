@@ -1,4 +1,44 @@
 {
+  "Tree": {
+    "NameKey": "inhabitant-Tree",
+    "Symbol": 157,
+    "Color": [ 40, 255, 40 ]
+  },
+  "CopperVein": {
+    "NameKey": "inhabitant-CopperVein",
+    "Symbol": 4,
+    "Color": [ 220, 135, 75 ]
+  },
+  "TinVein": {
+    "NameKey": "inhabitant-TinVein",
+    "Symbol": 4,
+    "Color": [ 185, 200, 210 ]
+  },
+  "CoalVein": {
+    "NameKey": "inhabitant-CoalVein",
+    "Symbol": 4,
+    "Color": [ 100, 100, 110 ]
+  },
+  "IronVein": {
+    "NameKey": "inhabitant-IronVein",
+    "Symbol": 4,
+    "Color": [ 205, 90, 70 ]
+  },
+  "SmallFishingSpot": {
+    "NameKey": "inhabitant-SmallFishingSpot",
+    "Symbol": 102,
+    "Color": [ 110, 255, 230 ]
+  },
+  "BigFishingSpot": {
+    "NameKey": "inhabitant-BigFishingSpot",
+    "Symbol": 70,
+    "Color": [ 240, 230, 115 ]
+  },
+  "GeneralTrader": {
+    "NameKey": "inhabitant-GeneralTrader",
+    "Symbol": 288,
+    "Color": [ 210, 195, 115 ]
+  },
   "Bandit": {
     "NameKey": "inhabitant-Bandit",
     "Symbol": 288,

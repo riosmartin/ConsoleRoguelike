@@ -17,13 +17,13 @@ namespace ConsoleRoguelike.Application.Tests.Screens.Crafting;
 
 /// <summary>
 /// The crafting screen of the real <see cref="RootScreen"/>. Its list starts with Survival and its three recipes, and then Food
-/// with Cooked Meat and Meat Stew.
+/// with Cooked Fish, Cooked Meat and Meat Stew.
 /// </summary>
 [Collection(SadConsoleCollection.Name)]
 public class CraftingScreenTests
 {
-    private const int CookedMeatRow = 5;
-    private const int MeatStewRow = 6;
+    private const int CookedMeatRow = 6;
+    private const int MeatStewRow = 7;
 
     private static readonly Point Around = new Point(6, 6);
 
@@ -96,11 +96,11 @@ public class CraftingScreenTests
     {
         string text = Text(Open());
 
-        foreach (string expected in new[] { "Survival", "Food", "Drinks", "Alchemy", "Wands", "Swords", "Cooked Meat", "Beer", "3/3", "1/2", "0/3" })
+        foreach (string expected in new[] { "Survival", "Food", "Drinks", "Alchemy", "Wands", "Swords", "Ingots", "Cooked Fish", "Cooked Meat", "Beer", "3/3", "2/3", "0/3" })
         {
             Assert.Contains(expected, text);
         }
-        Assert.Contains("4 recipes known, 0 craftable", text);
+        Assert.Contains("8 recipes known, 0 craftable", text);
     }
 
     [Fact]
@@ -206,8 +206,8 @@ public class CraftingScreenTests
     {
         RootScreen root = Open();
 
-        //The last row is the great sword, with the most skill to unlock.
-        Select(root, 30);
+        //The last sword recipe has the highest skill requirement.
+        Select(root, 17);
 
         Assert.Contains("Learn it with Swords 25, or read its recipe", Text(root));
     }

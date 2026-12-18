@@ -393,7 +393,7 @@ public class GameServerGameTests : IAsyncDisposable
         await _game.UntilAsync(() => ana.IsMyTurn, clients.ToArray());
         await _game.AssertInSyncAsync(clients.ToArray());
         List<BaseTrader> traders = ana.World.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<BaseTrader>().ToList();
-        Assert.Equal(7, traders.Count);
+        Assert.Equal(8, traders.Count);
 
         foreach (BaseTrader trader in traders)
         {

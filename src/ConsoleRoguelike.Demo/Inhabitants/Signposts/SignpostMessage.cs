@@ -12,6 +12,7 @@ public enum SignpostMessage
     WelcomeToLindernix,
     LindernixInn,
     BankOfLindernix,
+    BobsGeneralStore,
 
 }
 

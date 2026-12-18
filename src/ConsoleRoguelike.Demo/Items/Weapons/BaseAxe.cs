@@ -2,11 +2,16 @@
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Gathering;
 
 namespace ConsoleRoguelike.Demo.Items.Weapons;
 
-public abstract class BaseAxe : BaseMeleeWeapon
+public abstract class BaseAxe : BaseMeleeWeapon, GatheringTool
 {
+    public GatheringActivity GatheringActivity => GatheringActivity.Woodcutting;
+    public int GatheringMaterialBonus => Material.GetGatheringBonus();
+    public bool IsImprovisedGatheringTool => false;
+
     public BaseAxe(Guid id, 
                    ItemCondition condition, 
                    ItemQuality quality, 

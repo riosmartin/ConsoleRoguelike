@@ -83,7 +83,8 @@ public static class Lindernix
         { CityPlace.Castle, new[] { new Point(63, 12) } },
         { CityPlace.TownCrier, new[] { new Point(63, 39) } },
         { CityPlace.Park, new[] { new Point(106, 13) } },
-        { CityPlace.PremisesForRent, new[] { new Point(15, 28), new Point(15, 40), new Point(47, 53), new Point(103, 53) } },
+        { CityPlace.PremisesForRent, new[] { new Point(15, 40), new Point(47, 53), new Point(103, 53) } },
+        { CityPlace.GeneralStore, new[] { new Point(15, 28) } },
     };
 
     private static readonly IReadOnlyList<Rectangle> _strollPlaces = new List<Point>

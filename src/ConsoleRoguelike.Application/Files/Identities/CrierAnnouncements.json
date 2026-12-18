@@ -1,4 +1,7 @@
 {
+  "BobsSupplies": {
+    "TextKey": "announcement-BobsSupplies"
+  },
   "HisMajestyReceivesNoVisitors": {
     "TextKey": "announcement-HisMajestyReceivesNoVisitors"
   },

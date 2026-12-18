@@ -171,3 +171,14 @@ log-campfire-placed = Encendiste una fogata
 log-campfire-put-out = Apagaste la fogata
 log-action-source-not-found = Lo que necesitás para craftearlo ya no está cerca
 log-action-recipe-known = Ya conocés esa receta
+
+## Recolección
+
+log-gather-hint = Presioná [H] y hacé clic en el recurso para recolectarlo
+log-nothing-to-gather = No hay nada para recolectar ahí
+log-gather-needs-pickaxe = Necesitás un pico
+log-gather-needs-rod = Necesitás una caña de pescar
+log-gather-needs-axe = Necesitás un hacha, espada o daga
+log-action-not-enough-condition = La herramienta está muy gastada
+log-resource-gathered = Recolectaste { $item } (calidad { $quality }). Estado de { $tool }: { $condition }
+log-resource-gathered-depleted = Recolectaste { $item } (calidad { $quality }), recurso agotado. Estado de { $tool }: { $condition }

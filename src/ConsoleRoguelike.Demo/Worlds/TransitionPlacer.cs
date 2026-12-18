@@ -35,6 +35,9 @@ public class TransitionPlacer
     public MapExit PlaceRandomExit(int minimumBorderDistance)
     {
         List<Point> validPositions = GetFreePositions().Where(x => IsValidPosition(x, Math.Max(1, minimumBorderDistance))).ToList();
+        //A particularly open forest may have no suitable wall or tree near the middle. An open clearing is safe too.
+        if (!validPositions.Any())
+            validPositions = GetFreePositions().Where(x => IsValidPosition(x, Math.Max(1, minimumBorderDistance), true)).ToList();
 
         return AddExit(validPositions.OrderBy(x => _random.Next()).ToList());
     }
@@ -95,7 +98,7 @@ public class TransitionPlacer
     }
 
     //Next to a wall and with all its free neighbors in a single group around it, so they stay connected without this tile.
-    private bool IsValidPosition(Point position, int minimumBorderDistance)
+    private bool IsValidPosition(Point position, int minimumBorderDistance, bool allowsOpenSpace = false)
     {
         int borderDistance = Math.Min(Math.Min(position.X, position.Y), Math.Min(_map.Width - 1 - position.X, _map.Height - 1 - position.Y));
         if (borderDistance < minimumBorderDistance)
@@ -111,7 +114,7 @@ public class TransitionPlacer
                 groups++;
         }
 
-        return groups == 1 && PointExtensions.OrthogonalDirections.Any(x => IsFree(position + x));
+        return (groups == 1 || allowsOpenSpace && groups == 0) && PointExtensions.OrthogonalDirections.Any(x => IsFree(position + x));
     }
 
     private bool IsFree(Point position)
