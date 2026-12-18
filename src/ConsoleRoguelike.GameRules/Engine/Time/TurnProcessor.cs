@@ -34,6 +34,8 @@ public class TurnProcessor
             return false;
 
         character.StartTurn(world, eventBag);
+        if (character is PlayerCharacter)
+            world.UpdatePlayerDiscoveries(eventBag);
         return true;
     }
 
@@ -59,7 +61,7 @@ public class TurnProcessor
         }
 
         currentCharacter.PerformAction(action, world, eventBag);
-        world.UpdateVisibility();
+        world.UpdatePlayerDiscoveries(eventBag);
     }
 
     /// <summary>
@@ -72,6 +74,8 @@ public class TurnProcessor
         {
             character.EndTurn(world, eventBag);
             AdvanceTurn(world, eventBag);
+            if (!world.CurrentMap.InhabitantExists(character))
+                world.UpdatePlayerDiscoveries(eventBag);
             return true;
         }
 

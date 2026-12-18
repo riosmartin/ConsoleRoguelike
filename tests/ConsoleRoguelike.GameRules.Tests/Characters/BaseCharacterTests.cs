@@ -244,6 +244,104 @@ public class BaseCharacterTests
     }
 
     [Fact]
+    public void AddSkillXp_CarriesProgressAcrossLevelsAndAppliesTheirBenefits()
+    {
+        TestCreature character = new TestCreature();
+        character.AlterBaseSkill(CharacterSkill.RedMagic, 0.5f, _eventBag);
+        character.AlterBonusSkill(CharacterSkill.RedMagic, 10, _eventBag);
+        EventBag events = new EventBag();
+
+        character.AddSkillXp(CharacterSkill.RedMagic, 130, events);
+
+        Assert.Equal(2, (int)character.GetBaseSkill(CharacterSkill.RedMagic));
+        Assert.Equal(6, SkillExperience.CurrentXp(character.GetBaseSkill(CharacterSkill.RedMagic)));
+        Assert.Equal(12, character.GetSkill(CharacterSkill.RedMagic));
+        Assert.Equal(12, character.GetResourceMaxValue(CharacterResource.RedMana));
+        Assert.Equal(0, character.GetBaseSkill(CharacterSkill.BlueMagic));
+        Assert.Equal(2, Assert.Single(events.Events.OfType<CharacterBaseSkillLevelChangedEvent>()).NewValue);
+        CharacterSkillXpChangedEvent xp = Assert.Single(events.Events.OfType<CharacterSkillXpChangedEvent>());
+        Assert.Equal(130, xp.Delta);
+        Assert.Equal(6, xp.NewValue);
+    }
+
+    [Fact]
+    public void AddSkillXp_ExactThresholdAtEveryLevel_PreservesTheIntegerXp()
+    {
+        TestCreature character = new TestCreature();
+        int previousCost = 0;
+
+        for (int level = 0; level < 100; level++)
+        {
+            int required = SkillExperience.RequiredXp(level);
+            Assert.True(required > previousCost);
+            character.AddSkillXp(CharacterSkill.Swords, required - 1, new EventBag());
+            Assert.Equal(level, character.GetSkill(CharacterSkill.Swords));
+            Assert.Equal(required - 1, SkillExperience.CurrentXp(character.GetBaseSkill(CharacterSkill.Swords)));
+            character.AddSkillXp(CharacterSkill.Swords, 1, new EventBag());
+            Assert.Equal(level + 1, character.GetBaseSkill(CharacterSkill.Swords));
+            previousCost = required;
+        }
+    }
+
+    [Fact]
+    public void AddSkillXp_AtMastery_DiscardsOverflowAndStopsEmittingEvents()
+    {
+        TestCreature character = new TestCreature();
+        character.AlterBaseSkill(CharacterSkill.Swords, 99f, _eventBag);
+        EventBag events = new EventBag();
+
+        character.AddSkillXp(CharacterSkill.Swords, 2000, events);
+        character.AddSkillXp(CharacterSkill.Swords, 16, events);
+        character.AddSkillXp(CharacterSkill.Axes, 0, events);
+
+        Assert.Equal(100f, character.GetBaseSkill(CharacterSkill.Swords));
+        CharacterSkillXpChangedEvent xp = Assert.Single(events.Events.OfType<CharacterSkillXpChangedEvent>());
+        Assert.Equal(966, xp.Delta);
+        Assert.Equal(0, xp.NewValue);
+        Assert.Throws<ArgumentOutOfRangeException>(() => character.AddSkillXp(CharacterSkill.Swords, -1, events));
+    }
+
+    [Theory]
+    [InlineData(100, 0, 24, 16, 4)]
+    [InlineData(100, 100, 6, 4, 16)]
+    [InlineData(0, 0, 6, 4, 0)]
+    public void ReceiveAttack_PlayerWithMixedArmor_GrantsXpForEachPieceAndEvasion(int accuracy, int dodge, int lightXp, int heavyXp, int evasionXp)
+    {
+        TestPlayer player = new TestPlayer();
+        TestCreature attacker = new TestCreature();
+        World world = new TestWorldBuilder().WithHero(player, new Point(1, 1)).WithInhabitant(attacker, new Point(2, 1)).Build();
+        player.EquipItem(new TestArmor(BodyPart.Head), BodyPart.Head, _eventBag);
+        player.EquipItem(new TestArmor(BodyPart.Hands), BodyPart.Hands, _eventBag);
+        player.EquipItem(new TestArmor(BodyPart.Feet), BodyPart.Feet, _eventBag);
+        player.EquipItem(new TestArmor(BodyPart.Chest, category: ItemCategory.ArmorHeavy), BodyPart.Chest, _eventBag);
+        player.EquipItem(new TestArmor(BodyPart.Legs, category: ItemCategory.ArmorHeavy), BodyPart.Legs, _eventBag);
+        player.AlterStat(CharacterStat.Dodge, dodge, _eventBag);
+
+        player.ReceiveAttack(new Attack(attacker, AttackType.Melee, DamageType.Physical, 10, accuracy, 0, null), world, _eventBag);
+
+        Assert.Equal(lightXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.LightArmor)));
+        Assert.Equal(heavyXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.HeavyArmor)));
+        Assert.Equal(evasionXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Evasion)));
+        Assert.Equal(0, attacker.GetBaseSkill(CharacterSkill.UnarmedCombat));
+    }
+
+    [Fact]
+    public void ReceiveAttack_PlayerWithFullLightArmor_TrainsOnLethalPhysicalHit()
+    {
+        TestPlayer player = new TestPlayer(maxHp: 10);
+        TestCreature attacker = new TestCreature();
+        World world = new TestWorldBuilder().WithHero(player, new Point(1, 1)).WithInhabitant(attacker, new Point(2, 1)).Build();
+        foreach (BodyPart part in new[] { BodyPart.Head, BodyPart.Hands, BodyPart.Feet, BodyPart.Chest, BodyPart.Legs })
+            player.EquipItem(new TestArmor(part), part, _eventBag);
+
+        player.ReceiveAttack(new Attack(attacker, AttackType.Melee, DamageType.Physical, 10, 100, 0, null), world, _eventBag);
+
+        Assert.True(player.IsDead);
+        Assert.Equal(40, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.LightArmor)));
+        Assert.Equal(4, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Evasion)));
+    }
+
+    [Fact]
     public void AlterBonusSkill_AddsToTheSkillAppliesItsLevelingAndEmitsEvent()
     {
         TestCreature character = new TestCreature();

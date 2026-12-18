@@ -30,6 +30,23 @@ public class TradeActionsTests
     }
 
     [Fact]
+    public void BuyAndSell_PlayerTrainsPersuasionByTheItemsValue()
+    {
+        TestPlayer player = new TestPlayer();
+        Item item = TestItems.Create(baseValue: 50, condition: 100, quality: 100);
+        _merchant.AddItem(item);
+        player.AlterGold(1000, _eventBag);
+        World world = new TestWorldBuilder().WithHero(player, new Point(1, 2)).WithInhabitant(_merchant, new Point(1, 1)).Build();
+        List<Item> items = new List<Item> { item };
+
+        new BuyItemsAction(items, _merchant).Perform(player, world, _eventBag);
+        Assert.Equal(16, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Persuasion)));
+        new SellItemsAction(items, _merchant).Perform(player, world, _eventBag);
+        Assert.Equal(32, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Persuasion)));
+        Assert.Equal(0, _merchant.GetBaseSkill(CharacterSkill.Persuasion));
+    }
+
+    [Fact]
     public void Buy_Validate_NonTraderPerformer_ReturnsInvalidPerformer()
     {
         Assert.IsType<InvalidPerformerResult>(new BuyItemsAction(new List<Item>(), _merchant).Validate(new TestCreature(), _world));

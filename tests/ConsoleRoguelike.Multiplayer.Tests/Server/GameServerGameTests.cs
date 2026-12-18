@@ -8,6 +8,7 @@ using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.Multiplayer.Client;
 using ConsoleRoguelike.Multiplayer.Messages;
 using Xunit.Abstractions;
@@ -60,6 +61,26 @@ public class GameServerGameTests : IAsyncDisposable
         Assert.Equal("Bo", clients[1].Hero.Name);
         Assert.Same(clients[1].World.Players[1], clients[1].Hero);
         Assert.Equal(new[] { "Ana", "Bo" }, clients[0].Players.Select(x => x.Name));
+    }
+
+    [Fact]
+    public async Task Start_InitialPerceptionLevelUpIsPresentedAfterTheSnapshot()
+    {
+        List<GameClient> clients = await StartAsync(world =>
+        {
+            for (int x = 2; x <= 6; x++)
+                world.CurrentMap.AddInhabitant(new Citizen(Guid.NewGuid(), $"Citizen {x}"), new Point(x, 1));
+            world.Initialize();
+        }, "Ana");
+        GameClient client = clients.Single();
+
+        await _game.UntilAsync(() => _game.Events[client].OfType<CharacterBaseSkillLevelChangedEvent>().Any(), client);
+
+        Assert.Equal(1, client.Hero.GetSkill(CharacterSkill.Perception));
+        CharacterBaseSkillLevelChangedEvent levelUp = Assert.Single(_game.Events[client].OfType<CharacterBaseSkillLevelChangedEvent>());
+        Assert.Equal(CharacterSkill.Perception, levelUp.Skill);
+        Assert.Same(client.Hero, levelUp.Character);
+        await _game.AssertInSyncAsync(client);
     }
 
     [Fact]

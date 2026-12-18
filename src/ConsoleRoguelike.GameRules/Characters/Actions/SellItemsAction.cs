@@ -1,6 +1,7 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -23,6 +24,7 @@ public class SellItemsAction : CharacterAction
     {
         Trader seller = (Trader)performer;
         int totalSellPrice = Items.Sum(x => CalculateSellPrice(x, Buyer, seller));
+        int xp = SkillExperience.ValueXp(Items);
         
         foreach (Item item in Items)
         {
@@ -37,6 +39,7 @@ public class SellItemsAction : CharacterAction
         seller.AlterGold(+totalSellPrice, eventBag);
 
         eventBag.AddEvent(new CharacterSoldItemsEvent(performer, Items, totalSellPrice));
+        SkillExperience.Award(performer, CharacterSkill.Persuasion, xp, eventBag);
     }
 
     public ActionResult Validate(Character performer, World world)

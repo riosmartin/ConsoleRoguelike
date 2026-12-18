@@ -18,6 +18,7 @@ public class GameEngine
     public World World { get; private set; }
 
     private readonly TurnProcessor _turnProcessor;
+    private bool _initialDiscoveriesChecked;
 
     public GameEngine(World world) : this(world, new NullLogger())
     {
@@ -37,7 +38,9 @@ public class GameEngine
     /// <returns>Whether anything was played.</returns>
     public bool Next(EventBag eventBag)
     {
-        return TimeSystems.Get(World.TimeMode).Next(World, _turnProcessor, eventBag);
+        TimeSystem timeSystem = TimeSystems.Get(World.TimeMode);
+        bool discovered = !timeSystem.UsesClock && DiscoverInitially(eventBag);
+        return timeSystem.Next(World, _turnProcessor, eventBag) || discovered;
     }
 
     /// <summary>
@@ -46,7 +49,18 @@ public class GameEngine
     /// <returns>Whether anything was played.</returns>
     public bool Tick(EventBag eventBag)
     {
-        return TimeSystems.Get(World.TimeMode).Tick(World, _turnProcessor, eventBag);
+        TimeSystem timeSystem = TimeSystems.Get(World.TimeMode);
+        bool discovered = timeSystem.UsesClock && DiscoverInitially(eventBag);
+        return timeSystem.Tick(World, _turnProcessor, eventBag) || discovered;
+    }
+
+    private bool DiscoverInitially(EventBag eventBag)
+    {
+        if (_initialDiscoveriesChecked)
+            return false;
+
+        _initialDiscoveriesChecked = true;
+        return World.UpdatePlayerDiscoveries(eventBag);
     }
 
     /// <summary>

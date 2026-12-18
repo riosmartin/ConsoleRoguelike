@@ -34,8 +34,11 @@ public class MysticAugmentAbility : ItemTargetAbility, CharacterAbility
     public void Cast(Character caster, Item targetItem, World world, EventBag eventBag)
     {
         int qualityImprovement = GetAdjustedQualityImprovement(caster);
+        int previousQuality = targetItem.Quality.CurrentValue;
         targetItem.AlterQuality(qualityImprovement, eventBag);
         eventBag.AddEvent(new MysticAugmentAbilityEvent(caster, targetItem, qualityImprovement));
+        int xp = targetItem.Quality.CurrentValue > previousQuality ? SkillExperience.DirectXp : SkillExperience.FailedXp(SkillExperience.DirectXp);
+        SkillExperience.Award(caster, ParentSkill, xp, eventBag);
     }
 
     public ActionResult ValidateCasting(Character caster, Item targetItem, World world)

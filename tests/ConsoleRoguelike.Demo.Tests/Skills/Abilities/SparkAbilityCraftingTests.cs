@@ -41,6 +41,8 @@ public class SparkAbilityCraftingTests
         Assert.Equal(0, _hero.GetResourceCurrentValue(CharacterResource.RedMana));
         Assert.IsType<CookedMeat>(Assert.Single(_hero.GetItems()));
         Assert.Empty(_eventBag.Events.OfType<SparkAbilityEvent>());
+        Assert.Equal(8, SkillExperience.CurrentXp(_hero.GetBaseSkill(CharacterSkill.RedMagic)));
+        Assert.Equal(16, SkillExperience.CurrentXp(_hero.GetBaseSkill(CharacterSkill.Crafting)));
     }
 
     [Fact]

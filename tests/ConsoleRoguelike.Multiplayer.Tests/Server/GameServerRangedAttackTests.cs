@@ -3,6 +3,7 @@ using ConsoleRoguelike.Demo.Items.Instances.Weapons.Bows;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.Multiplayer.Client;
 
@@ -60,23 +61,32 @@ public class GameServerRangedAttackTests : IAsyncDisposable
         Assert.Equal(37, shot.AttackResult.DamageDealt);
         Assert.Single(bo.World.Players[0].GetItems().OfType<Arrow>());
         Assert.Equal(63, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(16, SkillExperience.CurrentXp(ana.Hero.GetBaseSkill(CharacterSkill.Bows)));
+        Assert.Equal(16, SkillExperience.CurrentXp(bo.World.Players[0].GetBaseSkill(CharacterSkill.Bows)));
+        Assert.Equal(4, SkillExperience.CurrentXp(bo.Hero.GetBaseSkill(CharacterSkill.Evasion)));
         await _game.AssertInSyncAsync(clients);
 
         StateJsonSerializer serializer = new StateJsonSerializer(DemoContent.TypeNames);
         WorldState saved = serializer.DeserializeWorldCompressed(serializer.SerializeWorldCompressed(await _game.Server.CaptureWorldAsync()));
         World loaded = World.RestoreState(saved, DemoContent.CreateProperties());
         Assert.Single(loaded.Players[0].GetItems().OfType<Arrow>());
+        Assert.Equal(ana.Hero.GetBaseSkill(CharacterSkill.Bows), loaded.Players[0].GetBaseSkill(CharacterSkill.Bows));
+        float perception = loaded.Players[0].GetBaseSkill(CharacterSkill.Perception);
+        loaded.UpdatePlayerDiscoveries(new EventBag());
+        Assert.Equal(perception, loaded.Players[0].GetBaseSkill(CharacterSkill.Perception));
 
         await ActAsync(mode, bo, new WalkAction(new Point(0, 1)), clients);
         await ActAsync(mode, ana, first, clients);
         Assert.IsType<InvalidTargetResult>(Assert.Single(rejections));
         Assert.Single(ana.Hero.GetItems().OfType<Arrow>());
+        Assert.Equal(16, SkillExperience.CurrentXp(ana.Hero.GetBaseSkill(CharacterSkill.Bows)));
 
         Point moved = ana.World.CurrentMap.GetInhabitantPosition(ana.World.Players[1]);
         RangedAttackAction second = new RangedAttackAction(moved, ana.World.Players[1]);
         await ActAsync(mode, ana, second, clients);
         Assert.Empty(bo.World.Players[0].GetItems().OfType<Arrow>());
         Assert.Equal(26, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(32, SkillExperience.CurrentXp(ana.Hero.GetBaseSkill(CharacterSkill.Bows)));
         if (mode is TimeMode.TurnBased)
             await ActAsync(mode, bo, new PassAction(), clients);
         await ActAsync(mode, ana, second, clients);

@@ -8,6 +8,8 @@ skill-RedMagic = Magia roja
     .trained-by =
         Lanzar hechizos rojos
         Crear pergaminos de hechizos rojos
+        Craftear objetos de magia roja
+        Usar hechizos rojos como fuente de crafteo
 
 skill-BlackMagic = Magia negra
     .description = Corrompé e infectá a tus enemigos con las artes mágicas más oscuras
@@ -17,6 +19,7 @@ skill-BlackMagic = Magia negra
     .trained-by =
         Lanzar hechizos negros
         Crear pergaminos de hechizos negros
+        Craftear objetos de magia negra
 
 skill-BlueMagic = Magia azul
     .description = Manipulá la esencia misma de la magia para protegerte o para reprimir a tus enemigos
@@ -26,6 +29,7 @@ skill-BlueMagic = Magia azul
     .trained-by =
         Lanzar hechizos azules
         Crear pergaminos de hechizos azules
+        Craftear objetos de magia azul
 
 skill-GreenMagic = Magia verde
     .description = Recurrí a las fuerzas de la naturaleza para fortalecer y revitalizar
@@ -35,6 +39,7 @@ skill-GreenMagic = Magia verde
     .trained-by =
         Lanzar hechizos verdes
         Crear pergaminos de hechizos verdes
+        Craftear objetos de magia verde
 
 skill-Swords = Espadas
     .description = Atravesá la defensa de tus enemigos con golpes rápidos y decisivos. Se aplica a todas las espadas
@@ -224,6 +229,7 @@ skill-Perception = Percepción
         +2 Detección de trampas
     .trained-by =
         Identificar personajes
+        Ver personajes por primera vez
         Detectar enemigos en sigilo
         Detectar trampas
         Detectar objetos ocultos

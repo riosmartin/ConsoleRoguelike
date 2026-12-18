@@ -100,7 +100,7 @@ public class MapTransitionsTests
         Point position = _otherMap.GetInhabitantPosition(_hero);
         Assert.True(ConsoleRoguelike.Shared.PointExtensions.IsAdjacent(position, ArrivalPosition));
         Assert.NotEqual(ArrivalPosition + East, position);
-        Assert.Equal(position, Assert.IsType<CharacterChangedMapEvent>(_eventBag.Events.Last()).NewPosition);
+        Assert.Equal(position, _eventBag.Events.OfType<CharacterChangedMapEvent>().Last().NewPosition);
     }
 
     [Fact]

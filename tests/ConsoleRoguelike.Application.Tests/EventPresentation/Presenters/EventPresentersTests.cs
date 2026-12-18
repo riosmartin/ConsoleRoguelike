@@ -97,6 +97,13 @@ public class EventPresentersTests
     }
 
     [Fact]
+    public void SkillLevelChanged_LogsOnlyTheHerosLevelUp()
+    {
+        Assert.DoesNotContain("reached level", Present(new CharacterBaseSkillLevelChangedEvent(_citizen, CharacterSkill.Swords, 5)));
+        Assert.Contains("Your Swords skill reached level 5", Present(new CharacterBaseSkillLevelChangedEvent(_hero, CharacterSkill.Swords, 5)));
+    }
+
+    [Fact]
     public void CharacterBecameHostile_LogsItOnlyWhenItIsHostileToTheHero()
     {
         Assert.DoesNotContain("hostile", Present(new CharacterBecameHostileEvent(_citizen, _farCitizen)));

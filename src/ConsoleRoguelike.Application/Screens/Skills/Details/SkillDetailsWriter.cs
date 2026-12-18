@@ -2,6 +2,7 @@
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Skills.Details;
@@ -35,9 +36,16 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
             ListDetailsWriterUtils.CreateDefaultLabel($"{levelingBenefits}", new Point(1, row++), Color.AnsiWhite, controls);
         }
 
-        int xp = (int) ((context.Hero.GetBaseSkill(element.Skill) - (int)context.Hero.GetBaseSkill(element.Skill)) * 100);
+        float baseSkill = context.Hero.GetBaseSkill(element.Skill);
+        int level = context.Hero.GetSkill(element.Skill);
+        int bonus = context.Hero.GetBonusSkill(element.Skill);
         row++;
-        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-skill-level", ("level", context.Hero.GetSkill(element.Skill))), new Point(1, row++), Color.AnsiWhite, controls);
-        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-skill-xp", ("xp", xp)), new Point(1, row++), Color.AnsiWhite, controls);
+        string levelText = bonus == 0 ? GameTexts.Instance.Get("ui-skill-level", ("level", level))
+                                     : GameTexts.Instance.Get("ui-skill-level-with-bonus", ("level", level), ("bonus", bonus));
+        ListDetailsWriterUtils.CreateDefaultLabel(levelText, new Point(1, row++), Color.AnsiWhite, controls);
+        int requiredXp = SkillExperience.RequiredXp((int)baseSkill);
+        string xpText = requiredXp == 0 ? GameTexts.Instance.Get("ui-skill-mastered")
+                                       : GameTexts.Instance.Get("ui-skill-xp", ("xp", SkillExperience.CurrentXp(baseSkill) * 100 / requiredXp));
+        ListDetailsWriterUtils.CreateDefaultLabel(xpText, new Point(1, row++), Color.AnsiWhite, controls);
     }
 }

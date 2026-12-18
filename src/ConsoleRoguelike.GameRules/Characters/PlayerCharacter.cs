@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Crafting;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -16,6 +17,7 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     private const int ResurrectionMinimumFood = 10;
     private CharacterAction _nextAction;
     private readonly List<Recipe> _learnedRecipes;
+    private readonly HashSet<Guid> _discoveredCharacters;
 
     /// <summary>
     /// A dead player has no turns and isn't on any map: its <see cref="Headstone"/> is, until another player resurrects it.
@@ -26,6 +28,7 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     {
         _nextAction = null;
         _learnedRecipes = new List<Recipe>();
+        _discoveredCharacters = new HashSet<Guid>();
     }
 
     public override CharacterAction GetAction(World world)
@@ -42,6 +45,7 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
         writer.Write("isDead", IsDead);
         //In a fixed order, so every copy hashes the same.
         writer.Write("learnedRecipes", _learnedRecipes.OrderBy(x => x.GetType().FullName, StringComparer.Ordinal).ToList());
+        writer.Write("discoveredCharacters", _discoveredCharacters.OrderBy(x => x).ToList());
     }
 
     public override void RestoreState(StateReader reader)
@@ -50,6 +54,18 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
         IsDead = reader.Read<bool>("isDead");
         _learnedRecipes.Clear();
         _learnedRecipes.AddRange(reader.Read<List<Recipe>>("learnedRecipes"));
+        _discoveredCharacters.Clear();
+        if (reader.Has("discoveredCharacters"))
+            _discoveredCharacters.UnionWith(reader.Read<List<Guid>>("discoveredCharacters"));
+    }
+
+    public bool DiscoverCharacter(Character character, EventBag eventBag)
+    {
+        if (character.Id == Id || !character.CanBeAttacked() || !_discoveredCharacters.Add(character.Id))
+            return false;
+
+        AddSkillXp(CharacterSkill.Perception, SkillExperience.DirectXp, eventBag);
+        return true;
     }
 
     /// <summary>

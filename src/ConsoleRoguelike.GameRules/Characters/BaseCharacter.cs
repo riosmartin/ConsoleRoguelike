@@ -343,6 +343,37 @@ public abstract class BaseCharacter : Character, Restorable
         return _baseSkills[skill].CurrentValue;
     }
 
+    public void AddSkillXp(CharacterSkill skill, int xp, EventBag eventBag)
+    {
+        if (xp < 0)
+            throw new ArgumentOutOfRangeException(nameof(xp));
+
+        float currentValue = GetBaseSkill(skill);
+        int level = (int)currentValue;
+        if (xp == 0 || level == SkillExperience.MaxLevel)
+            return;
+
+        long remainingXp = (long)SkillExperience.CurrentXp(currentValue) + xp;
+        int requiredXp = SkillExperience.RequiredXp(level);
+        while (level < SkillExperience.MaxLevel && remainingXp >= requiredXp)
+        {
+            remainingXp -= requiredXp;
+            level++;
+            requiredXp = SkillExperience.RequiredXp(level);
+        }
+
+        int acceptedXp = xp;
+        if (level == SkillExperience.MaxLevel)
+        {
+            acceptedXp -= (int)remainingXp;
+            remainingXp = 0;
+        }
+
+        float newValue = requiredXp == 0 ? level : level + (float)remainingXp / requiredXp;
+        AlterBaseSkill(skill, newValue - currentValue, eventBag);
+        eventBag.AddEvent(new CharacterSkillXpChangedEvent(this, skill, acceptedXp, (int)remainingXp));
+    }
+
     public int GetBonusSkill(CharacterSkill skill)
     {
         return _bonusSkills[skill];
@@ -396,6 +427,8 @@ public abstract class BaseCharacter : Character, Restorable
         AttackResult attackResult = AttackResolution.Resolve(attack, this);
         if (attackResult.Type == AttackResultType.Hit)
             AlterResourceCurrentValue(CharacterResource.Hp, -attackResult.DamageDealt, eventBag);
+
+        SkillExperience.AwardDefense(this, attack, attackResult, eventBag);
 
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
             Die(world, eventBag);

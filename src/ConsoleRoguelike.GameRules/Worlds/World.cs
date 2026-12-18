@@ -14,6 +14,7 @@ public class World
     private readonly Dictionary<CharacterFaction, HashSet<CharacterFaction>> _hostileFactions;
     private readonly List<PlayerCharacter> _players;
     private VisibilityInputs _visibilityInputs;
+    private readonly Dictionary<(Point Position, int Range), HashSet<Point>> _playerFieldsOfView = new();
     //The last field of view a character's questions needed: an NPC asks several in its turn, and nothing moves meanwhile.
     private (VisibilityInputs Inputs, HashSet<Point> Tiles) _lastFieldOfView;
     public TileMap CurrentMap { get; private set; }
@@ -152,13 +153,39 @@ public class World
             return;
 
         HashSet<Point> visibleTiles = new HashSet<Point>();
+        _playerFieldsOfView.Clear();
         foreach (PlayerCharacter player in livingPlayers)
         {
-            visibleTiles.UnionWith(CurrentMap.GetFieldOfView(CurrentMap.GetInhabitantPosition(player), player.VisionRange));
+            Point position = CurrentMap.GetInhabitantPosition(player);
+            HashSet<Point> fieldOfView = CurrentMap.GetFieldOfView(position, player.VisionRange);
+            _playerFieldsOfView[(position, player.VisionRange)] = fieldOfView;
+            visibleTiles.UnionWith(fieldOfView);
         }
 
         CurrentMap.SetVisibleTiles(visibleTiles);
         _visibilityInputs = inputs with { VisibilityVersion = CurrentMap.VisibilityVersion };
+    }
+
+    /// <summary>
+    /// Records new discoveries during simulation, using each player's own view.
+    /// </summary>
+    public bool UpdatePlayerDiscoveries(EventBag eventBag)
+    {
+        UpdateVisibility();
+        bool discovered = false;
+        bool rangeChanged = false;
+        foreach (PlayerCharacter player in GetLivingPlayers())
+        {
+            int range = player.VisionRange;
+            HashSet<Point> visibleTiles = _playerFieldsOfView[(CurrentMap.GetInhabitantPosition(player), range)];
+            foreach (Character character in GetVisibleCharacters(player, visibleTiles))
+                discovered |= player.DiscoverCharacter(character, eventBag);
+            rangeChanged |= player.VisionRange != range;
+        }
+
+        if (rangeChanged)
+            UpdateVisibility();
+        return discovered;
     }
 
     /// <summary>
@@ -186,8 +213,11 @@ public class World
     /// </summary>
     public List<Character> GetVisibleCharacters(Character character)
     {
-        HashSet<Point> visibleTiles = GetFieldOfView(character);
+        return GetVisibleCharacters(character, GetFieldOfView(character));
+    }
 
+    private List<Character> GetVisibleCharacters(Character character, HashSet<Point> visibleTiles)
+    {
         return CurrentMap.Inhabitants.Values.Where(x => visibleTiles.Contains(x.Position))
                                             .Select(x => x.Object)
                                             .OfType<Character>()

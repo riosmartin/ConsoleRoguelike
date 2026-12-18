@@ -166,6 +166,7 @@ log-game-waiting = La partida espera a un jugador con un personaje vivo. Si se g
 
 log-item-crafted = Crafteaste { log-item-with-article }
 log-recipe-learned = Aprendiste a craftear: { $recipe }
+log-skill-level-up = Tu skill de { $skill } llegó al nivel { $level }
 log-recipe-unlocked = Tus skills desbloquearon una receta nueva: { $recipe }
 log-campfire-placed = Encendiste una fogata
 log-campfire-put-out = Apagaste la fogata

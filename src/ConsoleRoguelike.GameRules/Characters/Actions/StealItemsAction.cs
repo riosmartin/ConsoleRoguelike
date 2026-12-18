@@ -2,6 +2,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Characters.Factions;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
@@ -26,6 +27,7 @@ public class StealItemsAction : CharacterAction
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
+        int xp = SkillExperience.ValueXp(Items);
         Random rnd = new Random();
         float chance = GetStealChance(performer, Target, Items);
         if (chance == 0f || rnd.NextDouble() >= chance)
@@ -33,6 +35,8 @@ public class StealItemsAction : CharacterAction
             eventBag.AddEvent(new CharacterFailedToStealItemsEvent(performer, Target, Items));
             if (Target is Character victim && victim.HasFaction(CharacterFaction.Citizen) && performer.HasFaction(CharacterFaction.Player))
                 world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, eventBag);
+            SkillExperience.Award(performer, CharacterSkill.Legerdemain, SkillExperience.FailedXp(xp), eventBag);
+            SkillExperience.Award(performer, CharacterSkill.Sneaking, SkillExperience.FailedXp(xp / 2), eventBag);
             return;
         }
 
@@ -47,6 +51,8 @@ public class StealItemsAction : CharacterAction
         }
 
         eventBag.AddEvent(new CharacterStoleItemsEvent(performer, Target, Items));
+        SkillExperience.Award(performer, CharacterSkill.Legerdemain, xp, eventBag);
+        SkillExperience.Award(performer, CharacterSkill.Sneaking, xp / 2, eventBag);
     }
 
     public ActionResult Validate(Character performer, World world)

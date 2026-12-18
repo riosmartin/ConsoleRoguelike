@@ -130,6 +130,7 @@ log-game-waiting = The game waits for a player with a living character. Saving a
 
 log-item-crafted = You crafted { log-item-with-article }
 log-recipe-learned = You learned to craft: { $recipe }
+log-skill-level-up = Your { $skill } skill reached level { $level }
 log-recipe-unlocked = Your skills unlocked a new recipe: { $recipe }
 log-campfire-placed = You lit a campfire
 log-campfire-put-out = You put out the campfire

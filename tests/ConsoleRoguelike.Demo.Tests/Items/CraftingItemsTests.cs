@@ -1,4 +1,6 @@
 using ConsoleRoguelike.Demo.Items.Instances.Recipes;
+using ConsoleRoguelike.Demo.Items.Instances.Ingots;
+using ConsoleRoguelike.Demo.Crafting.Recipes;
 using ConsoleRoguelike.Demo.Items.Recipes;
 using ConsoleRoguelike.GameRules.Crafting;
 
@@ -125,5 +127,28 @@ public class CraftingItemsTests
 
         Assert.True(restored.HasLearnedRecipe(new BeerRecipeItem(Guid.NewGuid(), new ItemCondition(1), new ItemQuality(1)).Recipe));
         Assert.Equal("Ana", restored.GetItems().OfType<Torch>().Single().CrafterName);
+    }
+
+    [Fact]
+    public void CraftAction_AwardForSwordAndCrafting_UsesDistinctSkills()
+    {
+        Hero hero = new Hero(Guid.NewGuid(), "Ana", 100);
+        hero.AlterBaseSkill(CharacterSkill.Swords, 5, _eventBag);
+        List<Item> ingots = new List<Item>
+        {
+            new IronIngot(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(50)),
+            new IronIngot(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(50))
+        };
+        foreach (Item ingot in ingots)
+            hero.AddItem(ingot);
+        World world = new TestWorldBuilder().WithInhabitant(hero, new Point(5, 5)).WithTile(new Point(5, 6), Tile.Anvil).Build();
+        CraftAction action = new CraftAction(new ShortSwordRecipe(), ingots);
+        Assert.IsType<SuccessfulActionResult>(action.Validate(hero, world));
+
+        action.Perform(hero, world, _eventBag);
+
+        Assert.IsType<ShortSword>(Assert.Single(hero.GetItems()));
+        Assert.Equal(8, SkillExperience.CurrentXp(hero.GetBaseSkill(CharacterSkill.Swords)));
+        Assert.Equal(16, SkillExperience.CurrentXp(hero.GetBaseSkill(CharacterSkill.Crafting)));
     }
 }

@@ -45,6 +45,11 @@ public class SparkAbility : TileTargetAbility, CharacterAbility, CraftingSourceP
         int eventIndex = eventBag.Events.Count;
         AttackResult attackResult = target.ReceiveAttack(new Attack(caster, AttackType.Magic, DamageType.Magical, GetScaledDamage(caster), 2000, 0, null), world, eventBag);
         eventBag.InsertEvent(new SparkAbilityEvent(caster, target, attackResult), eventIndex);
+        if (target is Character character && character.Id != caster.Id && attackResult.Type != AttackResultType.Ignored)
+        {
+            int xp = attackResult.Type == AttackResultType.Hit && attackResult.DamageDealt > 0 ? SkillExperience.DirectXp : SkillExperience.FailedXp(SkillExperience.DirectXp);
+            SkillExperience.Award(caster, ParentSkill, xp, eventBag);
+        }
     }
 
     public bool Provides(CraftingSource source)

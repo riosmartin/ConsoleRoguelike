@@ -32,6 +32,7 @@ public class BerrycraftAbility : SelfTargetAbility, CharacterAbility
         BaseBerry berry = CreateRandomBerry(caster);
         humanoid.AddItem(berry);
         eventBag.AddEvent(new BerrycraftAbilityEvent(caster, berry));
+        SkillExperience.Award(caster, ParentSkill, SkillExperience.DirectXp, eventBag);
     }
 
     private BaseBerry CreateRandomBerry(Character caster)

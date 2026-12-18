@@ -112,4 +112,22 @@ public class StealItemsActionTests
         Assert.Equal(0, _victim.GetStat(CharacterStat.Dodge));
         Assert.Null(_thief.LocateEquipment(stolen));
     }
+
+    [Theory]
+    [InlineData(0, 40, 20)]
+    [InlineData(1000, 10, 5)]
+    public void Perform_PlayerTheft_UsesTotalValueAndOutcome(int detection, int legerdemainXp, int sneakingXp)
+    {
+        TestPlayer player = new TestPlayer();
+        Item second = TestItems.Create(baseValue: 100, condition: 100);
+        _victim.AddItem(second);
+        _victim.AlterStat(CharacterStat.StealthDetection, detection, _eventBag);
+        player.AlterStat(CharacterStat.Stealing, 100, _eventBag);
+        World world = new TestWorldBuilder().WithHero(player, new Point(2, 2)).WithInhabitant(_victim, new Point(2, 3)).Build();
+
+        new StealItemsAction(new List<Item> { _item, second }, _victim).Perform(player, world, _eventBag);
+
+        Assert.Equal(legerdemainXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Legerdemain)));
+        Assert.Equal(sneakingXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Sneaking)));
+    }
 }

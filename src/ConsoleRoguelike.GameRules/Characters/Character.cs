@@ -51,6 +51,7 @@ public interface Character : Entity,
     public int GetBonusSkill(CharacterSkill skill);
     public void AlterBonusSkill(CharacterSkill skill, int delta, EventBag eventBag);
     public void AlterBaseSkill(CharacterSkill skill, float delta, EventBag eventBag);
+    public void AddSkillXp(CharacterSkill skill, int xp, EventBag eventBag);
     public int GetSkill(CharacterSkill skill);
     public float GetStat(CharacterStat stat);
     public void AlterStat(CharacterStat stat, float delta, EventBag eventBag);

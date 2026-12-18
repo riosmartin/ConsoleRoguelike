@@ -41,6 +41,19 @@ public class RangedAttackActionTests
         Assert.Equal(20, Assert.IsType<RangedAttackEvent>(events.Events.First()).AttackResult.DamageDealt);
     }
 
+    [Fact]
+    public void Shot_WithASecondWeapon_AlsoTrainsDualWeapons()
+    {
+        Point position = new Point(5, 2);
+        World world = CreateWorld(position);
+        _shooter.EquipItem(new TestMeleeWeapon(), BodyPart.OffHand, _events);
+
+        new RangedAttackAction(position, _target).Perform(_shooter, world, _events);
+
+        Assert.Equal(16, SkillExperience.CurrentXp(_shooter.GetBaseSkill(CharacterSkill.Bows)));
+        Assert.Equal(16, SkillExperience.CurrentXp(_shooter.GetBaseSkill(CharacterSkill.DualWeapons)));
+    }
+
     [Theory]
     [InlineData(0, 0, 0, AttackResultType.Missed, 0)]
     [InlineData(100, 100, 0, AttackResultType.Dodged, 0)]
@@ -66,6 +79,7 @@ public class RangedAttackActionTests
         Assert.Empty(_shooter.GetItems().OfType<TestAmmo>());
         Assert.IsType<NotEnoughAmmoResult>(action.Validate(_shooter, world));
         Assert.True(_target.IsHostileTo(_shooter, world));
+        Assert.Equal(type == AttackResultType.Hit ? 16 : 4, SkillExperience.CurrentXp(_shooter.GetBaseSkill(CharacterSkill.Bows)));
     }
 
     [Theory]
@@ -117,6 +131,7 @@ public class RangedAttackActionTests
         Assert.IsType<NotEnoughAmmoResult>(rejected);
         Assert.Equal(TurnState.PlayingTurn, _shooter.TurnState);
         Assert.Equal(100, _target.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(0, _shooter.GetBaseSkill(CharacterSkill.Bows));
         _shooter.AddItem(new TestAmmo());
         processor.ExecuteAction(_shooter, action, world, _events);
         Assert.Equal(TurnState.EndingTurn, _shooter.TurnState);

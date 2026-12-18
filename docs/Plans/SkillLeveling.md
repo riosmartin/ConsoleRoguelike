@@ -1,8 +1,8 @@
 # Plan – Skill leveling
 
-**Status** – Ready for implementation. All 13 decisions are recorded in §6.
+**Status** – Implemented and tested. All 13 decisions are recorded in §6. Deferred training activities remain listed in §3. The solution builds, and the 2,847 selected headless tests across GameRules, Demo, Application, Multiplayer and Server passed on 2026-12-18.
 
-## 1. Goal and current architecture
+## 1. Goal and starting architecture
 
 Characters gain experience (XP) in individual skills through the activities described in their identities. A successful direct use earns more XP than an indirect use, and a performed but failed attempt earns one quarter of its corresponding successful XP. Each successive base skill level costs more XP, up to level 100.
 
@@ -10,7 +10,7 @@ The existing systems already provide much of the foundation.
 
 1. `BaseCharacter._baseSkills` stores a `ResourceF` per skill, capped at 100. Its integer part is the base level and its fractional part is progress toward the next level. Equipment bonuses are stored separately, and `GetSkill` returns the effective level used by gameplay.
 2. `AlterBaseSkill` already invokes the appropriate `SkillLevelingHandler` when crossing an integer level and emits `CharacterBaseSkillLevelChangedEvent` and `CharacterSkillChangedEvent`. This applies the existing skill benefits, such as increased spellpower and maximum mana, and makes new recipe and ability thresholds reachable during play.
-3. `CharacterSkillXpChangedEvent` already exists, though no gameplay code emits it. The skill details screen already shows the fractional part of the base skill as a percentage.
+3. Before implementation, `CharacterSkillXpChangedEvent` existed without a gameplay producer. The skill details screen already showed the fractional part of the base skill as a percentage.
 4. `CaptureState` and `RestoreState` already persist base skills and their derived stats. Multiplayer uses these captured values to synchronize the authoritative server state to clients, including in single player.
 5. The training descriptions for all 22 skills are in `Application/Files/Localization/en/skills.ftl` and its Spanish counterpart, referenced by `Application/Files/Identities/Skills.json`. The coverage table in §3 follows those descriptions.
 
@@ -97,7 +97,7 @@ The existing item categories allow the crafting implementation to recognize othe
 
 ### 4.1. Combat
 
-1. Attach optional training skill information to the generated `Attack` so that each actual strike knows its origin. `MeleeWeapon.CombatSkill` and `RangedWeapon.CombatSkill` already provide the correct skill. `BaseHumanoid.GetUnarmedAttack` supplies `UnarmedCombat`, and dual-wielding strikes carry `DualWeapons` in addition to their own weapon skill. The same metadata can support future sneak attacks.
+1. Attach optional training skill information to the generated `Attack` so that each actual strike knows its origin. `MeleeWeapon.CombatSkill` and `RangedWeapon.CombatSkill` already provide the correct skill. `BaseHumanoid.GetUnarmedAttack` supplies `UnarmedCombat`, and dual-wielding strikes carry `DualWeapons` in addition to their own weapon skill. A weapon in each hand qualifies, including a one-handed ranged weapon paired with a melee weapon. The same metadata can support future sneak attacks.
 2. Award attacker XP from `MeleeAttackAction` and `RangedAttackAction` after resolving the individual strike and its on-hit effects. Use `AttackResultType.Hit` for full XP, `Missed`, `Dodged`, `Blocked` or `Negated` for a quarter, and `Ignored` for zero. Critical hits and kills count as ordinary successes. The resolved attack uses the original hit chance and damage even when training advances a skill. Any other living character is an eligible target, including friendly characters and allied players. Self-inflicted attacks, attackable scenery and ignored attacks give zero combat/defense XP (Q4). Dual wielding awards both the weapon skill and Dual Weapons for each non-ignored strike (Q5).
 3. Award defensive XP from the actual `BaseCharacter.ReceiveAttack` outcome after damage is calculated and before death handling, including lethal blows. For Evasion, a successful dodge earns 16 XP. An accuracy roll that passed but resulted in a hit earns 4 XP, including at zero Dodge to allow training to begin. An attack that missed its accuracy roll gives zero Evasion XP. Count the equipped armor pieces of each type separately. The current five armor slots are Head, Chest, Legs, Feet and Hands. A physical hit (including zero damage after resistance) earns 8 XP per equipped piece of that type. A dodge or an accuracy miss earns 2 XP per piece (Q13). Attacks that do not interact with armor or roll dodge grant zero XP to the respective defensive skills. Only actual equipped items categorized as `ArmorLight` or `ArmorHeavy` contribute to their type's count.
 4. Throwing and shield training are deferred as recorded in §3. Their resolved action or attack outcomes can use the same XP method when the corresponding features become playable.

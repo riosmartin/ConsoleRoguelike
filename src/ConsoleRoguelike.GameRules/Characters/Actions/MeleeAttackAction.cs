@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
@@ -40,6 +41,7 @@ public class MeleeAttackAction : CharacterAction
                     onHitEffect.Apply(attack.Attacker, inhabitant, world, eventBag);
                 }
             }
+            SkillExperience.AwardAttack(attack, inhabitant, attackResult, eventBag);
         }
     }
 

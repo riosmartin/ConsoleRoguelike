@@ -66,7 +66,8 @@ public class MysticAugmentAbilityTests
         _ability.Cast(_caster, potion, _world, _eventBag);
 
         Assert.Equal(45, potion.Quality.CurrentValue);
-        Assert.Equal(new MysticAugmentAbilityEvent(_caster, potion, 5), _eventBag.Events.Last());
+        Assert.Equal(new MysticAugmentAbilityEvent(_caster, potion, 5), Assert.Single(_eventBag.Events.OfType<MysticAugmentAbilityEvent>()));
+        Assert.Equal(16, Assert.Single(_eventBag.Events.OfType<CharacterSkillXpChangedEvent>()).Delta);
     }
 
     [Fact]
@@ -77,5 +78,13 @@ public class MysticAugmentAbilityTests
         _ability.Cast(_caster, potion, _world, _eventBag);
 
         Assert.Equal(100, potion.Quality.CurrentValue);
+    }
+
+    [Fact]
+    public void Cast_QualityAlreadyMaximum_GrantsQuarterXp()
+    {
+        _ability.Cast(_caster, CreatePotion(100), _world, _eventBag);
+
+        Assert.Equal(4, Assert.Single(_eventBag.Events.OfType<CharacterSkillXpChangedEvent>()).Delta);
     }
 }
