@@ -9,6 +9,7 @@ public class TownCrierConversationEquipmentPage : ConversationPage
     {
         new TownCrierRickardChoice(new TownCrierConversationRickardPage()),
         new TownCrierVoldoChoice(new TownCrierConversationVoldoPage()),
+        new TownCrierBobChoice(new TownCrierConversationBobPage()),
         new TownCrierBackChoice(),
     };
     public TownCrierConversationEquipmentPage() : base(_choices)

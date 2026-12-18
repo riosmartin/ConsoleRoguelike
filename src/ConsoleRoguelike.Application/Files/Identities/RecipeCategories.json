@@ -1,4 +1,10 @@
 {
+  "Ingots": {
+    "NameKey": "recipe-category-Ingots",
+    "DescriptionKey": "recipe-category-Ingots.description",
+    "Symbol": 194,
+    "Color": [ 210, 170, 100 ]
+  },
   "Survival": {
     "NameKey": "recipe-category-Survival",
     "DescriptionKey": "recipe-category-Survival.description",

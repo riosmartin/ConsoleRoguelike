@@ -1,4 +1,8 @@
 {
+  "Bronze": {
+    "NameKey": "material-Bronze",
+    "ItemNameTemplateKey": "material-Bronze.item-name"
+  },
   "Wood": {
     "NameKey": "material-Wood",
     "ItemNameTemplateKey": "material-Wood.item-name"

@@ -4,13 +4,13 @@ public class TileExtensionsTests
 {
     private static readonly Tile[] NonWalkableTiles =
     {
-        Tile.StoneWall, Tile.WoodenWall, Tile.CavernWall, Tile.Tree, Tile.Boulder, Tile.Water, Tile.BrickWall,
+        Tile.StoneWall, Tile.WoodenWall, Tile.CavernWall, Tile.DenseUnderbrush, Tile.Boulder, Tile.Water, Tile.BrickWall,
         Tile.CastleWall, Tile.Battlement, Tile.Hedge, Tile.LampPost, Tile.Counter, Tile.Table, Tile.Barrel,
         Tile.Bed, Tile.Anvil, Tile.Hearth, Tile.Cauldron, Tile.Statue, Tile.Banner, Tile.WeaponDisplay,
         Tile.ArmorDisplay, Tile.PotionShelf, Tile.WandDisplay, Tile.ScrollShelf, Tile.FoodDisplay, Tile.JewelDisplay, Tile.Crystal,
         Tile.Safe,
     };
-    private static readonly Tile[] VisionBlockingTiles = { Tile.StoneWall, Tile.WoodenWall, Tile.CavernWall, Tile.BrickWall, Tile.CastleWall, Tile.Battlement, Tile.Door, Tile.WoodenDoor, Tile.Tree, Tile.Boulder };
+    private static readonly Tile[] VisionBlockingTiles = { Tile.StoneWall, Tile.WoodenWall, Tile.CavernWall, Tile.BrickWall, Tile.CastleWall, Tile.Battlement, Tile.Door, Tile.WoodenDoor, Tile.DenseUnderbrush, Tile.Boulder };
 
     public static TheoryData<Tile> WalkableTiles()
     {
@@ -78,7 +78,7 @@ public class TileExtensionsTests
     [InlineData(Tile.Battlement)]
     [InlineData(Tile.Door)]
     [InlineData(Tile.WoodenDoor)]
-    [InlineData(Tile.Tree)]
+    [InlineData(Tile.DenseUnderbrush)]
     [InlineData(Tile.Boulder)]
     public void BlocksVision_OpaqueTile_ReturnsTrue(Tile tile)
     {
@@ -99,7 +99,7 @@ public class TileExtensionsTests
     [InlineData(Tile.CastleWall, 20)]
     [InlineData(Tile.Battlement, 21)]
     [InlineData(Tile.WoodenDoor, 32)]
-    [InlineData(Tile.Tree, 48)]
+    [InlineData(Tile.DenseUnderbrush, 48)]
     [InlineData(Tile.WoodenFloor, 80)]
     [InlineData(Tile.CobbledFloor, 87)]
     [InlineData(Tile.Hedge, 96)]

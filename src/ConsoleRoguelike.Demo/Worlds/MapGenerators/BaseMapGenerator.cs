@@ -31,8 +31,10 @@ public abstract class BaseMapGenerator : MapGenerator
         FillArea(new Rectangle(0, 0, _width, _height), FillingTile);
         Build();
 
-        return new TileMap(_tiles);
+        return CreateMap();
     }
+
+    protected virtual TileMap CreateMap() => new TileMap(_tiles);
 
     /// <summary>
     /// Builds the map over the tiles, which are all the filling tile when this is called.

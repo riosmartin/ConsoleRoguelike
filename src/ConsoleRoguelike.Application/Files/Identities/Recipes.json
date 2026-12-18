@@ -1,4 +1,20 @@
 {
+  "CookedFishRecipe": {
+    "NameKey": "item-CookedFish",
+    "DescriptionKey": "item-CookedFish.description"
+  },
+  "BronzeIngotRecipe": {
+    "NameKey": "item-BronzeIngot",
+    "DescriptionKey": "item-BronzeIngot.description"
+  },
+  "IronIngotRecipe": {
+    "NameKey": "item-IronIngot",
+    "DescriptionKey": "item-IronIngot.description"
+  },
+  "SteelIngotRecipe": {
+    "NameKey": "item-SteelIngot",
+    "DescriptionKey": "item-SteelIngot.description"
+  },
   "CookedMeatRecipe": {
     "NameKey": "item-CookedMeat",
     "DescriptionKey": "item-CookedMeat.description"

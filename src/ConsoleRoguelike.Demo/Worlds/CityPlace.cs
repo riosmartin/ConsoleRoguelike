@@ -16,4 +16,5 @@ public enum CityPlace
     TownCrier,
     Park,
     PremisesForRent,
+    GeneralStore,
 }

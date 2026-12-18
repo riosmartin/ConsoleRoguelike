@@ -52,7 +52,7 @@ public class MeleeAttackAction : CharacterAction
 
         TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(Target);
 
-        if (inhabitant is null || inhabitant is not Attackable)
+        if (inhabitant is null || !inhabitant.CanBeAttacked())
         {
             return new InvalidTargetResult();
         }

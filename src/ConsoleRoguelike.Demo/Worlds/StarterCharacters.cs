@@ -3,6 +3,7 @@ using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Armors;
 using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
 using ConsoleRoguelike.Demo.Items.Fabrics;
+using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
 using ConsoleRoguelike.Demo.Items.Jewelries;
 using ConsoleRoguelike.Demo.Items.Materials;
@@ -76,6 +77,8 @@ public static class StarterCharacters
 
     private static int StockQuantity(Type type, Random random)
     {
+        if (type == typeof(Pickaxe) || type == typeof(FishingRod))
+            return 1;
         if (type == typeof(Arrow) || type == typeof(Bolt))
             return 20;
         if (typeof(BaseLightArmor).IsAssignableFrom(type) || typeof(BaseHeavyArmor).IsAssignableFrom(type) || typeof(BaseJewelry).IsAssignableFrom(type) ||
@@ -92,7 +95,7 @@ public static class StarterCharacters
     {
         List<object> arguments = new() { Guid.NewGuid(), new ItemCondition(100), new ItemQuality(50) };
         if (typeof(MadeOfMaterial).IsAssignableFrom(type))
-            arguments.Add(Material.Wood);
+            arguments.Add(type == typeof(Pickaxe) ? Material.Iron : Material.Wood);
         else if (typeof(MadeOfFabric).IsAssignableFrom(type))
             arguments.Add(Fabric.Cloth);
 

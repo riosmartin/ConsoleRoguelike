@@ -40,6 +40,8 @@ public static class TestValues
             return "message";
         if (type == typeof(int))
             return 7;
+        if (type == typeof(bool))
+            return true;
         if (type == typeof(float))
             return 2.5f;
         if (type.IsEnum)

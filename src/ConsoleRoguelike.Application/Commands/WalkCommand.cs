@@ -9,6 +9,7 @@ using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Gathering;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 
@@ -66,6 +67,10 @@ public class WalkCommand : Command
             {
                 //Putting it out has to be explicit (AttackState), or bumping into it would.
                 rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-character-in-the-way", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(campfire))));
+            }
+            else if (tileInhabitant is ResourceNode)
+            {
+                rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-gather-hint"));
             }
             else if (tileInhabitant is Attackable)
             {

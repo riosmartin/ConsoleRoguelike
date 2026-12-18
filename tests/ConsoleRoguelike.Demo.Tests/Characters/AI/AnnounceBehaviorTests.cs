@@ -115,6 +115,7 @@ public class AnnounceBehaviorTests
         { typeof(Jeweller), CrierAnnouncement.RingsFreeOfCurses },
         { typeof(Innkeeper), CrierAnnouncement.StewAndBeer },
         { typeof(Banker), CrierAnnouncement.CountedCoins },
+        { typeof(GeneralTrader), CrierAnnouncement.BobsSupplies },
     };
 
     [Theory]

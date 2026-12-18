@@ -20,10 +20,10 @@ public static class MapAnalysis
     /// <summary>
     /// Groups of orthogonally connected tiles that fulfil the predicate.
     /// </summary>
-    public static List<HashSet<Point>> Regions(TileMap map, Func<Tile, bool> predicate)
+    public static List<HashSet<Point>> Regions(TileMap map, Func<Tile, bool> predicate, bool ignoreInhabitants = true)
     {
         List<HashSet<Point>> regions = new List<HashSet<Point>>();
-        HashSet<Point> pending = Positions(map).Where(x => predicate(map.GetTile(x))).ToHashSet();
+        HashSet<Point> pending = Positions(map).Where(x => predicate(map.GetTile(x)) && (ignoreInhabitants || !map.IsOccupied(x))).ToHashSet();
 
         while (pending.Any())
         {
@@ -76,7 +76,7 @@ public static class MapAnalysis
     /// </summary>
     public static Dictionary<Point, int> Widths(TileMap map, int maxWidth)
     {
-        Dictionary<Point, int> widths = Positions(map).Where(x => map.GetTile(x).IsWalkable()).ToDictionary(x => x, x => 1);
+        Dictionary<Point, int> widths = Positions(map).Where(x => map.GetTile(x).IsWalkable() && !map.IsOccupied(x)).ToDictionary(x => x, x => 1);
 
         for (int size = 2; size <= maxWidth; size++)
         {
@@ -96,6 +96,7 @@ public static class MapAnalysis
     /// </summary>
     public static string Draw(TileMap map)
     {
-        return string.Join(",", Positions(map).Select(x => (int)map.GetTile(x)));
+        Dictionary<Point, string> inhabitants = map.Inhabitants.Values.ToDictionary(x => x.Position, x => x.Object.GetType().Name);
+        return string.Join(",", Positions(map).Select(x => $"{(int)map.GetTile(x)}{inhabitants.GetValueOrDefault(x)}"));
     }
 }

@@ -27,7 +27,7 @@ public enum Tile
     CastleWall,
     Battlement,
     WoodenDoor = 32,
-    Tree = 48,
+    DenseUnderbrush = 48,
     Boulder,
     Passage = 64,
     CavernEntrance,
@@ -68,7 +68,7 @@ public static class TileExtensions
     public static bool IsWalkable(this Tile tileType)
     {
         return tileType is not (Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.BrickWall or Tile.CastleWall or Tile.Battlement
-                                or Tile.Tree or Tile.Boulder or Tile.Water
+                                or Tile.DenseUnderbrush or Tile.Boulder or Tile.Water
                                 or Tile.Hedge or Tile.LampPost or Tile.Counter or Tile.Table or Tile.Barrel or Tile.Bed or Tile.Anvil
                                 or Tile.Hearth or Tile.Cauldron or Tile.Statue or Tile.Banner or Tile.WeaponDisplay or Tile.ArmorDisplay
                                 or Tile.PotionShelf or Tile.WandDisplay or Tile.ScrollShelf or Tile.FoodDisplay or Tile.JewelDisplay
@@ -77,7 +77,7 @@ public static class TileExtensions
 
     public static bool BlocksVision(this Tile tileType)
     {
-        return tileType is Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.BrickWall or Tile.CastleWall or Tile.Battlement or Tile.Door or Tile.WoodenDoor or Tile.Tree or Tile.Boulder;
+        return tileType is Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.BrickWall or Tile.CastleWall or Tile.Battlement or Tile.Door or Tile.WoodenDoor or Tile.DenseUnderbrush or Tile.Boulder;
     }
 
     public static bool Provides(this Tile tileType, CraftingSource source)

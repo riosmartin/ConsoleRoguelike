@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.Demo.Worlds.MapGenerators;
+using ConsoleRoguelike.Demo.Inhabitants.Resources;
 using ConsoleRoguelike.Shared;
 using RandomNameGeneratorLibrary;
 
@@ -99,7 +100,20 @@ public class MapPopulatorTests
         caverns.ForEach(AssertPositionsAreValid);
         Assert.All(caverns.Select(x => PositionsOf<GiantRat>(x).Count), x => Assert.InRange(x, 7, 12));
         Assert.Equal(new[] { 2, 3 }, caverns.Select(x => PositionsOf<Wolf>(x).Count).Distinct().OrderBy(x => x));
-        Assert.Equal(caverns.Select(x => PositionsOf<GiantRat>(x).Count + PositionsOf<Wolf>(x).Count), caverns.Select(x => x.Inhabitants.Count));
+        Assert.Equal(caverns.Select(x => PositionsOf<GiantRat>(x).Count + PositionsOf<Wolf>(x).Count + PositionsOf<BaseResourceNode>(x).Count), caverns.Select(x => x.Inhabitants.Count));
+        foreach (TileMap cavern in caverns)
+        {
+            Assert.InRange(PositionsOf<BaseResourceNode>(cavern).Count, 8, 16);
+            Assert.NotEmpty(PositionsOf<CopperVein>(cavern));
+            Assert.NotEmpty(PositionsOf<TinVein>(cavern));
+            Assert.NotEmpty(PositionsOf<CoalVein>(cavern));
+            Assert.NotEmpty(PositionsOf<IronVein>(cavern));
+            Assert.All(PositionsOf<BaseResourceNode>(cavern), point =>
+            {
+                Assert.Equal(Tile.CavernWall, cavern.GetTile(point));
+                Assert.Contains(MapAnalysis.Neighbors(point), cavern.IsWalkable);
+            });
+        }
     }
 
     [Fact]

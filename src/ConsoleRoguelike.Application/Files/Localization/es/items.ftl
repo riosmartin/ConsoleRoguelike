@@ -775,6 +775,87 @@ crafting-source-Anvil = Yunque
 ingredient-group-Vegetable = Cualquier verdura
 ingredient-group-BaseMetalIngot = Lingotes de un metal
 
+## Gathering
+item-Pickaxe = { $count ->
+    [one] Pico
+   *[other] Picos
+}
+    .gender = masculine
+    .description = Sirve para extraer minerales de las vetas
+
+item-FishingRod = { $count ->
+    [one] Caña de pescar
+   *[other] Cañas de pescar
+}
+    .gender = feminine
+    .description = Sirve para pescar en los ríos
+
+item-CopperOre = { $count ->
+    [one] Mineral de cobre
+   *[other] Minerales de cobre
+}
+    .gender = masculine
+    .description = Mineral para fabricar bronce
+
+item-TinOre = { $count ->
+    [one] Mineral de estaño
+   *[other] Minerales de estaño
+}
+    .gender = masculine
+    .description = Mineral para fabricar bronce
+
+item-Coal = { $count ->
+    [one] Carbón
+   *[other] Trozos de carbón
+}
+    .gender = masculine
+    .description = Combustible mineral para fabricar acero
+
+item-IronOre = { $count ->
+    [one] Mineral de hierro
+   *[other] Minerales de hierro
+}
+    .gender = masculine
+    .description = Mineral para fabricar lingotes de hierro
+
+item-BronzeIngot = { $count ->
+    [one] Lingote de bronce
+   *[other] Lingotes de bronce
+}
+    .gender = masculine
+    .description = Una barra de bronce lista para el yunque
+
+item-SmallFish = { $count ->
+    [one] Pescado chico
+   *[other] Pescados chicos
+}
+    .gender = masculine
+    .description = Un pescado chico que se puede comer crudo o cocinar
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-BigFish = { $count ->
+    [one] Pescado grande
+   *[other] Pescados grandes
+}
+    .gender = masculine
+    .description = Un pescado grande que se puede comer crudo o cocinar
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+item-CookedFish = { $count ->
+    [one] Pescado cocido
+   *[other] Pescados cocidos
+}
+    .gender = masculine
+    .description = Pescado cocido al fuego
+    .use = Restaura { $foodRestoration }{ RESOURCE("Food") }
+
+material-Bronze = Bronce
+    .item-name = { $itemName } de bronce
+
+recipe-category-Ingots = Lingotes
+    .description = Fundí minerales para fabricar lingotes
+ingredient-group-Fish = Cualquier pescado
+
 item-Arrow = { $count ->
     [one] Flecha
    *[other] Flechas

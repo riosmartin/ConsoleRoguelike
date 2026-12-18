@@ -1,4 +1,11 @@
 using ConsoleRoguelike.GameRules.Characters.Factions;
+using ConsoleRoguelike.Demo.Inhabitants.Resources;
+using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Items.Instances.Food;
+using ConsoleRoguelike.Demo.Items.Instances.Ingots;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Axes;
+using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Xunit.Abstractions;
@@ -33,11 +40,34 @@ public class WorldJsonTests
     public void GeneratedWorld_Compressed_IsRestoredAsItWas()
     {
         World world = new WorldGenerator().Generate();
+        PlayerCharacter hero = world.Players[0];
+        GeneralTrader bob = world.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<GeneralTrader>().Single();
+        Pickaxe tool = bob.GetItemsForSale().OfType<Pickaxe>().First();
+        EventBag events = new EventBag();
+        BuyItemsAction buy = new BuyItemsAction(new List<Item> { tool }, bob);
+        Assert.IsType<SuccessfulActionResult>(buy.Validate(hero, world));
+        buy.Perform(hero, world, events);
+        tool.AlterCondition(-1, events);
+        hero.AddItem(new WoodLog(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(63)));
+        hero.AddItem(new CookedFish(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(47)));
+        hero.AddItem(new BronzeIngot(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(54)));
+        hero.AddItem(new HandAxe(Guid.NewGuid(), new ItemCondition(81), new ItemQuality(52), Material.Bronze));
+        TileMap forest = world.CurrentMap.BorderingMaps.Values.First();
+        List<Tree> trees = forest.Inhabitants.Values.Select(x => x.Object).OfType<Tree>().ToList();
+        forest.RemoveInhabitant(trees[0]);
+
         WorldState state = world.CaptureState();
 
         WorldState restored = _serializer.DeserializeWorldCompressed(_serializer.SerializeWorldCompressed(state));
 
         Assert.Equal(_serializer.SerializeWorld(state), _serializer.SerializeWorld(restored));
+        Assert.DoesNotContain(restored.Entities, x => x.Id == trees[0].Id);
+        Assert.Contains(restored.Entities, x => x.Id == trees[1].Id);
+        World loaded = World.RestoreState(restored, world.Properties);
+        GeneralTrader loadedBob = loaded.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<GeneralTrader>().Single();
+        Assert.Equal(bob.Gold, loadedBob.Gold);
+        Assert.DoesNotContain(loadedBob.GetItemsForSale(), x => x.Id == tool.Id);
+        Assert.Equal(tool.Condition.CurrentValue, loaded.Players[0].GetItems().OfType<Pickaxe>().Single().Condition.CurrentValue);
     }
 
     [Fact]

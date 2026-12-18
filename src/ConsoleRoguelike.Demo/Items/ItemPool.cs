@@ -23,6 +23,7 @@ public class ItemPool
     public static readonly ItemPool Drinks = new ItemPool(x => x.IsAssignableTo(typeof(BaseDrink)));
     public static readonly ItemPool Jewelry = new ItemPool(x => x.IsAssignableTo(typeof(BaseJewelry)));
     public static readonly ItemPool MetalIngots = new ItemPool(x => x.IsAssignableTo(typeof(BaseMetalIngot)));
+    public static readonly ItemPool RawMinerals = new ItemPool(x => x.IsAssignableTo(typeof(RawMineral)));
     public static readonly ItemPool Recipes = new ItemPool(x => x.IsAssignableTo(typeof(BaseRecipeItem)));
     public static readonly ItemPool CookingRecipes = new ItemPool(x => x.IsAssignableTo(typeof(BaseCookingRecipeItem)));
     public static readonly ItemPool AlchemyRecipes = new ItemPool(x => x.IsAssignableTo(typeof(BaseAlchemyRecipeItem)));

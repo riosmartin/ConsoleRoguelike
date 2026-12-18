@@ -46,7 +46,7 @@ public class TownCrierConversationTests
             typeof(TownCrierConversationEquipmentPage), typeof(TownCrierConversationMagicPage), typeof(TownCrierConversationFoodAndLodgingPage),
             typeof(TownCrierConversationRickardPage), typeof(TownCrierConversationVoldoPage), typeof(TownCrierConversationIlvanaPage),
             typeof(TownCrierConversationArboloPage), typeof(TownCrierConversationCrystalysPage), typeof(TownCrierConversationMarlaPage),
-            typeof(TownCrierConversationBankPage), typeof(TownCrierConversationCastlePage),
+            typeof(TownCrierConversationBankPage), typeof(TownCrierConversationCastlePage), typeof(TownCrierConversationBobPage),
         };
         Assert.Equal(expected.Select(x => x.Name).OrderBy(x => x), reached.Select(x => x.Name).OrderBy(x => x));
     }

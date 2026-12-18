@@ -5,7 +5,7 @@ tile-StoneWall = Pared de piedra
 tile-StoneFloor = Piso de piedra
 tile-StonePath = Camino de piedra
 tile-GrassFloor = Pasto
-tile-Tree = Árbol
+tile-DenseUnderbrush = Maleza densa
 tile-Water = Agua
 tile-SlightRoad = Sendero
 tile-TiledFloor = Piso de baldosas
@@ -72,6 +72,7 @@ signpost-LindernixCastle = Castillo de Lindernix - Peligro bajo tierra
 signpost-WelcomeToLindernix = Te damos la bienvenida a Lindernix - Mercado y castillo al este
 signpost-LindernixInn = Posada de Lindernix - Camas, guiso y cerveza fría
 signpost-BankOfLindernix = Banco de Lindernix - Lo que dejás está a salvo
+signpost-BobsGeneralStore = Almacén de Bob - Herramientas, suministros y minerales
 
 ## Anuncios del pregonero
 
@@ -95,3 +96,4 @@ announcement-FreshVegetables = ¡Verduras frescas en la despensa de Crystalys!
 announcement-RingsFreeOfCurses = ¡Voldo jura que ninguno de sus anillos está maldito!
 announcement-StewAndBeer = ¡Marla tiene guiso en el fuego y cerveza en el barril!
 announcement-CountedCoins = ¡Aldric contó cada moneda del banco. Dos veces!
+announcement-BobsSupplies = ¡Picos, cañas y antorchas! ¡Bob tiene suministros cerca de la puerta oeste!

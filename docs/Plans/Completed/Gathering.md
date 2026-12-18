@@ -1,6 +1,6 @@
 # Plan – Gathering
 
-**Status – Revised after design discussion on 2026-12-18.** The agreed decisions are recorded in section 9. The implementation checklist in section 8 tracks progress. One recipe wording detail remains to be confirmed in section 10. Gathering, mineral processing, cooked fish, Bob's shop and forest rivers are all in scope.
+**Status – Implemented and verified on 2026-12-18.** The decisions were confirmed on 2026-12-18 and are recorded in section 9. The implementation checklist in section 8 tracks progress. Gathering, mineral processing, cooked fish, Bob's shop and forest rivers are all in scope.
 
 ## 1. How gathering plays
 
@@ -128,7 +128,7 @@ Add a `BronzeIngot` deriving from `BaseMetalIngot` and reuse `IronIngot` and `St
 | 2 | Iron Ingot | 2 Iron Ore | 1 Iron Ingot |
 | 3 | Steel Ingot | 2 Iron Ingots + 2 Coal | 1 Steel Ingot |
 
-The iron recipe assumes that the reference to two iron ingots in the decision was intended to mean two iron ores. See section 10. Each bronze or iron ingot uses two raw minerals. Steel uses the two iron ingots and two coal as specified, equivalent to four iron ores and two coal from raw minerals.
+The user confirmed the iron recipe uses two iron ores. Each bronze or iron ingot uses two raw minerals. Steel uses two iron ingots and two coal, equivalent to four iron ores and two coal from raw minerals.
 
 1. Implement the three recipes using the existing `BaseRecipe` and `IngredientRequirement` patterns, with a new ingot recipe category. The proposed default is that all three are known from the start, require the existing Anvil and Fire crafting sources and consume their listed ingredients. Lindernix already has a cobbled floor at `(43, 44)` between the blacksmith's hearth and anvil, so the existing stations can supply both capabilities. Verify this using the normal crafting source checks. Carried fire sources work through existing crafting rules.
 2. Use the existing crafting quality and condition calculations for the resulting ingot. All ingredients contribute to quality, including coal in the steel recipe, so gathering quality matters throughout the processing chain and subsequent equipment crafting. Crafting skill/stat bonuses function as they do in other recipes.
@@ -181,7 +181,7 @@ The current overworld uses `CavernMapGenerator` for the underground maps. Add a 
 
 ## 6. Bob's General Store in Lindernix
 
-The city already has four shop premises marked for rent. Use the vacant premises north of the main avenue and closest to the west gate, at map board position `(15, 28)`. The Ogmo level has wooden floors, counters, a double-door entrance and a rental sign at `(17, 32)` there. A trader position such as `(15, 26)` behind the counter is reachable for conversation from an adjacent floor tile.
+The city already has four shop premises marked for rent. Use the vacant premises north of the main avenue and closest to the west gate, at map board position `(15, 28)`. The Ogmo level has wooden floors, counters, a double-door entrance and a rental sign at `(17, 32)` there. Bob's position `(15, 27)` between the counters is reachable for conversation from an adjacent floor tile.
 
 1. Add `GeneralTrader` deriving from `BaseTrader`, a `GeneralTraderBlueprint` and a conversation using the existing trade and farewell choices. Bob is a citizen, stays at his shop, uses the normal trader combat and service rules, and is created by the level loader like Rickard and Crystalys.
 2. Stock guaranteed pickaxes, fishing rods and axes with material variants and quality/condition. Proposed stock for a party is 4–6 pickaxes, 4–6 rods, 4–6 axes, 15–25 logs, 8–12 units of each raw mineral (copper ore, tin ore, coal and iron ore), a small supply of each bronze, iron and steel ingot, and 4–6 torches. Start with usable condition and affordable entry-level prices. Apply the existing `ItemBlueprint` and `BlueprintExecutor` patterns to guarantee the required categories. Bob buys gathering tools, wood, raw minerals, ingots and torches using `Buys` and the current trading prices. The pantry buys fish through its normal food pool.
@@ -202,64 +202,64 @@ Bob uses the same finite inventory and gold as other traders. Trader restocking 
 
 ## 8. Implementation checklist
 
-**Progress – 0 of 7 implementation phases complete.** Check each task when its implementation and associated verification are complete. Mark the phase complete once all of its tasks are checked. Update this section as work progresses.
+**Progress – 7 of 7 implementation phases complete (36 of 36 tasks).** Check each task when its implementation and associated verification are complete. Mark the phase complete once all of its tasks are checked. Update this section as work progresses.
 
 ### P1. Gathering rules and tools
 
-- [ ] **P1.1** Introduce the common resource node and gathering tool capabilities, all seven node types, their raw resource items and the two new dedicated tools.
-- [ ] **P1.2** Implement the gathering capabilities of every axe, sword and dagger family. Preserve the existing combat behavior of these weapons.
-- [ ] **P1.3** Implement automatic selection and the agreed quality formula for existing materials. Wear costs are 1 for dedicated tools/axes and 5 for swords/daggers. The bronze bonus is added in P5.2.
-- [ ] **P1.4** Implement `GatherAction`, including orthogonal reach, inventory and condition checks, adding the item, independent quality and depletion rolls, and a gathering event. Exhausted tools remain in the inventory. Exhausted nodes stay removed.
-- [ ] **P1.5** Give resource nodes unattackable behavior and handle bumping into them without performing combat.
-- [ ] **P1.6** Verify all valid and invalid tool/target combinations, selection priorities, insufficient condition, exact wear, 50% depletion, quality ranges and gathering's one-turn duration.
+- [x] **P1.1** Introduce the common resource node and gathering tool capabilities, all seven node types, their raw resource items and the two new dedicated tools.
+- [x] **P1.2** Implement the gathering capabilities of every axe, sword and dagger family. Preserve the existing combat behavior of these weapons.
+- [x] **P1.3** Implement automatic selection and the agreed quality formula for existing materials. Wear costs are 1 for dedicated tools/axes and 5 for swords/daggers. The bronze bonus is added in P5.2.
+- [x] **P1.4** Implement `GatherAction`, including orthogonal reach, inventory and condition checks, adding the item, independent quality and depletion rolls, and a gathering event. Exhausted tools remain in the inventory. Exhausted nodes stay removed.
+- [x] **P1.5** Give resource nodes unattackable behavior and handle bumping into them without performing combat.
+- [x] **P1.6** Verify all valid and invalid tool/target combinations, selection priorities, insufficient condition, exact wear, 50% depletion, quality ranges and gathering's one-turn duration.
 
 ### P2. Gathering input and presentation
 
-- [ ] **P2.1** Add the [H] gathering state, cursor, hover preview, cancellation and living-player key handling.
-- [ ] **P2.2** Add action errors and localized gathering events, tool and node examination information.
-- [ ] **P2.3** Add identities, glyphs, colors, English and Spanish texts for tools, nodes and raw resources, following the localization guide and glossary.
-- [ ] **P2.4** Verify targeting, cancellation, wrong-tool feedback, depleted tool replacement, automatically selected equipped weapon wear, and both time modes.
+- [x] **P2.1** Add the [H] gathering state, cursor, hover preview, cancellation and living-player key handling.
+- [x] **P2.2** Add action errors and localized gathering events, tool and node examination information.
+- [x] **P2.3** Add identities, glyphs, colors, English and Spanish texts for tools, nodes and raw resources, following the localization guide and glossary.
+- [x] **P2.4** Verify targeting, cancellation, wrong-tool feedback, depleted tool replacement, automatically selected equipped weapon wear, and both time modes.
 
 ### P3. Forest terrain and trees
 
-- [ ] **P3.1** Replace interior tree terrain with Tree inhabitants on forest floor, keeping the terrain and obstacle generation connected.
-- [ ] **P3.2** Add non-gatherable dense underbrush for closed borders and isolated areas. Update obsolete tree tile references and identities.
-- [ ] **P3.3** Verify the approved forest density, tree accessibility, open borders, NPC spawn placement, pathfinding and sight. Update affected generator/AI tests.
-- [ ] **P3.4** Verify a depleted tree exposes walkable floor and updates visibility, and remove loose logs from forest population.
+- [x] **P3.1** Replace interior tree terrain with Tree inhabitants on forest floor, keeping the terrain and obstacle generation connected.
+- [x] **P3.2** Add non-gatherable dense underbrush for closed borders and isolated areas. Update obsolete tree tile references and identities.
+- [x] **P3.3** Verify the approved forest density, tree accessibility, open borders, NPC spawn placement, pathfinding and sight. Update affected generator/AI tests.
+- [x] **P3.4** Verify a depleted tree exposes walkable floor and updates visibility, and remove loose logs from forest population.
 
 ### P4. Rivers, bridges and fish
 
-- [ ] **P4.1** Implement the seeded 40% per-forest river selection and agreed 70/25/5 river count distribution, short interior streams and suitable bridges.
-- [ ] **P4.2** Generate reachable small and big fishing spots with the agreed density and weighting, excluding city water and bridge tiles.
-- [ ] **P4.3** Verify water and bridges stay within forest interiors with connected land, accessible banks and valid cavern entrances. Check multiple seeds and minimum map sizes and measure the forest river occurrence rate across a suitably large seeded sample.
-- [ ] **P4.4** Add the edible fish ingredient group, Cooked Fish and the fire-based cooking recipe, with localization.
-- [ ] **P4.5** Verify both raw fish as food and as ingredients, correct cooking outputs/quality, depletion revealing water, and forest water's continuing crafting-source behavior.
+- [x] **P4.1** Implement the seeded 40% per-forest river selection and agreed 70/25/5 river count distribution, short interior streams and suitable bridges.
+- [x] **P4.2** Generate reachable small and big fishing spots with the agreed density and weighting, excluding city water and bridge tiles.
+- [x] **P4.3** Verify water and bridges stay within forest interiors with connected land, accessible banks and valid cavern entrances. Check multiple seeds and minimum map sizes and measure the forest river occurrence rate across a suitably large seeded sample.
+- [x] **P4.4** Add the edible fish ingredient group, Cooked Fish and the fire-based cooking recipe, with localization.
+- [x] **P4.5** Verify both raw fish as food and as ingredients, correct cooking outputs/quality, depletion revealing water, and forest water's continuing crafting-source behavior.
 
 ### P5. Mineral veins, smelting and bronze
 
-- [ ] **P5.1** Place the four mineral vein types on cave/cavern walls with the agreed total density and proposed mineral weights. Remove loose ingots from cavern population.
-- [ ] **P5.2** Add `Material.Bronze`, its proposed equipment multiplier and gathering quality bonus, material identity/localization and relevant random material tables.
-- [ ] **P5.3** Add Bronze Ingot and the three mineral processing recipes in section 4.4, the ingot recipe category and all associated identities and localization.
-- [ ] **P5.4** Integrate bronze with existing material-based equipment, ingot groups, sword recipes, presentations and trading values.
-- [ ] **P5.5** Verify exact recipe inputs and outputs, crafting station availability, inherited quality, bronze equipment properties and suitable base values for the raw minerals and all three ingots.
-- [ ] **P5.6** Verify all veins can be gathered from the connected cave/cavern floor, depletion exposes solid rock, and no mineral nodes spawn in the city or castle dungeon.
+- [x] **P5.1** Place the four mineral vein types on cave/cavern walls with the agreed total density and proposed mineral weights. Remove loose ingots from cavern population.
+- [x] **P5.2** Add `Material.Bronze`, its proposed equipment multiplier and gathering quality bonus, material identity/localization and relevant random material tables.
+- [x] **P5.3** Add Bronze Ingot and the three mineral processing recipes in section 4.4, the ingot recipe category and all associated identities and localization.
+- [x] **P5.4** Integrate bronze with existing material-based equipment, ingot groups, sword recipes, presentations and trading values.
+- [x] **P5.5** Verify exact recipe inputs and outputs, crafting station availability, inherited quality, bronze equipment properties and suitable base values for the raw minerals and all three ingots.
+- [x] **P5.6** Verify all veins can be gathered from the connected cave/cavern floor, depletion exposes solid rock, and no mineral nodes spawn in the city or castle dungeon.
 
 ### P6. Bob, character creation and city updates
 
-- [ ] **P6.1** Add GeneralTrader, blueprint, conversation and buying rules. Guarantee tools, all raw mineral types, wood logs, all ingot types and torches in his initial stock.
-- [ ] **P6.2** Add pickaxe and rod offers to the seeded starter shop and verify that an affordable axe, pickaxe and rod can be bought at creation.
-- [ ] **P6.3** Place Bob and his sign in the west-gate shop, update the Ogmo project, city map board legend and rental markers.
-- [ ] **P6.4** Add Town Crier dialogue, announcements and directions to Bob, with the associated identities and localization.
-- [ ] **P6.5** Replace all city tree terrain with suitable decoration while preserving paths, park, entrances and city water.
-- [ ] **P6.6** Verify initial stock, buy/sell flow, prices and seeded starter offers, dialogue, signage, map markers and the absence of gathering nodes from Lindernix.
+- [x] **P6.1** Add GeneralTrader, blueprint, conversation and buying rules. Guarantee tools, all raw mineral types, wood logs, all ingot types and torches in his initial stock.
+- [x] **P6.2** Add pickaxe and rod offers to the seeded starter shop and verify that an affordable axe, pickaxe and rod can be bought at creation.
+- [x] **P6.3** Place Bob and his sign in the west-gate shop, update the Ogmo project, city map board legend and rental markers.
+- [x] **P6.4** Add Town Crier dialogue, announcements and directions to Bob, with the associated identities and localization.
+- [x] **P6.5** Replace all city tree terrain with suitable decoration while preserving paths, park, entrances and city water.
+- [x] **P6.6** Verify initial stock, buy/sell flow, prices and seeded starter offers, dialogue, signage, map markers and the absence of gathering nodes from Lindernix.
 
 ### P7. Persistence and integration
 
-- [ ] **P7.1** Round-trip a new world containing worn tools, gathered resources, crafted ingots and bronze equipment, cooked fish, surviving nodes, removed nodes and Bob's changed stock.
-- [ ] **P7.2** Exercise two players gathering the same node, a stale target and a tool becoming unavailable while targeting. Verify that the authoritative results replicate correctly in both time modes.
-- [ ] **P7.3** Check content state registration, new type identities, English/Spanish localization coverage and world snapshot sizes with the added inhabitants.
-- [ ] **P7.4** Run the involved GameRules, Demo, Application and Multiplayer tests. Use the hidden-window method for any normal real-game checks and the full window where visual verification requires it, following `CLAUDE.md`. Observe its timeouts and run limits.
-- [ ] **P7.5** Verify the visuals and complete gathering/trading/crafting flow in the game, including the forest rivers and city map board. Update `docs/Architecture.md` and any affected controls documentation and record the final verification results in this plan.
+- [x] **P7.1** Round-trip a new world containing worn tools, gathered resources, crafted ingots and bronze equipment, cooked fish, surviving nodes, removed nodes and Bob's changed stock.
+- [x] **P7.2** Exercise two players gathering the same node, a stale target and a tool becoming unavailable while targeting. Verify that the authoritative results replicate correctly in both time modes.
+- [x] **P7.3** Check content state registration, new type identities, English/Spanish localization coverage and world snapshot sizes with the added inhabitants.
+- [x] **P7.4** Run the involved GameRules, Demo, Application and Multiplayer tests. Use the hidden-window method for any normal real-game checks and the full window where visual verification requires it, following `CLAUDE.md`. Observe its timeouts and run limits.
+- [x] **P7.5** Verify the visuals and complete gathering/trading/crafting flow in the game, including the forest rivers and city map board. Update `docs/Architecture.md` and any affected controls documentation and record the final verification results in this plan.
 
 Existing map generation, crafting, trader, content state, localization and targeting tests provide useful places for focused additions. Run the involved tests at the end of each phase and leave the full-suite regression run to the user, as specified in `CLAUDE.md`.
 
@@ -274,7 +274,7 @@ These retain the original question numbers for reference. The approved rules sup
 | 3 | Slashing weapons | Every axe, sword and dagger can cut trees. Axes have the dedicated-tool wear and quality advantage. |
 | 4 | Quality | Use the original approved formula and woodcutting ranges. Include a proposed intermediate bonus for bronze. |
 | 5 | Tool variants and condition | Approved tool variants and condition costs. Broken tools remain in inventory. Implement repairing later. |
-| 6 | Minerals and ingots | Copper, tin, coal and iron are the initial natural minerals. Craft bronze from one copper and one tin, iron from two iron ores (pending confirmation of wording), and steel from two iron ingots and two coal. Bronze becomes an equipment material alongside the existing materials. Copper, tin and coal are raw crafting resources. |
+| 6 | Minerals and ingots | Copper, tin, coal and iron are the initial natural minerals. Craft bronze from one copper and one tin, iron from two iron ores (confirmed), and steel from two iron ingots and two coal. Bronze becomes an equipment material alongside the existing materials. Copper, tin and coal are raw crafting resources. |
 | 7 | Fish | Small and Big Fish are edible raw food ingredients. Add Cooked Fish and cooking. Fish dishes come later. |
 | 8 | World resources | The proposed node densities are approved. Remove naturally spawned loose logs and ingots. All natural wood/mineral resources come from nodes. |
 | 9 | Rivers | 40% per forest, with a 70/25/5 distribution of one/two/three rivers on river-bearing regular forests. Bridges and interior-only geometry approved. |
@@ -284,11 +284,9 @@ These retain the original question numbers for reference. The approved rules sup
 | 13 | Time and progression | One turn per successful gather. Implement gathering skills later. |
 | 14 | Saves | Start new worlds for this feature. Previous saves require no compatibility work. |
 
-## 10. Remaining input and implementation defaults
+## 10. Implementation defaults
 
-1. **Iron ingot recipe wording.** Please confirm that two Iron Ore produce one Iron Ingot. The decision said that two iron ingots produce one iron. The plan assumes this was a reference to the ore, consistent with the two-ore cost per basic ingot. Steel uses the specified two Iron Ingots plus two Coal, and bronze uses one Copper Ore plus one Tin Ore.
-
-The remaining tuning details can be handled as reversible implementation defaults. They are documented so they can be adjusted if desired.
+The user confirmed the iron recipe and authorized implementation. The remaining tuning choices are documented so they can be adjusted if desired.
 
 | # | Detail | Default |
 | --- | --- | --- |
@@ -299,4 +297,12 @@ The remaining tuning details can be handled as reversible implementation default
 | 5 | Cooked Fish | One fish of either size creates one Cooked Fish at a fire, with the recipe known from the start. Standard food traders and character creation stock include the new food items through their existing food pools. |
 | 6 | Shop stock | Quantities in section 6, guaranteed usable tool types and finite inventory/gold. Bob also buys the listed stock categories. |
 
-The iron recipe is the only clarification necessary before implementing mineral processing. The remaining tasks and checks are defined in section 8.
+## 11. Implementation notes and verification
+
+1. Forest generation validates each river layout before committing it, including on 20×20 maps. It reconnects any protected bank or open border by clearing only the obstructing vegetation and boulders along a path. If a forest has no suitable interior exit beside a wall or tree, the entrance can use an open clearing with all its neighbors free.
+2. The gather event retains the node as well as its position. Its presenter removes depleted nodes from the map screen's mirror for every player, including when someone else did the gathering.
+3. Bob occupies (15, 27), between the existing counters. The shop shares the normal trade/story conversation pattern. Lindernix's 105 former tree tiles use grass, flowers and hedges, and the former rental premise is marker 12 on the board. The Ogmo tile atlas and its embedded copy now show dense underbrush in the former tree tile slot.
+4. The initial bronze multiplier and gathering bonus are 0.75 and 5. The raw mineral weights and recipe defaults in section 10 are implemented. The dedicated tool variants, starter quality and agreed wear costs are implemented.
+5. All identified implementation tasks have been checked. The solution builds. Focused tests passed in the four relevant projects (302 GameRules, 1166 Demo, 355 Application and 27 Multiplayer). The Demo count includes the generated-map and world-state checks. Multiplayer checks include the eight-player compressed snapshot, depleted nodes, a stolen selected tool in both time modes, and the changed shop stock after a save/load. A follow-up run of the 104 affected Demo gathering/trader tests passed after the final stock rule adjustment.
+6. The actual game was run with its window hidden through the application entry point. Real rendering was checked from screenshots of the forest river and its bridge, fishing, mineral veins, woodcutting, node removal, the city board and Bob's trade screen. The game obtained all three gathered resource types, bought mineral ingredients from Bob, and crafted bronze, iron, steel and cooked fish using the existing blacksmith's stations. The first visual run exposed a mirrored-map removal issue and a test-driver map-loading issue, which were corrected before successful follow-up checks.
+7. The full-suite regression run is reserved for the user according to CLAUDE.md. Repairing, gathering skill progression, node respawning, trader restocking, additional fish dishes and pre-gathering save compatibility are deferred as agreed.

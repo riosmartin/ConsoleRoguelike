@@ -5,7 +5,7 @@ tile-StoneWall = Stone Wall
 tile-StoneFloor = Stone Floor
 tile-StonePath = Stone Path
 tile-GrassFloor = Grass Floor
-tile-Tree = Tree
+tile-DenseUnderbrush = Dense Underbrush
 tile-Water = Water
 tile-SlightRoad = Slight Road
 tile-TiledFloor = Tiled Floor
@@ -72,6 +72,7 @@ signpost-LindernixCastle = Lindernix Castle - Danger below
 signpost-WelcomeToLindernix = Welcome to Lindernix - Market and castle to the east
 signpost-LindernixInn = The Lindernix Inn - Beds, stew and cold beer
 signpost-BankOfLindernix = Bank of Lindernix - What you leave is safe
+signpost-BobsGeneralStore = Bob's General Store - Tools, supplies and minerals
 
 ## Announcements of the town crier
 
@@ -95,3 +96,4 @@ announcement-FreshVegetables = Fresh vegetables at the pantry of Crystalys!
 announcement-RingsFreeOfCurses = Voldo swears that all his rings are free of curses!
 announcement-StewAndBeer = Marla has stew on the fire and beer in the barrel!
 announcement-CountedCoins = Aldric has counted every coin in the bank. Twice!
+announcement-BobsSupplies = Pickaxes, rods and torches! Bob has supplies near the west gate!

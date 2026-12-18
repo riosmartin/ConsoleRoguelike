@@ -81,6 +81,8 @@ public class MessageTestWorld
             return true;
         if (type == typeof(Point))
             return new Point(2, 3);
+        if (type == typeof(Guid))
+            return Guid.NewGuid();
         if (type.IsEnum)
             return Enum.GetValues(type).GetValue(1);
         if (type == typeof(List<Item>))

@@ -39,6 +39,7 @@ public class MapLoaderTests
                                                              { typeof(Innkeeper), new InnkeeperBlueprint() },
                                                              { typeof(Banker), new BankerBlueprint() },
                                                              { typeof(TownCrier), new TownCrierBlueprint() },
+                                                             { typeof(GeneralTrader), new GeneralTraderBlueprint() },
                                                          },
                                                          new CraftingRecipes(Array.Empty<Recipe>()));
         return new World(new List<PlayerCharacter> { TestCharacters.CreateHero() }, properties);
@@ -95,7 +96,7 @@ public class MapLoaderTests
 
         Assert.Equal(13, signposts.Count);
         Assert.Equal(13, signposts.Select(x => x.Id).Distinct().Count());
-        Assert.Equal(4, signposts.Count(x => x.Message == SignpostMessage.PremisesForRent));
+        Assert.Equal(3, signposts.Count(x => x.Message == SignpostMessage.PremisesForRent));
     }
 
     [Theory]
@@ -105,7 +106,7 @@ public class MapLoaderTests
     [InlineData(77, 36, SignpostMessage.CrystalysPantry)]
     [InlineData(106, 32, SignpostMessage.VoldosJewellery)]
     [InlineData(103, 36, SignpostMessage.LindernixInn)]
-    [InlineData(17, 32, SignpostMessage.PremisesForRent)]
+    [InlineData(17, 32, SignpostMessage.BobsGeneralStore)]
     [InlineData(17, 36, SignpostMessage.PremisesForRent)]
     [InlineData(50, 49, SignpostMessage.PremisesForRent)]
     [InlineData(77, 49, SignpostMessage.BankOfLindernix)]
@@ -125,6 +126,7 @@ public class MapLoaderTests
     [InlineData(typeof(Jeweller), "Voldo", 104, 27)]
     [InlineData(typeof(Innkeeper), "Marla", 105, 42)]
     [InlineData(typeof(Banker), "Aldric", 79, 54)]
+    [InlineData(typeof(GeneralTrader), "Bob", 15, 27)]
     public void LoadMap_EachTraderIsBehindItsCounterWithItsStock(Type type, string name, int x, int y)
     {
         Point position = new Point(x, y);
@@ -161,7 +163,7 @@ public class MapLoaderTests
             rooms.Add(room);
         }
 
-        Assert.Equal(7, rooms.Count);
+        Assert.Equal(8, rooms.Count);
         Assert.Equal(rooms.Sum(x => x.Count), rooms.SelectMany(x => x).Distinct().Count());
     }
 
@@ -194,7 +196,7 @@ public class MapLoaderTests
     [Fact]
     public void LoadMap_OnlyTheLevelInhabitantsArePlaced()
     {
-        Assert.Equal(23, _map.Inhabitants.Count);
+        Assert.Equal(24, _map.Inhabitants.Count);
         Assert.Empty(_map.ItemContainers);
         Assert.False(_map.IsOccupied(HeroStartPosition));
     }

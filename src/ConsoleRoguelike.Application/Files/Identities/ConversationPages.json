@@ -1,4 +1,13 @@
 {
+  "GeneralTraderConversationStoryPage": {
+    "TextKey": "conversation-page-GeneralTraderConversationStoryPage"
+  },
+  "TownCrierConversationBobPage": {
+    "TextKey": "conversation-page-TownCrierConversationBobPage"
+  },
+  "GeneralTraderConversationHomePage": {
+    "TextKey": "conversation-page-GeneralTraderConversationHomePage"
+  },
   "BlacksmithConversationHomePage": {
     "TextKey": "conversation-page-BlacksmithConversationHomePage"
   },

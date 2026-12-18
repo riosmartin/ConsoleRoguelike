@@ -22,4 +22,5 @@ public enum CrierAnnouncement
     RingsFreeOfCurses,
     StewAndBeer,
     CountedCoins,
+    BobsSupplies,
 }

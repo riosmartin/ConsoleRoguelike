@@ -11,7 +11,7 @@ public class OldMapGenerator
         Point mapSize = new Point(width, height);
 
         int houseCount = 10;
-        int treeCount = 100;
+        int hedgeCount = 100;
 
         Tile[,] tiles = new Tile[width, height];
 
@@ -36,12 +36,12 @@ public class OldMapGenerator
             }
         }
 
-        for (int i = 0; i < treeCount; i++)
+        for (int i = 0; i < hedgeCount; i++)
         {
             int tries = 0;
             while (tries < 1000)
             {
-                if (TryBuildTree(tiles, mapSize))
+                if (TryBuildHedge(tiles, mapSize))
                     tries = 1000;
                 else
                     tries++;
@@ -98,13 +98,13 @@ public class OldMapGenerator
         return true;
     }
 
-    private bool TryBuildTree(Tile[,] tiles, Point mapSize)
+    private bool TryBuildHedge(Tile[,] tiles, Point mapSize)
     {
         Point point = new Point(_random.Next(0, mapSize.X - 1), _random.Next(0, mapSize.Y - 1));
         if (tiles[point.X, point.Y] is not Tile.GrassFloor)
             return false;
 
-        tiles[point.X, point.Y] = Tile.Tree;
+        tiles[point.X, point.Y] = Tile.Hedge;
 
         return true;
     }

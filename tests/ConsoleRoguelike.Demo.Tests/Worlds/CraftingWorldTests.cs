@@ -54,7 +54,7 @@ public class CraftingWorldTests
     }
 
     [Fact]
-    public void Forests_HaveLogsAndCaverns_ARecipeEachAndSometimesIngots()
+    public void ForestsAndCaverns_HaveGatheringNodesInsteadOfLooseResources()
     {
         WorldState state = _world.CaptureState();
         int forests = 0;
@@ -66,13 +66,15 @@ public class CraftingWorldTests
             if (map.Tiles.Contains((byte)Tile.ForestFloor))
             {
                 forests++;
-                Assert.InRange(items.Count(x => x == nameof(WoodLog)), 8, 12);
+                Assert.DoesNotContain(nameof(WoodLog), items);
+                Assert.Contains(map.Inhabitants, x => state.Entities.Single(e => e.Id == x.Id).Type.EndsWith(".Tree"));
             }
             else if (map.Tiles.Contains((byte)Tile.CavernFloor))
             {
                 caverns++;
                 Assert.Equal(1, items.Count(x => x.EndsWith("RecipeItem")));
-                Assert.InRange(items.Count(x => x.EndsWith("Ingot")), 0, 2);
+                Assert.DoesNotContain(items, x => x.EndsWith("Ingot"));
+                Assert.InRange(map.Inhabitants.Count(x => state.Entities.Single(e => e.Id == x.Id).Type.EndsWith("Vein")), 8, 16);
             }
         }
 

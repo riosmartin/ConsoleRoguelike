@@ -664,6 +664,77 @@ crafting-source-Anvil = Anvil
 ingredient-group-Vegetable = Any vegetable
 ingredient-group-BaseMetalIngot = Ingots of one metal
 
+## Gathering
+item-Pickaxe = { $count ->
+    [one] Pickaxe
+   *[other] Pickaxes
+}
+    .description = Used to extract ores from mineral veins
+
+item-FishingRod = { $count ->
+    [one] Fishing Rod
+   *[other] Fishing Rods
+}
+    .description = Used to catch fish from river fishing spots
+
+item-CopperOre = { $count ->
+    [one] Copper Ore
+   *[other] Copper Ores
+}
+    .description = Copper-bearing ore used to make bronze
+
+item-TinOre = { $count ->
+    [one] Tin Ore
+   *[other] Tin Ores
+}
+    .description = Tin-bearing ore used to make bronze
+
+item-Coal = { $count ->
+    [one] Coal
+   *[other] Pieces of Coal
+}
+    .description = A mineral fuel used to make steel
+
+item-IronOre = { $count ->
+    [one] Iron Ore
+   *[other] Iron Ores
+}
+    .description = Ore used to forge iron ingots
+
+item-BronzeIngot = { $count ->
+    [one] Bronze Ingot
+   *[other] Bronze Ingots
+}
+    .description = A bar of bronze, ready for the anvil
+
+item-SmallFish = { $count ->
+    [one] Small Fish
+   *[other] Small Fish
+}
+    .description = A small fish that can be eaten raw or cooked
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-BigFish = { $count ->
+    [one] Big Fish
+   *[other] Big Fish
+}
+    .description = A large fish that can be eaten raw or cooked
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+item-CookedFish = { $count ->
+    [one] Cooked Fish
+   *[other] Cooked Fish
+}
+    .description = Fish cooked over a fire
+    .use = Restores { $foodRestoration }{ RESOURCE("Food") }
+
+material-Bronze = Bronze
+    .item-name = Bronze { $itemName }
+
+recipe-category-Ingots = Ingots
+    .description = Smelt minerals into bars for forging
+ingredient-group-Fish = Any fish
+
 item-Arrow = { $count ->
     [one] Arrow
    *[other] Arrows
