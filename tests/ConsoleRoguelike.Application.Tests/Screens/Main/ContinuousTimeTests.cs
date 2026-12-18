@@ -248,7 +248,10 @@ public class ContinuousTimeTests
         (RootScreen root, _) = Create();
         root.MainScreen.SetState((MainScreenState)Activator.CreateInstance(stateType, root.MainScreen, root.World, root));
 
-        PressTab(root);
+        if (stateType == typeof(LookAtState))
+            GameScreens.Press(root, Keys.LeftShift, Keys.Tab);
+        else
+            PressTab(root);
 
         Assert.Equal(TimeMode.TurnBased, root.World.TimeMode);
         Assert.IsType(stateType, root.MainScreen.State);

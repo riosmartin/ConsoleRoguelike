@@ -220,6 +220,11 @@ public class MainScreen : MarginContainer, TopLevelScreen
     {
         _ignoredKeys.IntersectWith(keyboard.KeysDown.Select(x => x.Key));
 
+        //Releasing Shift ends look mode even when no keys are down or events are still being shown.
+        bool shiftHeld = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift);
+        if (State is LookAtState && !shiftHeld)
+            SetState(new DefaultState(this, World, RootScreen));
+
         //The host answers join requests at any moment, even while events are being shown.
         if (RootScreen.JoinRequestsScreen?.HandleKeyboard(keyboard) == true)
             return true;
@@ -237,6 +242,12 @@ public class MainScreen : MarginContainer, TopLevelScreen
 
         if (RootScreen.IsInputBlocked || _ignoredKeys.Count > 0 || !keyboard.HasKeysDown)
             return true;
+
+        if (State is DefaultState && shiftHeld && World.CurrentMap.InhabitantExists(RootScreen.Session.Hero))
+        {
+            SetState(new LookAtState(this, World, RootScreen));
+            return true;
+        }
 
         return State.ProcessKeyboard(keyboard);
     }

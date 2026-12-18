@@ -73,13 +73,13 @@ public class DefaultStateTests
     }
 
     [Fact]
-    public void L_SwitchesToLookAt()
+    public void L_DoesNothingOnTheMap()
     {
         RootScreen root = GameScreens.Create(_builder.Build());
 
-        root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(Keys.L));
+        GameScreens.Press(root, Keys.L);
 
-        Assert.IsType<LookAtState>(root.MainScreen.State);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
     }
 
     [Fact]
@@ -218,7 +218,6 @@ public class DefaultStateTests
     [Theory]
     [InlineData(Keys.I)]
     [InlineData(Keys.Q)]
-    [InlineData(Keys.L)]
     [InlineData(Keys.T)]
     [InlineData(Keys.F)]
     public void ScreenAndTargetingKeys_WhileTheHeroIsDeadAndAnAllyLives_DoNothing(Keys key)
@@ -228,6 +227,16 @@ public class DefaultStateTests
         Assert.True(root.MainScreen.State.ProcessKeyboard(KeyboardInput.Press(key)));
 
         Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
+    public void Shift_WhileTheHeroIsDeadAndAnAllyLives_DoesNothing()
+    {
+        RootScreen root = CreateWithTheHeroDead();
+
+        GameScreens.Press(root, Keys.LeftShift);
+
         Assert.IsType<DefaultState>(root.MainScreen.State);
     }
 

@@ -27,7 +27,7 @@ public class ContinuousTimeGamesTests
     private const int Bursts = 25;
     private static readonly TimeSpan Frame = TimeSpan.FromMilliseconds(16);
     private static readonly Point[] Directions = { new Point(0, -1), new Point(1, 0), new Point(0, 1), new Point(-1, 0) };
-    private static readonly Keys[] RandomKeys = { Keys.W, Keys.A, Keys.S, Keys.D, Keys.Space, Keys.I, Keys.Q, Keys.L, Keys.F, Keys.Escape };
+    private static readonly Keys[] RandomKeys = { Keys.W, Keys.A, Keys.S, Keys.D, Keys.Space, Keys.I, Keys.Q, Keys.LeftShift, Keys.F, Keys.Escape };
 
     public static TheoryData<int> Seeds
     {

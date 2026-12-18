@@ -17,6 +17,8 @@ public class LookAtState : MainScreenState
     public override void OnStateActivated()
     {
         _animation = StartTargetCursor();
+        if (_mainScreen.MapScreen.HoveredPosition is Point hoveredPosition)
+            OnTileMouseOver(hoveredPosition);
     }
 
     public override void OnStateDeactivated()
@@ -33,11 +35,6 @@ public class LookAtState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(Keys.L) || keyboard.IsKeyPressed(Keys.Escape))
-        {
-            _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
-            return true;
-        }
         return false;
     }
 
@@ -48,6 +45,5 @@ public class LookAtState : MainScreenState
 
     public override void OnTileClicked(Point tilePosition)
     {
-        _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
     }
 }

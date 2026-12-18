@@ -29,18 +29,21 @@ public class TargetingStatesTests
         return state;
     }
 
-    [Fact]
-    public void LookAt_L_ReturnsToTheDefaultState()
+    [Theory]
+    [InlineData(Keys.L)]
+    [InlineData(Keys.Escape)]
+    public void LookAt_WhileShiftIsHeld_StaysActive(Keys key)
     {
         RootScreen root = CreateRoot(new Point(8, 8));
-        LookAtState state = Enter(root, new LookAtState(root.MainScreen, root.World, root));
+        GameScreens.Press(root, Keys.LeftShift);
 
-        Assert.True(state.ProcessKeyboard(KeyboardInput.Press(Keys.L)));
-        Assert.IsType<DefaultState>(root.MainScreen.State);
+        GameScreens.Press(root, Keys.LeftShift, key);
+
+        Assert.Same(root.MainScreen, root.ActiveScreen);
+        Assert.IsType<LookAtState>(root.MainScreen.State);
     }
 
     [Theory]
-    [InlineData(Keys.L)]
     [InlineData(Keys.T)]
     [InlineData(Keys.F)]
     public void Escape_ClearsTargetingBeforeItCanOpenThePauseMenu(Keys targetingKey)
@@ -85,14 +88,14 @@ public class TargetingStatesTests
     }
 
     [Fact]
-    public void LookAt_ClickingATile_ReturnsToTheDefaultState()
+    public void LookAt_ClickingATile_KeepsLooking()
     {
         RootScreen root = CreateRoot(new Point(8, 8));
         LookAtState state = Enter(root, new LookAtState(root.MainScreen, root.World, root));
 
         state.OnTileClicked(new Point(8, 8));
 
-        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.Same(state, root.MainScreen.State);
     }
 
     [Fact]
