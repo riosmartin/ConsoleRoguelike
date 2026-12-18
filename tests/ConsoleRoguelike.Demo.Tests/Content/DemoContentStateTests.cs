@@ -61,6 +61,19 @@ public class DemoContentStateTests
     }
 
     [Fact]
+    public void RangedWeapon_KeepsItsChangedDamageAndRange()
+    {
+        LongBow bow = (LongBow)DemoItems.Create(typeof(LongBow));
+        bow.AlterRangedDamage(7, _eventBag);
+        bow.AlterRange(2, _eventBag);
+        LongBow restored = CapturedStates.AssertRoundTrip(bow);
+        Hero hero = TestCharacters.CreateHero();
+        Assert.Equal(bow.GetRangedDamage(hero), restored.GetRangedDamage(hero));
+        Assert.Equal(bow.GetRange(hero), restored.GetRange(hero));
+        Assert.Equal(bow.AmmoType, restored.AmmoType);
+    }
+
+    [Fact]
     public void Weapon_KeepsItsAddedMutatorsAndOnHitEffects()
     {
         LongSword sword = (LongSword)DemoItems.Create(typeof(LongSword));

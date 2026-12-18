@@ -221,24 +221,21 @@ public class BaseHumanoidTests
         _humanoid.EquipItem(new TestRangedWeapon(damage: 8), BodyPart.MainHand, _eventBag);
         _humanoid.EquipItem(new TestMeleeWeapon(), BodyPart.OffHand, _eventBag);
 
-        Attack attack = Assert.Single(_humanoid.GetRangedAttacks(new TestCreature()));
+        Attack attack = Assert.Single(_humanoid.GetRangedAttacks(new TestCreature(), 2));
 
         Assert.Equal(8, attack.Damage);
     }
 
     [Fact]
-    public void GetRangedAttacks_RangedWeaponsInBothHands_AttackWithBoth()
+    public void GetRangedAttacks_RangedWeaponOnlyFitsTheMainHand()
     {
-        _humanoid.EquipItem(new TestRangedWeapon(damage: 8), BodyPart.MainHand, _eventBag);
-        _humanoid.EquipItem(new TestRangedWeapon(damage: 3), BodyPart.OffHand, _eventBag);
-
-        Assert.Equal(new[] { 8, 3 }, _humanoid.GetRangedAttacks(new TestCreature()).Select(x => x.Damage));
+        Assert.Equal(new[] { BodyPart.MainHand }, new TestRangedWeapon().BodyParts);
     }
 
     [Fact]
     public void GetRangedAttacks_NoRangedWeapon_ReturnsNoAttacks()
     {
-        Assert.Empty(_humanoid.GetRangedAttacks(new TestCreature()));
+        Assert.Empty(_humanoid.GetRangedAttacks(new TestCreature(), 2));
     }
 
     [Fact]

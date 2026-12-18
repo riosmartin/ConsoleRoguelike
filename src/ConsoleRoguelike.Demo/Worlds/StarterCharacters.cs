@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Armors;
+using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
 using ConsoleRoguelike.Demo.Items.Fabrics;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
 using ConsoleRoguelike.Demo.Items.Jewelries;
@@ -75,6 +76,8 @@ public static class StarterCharacters
 
     private static int StockQuantity(Type type, Random random)
     {
+        if (type == typeof(Arrow) || type == typeof(Bolt))
+            return 20;
         if (typeof(BaseLightArmor).IsAssignableFrom(type) || typeof(BaseHeavyArmor).IsAssignableFrom(type) || typeof(BaseJewelry).IsAssignableFrom(type) ||
             typeof(BaseMeleeWeapon).IsAssignableFrom(type) || typeof(BaseRangedWeapon).IsAssignableFrom(type))
             return 1;

@@ -16,7 +16,7 @@ public class HandCrossbow : BaseCrossbow
                                                     quality,
                                                     material,                                                    1f,
                                                     43,
-                                                    30,
+                                                    24,
                                                     6)
     {
 

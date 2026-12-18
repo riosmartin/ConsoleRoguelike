@@ -431,6 +431,14 @@
     "NameKey": "item-WoodLog",
     "DescriptionKey": "item-WoodLog.description"
   },
+  "Arrow": {
+    "NameKey": "item-Arrow",
+    "DescriptionKey": "item-Arrow.description"
+  },
+  "Bolt": {
+    "NameKey": "item-Bolt",
+    "DescriptionKey": "item-Bolt.description"
+  },
   "IronIngot": {
     "NameKey": "item-IronIngot",
     "DescriptionKey": "item-IronIngot.description"

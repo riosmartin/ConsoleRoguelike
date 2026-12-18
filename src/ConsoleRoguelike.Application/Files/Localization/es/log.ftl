@@ -76,6 +76,14 @@ log-attack-on-hero = { $attackerGender ->
     [person] { $attacker }
    *[masculine] El { $attacker }
 } te atacó y te hizo { $damage } de daño
+log-shot-by-hero = Le disparaste { log-to-target } e hiciste { $damage } de daño
+log-shot-on-hero = { $attacker } te disparó y te hizo { $damage } de daño
+log-attack-missed-by-hero = Fallaste al atacar { log-to-target }
+log-attack-missed-on-hero = { $attacker } falló su ataque contra vos
+log-attack-dodged-by-target = { $target } esquivó tu ataque
+log-attack-dodged-by-hero = Esquivaste el ataque de { $attacker }
+log-attack-critical-by-hero = ¡Golpe crítico { log-to-target } por { $damage } de daño!
+log-attack-critical-on-hero = ¡{ $attacker } te hizo un golpe crítico de { $damage } de daño!
 log-on-hit = Al golpear : { $effect }
 log-character-died = ¡{ log-the-character } murió!
 log-character-hostile = ¡{ log-the-character } ahora es hostil!
@@ -112,6 +120,8 @@ log-action-item-not-found = Ese objeto ya no está ahí
 log-action-nothing-equipped = No hay nada equipado ahí
 log-action-not-enough-skill = No tenés el nivel de skill requerido.
 log-action-not-enough-resources = No te alcanzan los recursos
+log-action-not-enough-ammo = No tenés suficiente munición
+log-action-no-ranged-weapon = No tenés un arma a distancia equipada
 log-action-out-of-sight = No podés ver esa posición
 log-action-out-of-range = Eso está demasiado lejos
 log-action-resource-full = { $resource } ya está al máximo

@@ -55,7 +55,7 @@ public interface Character : Entity,
     public float GetStat(CharacterStat stat);
     public void AlterStat(CharacterStat stat, float delta, EventBag eventBag);
     public List<Attack> GetMeleeAttacks(Attackable target);
-    public List<Attack> GetRangedAttacks(Attackable target);
+    public List<Attack> GetRangedAttacks(Attackable target, int distance);
     public bool HasEnoughSkill(CharacterAbility ability);
     public bool HasEnoughResources(Dictionary<CharacterResource, int> resources);
     public void PerformAction(CharacterAction action, World gamestate, EventBag eventBag);

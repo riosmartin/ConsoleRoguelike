@@ -104,6 +104,7 @@ public class GameOverScreenTests
         EventBag eventBag = new EventBag();
         attacker.EquipItem(DemoItemFactory.Create(typeof(LongSword)), BodyPart.MainHand, eventBag);
         attacker.EquipItem(DemoItemFactory.Create(typeof(LongSword)), BodyPart.OffHand, eventBag);
+        attacker.AlterStat(CharacterStat.MeleeHit, 100, eventBag);
         target.AlterResourceCurrentValue(CharacterResource.Hp, -99, eventBag);
         EventBag attackEvents = new EventBag();
 

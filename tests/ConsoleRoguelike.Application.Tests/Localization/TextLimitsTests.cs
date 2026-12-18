@@ -19,6 +19,7 @@ public class TextLimitsTests
     //A text with other values needs them here.
     private static readonly (string, object)[] Arguments =
     {
+        ("ammo", "Virote"), ("range", 10), ("hit", "99.9"), ("crit", "99.9"), ("expectedDamage", "999.9"),
         ("ability", "Chispa"), ("address", "255.255.255.255"), ("announcement", "x"), ("attacker", Name), ("available", 99), ("bodyPart", Name), ("bodyParts", "Legs"), ("capacity", 8), ("chance", "100%"),
         ("character", Name), ("cost", "99"), ("count", 99), ("damage", 999), ("damageType", "Phantasmal"), ("detection", 999), ("effect", "x"), ("food", 99), ("foodRestoration", 99), ("gender", "masculine"),
         ("gold", 99999), ("headstone", "x"), ("healing", 99), ("heroGold", 99999), ("inhabitant", "x"), ("item", Name), ("itemName", "x"), ("language", "Portuguese"), ("level", 999), ("mana", 99),
@@ -50,6 +51,8 @@ public class TextLimitsTests
         ("creation-keys-.*|creation-.*-question|error-choice-.*", 154),
         ("creation-(value|maximum)", 10),
         ("ui-character-(none|hostile|away|dead)|ui-turn-(hero|waiting)|faction-.*", 22),
+        ("ui-look-(no-inhabitant|items)|tile-.*", 22),
+        ("ui-attack-preview-.*", 22),
         ("log-game-waiting|log-party-taken|log-target-moved|log-player-left-continuous|log-time-.*|log-speed-.*", 149),
         ("ui-turn-queued|time-mode-.*|ui-speed", 22),
         ("ui-time-switch", 20),

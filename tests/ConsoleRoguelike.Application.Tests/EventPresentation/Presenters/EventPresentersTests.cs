@@ -280,12 +280,67 @@ public class EventPresentersTests
     [Fact]
     public void MeleeAttack_LogsAttacksByAndOnTheHero()
     {
-        int childrenBefore = _root.MainScreen.MapScreen.Children.Count;
+        int childrenBefore = _root.MainScreen.MapScreen.ContainedScreen.Children.Count;
 
         Assert.Contains("You attacked Citizen Bob for 4 Damage", PresentWhole(new MeleeAttackEvent(_hero, _citizen, new AttackResult(4))));
         Assert.Contains("Citizen Bob attacked you for 3 Damage", PresentWhole(new MeleeAttackEvent(_citizen, _hero, new AttackResult(3))));
         //The animation was played whole and then taken away.
-        Assert.Equal(childrenBefore, _root.MainScreen.MapScreen.Children.Count);
+        Assert.Equal(childrenBefore, _root.MainScreen.MapScreen.ContainedScreen.Children.Count);
+    }
+
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(2, false)]
+    [InlineData(4, false)]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(4, true)]
+    public void AttackAnimation_UsesTheTargetsMapPositionAndZoom(int zoom, bool ranged)
+    {
+        var map = _root.MainScreen.MapScreen;
+        if (zoom == 1)
+            map.ZoomOut();
+        else if (zoom == 4)
+            map.ZoomIn();
+
+        EventBag bag = new EventBag();
+        bag.AddEvent(ranged ? new RangedAttackEvent(_hero, _citizen, new AttackResult(4)) : new MeleeAttackEvent(_hero, _citizen, new AttackResult(4)));
+        _root.EventPresentationEngine.AddEvents(bag);
+        _root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(16), true);
+
+        AnimatedScreenObject animation = Assert.Single(map.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.Equal(map.WorldToScreenPosition(map.GetInhabitantPosition(_citizen)), animation.Position);
+        Assert.Equal(map.FontSize * zoom, animation.FontSize);
+        GameLoop.Settle(_root);
+        Assert.Empty(map.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+    }
+
+    [Fact]
+    public void AttackAnimation_ExpandsAndFadesWithColorsMatchingTheOutcome()
+    {
+        foreach (AttackResult result in new[] { new AttackResult(4), AttackResult.Missed, AttackResult.Dodged })
+        {
+            EventBag bag = new EventBag();
+            bag.AddEvent(new RangedAttackEvent(_hero, _citizen, result));
+            _root.EventPresentationEngine.AddEvents(bag);
+            _root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(16), true);
+
+            AnimatedScreenObject animation = Assert.Single(_root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+            Assert.Equal(new[] { 250, (int)'*', 15, (int)'*', 250 }, animation.Frames.Select(frame => frame[0].Glyph));
+            Assert.All(animation.Frames, frame => Assert.Equal(Color.Transparent, frame[0].Background));
+            Assert.Equal(result.Type == AttackResultType.Hit ? Color.Red : Color.LightGray, animation.Frames[1][0].Foreground);
+            Assert.Equal(result.Type == AttackResultType.Hit ? Color.DarkRed : Color.DarkGray, animation.Frames[4][0].Foreground);
+            GameLoop.Settle(_root);
+        }
+    }
+
+    [Fact]
+    public void RangedAttack_LogsHitsMissesDodgesAndCriticalHits()
+    {
+        Assert.Contains("You shot Citizen Bob for 4 Damage", PresentWhole(new RangedAttackEvent(_hero, _citizen, new AttackResult(4))));
+        Assert.Contains("You missed Citizen Bob", PresentWhole(new RangedAttackEvent(_hero, _citizen, AttackResult.Missed)));
+        Assert.Contains("You dodged the attack from Citizen Bob", PresentWhole(new RangedAttackEvent(_citizen, _hero, AttackResult.Dodged)));
+        Assert.Contains("Critical hit on Citizen Bob for 6 Damage", PresentWhole(new RangedAttackEvent(_hero, _citizen, new AttackResult(AttackResultType.Hit, 6, true))));
     }
 
     [Fact]

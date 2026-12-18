@@ -28,4 +28,9 @@ public class DealDamageOnHitEffect : OnHitEffect
         AttackResult attackResult = target.ReceiveAttack(attack, world, eventBag);
         eventBag.InsertEvent(new DealDamageOnHitEffectEvent(owner, target, attackResult, this), eventIndex);
     }
+
+    public int GetPredictedDamage(Attackable target)
+    {
+        return AttackResolution.GetDamageAfterResistance(target, Damage, DamageType);
+    }
 }

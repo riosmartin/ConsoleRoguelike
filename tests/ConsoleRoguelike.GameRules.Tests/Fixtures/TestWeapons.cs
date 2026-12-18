@@ -52,21 +52,24 @@ public class TestRangedWeapon : BaseEquipment, RangedWeapon
     public int Damage { get; private set; }
     public int Range { get; private set; } = 5;
     public CharacterSkill CombatSkill => CharacterSkill.Bows;
+    public Type AmmoType => typeof(TestAmmo);
+    public int HitChance { get; set; } = 100;
+    public int CritChance { get; set; }
     public List<OnHitEffect> OnHitEffects { get; } = new List<OnHitEffect>();
 
-    public TestRangedWeapon(int damage = 8) : base(Guid.NewGuid(), ItemCategory.WeaponBow, new ItemCondition(50), new ItemQuality(50), 1f, 10, new[] { BodyPart.MainHand, BodyPart.OffHand })
+    public TestRangedWeapon(int damage = 8) : base(Guid.NewGuid(), ItemCategory.WeaponBow, new ItemCondition(50), new ItemQuality(50), 1f, 10, new[] { BodyPart.MainHand })
     {
         Damage = damage;
     }
 
     public int GetHitChance(Humanoid attacker, int distance)
     {
-        return 100;
+        return HitChance;
     }
 
     public int GetCritChance(Humanoid attacker)
     {
-        return 0;
+        return CritChance;
     }
 
     public int GetRangedDamage(Humanoid attacker)
@@ -79,9 +82,9 @@ public class TestRangedWeapon : BaseEquipment, RangedWeapon
         return Range;
     }
 
-    public Attack GetRangedAttack(Humanoid attacker, Attackable defender)
+    public Attack GetRangedAttack(Humanoid attacker, Attackable defender, int distance)
     {
-        return new Attack(attacker, AttackType.Ranged, DamageType.Physical, Damage, 100, 0, null);
+        return new Attack(attacker, AttackType.Ranged, DamageType.Physical, Damage, GetHitChance(attacker, distance), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects));
     }
 
     public void AlterRangedDamage(int delta, EventBag eventBag)
@@ -102,5 +105,13 @@ public class TestRangedWeapon : BaseEquipment, RangedWeapon
     public void RemoveOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag)
     {
         OnHitEffects.Remove(onHitEffect);
+    }
+}
+
+public class TestAmmo : BaseItem
+{
+    public TestAmmo() : base(Guid.NewGuid(), ItemCategory.Ammunition, new ItemCondition(50), new ItemQuality(50), 0.02f, 1)
+    {
+
     }
 }

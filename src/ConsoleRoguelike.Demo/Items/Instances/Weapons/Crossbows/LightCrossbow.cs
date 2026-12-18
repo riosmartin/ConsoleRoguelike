@@ -15,7 +15,7 @@ public class LightCrossbow : BaseCrossbow
                                                      material,
                                                      2.1f,
                                                      91,
-                                                     39,
+                                                     34,
                                                      8)
     {
 

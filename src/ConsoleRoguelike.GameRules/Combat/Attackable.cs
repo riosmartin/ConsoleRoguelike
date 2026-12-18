@@ -8,4 +8,5 @@ public interface Attackable
     public int GetResistance(Resistance resistance);
     public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag);
     public bool CanBeAttacked();
+    public AttackPrediction PredictAttack(Attack attack) => new AttackPrediction(0, 0, 0);
 }

@@ -57,6 +57,21 @@ public class MainScreenTests
     }
 
     [Fact]
+    public void ProcessKeyboard_ReleasingShiftWhilePresentingEvents_EndsLooking()
+    {
+        RootScreen root = GameScreens.Create(_builder.Build());
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.D));
+        root.ProcessKeyboard(KeyboardInput.Press(Keys.LeftShift));
+        Assert.IsType<LookAtState>(root.MainScreen.State);
+        root.MainScreen.Update(TimeSpan.FromMilliseconds(16));
+        Assert.True(root.IsInputBlocked);
+
+        root.ProcessKeyboard(KeyboardInput.Press());
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+    }
+
+    [Fact]
     public void Update_AfterPresentingAWalk_MovesTheHeroOnTheMap()
     {
         World world = _builder.Build();

@@ -479,6 +479,7 @@ item-category-WeaponAxe = Weapon - Axe
 item-category-WeaponBlunt = Weapon - Blunt
 item-category-WeaponDagger = Weapon - Dagger
 item-category-WeaponBow = Weapon - Bow
+item-category-Ammunition = Ammunition
 item-category-WeaponCrossbow = Weapon - Crossbow
 item-category-Shield = Shield
 item-category-ArmorHeavy = Armor - Heavy
@@ -662,3 +663,14 @@ crafting-source-Anvil = Anvil
 # The groups of ingredients
 ingredient-group-Vegetable = Any vegetable
 ingredient-group-BaseMetalIngot = Ingots of one metal
+
+item-Arrow = { $count ->
+    [one] Arrow
+   *[other] Arrows
+}
+    .description = A projectile for a bow
+item-Bolt = { $count ->
+    [one] Bolt
+   *[other] Bolts
+}
+    .description = A projectile for a crossbow

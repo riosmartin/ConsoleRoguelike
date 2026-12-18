@@ -25,6 +25,8 @@ public static class ErrorTexts
             InvalidTargetResult => "log-action-invalid-target",
             ItemContainerNotFoundResult or ItemNotFoundResult => "log-action-item-not-found",
             NoItemEquippedResult => "log-action-nothing-equipped",
+            NoRangedWeaponResult => "log-action-no-ranged-weapon",
+            NotEnoughAmmoResult => "log-action-not-enough-ammo",
             NotEnoughResourcesResult => "log-action-not-enough-resources",
             NotEnoughSkillResult => "log-action-not-enough-skill",
             OutOfLineOfSightResult => "log-action-out-of-sight",

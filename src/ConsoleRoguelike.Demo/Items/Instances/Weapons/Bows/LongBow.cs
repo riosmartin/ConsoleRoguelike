@@ -15,7 +15,7 @@ public class LongBow : BaseBow
                                                material,
                                                1.1f,
                                                47,
-                                               43,
+                                               51,
                                                8)
     {
 

@@ -131,6 +131,24 @@ public class CampfireTests
     }
 
     [Fact]
+    public void RangedAttack_PutsTheFireOutAndSpendsOneArrow()
+    {
+        Campfire campfire = new Campfire(Guid.NewGuid(), 300);
+        Point target = Position + new Point(2, 0);
+        _builder.WithInhabitant(campfire, target);
+        World world = BuildWorld();
+        LongBow bow = new LongBow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron);
+        _hero.EquipItem(bow, BodyPart.MainHand, _eventBag);
+        _hero.AddItem(new ConsoleRoguelike.Demo.Items.Instances.Ammunition.Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+        RangedAttackAction action = new RangedAttackAction(target, campfire);
+        Assert.IsType<SuccessfulActionResult>(action.Validate(_hero, world));
+        action.Perform(_hero, world, _eventBag);
+        Assert.False(world.CurrentMap.InhabitantExists(campfire));
+        Assert.Equal(AttackResultType.Negated, Assert.Single(_eventBag.Events.OfType<RangedAttackEvent>()).AttackResult.Type);
+        Assert.DoesNotContain(_hero.GetItems(), x => x.Category == ItemCategory.Ammunition);
+    }
+
+    [Fact]
     public void Campfire_RestoredFromItsState_KeepsItsRound()
     {
         Campfire restored = (Campfire)CapturedStates.AssertRoundTrip((Entity)new Campfire(Guid.NewGuid(), 420));

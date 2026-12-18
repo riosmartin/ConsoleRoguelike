@@ -2,11 +2,14 @@
 using SadConsole.UI.Controls;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Factions;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.Application.Presentation.Identities.TimeModes;
+using ConsoleRoguelike.Application.Shared;
+using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -32,12 +35,20 @@ public class InhabitantInfoScreen : MarginContainer
     private readonly Label _timeModeLabel;
     private readonly Label _speedLabel;
     private readonly Label _nameLabel;
+    private readonly List<ColoredLabel> _tileNameLabels = new List<ColoredLabel>();
+    private readonly List<ColoredLabel> _inhabitantNameLabels = new List<ColoredLabel>();
+    private readonly List<Label> _attackLabels = new List<Label>();
+    private IReadOnlyList<AttackPrediction> _attackPredictions;
+    private string _attackError;
+    private readonly Label _itemCountLabel;
     private readonly World _world;
     private readonly PlayerCharacter _hero;
     private readonly Func<PlayerCharacter, bool> _isAway;
     private readonly Func<bool> _isWaiting;
     private readonly Func<bool> _isActionQueued;
     private TileInhabitant _currentInhabitant;
+    private Tile? _currentTile;
+    private int? _currentItemCount;
     //The controls the last update showed, which may hide. A control is only changed when what it shows changes, as any change
     //makes the whole panel be drawn again, and it is updated with every update of the world.
     private readonly HashSet<ControlBase> _shown = new HashSet<ControlBase>();
@@ -62,6 +73,8 @@ public class InhabitantInfoScreen : MarginContainer
         ControlHost controls = new();
         ContainedScreen.SadComponents.Add(controls);
         controls.Add(_nameLabel);
+        _itemCountLabel = CreateLabel(controls, Color.Yellow, string.Empty);
+        _itemCountLabel.Alignment = HorizontalAlignment.Center;
         FocusedMode = FocusBehavior.None;
 
         foreach (CharacterResource characterResource in Enum.GetValues<CharacterResource>())
@@ -134,9 +147,20 @@ public class InhabitantInfoScreen : MarginContainer
         return (barTitle, bar);
     }
 
-    public void SetInhabitant(TileInhabitant inhabitant)
+    public void SetInhabitant(TileInhabitant inhabitant, Tile? tile = null, int? itemCount = null, IReadOnlyList<AttackPrediction> attackPredictions = null, string attackError = null)
     {
         _currentInhabitant = inhabitant;
+        _currentTile = tile;
+        _currentItemCount = itemCount;
+        _attackPredictions = attackPredictions;
+        _attackError = attackError;
+        UpdateView();
+    }
+
+    public void ClearAttackPreview()
+    {
+        _attackPredictions = null;
+        _attackError = null;
         UpdateView();
     }
 
@@ -149,11 +173,23 @@ public class InhabitantInfoScreen : MarginContainer
                                                                 .Append(_hostileLabel)
                                                                 .Append(_awayLabel)
                                                                 .Append(_deadLabel)
+                                                                .Concat(_tileNameLabels)
+                                                                .Concat(_inhabitantNameLabels)
+                                                                .Concat(_attackLabels)
+                                                                .Append(_nameLabel)
+                                                                .Append(_itemCountLabel)
                                                                 .Append(_turnLabel);
-        foreach (ControlBase control in controls.Where(x => !_shown.Contains(x)))
+        List<ControlBase> hidden = controls.Where(x => x.IsVisible && !_shown.Contains(x)).ToList();
+        if (hidden.Count == 0)
+            return;
+
+        foreach (ControlBase control in hidden)
         {
             SetVisible(control, false);
         }
+
+        //Clear the previous controls from the rendered panel, including the decorated inhabitant name.
+        ContainedScreen.GetSadComponent<ControlHost>().ForceRedrawAllControls();
     }
 
     private void Show(ControlBase control)
@@ -193,6 +229,52 @@ public class InhabitantInfoScreen : MarginContainer
         SetPosition(label, new Point(1, y));
     }
 
+    private int ShowDecoratedName(List<ColoredLabel> labels, string name, ColoredGlyph glyph, int y)
+    {
+        int width = ContainedScreen.Width;
+        List<string> rows = name.SplitElegantly(width - 4);
+        ColoredString symbol = new ColoredString(new ColoredGlyphBase[] { glyph });
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (i == labels.Count)
+            {
+                ColoredLabel newLabel = new ColoredLabel(width) { Alignment = HorizontalAlignment.Center, FocusOnMouseClick = false };
+                ContainedScreen.GetSadComponent<ControlHost>().Add(newLabel);
+                labels.Add(newLabel);
+            }
+
+            ColoredString text = new ColoredString(rows[i], Color.White, Color.Transparent);
+            if (i == 0)
+                text = symbol + new ColoredString(" ") + text;
+            if (i == rows.Count - 1)
+                text = text + new ColoredString(" ") + symbol;
+
+            ColoredLabel label = labels[i];
+            if (label.DisplayText is null || label.DisplayText.String != text.String ||
+                !label.DisplayText[0].Matches(text[0]) || !label.DisplayText[text.Length - 1].Matches(text[text.Length - 1]))
+            {
+                label.Surface.Clear();
+                label.DisplayText = text;
+            }
+
+            Show(label);
+            SetPosition(label, new Point(0, y++));
+        }
+
+        return y;
+    }
+
+    private void ShowCharacterLabel(Label label, int y)
+    {
+        HorizontalAlignment alignment = _currentTile.HasValue ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        if (label.Alignment != alignment)
+        {
+            label.Alignment = alignment;
+            label.IsDirty = true;
+        }
+        ShowLabel(label, y);
+    }
+
     private void UpdateResourceBar(CharacterResource resource, int currentValue, int maxValue, int y)
     {
         ProgressBar bar = _resourceBars[resource];
@@ -212,12 +294,32 @@ public class InhabitantInfoScreen : MarginContainer
     {
         _shown.Clear();
 
+        int y = 1;
+        string title = GameTexts.Instance.Get(_currentTile.HasValue ? "ui-look-title" : "ui-character-title");
+        if (Title != title)
+            SetTitle(title);
+
+        if (_currentTile is Tile tile)
+        {
+            TileIdentity identity = GameIdentities.Instance.TileIdentityProvider.Get(tile);
+            y = ShowDecoratedName(_tileNameLabels, identity.Name, identity.GetGlyph(), y);
+            if (_currentItemCount is int count && count > 0)
+            {
+                SetText(_itemCountLabel, GameTexts.Instance.Get("ui-look-items", ("count", count)));
+                ShowLabel(_itemCountLabel, y++);
+            }
+        }
+
         if (_currentInhabitant is null)
-            UpdateViewWithNullInhabitant();
-        else if (_currentInhabitant is Character character)
-            UpdateViewWithCharacter(character);
+            UpdateViewWithNullInhabitant(y);
         else
-            UpdateViewWithInhabitant(_currentInhabitant);
+        {
+            y = UpdateViewWithInhabitant(_currentInhabitant, y);
+            if (_currentInhabitant is Character character)
+                y = UpdateViewWithCharacter(character, y + 1);
+        }
+
+        UpdateAttackPreview(y + 1);
 
         UpdateTimeMode();
         UpdateTurn();
@@ -270,28 +372,36 @@ public class InhabitantInfoScreen : MarginContainer
         Show(_turnLabel);
     }
 
-    private void UpdateViewWithNullInhabitant()
+    private void UpdateViewWithNullInhabitant(int y)
     {
-        SetPosition(_nameLabel, new Point(1, 1));
-        SetText(_nameLabel, GameTexts.Instance.Get("ui-character-none"));
+        SetText(_nameLabel, GameTexts.Instance.Get(_currentTile.HasValue ? "ui-look-no-inhabitant" : "ui-character-none"));
+        ShowLabel(_nameLabel, y);
     }
 
-    private void UpdateViewWithInhabitant(TileInhabitant inhabitant)
+    private int UpdateViewWithInhabitant(TileInhabitant inhabitant, int y)
     {
-        int y = 1;
-        SetPosition(_nameLabel, new Point(1, y));
         TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitant);
-        SetText(_nameLabel, inhabitantIdentity.Name);
+        string name = inhabitant is Character ? inhabitantIdentity.GetFullName(inhabitant) : inhabitantIdentity.Name;
+        if (_currentTile.HasValue)
+        {
+            ColoredGlyph glyph = inhabitantIdentity.GetGlyph();
+            if (inhabitant is PlayerCharacter player)
+            {
+                int slot = PlayerIdentityProvider.GetSlot(_world, player);
+                if (slot >= 0)
+                    glyph = GameIdentities.Instance.PlayerIdentityProvider.GetGlyph(inhabitantIdentity, slot, true);
+            }
+
+            return ShowDecoratedName(_inhabitantNameLabels, name, glyph, y);
+        }
+
+        SetText(_nameLabel, name);
+        ShowLabel(_nameLabel, y);
+        return y + 1;
     }
 
-    private void UpdateViewWithCharacter(Character character)
+    private int UpdateViewWithCharacter(Character character, int y)
     {
-        int y = 1;
-        SetPosition(_nameLabel, new Point(1, y));
-        TileInhabitantIdentity characterIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(character);
-        SetText(_nameLabel, characterIdentity.GetFullName(character));
-        y += 2;
-
         foreach (CharacterResource resource in Enum.GetValues(typeof(CharacterResource)))
         {
 
@@ -304,13 +414,13 @@ public class InhabitantInfoScreen : MarginContainer
 
         foreach (CharacterFaction faction in Enum.GetValues<CharacterFaction>().Where(character.HasFaction))
         {
-            ShowLabel(_factionLabels[faction], y);
+            ShowCharacterLabel(_factionLabels[faction], y);
             y++;
         }
 
         if (character.IsHostileTo(_hero, _world))
         {
-            ShowLabel(_hostileLabel, y);
+            ShowCharacterLabel(_hostileLabel, y);
             y++;
         }
 
@@ -318,12 +428,42 @@ public class InhabitantInfoScreen : MarginContainer
         {
             if (player.IsDead)
             {
-                ShowLabel(_deadLabel, y);
+                ShowCharacterLabel(_deadLabel, y);
                 y++;
             }
 
             if (_isAway(player))
-                ShowLabel(_awayLabel, y);
+                ShowCharacterLabel(_awayLabel, y++);
+        }
+
+        return y;
+    }
+
+    private void UpdateAttackPreview(int y)
+    {
+        List<string> rows = new List<string>();
+        if (_attackError is not null)
+            rows.AddRange(_attackError.SplitElegantly(22));
+        else if (_attackPredictions is not null)
+        {
+            foreach (AttackPrediction prediction in _attackPredictions)
+            {
+                if (_attackPredictions.Count > 1)
+                    rows.Add(GameTexts.Instance.Get(rows.Count == 0 ? "ui-attack-preview-first" : "ui-attack-preview-second"));
+                string hit = GameTexts.Instance.FormatDecimal(prediction.HitChance, "0.#");
+                string crit = GameTexts.Instance.FormatDecimal(prediction.CritChance, "0.#");
+                rows.Add(GameTexts.Instance.Get("ui-attack-preview-chances", ("hit", hit), ("crit", crit)));
+                rows.Add(GameTexts.Instance.Get("ui-attack-preview-damage", ("expectedDamage", prediction.ExpectedDamage)));
+            }
+        }
+
+        for (int i = 0; i < rows.Count && y < _speedLabel.Position.Y; i++, y++)
+        {
+            if (i == _attackLabels.Count)
+                _attackLabels.Add(CreateLabel(ContainedScreen.GetSadComponent<ControlHost>(), Color.Yellow, string.Empty));
+            Label label = _attackLabels[i];
+            SetText(label, rows[i]);
+            ShowLabel(label, y);
         }
     }
 }

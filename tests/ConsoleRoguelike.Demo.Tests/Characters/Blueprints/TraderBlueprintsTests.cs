@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Demo.Items.Instances.Ingots;
 using ConsoleRoguelike.Demo.Items.Instances.Recipes;
+using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
 using ConsoleRoguelike.Demo.Items.Recipes;
 
 namespace ConsoleRoguelike.Demo.Tests.Characters.Blueprints;
@@ -87,7 +88,9 @@ public class TraderBlueprintsTests
         List<List<Item>> stocks = CreateStocks(new BlacksmithBlueprint());
         List<int> Counts(Func<Item, bool> predicate) => stocks.Select(x => x.Count(predicate)).Distinct().OrderBy(x => x).ToList();
 
-        Assert.All(stocks, stock => Assert.All(stock, x => Assert.True(IsWeapon(x) || IsArmor(x) || x is WoodLog or Torch or BaseMetalIngot or BaseSmithingRecipeItem)));
+        Assert.All(stocks, stock => Assert.All(stock, x => Assert.True(IsWeapon(x) || IsArmor(x) || x is WoodLog or Torch or BaseMetalIngot or BaseSmithingRecipeItem or Arrow or Bolt)));
+        Assert.Equal(new[] { 40 }, Counts(x => x is Arrow));
+        Assert.Equal(new[] { 40 }, Counts(x => x is Bolt));
         Assert.Equal(new[] { 10 }, Counts(x => x is WoodLog));
         Assert.Equal(new[] { 3 }, Counts(x => x is Torch));
         Assert.Equal(new[] { 10 }, Counts(x => x is IronIngot));

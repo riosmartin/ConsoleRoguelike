@@ -17,6 +17,8 @@ public class LookAtState : MainScreenState
     public override void OnStateActivated()
     {
         _animation = StartTargetCursor();
+        if (_mainScreen.MapScreen.HoveredPosition is Point hoveredPosition)
+            OnTileMouseOver(hoveredPosition);
     }
 
     public override void OnStateDeactivated()
@@ -26,18 +28,17 @@ public class LookAtState : MainScreenState
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        TileInhabitant inhabitant = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
-        _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
+        TileMap map = _world.CurrentMap;
+        TileVisibility visibility = map.GetVisibility(tilePosition);
+        Tile? tile = visibility is TileVisibility.Hidden ? null : map.GetTile(tilePosition);
+        int? itemCount = visibility is TileVisibility.Visible ? map.GetItemContainerAt(tilePosition)?.Count() ?? 0 : null;
+        TileInhabitant inhabitant = map.GetKnownInhabitantAt(tilePosition);
+        _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant, tile, itemCount);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
-        if (keyboard.IsKeyPressed(Keys.L) || keyboard.IsKeyPressed(Keys.Escape))
-        {
-            _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
-            return true;
-        }
         return false;
     }
 
@@ -48,6 +49,5 @@ public class LookAtState : MainScreenState
 
     public override void OnTileClicked(Point tilePosition)
     {
-        _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
     }
 }

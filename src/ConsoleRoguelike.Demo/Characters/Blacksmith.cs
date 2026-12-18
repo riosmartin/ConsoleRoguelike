@@ -19,6 +19,6 @@ public class Blacksmith : BaseTrader
     {
         Type type = item.GetType();
         return ItemPool.WeaponsAndArmors.Contains(type) || ItemPool.MetalIngots.Contains(type) || ItemPool.SmithingRecipes.Contains(type)
-               || item is WoodLog or Torch or CampfireKit;
+               || item.Category == ItemCategory.Ammunition || item is WoodLog or Torch or CampfireKit;
     }
 }

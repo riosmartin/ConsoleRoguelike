@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 public class DefaultState : MainScreenState
 {
     //The menu and the zoom are for the dead too.
-    private static readonly Keys[] _livingHeroKeys = { Keys.W, Keys.S, Keys.A, Keys.D, Keys.Space, Keys.I, Keys.G, Keys.Q, Keys.L, Keys.T, Keys.F, Keys.C };
+    private static readonly Keys[] _livingHeroKeys = { Keys.W, Keys.S, Keys.A, Keys.D, Keys.Space, Keys.I, Keys.G, Keys.Q, Keys.T, Keys.F, Keys.C };
 
     public DefaultState(MainScreen mainScreen, World world, RootScreen rootScreen) : base(mainScreen, world, rootScreen)
     {
@@ -61,10 +61,6 @@ public class DefaultState : MainScreenState
         {
             _rootScreen.OpenCraftingScreen();
             return true;
-        }
-        else if (keyboard.IsKeyPressed(Keys.L))
-        {
-            _mainScreen.SetState(new LookAtState(_mainScreen, _world, _rootScreen));
         }
         else if (keyboard.IsKeyPressed(Keys.T))
         {

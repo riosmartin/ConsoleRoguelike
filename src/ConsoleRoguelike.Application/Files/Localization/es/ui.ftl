@@ -6,8 +6,11 @@ language-name = Español
 ui-map-title = MAPA
 ui-log-title = REGISTRO
 ui-character-title = PERSONAJE
+ui-look-title = CASILLA
 # Los renglones del panel del personaje tienen 22 caracteres como máximo
 ui-character-none = Sin objetivo elegido
+ui-look-no-inhabitant = Sin habitante visible
+ui-look-items = Objetos tirados: { $count }
 ui-character-hostile = Hostil
 ui-character-away = Ausente
 # No dice "muerto" porque no se sabe el género del personaje
@@ -100,6 +103,15 @@ ui-item-two-handed = [A dos manos]
 ui-item-defense = [Defensa]
 ui-item-resistance = { $resistance } : { $value }
 ui-item-melee = [Cuerpo a cuerpo]
+ui-item-ranged = [A distancia]
+ui-item-range = Alcance: { $range }
+ui-item-ammo = Munición: { $ammo } ({ $count } disponibles)
+ui-item-ranged-hit = Precisión (de cerca): { $hit }%
+ui-item-crit = Crítico al acertar: { $crit }%
+ui-attack-preview-first = Primer ataque
+ui-attack-preview-second = Segundo ataque
+ui-attack-preview-chances = Prec { $hit }% Crít { $crit }%
+ui-attack-preview-damage = Daño esp.: { $expectedDamage }
 ui-item-damage = Daño: { $damage }
 ui-item-on-hit = <Al golpear>
 ui-item-use = [Usar]

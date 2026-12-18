@@ -138,5 +138,10 @@
     "NameKey": "item-category-Recipe",
     "Symbol": 20,
     "SymbolColor": [ 235, 215, 160 ]
+  },
+  "Ammunition": {
+    "NameKey": "item-category-Ammunition",
+    "Symbol": 282,
+    "SymbolColor": [ 175, 155, 115 ]
   }
 }

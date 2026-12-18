@@ -54,6 +54,7 @@ public class BuyScreen : MarginContainer, TopLevelScreen
             new CommonItemPropertiesWriter(),
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
+            new RangedItemDetailsWriter(),
             new UsableItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
             _buyPriceSingleItemDetailsWriter,

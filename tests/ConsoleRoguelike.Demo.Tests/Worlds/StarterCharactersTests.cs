@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Demo.Items.Fabrics;
 using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
@@ -12,6 +13,15 @@ namespace ConsoleRoguelike.Demo.Tests.Worlds;
 
 public class StarterCharactersTests
 {
+    [Fact]
+    public void Shop_HasAmmunitionForBothWeaponTypes()
+    {
+        CharacterDraft draft = StarterCharacters.CreateDraft(new WorldGenerator().CreateWorldProperties(), 5, "Archer");
+        Assert.Equal(20, draft.InStock.Count(x => x.Item is Arrow));
+        Assert.Equal(20, draft.InStock.Count(x => x.Item is Bolt));
+        Assert.Equal(40, draft.InStock.Where(x => x.Item.Category == ItemCategory.Ammunition).Select(x => x.Item.Id).Distinct().Count());
+    }
+
     [Fact]
     public void DraftsSharePricesButHaveIndependentInventory()
     {

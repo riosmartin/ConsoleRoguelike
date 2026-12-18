@@ -9,6 +9,7 @@ using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Inhabitants.Signposts;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.Shared.Logging;
+using SadConsole.Input;
 
 namespace ConsoleRoguelike.Application.Tests.Screens.Main;
 
@@ -228,6 +229,39 @@ public class MapScreenTests
 
         MouseInput.MoveAway(TileSurface(map));
         Assert.Contains("No target selected", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+    }
+
+    [Theory]
+    [InlineData(Keys.LeftShift, Keys.RightShift)]
+    [InlineData(Keys.RightShift, Keys.LeftShift)]
+    public void Shift_ShowsTheHoveredCharacter_UntilBothShiftKeysAreReleased(Keys firstShift, Keys secondShift)
+    {
+        RootScreen root = Create(new Point(5, 5));
+        MapScreen map = root.MainScreen.MapScreen;
+        Point citizenOnScreen = map.WorldToScreenPosition(new Point(6, 6));
+        root.World.CurrentMap.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)), new Point(6, 6), new EventBag());
+        MouseInput.MoveTo(TileSurface(map), citizenOnScreen);
+
+        GameScreens.Press(root, firstShift);
+
+        LookAtState state = Assert.IsType<LookAtState>(root.MainScreen.State);
+        AnimatedScreenObject cursor = Assert.Single(map.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.Equal(citizenOnScreen, cursor.Position);
+        Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.EndsWith("Bob"));
+        Assert.Contains("Stone Floor", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        Assert.Contains("Dropped items: 1", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+
+        GameScreens.Press(root, firstShift, secondShift);
+        GameScreens.Press(root, secondShift);
+        Assert.Same(state, root.MainScreen.State);
+
+        GameScreens.Press(root);
+
+        Assert.IsType<DefaultState>(root.MainScreen.State);
+        Assert.DoesNotContain(cursor, map.ContainedScreen.Children);
+        Assert.Contains("Hero Hero", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        Assert.DoesNotContain("Stone Floor", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        Assert.DoesNotContain("Dropped items: 1", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
     }
 
     private const int SmallMapWidth = 20;

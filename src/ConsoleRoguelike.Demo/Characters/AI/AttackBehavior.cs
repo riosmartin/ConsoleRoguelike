@@ -1,5 +1,8 @@
 ﻿using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared;
 
@@ -87,6 +90,14 @@ public class AttackBehavior : AIBehavior
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         Point targetPosition = world.CurrentMap.GetInhabitantPosition(_target);
 
+        RangedAttackAction rangedAttack = GetRangedAttack(performer, targetPosition, world);
+        if (rangedAttack is not null)
+        {
+            _blockedActions = 0;
+            _lastKnownPosition = targetPosition;
+            return rangedAttack;
+        }
+
         if (performerPosition.IsAdjacent(targetPosition))
         {
             _blockedActions = 0;
@@ -130,6 +141,16 @@ public class AttackBehavior : AIBehavior
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         Point targetPosition = world.CurrentMap.GetInhabitantPosition(target);
 
-        return performerPosition.IsAdjacent(targetPosition) || (_canMove && world.CurrentMap.FindPath(performerPosition, targetPosition, PathMargin, _avoidsTransitions).Any());
+        return performerPosition.IsAdjacent(targetPosition) || GetRangedAttack(performer, targetPosition, world) is not null
+            || (_canMove && world.CurrentMap.FindPath(performerPosition, targetPosition, PathMargin, _avoidsTransitions).Any());
+    }
+
+    private static RangedAttackAction GetRangedAttack(Character performer, Point target, World world)
+    {
+        if (performer is not Humanoid humanoid || humanoid.GetEquipment(BodyPart.MainHand) is not RangedWeapon)
+            return null;
+
+        RangedAttackAction action = new RangedAttackAction(target);
+        return action.Validate(performer, world) is SuccessfulActionResult ? action : null;
     }
 }
