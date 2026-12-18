@@ -157,6 +157,13 @@ public class StateCapture : StateResolver
                             inhabitants,
                             itemPiles,
                             map.Transitions.Select(x => new TransitionState(x.Key, x.Value.DestinationMap.Id, x.Value.DestinationPosition)).ToList(),
-                            map.BorderingMaps.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value.Id));
+                            map.BorderingMaps.OrderBy(x => x.Key).ToDictionary(x => x.Key, x => x.Value.Id))
+        {
+            NameId = map.NameId,
+            PopulationRules = map.PopulationRules.ToList(),
+            Premises = map.Premises.ToList(),
+            HasDaylight = map.HasDaylight,
+            LitInterior = map.LitInterior.ToList(),
+        };
     }
 }

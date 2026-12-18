@@ -4,17 +4,21 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Trades;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Characters.Actions;
 
 /// <summary>
-/// A bed at the inn: all HP and mana at once for a price. Food and time stay as they were.
+/// The entire party rents beds and advances the world clock together.
 /// </summary>
-public class RestAction : CharacterAction
+public class RestAction : TimeAdvancingAction
 {
-    public const int Price = 50;
+    public const int PricePerHour = 3;
+    public const int MinimumHours = 4;
+    public const int MaximumHours = 24;
+    public const int DefaultHours = 8;
 
     //Food isn't one of them: a bed doesn't feed anyone.
     private static readonly CharacterResource[] _recoveredResources =
@@ -27,41 +31,54 @@ public class RestAction : CharacterAction
     };
 
     public Innkeeper Innkeeper { get; }
+    public int Hours { get; }
 
-    public RestAction(Innkeeper innkeeper)
+    public RestAction(Innkeeper innkeeper, int hours = DefaultHours)
     {
         Innkeeper = innkeeper ?? throw new ArgumentNullException(nameof(innkeeper));
+        Hours = hours;
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
     {
-        Humanoid guest = (Humanoid)performer;
-        foreach (CharacterResource resource in _recoveredResources)
+        int price = Hours * PricePerHour;
+        foreach (PlayerCharacter guest in world.Players)
+            guest.AlterGold(-price, eventBag);
+        Innkeeper.AlterGold(price * world.Players.Count, eventBag);
+
+        world.Rest((PlayerCharacter)performer, Hours, eventBag);
+        foreach (PlayerCharacter guest in world.Players)
         {
-            int missing = GetMissing(guest, resource);
-            if (missing > 0)
-                guest.AlterResourceCurrentValue(resource, missing, eventBag);
+            foreach (CharacterResource resource in _recoveredResources)
+            {
+                int recovery = (int)Math.Ceiling(guest.GetResourceMaxValue(resource) * Math.Min(Hours, 8) / 8.0);
+                int amount = Math.Min(GetMissing(guest, resource), recovery);
+                if (amount > 0)
+                    guest.AlterResourceCurrentValue(resource, amount, eventBag);
+            }
+            eventBag.AddEvent(new CharacterRestedEvent(guest, price, Hours, world.CurrentRound));
         }
-
-        guest.AlterGold(-Price, eventBag);
-        Innkeeper.AlterGold(Price, eventBag);
-
-        eventBag.AddEvent(new CharacterRestedEvent(performer, Price));
     }
 
     public ActionResult Validate(Character performer, World world)
     {
-        if (performer is not Humanoid guest)
+        if (performer is not PlayerCharacter)
             return new InvalidPerformerResult(performer);
 
         if (!Innkeeper.Serves(performer, world))
             return new InvalidTargetResult();
 
-        if (_recoveredResources.All(x => GetMissing(guest, x) <= 0))
-            return new RestNotNeededResult();
+        if (Hours < MinimumHours || Hours > MaximumHours)
+            return new InvalidRestDurationResult();
 
-        if (guest.Gold < Price)
-            return new InsufficientGoldResult();
+        Premises inn = world.CurrentMap.Premises.SingleOrDefault(x => x.Owner == Innkeeper.Id && x.AlwaysOpen);
+        foreach (PlayerCharacter guest in world.Players)
+        {
+            if (inn is null || guest.IsDead || !world.CurrentMap.InhabitantExists(guest) || !inn.Interior.Contains(world.CurrentMap.GetInhabitantPosition(guest)))
+                return new PartyMemberOutsideInnResult(guest);
+            if (guest.Gold < Hours * PricePerHour)
+                return new PartyMemberCannotPayRestResult(guest);
+        }
 
         return new SuccessfulActionResult();
     }

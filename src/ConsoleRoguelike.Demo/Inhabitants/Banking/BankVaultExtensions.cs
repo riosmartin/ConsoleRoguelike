@@ -12,6 +12,7 @@ public static class BankVaultExtensions
     /// </summary>
     public static bool Serves(this BankVault vault, Character customer, World world)
     {
-        return world.CurrentMap.InhabitantExists(vault) && !Lindernix.IsWanted(customer, world);
+        return world.CurrentMap.InhabitantExists(vault) && !Lindernix.IsWanted(customer, world)
+            && !world.IsServiceClosed(vault);
     }
 }

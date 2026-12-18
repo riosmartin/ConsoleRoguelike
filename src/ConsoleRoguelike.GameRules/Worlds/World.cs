@@ -25,6 +25,10 @@ public class World
     public IReadOnlyList<PlayerCharacter> Players => _players;
     public WorldProperties Properties { get; private set; }
     public int CurrentRound { get; private set; }
+    public string Clock => WorldClock.Format(CurrentRound);
+    public int MinuteOfDay => WorldClock.MinuteOfDay(CurrentRound);
+    public bool IsDaylight => WorldClock.IsDaylight(CurrentRound);
+    public WorldLighting Lighting { get; } = new();
 
     /// <summary>
     /// How time passes: which <see cref="TimeSystem"/> plays this world.
@@ -148,7 +152,8 @@ public class World
             return;
 
         //It runs after every action, and most of them, as the NPCs' steps, don't change what the players see.
-        VisibilityInputs inputs = VisibilityInputs.Of(CurrentMap, livingPlayers);
+        Lighting.Refresh(CurrentMap, IsDaylight);
+        VisibilityInputs inputs = VisibilityInputs.Of(CurrentMap, livingPlayers) with { LightingVersion = Lighting.Version };
         if (inputs.Matches(_visibilityInputs))
             return;
 
@@ -157,7 +162,7 @@ public class World
         foreach (PlayerCharacter player in livingPlayers)
         {
             Point position = CurrentMap.GetInhabitantPosition(player);
-            HashSet<Point> fieldOfView = CurrentMap.GetFieldOfView(position, player.VisionRange);
+            HashSet<Point> fieldOfView = Lighting.VisibleTiles(CurrentMap, position, player.VisionRange);
             _playerFieldsOfView[(position, player.VisionRange)] = fieldOfView;
             visibleTiles.UnionWith(fieldOfView);
         }
@@ -228,9 +233,10 @@ public class World
     //Never given out, as it may be given again.
     private HashSet<Point> GetFieldOfView(Character character)
     {
-        VisibilityInputs inputs = VisibilityInputs.Of(CurrentMap, new[] { character });
+        Lighting.Refresh(CurrentMap, IsDaylight);
+        VisibilityInputs inputs = VisibilityInputs.Of(CurrentMap, new[] { character }) with { LightingVersion = Lighting.Version };
         if (!inputs.Matches(_lastFieldOfView.Inputs))
-            _lastFieldOfView = (inputs, CurrentMap.GetFieldOfView(CurrentMap.GetInhabitantPosition(character), character.VisionRange));
+            _lastFieldOfView = (inputs, Lighting.VisibleTiles(CurrentMap, CurrentMap.GetInhabitantPosition(character), character.VisionRange));
 
         return _lastFieldOfView.Tiles;
     }
@@ -257,10 +263,69 @@ public class World
         return _turnQueue.Current;
     }
 
-    public void AdvanceTurn()
+    public void AdvanceTurn(EventBag eventBag = null)
     {
         if (_turnQueue.Advance())
-            CurrentRound++;
+            AdvanceRounds(1, eventBag ?? new EventBag());
+    }
+
+    public IEnumerable<TileMap> GetMaps()
+    {
+        HashSet<Guid> seen = new();
+        Queue<TileMap> pending = new();
+        pending.Enqueue(CurrentMap);
+        while (pending.TryDequeue(out TileMap map))
+        {
+            if (!seen.Add(map.Id))
+                continue;
+            yield return map;
+            foreach (TileMap next in map.Transitions.Values.Select(x => x.DestinationMap).Concat(map.BorderingMaps.Values))
+                pending.Enqueue(next);
+        }
+    }
+
+    public bool IsOpen(Premises premises) => premises.AlwaysOpen || IsDaylight;
+
+    public bool IsServiceClosed(TileInhabitant inhabitant)
+    {
+        return CurrentMap.InhabitantExists(inhabitant) && CurrentMap.Premises.Any(x =>
+            (x.Owner == inhabitant.Id || x.Contains(CurrentMap.GetInhabitantPosition(inhabitant))) && !IsOpen(x));
+    }
+
+    public void AdvanceRounds(int rounds, EventBag eventBag, bool sleeping = false)
+    {
+        int destination = checked(CurrentRound + rounds);
+        while (CurrentRound < destination)
+        {
+            long boundary = WorldClock.NextBoundaryRound(CurrentRound, Properties?.ScheduleMinutes ?? WorldClock.DailyBoundaries);
+            CurrentRound = (int)Math.Min(destination, boundary);
+            RemoveExpiredInhabitants(eventBag);
+            if (CurrentRound != boundary)
+                continue;
+            Properties?.ScheduledUpdate?.Invoke(this, eventBag);
+            if (!sleeping)
+                UpdatePlayerDiscoveries(eventBag);
+        }
+    }
+
+    public void Rest(PlayerCharacter requester, int hours, EventBag eventBag)
+    {
+        foreach (PlayerCharacter player in Players)
+            player.SetNextAction(null);
+        foreach (BaseCharacter character in _turnQueue.Characters.OfType<BaseCharacter>())
+            character.ResetTurn();
+        List<Character> order = new() { requester };
+        order.AddRange(Players.Where(x => x != requester));
+        order.AddRange(_turnQueue.Characters.Where(x => x is not PlayerCharacter));
+        _turnQueue.SetCharacters(order);
+        AdvanceRounds(checked(hours * WorldClock.RoundsPerHour), eventBag, sleeping: true);
+        if (TimeMode != TimeMode.TurnBased)
+        {
+            SetTimeMode(TimeMode.TurnBased);
+            eventBag.AddEvent(new TimeModeChangedEvent(TimeMode.TurnBased, requester));
+        }
+        requester.StartTurn(this, eventBag);
+        eventBag.Rested = true;
     }
 
     /// <summary>
@@ -275,7 +340,7 @@ public class World
         }
     }
 
-    private List<ExpiringInhabitant> TakeExpiredInhabitants(TileMap map)
+    public List<ExpiringInhabitant> TakeExpiredInhabitants(TileMap map)
     {
         List<ExpiringInhabitant> expiredInhabitants = map.Inhabitants.Values.Select(x => x.Object)
                                                                             .OfType<ExpiringInhabitant>()
@@ -312,10 +377,10 @@ public class World
     /// <summary>
     /// Counts the round as played and gives the turn to the front of the queue, whoever was left to play it.
     /// </summary>
-    public void StartNextRound()
+    public void StartNextRound(EventBag eventBag = null)
     {
         _turnQueue.StartRound();
-        CurrentRound++;
+        AdvanceRounds(1, eventBag ?? new EventBag());
     }
 
     /// <summary>

@@ -33,6 +33,8 @@ public class WithdrawGoldAction : CharacterAction
         if (performer is not Humanoid)
             return new InvalidPerformerResult(performer);
 
+        if (world.IsServiceClosed(Vault))
+            return new ShopClosedResult();
         if (!Vault.Serves(performer, world))
             return new InvalidTargetResult();
 

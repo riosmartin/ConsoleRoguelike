@@ -261,6 +261,7 @@ public class RootScreen : ScreenObject
 
         OpenMainScreen();
         TellIfWaiting();
+        UpdateClocks();
     }
 
     private void CloseAllScreens()
@@ -438,6 +439,7 @@ public class RootScreen : ScreenObject
 
         if (becameTurnBased || ActiveScreen != previousScreen || MainScreen.State != previousState)
             MainScreen.IgnoreHeldKeys();
+        UpdateClocks();
     }
 
     //Positions are of one map, and a dead hero has none.
@@ -499,7 +501,7 @@ public class RootScreen : ScreenObject
             OpenMainScreen();
             PrintTradeRefused(trader);
         }
-        else if (stashScreen is not null && Lindernix.IsWanted(Session.Hero, World))
+        else if (stashScreen is not null && !stashScreen.Vault.Serves(Session.Hero, World))
         {
             OpenMainScreen();
             PrintStashRefused(stashScreen.Vault);
@@ -527,11 +529,29 @@ public class RootScreen : ScreenObject
     public override void Update(TimeSpan delta)
     {
         base.Update(delta);
+        UpdateClocks();
         if (JoinRequestsScreen is not null)
         {
             JoinRequestsScreen.UpdateView();
             JoinRequestsScreen.IsVisible = JoinRequestsScreen.HasRequests && ActiveScreen == MainScreen;
         }
+    }
+
+    private void UpdateClocks()
+    {
+        //The map is the main game's header. Other game screens use the same right-aligned slot on their border.
+        string clock = World.Clock;
+        MainScreen.MapScreen.SetClock(clock);
+        foreach (MarginContainer border in Screens.OfType<MarginContainer>().Where(x => x != MainScreen))
+            border.SetClock(ReferenceEquals(border, ActiveScreen) ? clock : null);
+    }
+
+    public void ResetInteraction()
+    {
+        Session.CancelQueuedStep();
+        MainScreen.SetState(new DefaultState(MainScreen, World, this));
+        OpenMainScreen();
+        MainScreen.IgnoreHeldKeys();
     }
 
     private void OnTileTargetAbilityCastSelected(TileTargetAbility ability)
@@ -578,6 +598,7 @@ public class RootScreen : ScreenObject
         screen.IsVisible = true;
         screen.IsFocused = true;
         ActiveScreen = screen;
+        UpdateClocks();
         if (screen == MainScreen)
             MainScreen.IgnoreHeldSwitchKey();
 
@@ -646,6 +667,11 @@ public class RootScreen : ScreenObject
     /// </summary>
     public void OpenVault(BankVault vault)
     {
+        if (World.IsServiceClosed(vault))
+        {
+            MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-shop-closed"));
+            return;
+        }
         if (FindOnMap<Banker>() is not null || Lindernix.IsWanted(Session.Hero, World))
         {
             PrintInTheWay(vault);
@@ -692,7 +718,9 @@ public class RootScreen : ScreenObject
 
     private void PrintStashRefused(BankVault vault)
     {
-        if (FindOnMap<Banker>() is Banker banker)
+        if (World.IsServiceClosed(vault))
+            MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-shop-closed"));
+        else if (FindOnMap<Banker>() is Banker banker)
             PrintTradeRefused(banker);
         else
             PrintInTheWay(vault);
@@ -705,6 +733,11 @@ public class RootScreen : ScreenObject
 
     public void PrintTradeRefused(Trader trader)
     {
+        if (trader is TileInhabitant inhabitant && World.IsServiceClosed(inhabitant))
+        {
+            MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-shop-closed"));
+            return;
+        }
         MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-trade-refused", ("character", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(trader))));
     }
 

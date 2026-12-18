@@ -28,9 +28,9 @@ public class StateChangeTracker
         _progress = new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TimeMode, state.TurnQueue, state.HostileFactions) { Speed = state.Speed };
     }
 
-    public TrackedChanges Capture(World world, TileMap previousMap, IEnumerable<Entity> eventEntities)
+    public TrackedChanges Capture(World world, TileMap previousMap, IEnumerable<Entity> eventEntities, IEnumerable<TileMap> affectedMaps = null)
     {
-        StateCapture scope = SyncScope.Capture(world, previousMap, eventEntities);
+        StateCapture scope = SyncScope.Capture(world, previousMap, eventEntities, affectedMaps);
 
         List<EntityState> created = new List<EntityState>();
         List<TrackedEntityChange> changed = new List<TrackedEntityChange>();
@@ -56,7 +56,8 @@ public class StateChangeTracker
             TrackedMapChange change = Compare(previous, map);
             //Clients compute what is seen from where everybody ended. They can't know what was seen on the way by who left the map
             //or died in the same update.
-            if (map.Id != world.CurrentMap.Id || world.Players.Any(x => change.Removed.Contains(x.Id)))
+            if (map.Id != world.CurrentMap.Id || world.Players.Any(x => change.Removed.Contains(x.Id))
+                || affectedMaps?.Any() == true || WorldClock.IsDaylight(_progress.CurrentRound) != world.IsDaylight)
                 change = WithVisibility(change, previous, map);
             if (!change.IsEmpty)
                 maps.Add(change);

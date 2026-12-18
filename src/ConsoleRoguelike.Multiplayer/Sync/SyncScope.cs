@@ -12,12 +12,15 @@ namespace ConsoleRoguelike.Multiplayer.Sync;
 /// </summary>
 public static class SyncScope
 {
-    public static StateCapture Capture(World world, TileMap previousMap, IEnumerable<Entity> eventEntities)
+    public static StateCapture Capture(World world, TileMap previousMap, IEnumerable<Entity> eventEntities, IEnumerable<TileMap> affectedMaps = null)
     {
         StateCapture capture = new StateCapture();
         capture.AddMap(world.CurrentMap);
         if (previousMap is not null && previousMap != world.CurrentMap)
             capture.AddMap(previousMap);
+
+        foreach (TileMap map in affectedMaps ?? Enumerable.Empty<TileMap>())
+            capture.AddMap(map);
 
         foreach (Entity entity in world.Players.Cast<Entity>().Concat(eventEntities ?? Enumerable.Empty<Entity>()))
         {

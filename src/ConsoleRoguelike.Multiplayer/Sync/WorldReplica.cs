@@ -60,12 +60,12 @@ public class WorldReplica
         World.UpdateVisibility();
 
         List<Event> events = update.Events.Select(x => (Event)StateValues.Restore(x, typeof(Event), _restore)).ToList();
-        if (update.Hash is null || (!verify && World.CurrentMap == previousMap))
+        if (update.Hash is null || (!verify && World.CurrentMap == previousMap && update.AffectedMaps.Count == 0))
             return (events, true);
 
         HashSet<Entity> eventEntities = new HashSet<Entity>();
         events.ForEach(x => StateValues.Capture(x, entity => eventEntities.Add(entity)));
-        StateCapture scope = SyncScope.Capture(World, previousMap, eventEntities);
+        StateCapture scope = SyncScope.Capture(World, previousMap, eventEntities, update.AffectedMaps.Select(x => _restore.GetMap(ids.GetGuid(x))));
 
         return (events, StateHash.Compute(scope, _progress, _serializer) == update.Hash);
     }

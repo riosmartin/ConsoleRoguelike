@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Presentation.Identities.Maps;
 using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Characters;
@@ -30,14 +30,14 @@ public class MapScreen : MarginContainer
     private Point _cameraSize;
     private Dictionary<Guid, MapObject<TileInhabitant>> _inhabitants;
     private Dictionary<Point,ItemContainer> _itemContainers;
-    private readonly List<(Point Cell, TileIdentity Identity)> _animatedCells = new List<(Point, TileIdentity)>();
+    private readonly List<(Point Cell, TileIdentity Identity, TileLighting Lighting)> _animatedCells = new();
     private TimeSpan _animationTime;
     private int _tileFrame;
     private Dictionary<Point, Guid> _occupants;
     private readonly Dictionary<Point, TimeSpan> _occupantChanges = new Dictionary<Point, TimeSpan>();
     private Point? _hoveredCell;
     //What the terrain was last drawn from: while it is the same, drawing it again would give the same cells.
-    private (TileMap Map, Point Origin, Point Size, int TerrainVersion, int VisibilityVersion)? _drawnTerrain;
+    private (TileMap Map, Point Origin, Point Size, int TerrainVersion, int VisibilityVersion, int LightingVersion)? _drawnTerrain;
 
     public int CameraZoom { get; private set; }
 
@@ -66,7 +66,7 @@ public class MapScreen : MarginContainer
         return _map.IsOutOfBounds(mapPosition) ? Point.None : mapPosition;
     }
 
-    public MapScreen(TileMap map, GameSession session, int screenWidth, int screenHeight) : base(GameTexts.Instance.Get("ui-map-title"), new ScreenSurface(screenWidth - 2, screenHeight - 2))
+    public MapScreen(TileMap map, GameSession session, int screenWidth, int screenHeight) : base(MapNames.Get(map), new ScreenSurface(screenWidth - 2, screenHeight - 2))
     {
         _map = map;
         _session = session ?? throw new ArgumentNullException(nameof(session));
@@ -140,6 +140,7 @@ public class MapScreen : MarginContainer
     public void SetMap(TileMap map)
     {
         _map = map;
+        SetTitle(MapNames.Get(map));
         LoadInhabitants(_map.Inhabitants);
         LoadItemContainers(_map.ItemContainers);
     }
@@ -217,9 +218,9 @@ public class MapScreen : MarginContainer
     //Only the cells that were drawn animated, as the world can be ahead of what is shown while events are presented.
     private void DrawAnimatedCells()
     {
-        foreach ((Point cell, TileIdentity identity) in _animatedCells)
+        foreach ((Point cell, TileIdentity identity, TileLighting lighting) in _animatedCells)
         {
-            identity.GetGlyph(_tileFrame).CopyAppearanceTo(_tileMapScreen.Surface[cell]);
+            ApplyLighting(identity.GetGlyph(_tileFrame), lighting).CopyAppearanceTo(_tileMapScreen.Surface[cell]);
         }
 
         if (_animatedCells.Count > 0)
@@ -249,11 +250,12 @@ public class MapScreen : MarginContainer
 
                 TileIdentity tileIdentity = GameIdentities.Instance.TileIdentityProvider.Get(_map.GetTile(mapPosition));
                 bool isVisible = IsTileVisible(mapPosition);
+                TileLighting lighting = _session.World.Lighting.At(mapPosition);
                 if (isVisible && tileIdentity.IsAnimated)
-                    _animatedCells.Add((new Point(col, row), tileIdentity));
+                    _animatedCells.Add((new Point(col, row), tileIdentity, lighting));
 
                 ColoredGlyph tileGlyph = isVisible ? tileIdentity.GetGlyph(_tileFrame) : tileIdentity.GetExploredGlyph();
-                tileGlyph.CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
+                (isVisible ? ApplyLighting(tileGlyph, lighting) : tileGlyph).CopyAppearanceTo(_tileMapScreen.Surface[new Point(col, row)]);
             }
         }
     }
@@ -269,7 +271,7 @@ public class MapScreen : MarginContainer
                 continue;
 
             TileIdentity borderIdentity = GameIdentities.Instance.MapBorderIdentityProvider.Get(border);
-            return visibility is TileVisibility.Visible ? borderIdentity.GetGlyph() : borderIdentity.GetExploredGlyph();
+            return visibility is TileVisibility.Visible ? ApplyLighting(borderIdentity.GetGlyph(), _session.World.Lighting.At(borderPosition)) : borderIdentity.GetExploredGlyph();
         }
 
         return _emptyGlyph;
@@ -290,7 +292,10 @@ public class MapScreen : MarginContainer
                 continue;
 
             ColoredGlyphBase cell = _charactersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)];
-            GetInhabitantGlyph(inhabitantMapObject).CopyAppearanceTo(cell);
+            ColoredGlyph glyph = GetInhabitantGlyph(inhabitantMapObject);
+            if (IsTileVisible(inhabitantMapObject.Position))
+                glyph = ApplyLighting(glyph, _session.World.Lighting.At(inhabitantMapObject.Position));
+            glyph.CopyAppearanceTo(cell);
             occupants[screenPosition] = inhabitantMapObject.Object.Id;
             if (inhabitantMapObject.Object is PlayerCharacter player && _session.IsAway(player))
                 CellDecoratorHelpers.SetDecorator(GameIdentities.Instance.PlayerIdentityProvider.GetAwayMarker(), cell);
@@ -336,7 +341,7 @@ public class MapScreen : MarginContainer
             if (IsOutOfScreen(screenPosition) || !IsTileVisible(itemContainer.Key))
                 continue;
 
-            _itemContainerGlyph.CopyAppearanceTo(_itemContainersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
+            ApplyLighting(_itemContainerGlyph, _session.World.Lighting.At(itemContainer.Key)).CopyAppearanceTo(_itemContainersScreen.Surface[new Point(screenPosition.X, screenPosition.Y)]);
         }
     }
 
@@ -371,12 +376,14 @@ public class MapScreen : MarginContainer
 
     public void UpdateView()
     {
+        if (_map == _session.World.CurrentMap)
+            _session.World.Lighting.Refresh(_map, _session.World.IsDaylight);
         MapObject<TileInhabitant> followed = GetFollowedPlayer();
         _cameraOrigin = new Point(GetCameraOrigin(followed?.Position.X, _cameraOrigin.X, _cameraSize.X, _map.Width, MapBorder.West, MapBorder.East),
                                   GetCameraOrigin(followed?.Position.Y, _cameraOrigin.Y, _cameraSize.Y, _map.Height, MapBorder.North, MapBorder.South));
 
         //Most updates only move characters: the terrain is drawn again when the camera, the tiles or what is seen changed.
-        (TileMap, Point, Point, int, int) terrain = (_map, _cameraOrigin, _cameraSize, _map.TerrainVersion, _map.VisibilityVersion);
+        var terrain = (_map, _cameraOrigin, _cameraSize, _map.TerrainVersion, _map.VisibilityVersion, _session.World.Lighting.Version);
         if (_drawnTerrain != terrain)
         {
             DrawMap();
@@ -387,6 +394,17 @@ public class MapScreen : MarginContainer
         DrawItemContainers();
         _charactersScreen.IsDirty = true;
         _itemContainersScreen.IsDirty = true;
+    }
+
+    private static ColoredGlyph ApplyLighting(ColoredGlyph glyph, TileLighting lighting)
+    {
+        if (lighting == TileLighting.Daylight)
+            return glyph;
+        Color color = glyph.Foreground;
+        Color tinted = lighting == TileLighting.Darkness
+            ? new Color((byte)(color.R * .55), (byte)(color.G * .65), (byte)(color.B * .85), color.A)
+            : new Color(color.R, (byte)(color.G * .95), (byte)(color.B * .85), color.A);
+        return new ColoredGlyph(tinted, glyph.Background, glyph.Glyph);
     }
 
     /// <summary>

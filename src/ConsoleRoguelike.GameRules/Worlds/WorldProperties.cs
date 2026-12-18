@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Crafting;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
+using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Worlds;
 
@@ -12,6 +13,8 @@ public class WorldProperties
     public List<Type> ItemTypes { get; private set; }
     public Dictionary<Type, HumanoidBlueprint> HumanoidBlueprints { get; private set; }
     public CraftingRecipes CraftingRecipes { get; private set; }
+    public Action<World, EventBag> ScheduledUpdate { get; init; }
+    public IReadOnlyList<int> ScheduleMinutes { get; init; } = WorldClock.DailyBoundaries;
     public WorldProperties(CharacterAbilities characterAbilities,
                            ItemEnchantments itemEnchantments,
                            List<Type> itemTypes,

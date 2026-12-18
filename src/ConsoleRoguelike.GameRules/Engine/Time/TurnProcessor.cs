@@ -45,9 +45,7 @@ public class TurnProcessor
     /// </summary>
     public void ExecuteAction(Character performer, CharacterAction action, World world, EventBag eventBag)
     {
-        Character currentCharacter = world.CurrentCharacter();
-
-        if (!currentCharacter.HasEnoughResources(action.GetActionCosts(performer)))
+        if (!performer.HasEnoughResources(action.GetActionCosts(performer)))
         {
             HandleInvalidAction(performer, action, new NotEnoughResourcesResult(), world, eventBag);
             return;
@@ -60,7 +58,7 @@ public class TurnProcessor
             return;
         }
 
-        currentCharacter.PerformAction(action, world, eventBag);
+        performer.PerformAction(action, world, eventBag);
         world.UpdatePlayerDiscoveries(eventBag);
     }
 
@@ -91,10 +89,7 @@ public class TurnProcessor
 
     private static void AdvanceTurn(World world, EventBag eventBag)
     {
-        int round = world.CurrentRound;
-        world.AdvanceTurn();
-        if (world.CurrentRound != round)
-            world.RemoveExpiredInhabitants(eventBag);
+        world.AdvanceTurn(eventBag);
     }
 
     private void HandleInvalidAction(Character performer, CharacterAction action, ActionResult result, World world, EventBag eventBag)

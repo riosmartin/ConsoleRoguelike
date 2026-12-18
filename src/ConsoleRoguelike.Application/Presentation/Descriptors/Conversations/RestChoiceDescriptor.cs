@@ -12,6 +12,6 @@ public class RestChoiceDescriptor : ConversationDescriptor
 
     protected override (string Name, object Value)[] GetArguments(Character character, object element)
     {
-        return new (string, object)[] { ("price", RestAction.Price) };
+        return new (string, object)[] { ("price", RestAction.PricePerHour) };
     }
 }

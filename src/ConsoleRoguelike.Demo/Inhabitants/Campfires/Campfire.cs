@@ -12,13 +12,14 @@ namespace ConsoleRoguelike.Demo.Inhabitants.Campfires;
 /// <summary>
 /// Fire to craft with, for a number of rounds. It blocks the way but not the vision, and attacking it puts it out.
 /// </summary>
-public class Campfire : ExpiringInhabitant, CraftingSourceProvider, Restorable
+public class Campfire : ExpiringInhabitant, CraftingSourceProvider, Restorable, LightSource
 {
     public const int DurationRounds = 300;
 
     public Guid Id { get; }
     public int ExpiresAtRound { get; private set; }
     public bool BlocksVision => false;
+    public int LightRadius => 5;
     public bool AllowsItemBeneath => true;
     public bool IsSpentByUse => false;
     public Dictionary<CharacterResource, int> CraftingCosts { get; }

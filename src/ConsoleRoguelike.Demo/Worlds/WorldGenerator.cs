@@ -39,7 +39,10 @@ public class WorldGenerator
     /// </summary>
     public WorldProperties CreateWorldProperties()
     {
-        return new WorldProperties(CreateAbilities(), CreateItemEnchantments(), CreateItemTypes(), CreateHumanoidBlueprints(), CreateRecipes());
+        return new WorldProperties(CreateAbilities(), CreateItemEnchantments(), CreateItemTypes(), CreateHumanoidBlueprints(), CreateRecipes())
+        {
+            ScheduledUpdate = DailyWorldUpdate.Process,
+        };
     }
 
     /// <summary>
@@ -66,6 +69,7 @@ public class WorldGenerator
         MapLoader mapLoader = new MapLoader();
         World world = new World(heroes, CreateWorldProperties());
         TileMap tileMap = mapLoader.LoadMap("ConsoleRoguelike.Demo.Files.Ogmo.Levels.Lindernix.json", world);
+        Lindernix.ConfigurePremises(tileMap);
         TileMap castle = AddCastle(tileMap);
         OverworldGenerator overworldGenerator = new OverworldGenerator(_random);
         overworldGenerator.Surround(tileMap);
@@ -88,6 +92,7 @@ public class WorldGenerator
     private TileMap AddCastle(TileMap lindernix)
     {
         TileMap castle = new CastleMapGenerator(OverworldGenerator.MapWidth, OverworldGenerator.MapHeight, _random).Generate();
+        castle.NameId = "castle-dungeon";
         MapExit lindernixExit = new MapExit(lindernix, new Point(63, 8), new Point(63, 9));
         MapExit castleExit = new TransitionPlacer(castle, _random).PlaceExit();
 

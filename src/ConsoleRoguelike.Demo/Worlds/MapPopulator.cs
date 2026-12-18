@@ -9,6 +9,7 @@ using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items.Blueprints;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
+using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.Shared;
 using RandomNameGeneratorLibrary;
@@ -69,10 +70,8 @@ public class MapPopulator
 
     public void PopulateForest(TileMap forest)
     {
-        List<Point> positions = GetSpawnPositions(forest);
-        List<Point> wolfPositions = PlaceCreatures(typeof(Wolf), GetRandomCount(4, 6), forest, positions);
-        PlaceHumanoids(typeof(Bandit), GetRandomCount(1, 2), forest, positions);
-        PlaceCreatures(typeof(Bunny), GetRandomCount(4, 6), forest, positions.Where(x => wolfPositions.All(wolf => wolf.Distance(x) >= MinPreyDistance)).ToList());
+        forest.PopulationRules = new() { Rule(typeof(Wolf), 4, 6), Rule(typeof(Bandit), 1, 2), Rule(typeof(Bunny), 4, 6) };
+        Replenish(forest);
     }
 
     public void PopulateCavern(TileMap cavern)
@@ -81,8 +80,45 @@ public class MapPopulator
         List<Point> positions = GetSpawnPositions(cavern);
         PlaceItems(_recipeBlueprint, 1, cavern, positions);
 
-        PlaceCreatures(typeof(GiantRat), GetRandomCount(7, 12), cavern, positions);
-        PlaceCreatures(typeof(Wolf), GetRandomCount(2, 3), cavern, positions);
+        cavern.PopulationRules = new() { Rule(typeof(GiantRat), 7, 12), Rule(typeof(Wolf), 2, 3) };
+        Replenish(cavern);
+    }
+
+    private static PopulationRule Rule(Type type, int min, int max) => new(StateTypes.GetName(type), min, max);
+
+    public bool Replenish(TileMap map)
+    {
+        if (map.PopulationRules.Count == 0)
+            return false;
+
+        List<Point> positions = GetSpawnPositions(map);
+        bool changed = false;
+        foreach (PopulationRule rule in map.PopulationRules)
+        {
+            Type type = StateTypes.Resolve(rule.CharacterType);
+            int existing = map.Inhabitants.Values.Select(x => x.Object).OfType<BaseCharacter>()
+                .Count(x => x.NaturalHomeMap == map.Id && x.GetType() == type);
+            int missing = GetRandomCount(rule.Minimum, rule.Maximum) - existing;
+            List<Point> eligible = positions;
+            if (type == typeof(Bunny))
+            {
+                List<Point> wolves = map.Inhabitants.Values.Where(x => x.Object is Wolf).Select(x => x.Position).ToList();
+                eligible = positions.Where(x => wolves.All(wolf => wolf.Distance(x) >= MinPreyDistance)).ToList();
+            }
+
+            for (int i = 0; i < missing && eligible.Count > 0; i++)
+            {
+                BaseCharacter character = (BaseCharacter)(typeof(Humanoid).IsAssignableFrom(type)
+                    ? CreateHumanoid(type, _nameGenerator.GenerateRandomMaleFirstName())
+                    : new CreatureBlueprint(type).Create(Guid.NewGuid(), _world));
+                character.NaturalHomeMap = map.Id;
+                Point point = Place(character, map, eligible);
+                if (eligible != positions)
+                    positions.Remove(point);
+                changed = true;
+            }
+        }
+        return changed;
     }
 
     private void PlaceMineralVeins(TileMap cavern)
@@ -165,12 +201,6 @@ public class MapPopulator
             //Guards and bandits, whose words are masculine in Spanish.
             Place(CreateHumanoid(humanoidType, _nameGenerator.GenerateRandomMaleFirstName()), map, positions);
         }
-    }
-
-    private List<Point> PlaceCreatures(Type creatureType, int count, TileMap map, List<Point> positions)
-    {
-        CreatureBlueprint blueprint = new CreatureBlueprint(creatureType);
-        return Enumerable.Range(0, count).Select(_ => Place(blueprint.Create(Guid.NewGuid(), _world), map, positions)).ToList();
     }
 
     //Characters can stand on items, so the tiles are still free for them.

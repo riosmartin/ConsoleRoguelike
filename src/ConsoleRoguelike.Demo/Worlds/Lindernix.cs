@@ -1,6 +1,8 @@
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Worlds;
+using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.Demo.Characters;
 
 namespace ConsoleRoguelike.Demo.Worlds;
 
@@ -9,6 +11,48 @@ namespace ConsoleRoguelike.Demo.Worlds;
 /// </summary>
 public static class Lindernix
 {
+    public static void ConfigurePremises(TileMap map)
+    {
+        map.NameId = "lindernix";
+        map.HasDaylight = true;
+        AddPremises<GeneralTrader>(map, CityPlace.GeneralStore, 14, 31, 1);
+        AddPremises<Alchemist>(map, CityPlace.Apothecary, 47, 31, 1);
+        AddPremises<MagicMerchant>(map, CityPlace.Emporium, 79, 31, 1);
+        AddPremises<Jeweller>(map, CityPlace.Jewellery, 103, 31, 1);
+        AddPremises<Blacksmith>(map, CityPlace.Armory, 47, 37, -1);
+        AddPremises<FoodVendor>(map, CityPlace.Pantry, 79, 37, -1);
+        AddPremises<Innkeeper>(map, CityPlace.Inn, 105, 37, -1, alwaysOpen: true);
+        AddPremises<Banker>(map, CityPlace.Bank, 79, 50, -1);
+        List<Point> interior = Houses.SelectMany(x => x.Positions()).Concat(map.Premises.SelectMany(x => x.Interior)).Distinct().ToList();
+        Point[] directions = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+        map.LitInterior = interior.Concat(interior.SelectMany(point => directions.Select(direction => point + direction))
+            .Where(point => !map.IsOutOfBounds(point) && !map.IsWalkable(point))).Distinct().ToList();
+    }
+
+    private static void AddPremises<T>(TileMap map, CityPlace place, int doorX, int doorY, int outsideDirection, bool alwaysOpen = false)
+        where T : BaseTrader
+    {
+        var proprietor = map.Inhabitants.Values.Single(x => x.Object is T);
+        List<Point> doors = new() { new(doorX, doorY), new(doorX + 1, doorY) };
+        List<Point> outside = doors.Select(x => x + new Point(0, outsideDirection)).ToList();
+        HashSet<Point> interior = new() { proprietor.Position };
+        Queue<Point> pending = new();
+        pending.Enqueue(proprietor.Position);
+        Point[] directions = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+        while (pending.TryDequeue(out Point point))
+        {
+            foreach (Point next in directions.Select(x => point + x))
+            {
+                if (map.IsWalkable(next) && map.GetTile(next) is not (Tile.Door or Tile.WoodenDoor) && interior.Add(next))
+                    pending.Enqueue(next);
+            }
+        }
+        if (outside.Any(interior.Contains) || interior.Count > 250 || doors.Any(x => map.GetTile(x) is not (Tile.Door or Tile.WoodenDoor)))
+            throw new InvalidOperationException($"Invalid premises geometry for {place}");
+        map.Premises.Add(new Premises(place.ToString(), proprietor.Object.Id,
+            interior.OrderBy(x => x.Y).ThenBy(x => x.X).ToList(), doors, outside, alwaysOpen));
+    }
+
     private const int PatrolPlaceRadius = 2;
     private const int StrollPlaceRadius = 4;
 

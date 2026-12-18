@@ -8,7 +8,7 @@ using ConsoleRoguelike.Networking.Transports;
 namespace ConsoleRoguelike.Multiplayer.Tests.Fixtures;
 
 /// <summary>
-/// A game server and its clients over the in-memory transport. It drives each client's <see cref="GameClient.Update"/> the way
+/// A game server and its clients over in-memory transport, optionally using TCP for remote guests. It drives each client's <see cref="GameClient.Update"/> the way
 /// the game loop will, keeps the events every client received, and compares their worlds with the server's.
 /// </summary>
 public class GameTestHost : IAsyncDisposable
@@ -26,6 +26,7 @@ public class GameTestHost : IAsyncDisposable
     private readonly StateJsonSerializer _serializer = new StateJsonSerializer(DemoContent.TypeNames);
 
     public InMemoryTransport Transport { get; } = new InMemoryTransport();
+    private readonly TcpTransport _guestTransport;
 
     /// <summary>
     /// What the server sent, recorded on its side of the connections.
@@ -43,14 +44,24 @@ public class GameTestHost : IAsyncDisposable
     /// <param name="timeMode">How time passes when a new game starts.</param>
     /// <param name="serverConnection">The server's limits, when the test needs others.</param>
     /// <param name="verificationInterval">How often the clients verify their copy. Every update unless the test says otherwise.</param>
+    /// <param name="useTcpGuests">Use the host's combined in-memory and loopback TCP transports for guests.</param>
     public GameTestHost(Func<List<string>, World> createWorld = null, JoinApprover hostApprover = null, int maxPlayers = 8, ConsoleRoguelike.Shared.Logging.Logger logger = null, bool dedicated = false,
-                        TimeMode timeMode = TimeMode.TurnBased, ConnectionSettings serverConnection = null, TimeSpan? verificationInterval = null)
+                        TimeMode timeMode = TimeMode.TurnBased, ConnectionSettings serverConnection = null, TimeSpan? verificationInterval = null, bool useTcpGuests = false)
     {
         GameServerSettings settings = new GameServerSettings(Build) { MaxPlayers = maxPlayers, HandshakeTimeout = TimeSpan.FromSeconds(2), Connection = serverConnection ?? Connection, EndsWhenHostLeaves = !dedicated, StartingTimeMode = timeMode,
                                                                     VerificationInterval = verificationInterval ?? TimeSpan.Zero };
-        Recording = new RecordingTransport(Transport);
-        Server = new GameServer(Recording, settings, createWorld ?? TestGames.CreateWorld, DemoContent.TypeNames, hostApprover, logger, Clock);
-        Server.Start();
+        if (useTcpGuests)
+        {
+            Server = new GameServer(new CombinedTransport(Transport, new TcpTransport("127.0.0.1", 0)), settings, createWorld ?? TestGames.CreateWorld, DemoContent.TypeNames, hostApprover, logger, Clock);
+            CombinedTransportListener listener = (CombinedTransportListener)Server.Start();
+            _guestTransport = new TcpTransport("127.0.0.1", ((TcpTransportListener)listener.Listeners[1]).Port);
+        }
+        else
+        {
+            Recording = new RecordingTransport(Transport);
+            Server = new GameServer(Recording, settings, createWorld ?? TestGames.CreateWorld, DemoContent.TypeNames, hostApprover, logger, Clock);
+            Server.Start();
+        }
     }
 
     public async ValueTask DisposeAsync()
@@ -64,7 +75,8 @@ public class GameTestHost : IAsyncDisposable
 
     public GameClient CreateClient()
     {
-        GameClient client = new GameClient(Transport, Connection, DemoContent.TypeNames, DemoContent.CreateProperties());
+        Transport transport = _guestTransport is not null && _clients.Count > 0 ? _guestTransport : Transport;
+        GameClient client = new GameClient(transport, Connection, DemoContent.TypeNames, DemoContent.CreateProperties());
         _clients.Add(client);
         Events[client] = new List<Event>();
         return client;
@@ -185,6 +197,7 @@ public class GameTestHost : IAsyncDisposable
             state.CurrentMapId,
             state.CurrentRound,
             state.TimeMode,
+            state.Speed,
             state.Players,
             state.TurnQueue,
             state.HostileFactions,
@@ -198,6 +211,11 @@ public class GameTestHost : IAsyncDisposable
                 Piles = x.ItemPiles.OrderBy(pile => pile.Position.X).ThenBy(pile => pile.Position.Y).ToList(),
                 x.Transitions,
                 x.BorderingMaps,
+                x.NameId,
+                x.PopulationRules,
+                x.Premises,
+                x.HasDaylight,
+                x.LitInterior,
             }).ToList(),
             Entities = state.Entities.OrderBy(x => x.Id).ToList(),
         });

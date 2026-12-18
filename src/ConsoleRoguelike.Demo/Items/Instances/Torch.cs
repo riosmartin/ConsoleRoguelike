@@ -5,6 +5,7 @@ using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Crafting;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Demo.Items.Instances;
@@ -12,13 +13,14 @@ namespace ConsoleRoguelike.Demo.Items.Instances;
 /// <summary>
 /// Light for the off hand and fire to craft with, which wears it out.
 /// </summary>
-public class Torch : BaseEquipment, CraftingSourceProvider
+public class Torch : BaseEquipment, CraftingSourceProvider, LightSource
 {
     public const int ConditionCost = 10;
     private const int VisionBonus = 1;
     private static readonly BodyPart[] _bodyParts = new BodyPart[] { BodyPart.OffHand };
 
     public bool IsSpentByUse => true;
+    public int LightRadius => Condition.CurrentValue > 0 ? 6 : 0;
     public Dictionary<CharacterResource, int> CraftingCosts { get; }
 
     public Torch(Guid id,

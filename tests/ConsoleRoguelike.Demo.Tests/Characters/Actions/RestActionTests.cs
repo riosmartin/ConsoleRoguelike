@@ -10,6 +10,7 @@ public class RestActionTests
     public RestActionTests()
     {
         _world = new TestWorldBuilder().WithInhabitant(_hero, new Point(5, 5)).WithInhabitant(_innkeeper, new Point(6, 5)).Build();
+        _world.CurrentMap.Premises.Add(new Premises("Inn", _innkeeper.Id, new() { new(5, 5), new(6, 5) }, new(), new(), true));
         _hero.AlterGold(200 - _hero.Gold, _eventBag);
         foreach (CharacterResource resource in Enum.GetValues<CharacterResource>())
         {
@@ -24,7 +25,7 @@ public class RestActionTests
     }
 
     [Fact]
-    public void Perform_RecoversAllHpAndManaForFiftyGold_AndLeavesTheFoodAndTheRound()
+    public void Perform_RecoversAllHpAndManaForEightHours_AndAdvancesOnlyTheClock()
     {
         CharacterResource[] recovered = { CharacterResource.Hp, CharacterResource.RedMana, CharacterResource.BlueMana, CharacterResource.GreenMana, CharacterResource.BlackMana };
         foreach (CharacterResource resource in recovered.Append(CharacterResource.Food))
@@ -39,9 +40,9 @@ public class RestActionTests
 
         Assert.All(recovered, x => Assert.Equal(_hero.GetResourceMaxValue(x), _hero.GetResourceCurrentValue(x)));
         Assert.Equal(food, _hero.GetResourceCurrentValue(CharacterResource.Food));
-        Assert.Equal(round, _world.CurrentRound);
-        Assert.Equal((150, 50), (_hero.Gold, _innkeeper.Gold));
-        Assert.Equal(50, Assert.Single(_eventBag.Events.OfType<CharacterRestedEvent>()).Price);
+        Assert.Equal(round + 8 * WorldClock.RoundsPerHour, _world.CurrentRound);
+        Assert.Equal((176, 24), (_hero.Gold, _innkeeper.Gold));
+        Assert.Equal(24, Assert.Single(_eventBag.Events.OfType<CharacterRestedEvent>()).Price);
         Assert.Empty(new RestAction(_innkeeper).GetActionCosts(_hero));
     }
 
@@ -59,17 +60,17 @@ public class RestActionTests
     }
 
     [Fact]
-    public void Validate_NothingToRecover_IsRefusedWithoutCharging()
+    public void Validate_NothingToRecover_StillAllowsRest()
     {
         _hero.AlterResourceCurrentValue(CharacterResource.Food, -5, _eventBag);
 
-        Assert.IsType<RestNotNeededResult>(Validate());
+        Assert.IsType<SuccessfulActionResult>(Validate());
         Assert.Equal(200, _hero.Gold);
     }
 
     [Theory]
-    [InlineData(49, typeof(InsufficientGoldResult))]
-    [InlineData(50, typeof(SuccessfulActionResult))]
+    [InlineData(23, typeof(PartyMemberCannotPayRestResult))]
+    [InlineData(24, typeof(SuccessfulActionResult))]
     public void Validate_NeedsThePrice(int gold, Type expected)
     {
         _hero.AlterResourceCurrentValue(CharacterResource.Hp, -1, _eventBag);

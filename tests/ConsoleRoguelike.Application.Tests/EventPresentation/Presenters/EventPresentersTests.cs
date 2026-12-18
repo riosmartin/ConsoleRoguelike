@@ -527,6 +527,6 @@ public class EventPresentersTests
         Assert.DoesNotContain("deposited", Present(new CharacterDepositedGoldEvent(_citizen, 70)));
         Assert.DoesNotContain("withdrew", Present(new CharacterWithdrewItemsEvent(_citizen, Items(1))));
         Assert.DoesNotContain("withdrew", Present(new CharacterWithdrewGoldEvent(_citizen, 80)));
-        Assert.DoesNotContain("rested", Present(new CharacterRestedEvent(_citizen, 50)));
+        Assert.DoesNotContain("rested", Present(new CharacterRestedEvent(_citizen, 24, 8, 2400)));
     }
 }

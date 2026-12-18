@@ -11,6 +11,7 @@ tile-SlightRoad = Sendero
 tile-TiledFloor = Piso de baldosas
 tile-Signpost = Cartel
 tile-Door = Puerta
+tile-ClosedDoor = Puerta cerrada
 tile-Fence = Cerca
 tile-CavernFloor = Piso de caverna
 tile-ForestFloor = Suelo del bosque
@@ -54,6 +55,25 @@ tile-Crystal = Cristal
 tile-Safe = Caja fuerte
 
 ## Bordes del mapa
+
+world-map-lindernix = Lindernix
+world-map-castle-dungeon = Mazmorra del castillo
+world-map-north-forest = Bosque del norte
+world-map-northeast-forest = Bosque del noreste
+world-map-east-forest = Bosque del este
+world-map-southeast-forest = Bosque del sudeste
+world-map-south-forest = Bosque del sur
+world-map-southwest-forest = Bosque del sudoeste
+world-map-west-forest = Bosque del oeste
+world-map-northwest-forest = Bosque del noroeste
+world-map-north-cavern = Caverna del norte
+world-map-northeast-cavern = Caverna del noreste
+world-map-east-cavern = Caverna del este
+world-map-southeast-cavern = Caverna del sudeste
+world-map-south-cavern = Caverna del sur
+world-map-southwest-cavern = Caverna del sudoeste
+world-map-west-cavern = Caverna del oeste
+world-map-northwest-cavern = Caverna del noroeste
 
 map-border-North = Camino al norte
 map-border-East = Camino al este

@@ -71,8 +71,10 @@ public abstract class BaseTraderBlueprint : HumanoidBlueprint
 
     protected BaseTraderBlueprint(Type traderType, int gold, List<BlueprintExecutor> stock) : base(traderType, CreateStartingItems(gold), stock)
     {
-
+        GoldReserve = gold;
     }
+
+    public int GoldReserve { get; }
 
     //Only what it wears: whatever it carried without wearing would be for sale.
     private static List<BlueprintExecutor> CreateStartingItems(int gold)

@@ -14,4 +14,11 @@ public record MapState(Guid Id,
                        List<InhabitantPlacementState> Inhabitants,
                        List<ItemPileState> ItemPiles,
                        List<TransitionState> Transitions,
-                       Dictionary<MapBorder, Guid> BorderingMaps);
+                       Dictionary<MapBorder, Guid> BorderingMaps)
+{
+    public string NameId { get; init; } = "";
+    public List<PopulationRule> PopulationRules { get; init; } = new();
+    public List<Premises> Premises { get; init; } = new();
+    public bool HasDaylight { get; init; }
+    public List<Point> LitInterior { get; init; } = new();
+}

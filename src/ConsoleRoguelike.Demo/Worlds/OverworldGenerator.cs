@@ -51,6 +51,10 @@ public class OverworldGenerator
     {
         TileMap forest = new ForestMapGenerator(MapWidth, MapHeight, _random, GetConnectedBorders(cell)).Generate();
         TileMap cavern = new CavernMapGenerator(MapWidth, MapHeight, _random).Generate();
+        string direction = (cell.Y < 1 ? "north" : cell.Y > 1 ? "south" : "") + (cell.X < 1 ? "west" : cell.X > 1 ? "east" : "");
+        forest.NameId = $"{direction}-forest";
+        forest.HasDaylight = true;
+        cavern.NameId = $"{direction}-cavern";
 
         MapExit forestExit = new TransitionPlacer(forest, _random).PlaceRandomExit(CavernEntranceBorderDistance);
         MapExit cavernExit = new TransitionPlacer(cavern, _random).PlaceExit();

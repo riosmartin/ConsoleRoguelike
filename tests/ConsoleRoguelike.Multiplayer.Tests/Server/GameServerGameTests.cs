@@ -510,7 +510,12 @@ public class GameServerGameTests : IAsyncDisposable
         await _game.UntilAsync(() => ana.AwayPlayers.Any(), ana);
         int round = ana.World.CurrentRound;
 
-        await ActAsync(ana, new PassAction(), ana);
+        //A wolf's attack can miss. Exercise the round on which the connected player actually dies.
+        for (int i = 0; i < 20 && !ana.Hero.IsDead; i++)
+        {
+            round = ana.World.CurrentRound;
+            await ActAsync(ana, new PassAction(), ana);
+        }
 
         Assert.True(ana.Hero.IsDead);
         Assert.False(ana.World.Players[1].IsDead);

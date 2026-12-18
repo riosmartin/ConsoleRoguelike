@@ -745,7 +745,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
             BroadcastUpdate(eventBag, previousMap);
 
         //The queue was discarded too: what is on its way can't be performed either.
-        if (_world.CurrentMap != previousMap || (_world.TimeMode != previousTimeMode && !CurrentTimeSystem.ReplacesActions))
+        if (eventBag.Rested || eventBag.Events.OfType<ShopClosedEvent>().Any() || _world.CurrentMap != previousMap || (_world.TimeMode != previousTimeMode && !CurrentTimeSystem.ReplacesActions))
             _firstValidVersion = _version;
 
         PlayTheTurnLeftByTravelling(previousMap);
@@ -846,13 +846,13 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _world.UpdateVisibility();
         HashSet<Entity> eventEntities = new HashSet<Entity>();
         List<object> events = eventBag.Events.Select(x => StateValues.Capture(x, entity => eventEntities.Add(entity))).ToList();
-        TrackedChanges changes = _tracker.Capture(_world, previousMap, eventEntities);
+        TrackedChanges changes = _tracker.Capture(_world, previousMap, eventEntities, eventBag.AffectedMaps);
         _live.Add(changes.Scope);
         if (changes.IsEmpty && !events.Any())
             return;
 
         string hash = null;
-        if (IsVerified(previousMap))
+        if (eventBag.AffectedMaps.Count > 0 || IsVerified(previousMap))
         {
             hash = StateHash.Compute(changes.Scope, changes.Progress, _states);
             _lastVerification = Environment.TickCount64;
@@ -865,7 +865,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
             _announcedIds = _ids.Count;
         }
 
-        Broadcast(ToUpdate(changes, events, hash));
+        Broadcast(ToUpdate(changes, events, hash) with { AffectedMaps = eventBag.AffectedMaps.Select(x => _ids.GetId(x.Id)).ToList() });
     }
 
     private bool IsVerified(TileMap previousMap)
