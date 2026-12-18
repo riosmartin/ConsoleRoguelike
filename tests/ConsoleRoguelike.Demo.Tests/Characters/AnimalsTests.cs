@@ -48,7 +48,7 @@ public class AnimalsTests
 
         Assert.Empty(animal.Name);
         Assert.Null(animal.Conversation);
-        Assert.Empty(animal.GetRangedAttacks(TestCharacters.CreateHero()));
+        Assert.Empty(animal.GetRangedAttacks(TestCharacters.CreateHero(), 3));
     }
 
     [Theory]

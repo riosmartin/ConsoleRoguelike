@@ -8,4 +8,5 @@ namespace ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 public interface OnHitEffect
 {
     public void Apply(Character owner, TileInhabitant target, World world, EventBag eventBag);
+    public int GetPredictedDamage(Attackable target) => 0;
 }

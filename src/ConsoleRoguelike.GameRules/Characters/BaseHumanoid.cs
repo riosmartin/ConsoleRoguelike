@@ -218,15 +218,12 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         return attacks;
     }
 
-    public override List<Attack> GetRangedAttacks(Attackable target)
+    public override List<Attack> GetRangedAttacks(Attackable target, int distance)
     {
         List<Attack> attacks = new List<Attack>();
 
         if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is RangedWeapon mainHandWeapon)
-            attacks.Add(mainHandWeapon.GetRangedAttack(this, target));
-
-        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is RangedWeapon offHandWeapon)
-            attacks.Add(offHandWeapon.GetRangedAttack(this, target));
+            attacks.Add(mainHandWeapon.GetRangedAttack(this, target, distance));
 
         return attacks;
     }

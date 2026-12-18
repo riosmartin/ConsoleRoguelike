@@ -5,6 +5,10 @@ using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Inhabitants.Campfires;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
+using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Bows;
+using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using SadConsole.Input;
@@ -29,6 +33,63 @@ public class TargetingStatesTests
     {
         root.MainScreen.SetState(state);
         return state;
+    }
+
+    [Fact]
+    public void Attack_RangedPreviewUsesDodgeResistanceAndCrit_AndSubmitsMainHandShot()
+    {
+        Point position = new Point(8, 5);
+        RootScreen root = CreateRoot(position);
+        EventBag events = new EventBag();
+        PlayerCharacter hero = root.Session.Hero;
+        hero.EquipItem(new LongBow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), BodyPart.MainHand, events);
+        hero.AddItem(new Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+        hero.AlterStat(CharacterStat.RangedCrit, 10, events);
+        _citizen.AlterStat(CharacterStat.Dodge, 20, events);
+        _citizen.AlterStat(CharacterStat.PhysicalResistance, 50, events);
+
+        AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
+        state.OnTileMouseOver(position);
+        List<string> lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
+        Assert.Contains("Hit 52% Crit 5.2%", lines);
+        Assert.Contains("Exp. damage: 34", lines);
+        Assert.Single(hero.GetItems().OfType<Arrow>());
+        Assert.Equal(100, _citizen.GetResourceCurrentValue(CharacterResource.Hp));
+
+        state.OnTileClicked(position);
+        RangedAttackAction action = Assert.IsType<RangedAttackAction>(hero.GetAction(root.World));
+        Assert.Same(_citizen, action.IntendedTarget);
+        Assert.Equal(position, action.Target);
+        Assert.DoesNotContain(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.StartsWith("Exp. damage:"));
+    }
+
+    [Fact]
+    public void Attack_MeleePredictionRefreshesWithAStationaryMouse()
+    {
+        Point position = new Point(6, 5);
+        RootScreen root = CreateRoot(position);
+        var map = root.MainScreen.MapScreen;
+        MouseInput.MoveTo((IScreenSurface)map.ContainedScreen.Children.First(), map.WorldToScreenPosition(position));
+        AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
+        state.OnTileMouseOver(position);
+        Assert.Contains("Hit 100% Crit 0%", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        _citizen.AlterStat(CharacterStat.Dodge, 20, new EventBag());
+        root.MainScreen.UpdateUI();
+        Assert.Contains("Hit 80% Crit 0%", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        Assert.Contains("Exp. damage: 1", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+    }
+
+    [Fact]
+    public void Attack_RangedWithoutAmmoShowsTheReasonAndClearsOnMouseExit()
+    {
+        Point position = new Point(8, 5);
+        RootScreen root = CreateRoot(position);
+        root.Session.Hero.EquipItem(new LongBow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), BodyPart.MainHand, new EventBag());
+        AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
+        state.OnTileMouseOver(position);
+        Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.Contains("ammunition"));
+        state.OnTileMouseOver(Point.None);
+        Assert.DoesNotContain(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.Contains("ammunition"));
     }
 
     [Theory]

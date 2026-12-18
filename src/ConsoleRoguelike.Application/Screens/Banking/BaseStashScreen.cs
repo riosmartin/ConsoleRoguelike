@@ -51,6 +51,7 @@ public abstract class BaseStashScreen : MarginContainer, TopLevelScreen
             new CommonItemPropertiesWriter(),
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
+            new RangedItemDetailsWriter(),
             new UsableItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
             actionsWriter

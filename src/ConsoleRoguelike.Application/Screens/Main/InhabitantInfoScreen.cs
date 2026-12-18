@@ -2,6 +2,7 @@
 using SadConsole.UI.Controls;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Factions;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Factions;
 using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Presentation.Identities.Maps;
@@ -36,6 +37,9 @@ public class InhabitantInfoScreen : MarginContainer
     private readonly Label _nameLabel;
     private readonly List<ColoredLabel> _tileNameLabels = new List<ColoredLabel>();
     private readonly List<ColoredLabel> _inhabitantNameLabels = new List<ColoredLabel>();
+    private readonly List<Label> _attackLabels = new List<Label>();
+    private IReadOnlyList<AttackPrediction> _attackPredictions;
+    private string _attackError;
     private readonly Label _itemCountLabel;
     private readonly World _world;
     private readonly PlayerCharacter _hero;
@@ -143,11 +147,20 @@ public class InhabitantInfoScreen : MarginContainer
         return (barTitle, bar);
     }
 
-    public void SetInhabitant(TileInhabitant inhabitant, Tile? tile = null, int? itemCount = null)
+    public void SetInhabitant(TileInhabitant inhabitant, Tile? tile = null, int? itemCount = null, IReadOnlyList<AttackPrediction> attackPredictions = null, string attackError = null)
     {
         _currentInhabitant = inhabitant;
         _currentTile = tile;
         _currentItemCount = itemCount;
+        _attackPredictions = attackPredictions;
+        _attackError = attackError;
+        UpdateView();
+    }
+
+    public void ClearAttackPreview()
+    {
+        _attackPredictions = null;
+        _attackError = null;
         UpdateView();
     }
 
@@ -162,13 +175,21 @@ public class InhabitantInfoScreen : MarginContainer
                                                                 .Append(_deadLabel)
                                                                 .Concat(_tileNameLabels)
                                                                 .Concat(_inhabitantNameLabels)
+                                                                .Concat(_attackLabels)
                                                                 .Append(_nameLabel)
                                                                 .Append(_itemCountLabel)
                                                                 .Append(_turnLabel);
-        foreach (ControlBase control in controls.Where(x => !_shown.Contains(x)))
+        List<ControlBase> hidden = controls.Where(x => x.IsVisible && !_shown.Contains(x)).ToList();
+        if (hidden.Count == 0)
+            return;
+
+        foreach (ControlBase control in hidden)
         {
             SetVisible(control, false);
         }
+
+        //Clear the previous controls from the rendered panel, including the decorated inhabitant name.
+        ContainedScreen.GetSadComponent<ControlHost>().ForceRedrawAllControls();
     }
 
     private void Show(ControlBase control)
@@ -295,8 +316,10 @@ public class InhabitantInfoScreen : MarginContainer
         {
             y = UpdateViewWithInhabitant(_currentInhabitant, y);
             if (_currentInhabitant is Character character)
-                UpdateViewWithCharacter(character, y + 1);
+                y = UpdateViewWithCharacter(character, y + 1);
         }
+
+        UpdateAttackPreview(y + 1);
 
         UpdateTimeMode();
         UpdateTurn();
@@ -377,7 +400,7 @@ public class InhabitantInfoScreen : MarginContainer
         return y + 1;
     }
 
-    private void UpdateViewWithCharacter(Character character, int y)
+    private int UpdateViewWithCharacter(Character character, int y)
     {
         foreach (CharacterResource resource in Enum.GetValues(typeof(CharacterResource)))
         {
@@ -410,7 +433,37 @@ public class InhabitantInfoScreen : MarginContainer
             }
 
             if (_isAway(player))
-                ShowCharacterLabel(_awayLabel, y);
+                ShowCharacterLabel(_awayLabel, y++);
+        }
+
+        return y;
+    }
+
+    private void UpdateAttackPreview(int y)
+    {
+        List<string> rows = new List<string>();
+        if (_attackError is not null)
+            rows.AddRange(_attackError.SplitElegantly(22));
+        else if (_attackPredictions is not null)
+        {
+            foreach (AttackPrediction prediction in _attackPredictions)
+            {
+                if (_attackPredictions.Count > 1)
+                    rows.Add(GameTexts.Instance.Get(rows.Count == 0 ? "ui-attack-preview-first" : "ui-attack-preview-second"));
+                string hit = GameTexts.Instance.FormatDecimal(prediction.HitChance, "0.#");
+                string crit = GameTexts.Instance.FormatDecimal(prediction.CritChance, "0.#");
+                rows.Add(GameTexts.Instance.Get("ui-attack-preview-chances", ("hit", hit), ("crit", crit)));
+                rows.Add(GameTexts.Instance.Get("ui-attack-preview-damage", ("expectedDamage", prediction.ExpectedDamage)));
+            }
+        }
+
+        for (int i = 0; i < rows.Count && y < _speedLabel.Position.Y; i++, y++)
+        {
+            if (i == _attackLabels.Count)
+                _attackLabels.Add(CreateLabel(ContainedScreen.GetSadComponent<ControlHost>(), Color.Yellow, string.Empty));
+            Label label = _attackLabels[i];
+            SetText(label, rows[i]);
+            ShowLabel(label, y);
         }
     }
 }

@@ -159,7 +159,7 @@ public class DemoContentTests
         LongBow bow = (LongBow)CreateItem(typeof(LongBow));
         bow.SetEnchantment(new ArcanistEnchantment());
 
-        Attack attack = bow.GetRangedAttack(TestCharacters.CreateHero(), TestCharacters.CreateCitizen());
+        Attack attack = bow.GetRangedAttack(TestCharacters.CreateHero(), TestCharacters.CreateCitizen(), 3);
 
         Assert.IsType<DealDamageOnHitEffect>(Assert.Single(attack.OnHitEffects));
     }

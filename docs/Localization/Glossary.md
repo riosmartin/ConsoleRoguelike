@@ -103,6 +103,8 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 336 | Campfire Kit | **Kit de fogata** | masculine | Kits de fogata |  |
 | 337 | Iron Ingot | **Lingote de hierro** | masculine | Lingotes de hierro |  |
 | 338 | Steel Ingot | **Lingote de acero** | masculine | Lingotes de acero |  |
+| 355 | Arrow | **Flecha** | feminine | Flechas | |
+| 356 | Bolt | **Virote** | masculine | Virotes | |
 | 339 | (Item) Recipe | **Receta de (objeto)** | feminine | Recetas de (objeto) | "Receta de poción azul" |
 
 ## Materials and fabrics
@@ -361,6 +363,7 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 204 | Valuable - Gold | **Objeto de valor - Oro** |
 | 205 | Misc. | **Varios** |
 | 341 | Recipe | **Receta** |
+| 357 | Ammunition | **Munición** |
 
 ## Words of the interface
 

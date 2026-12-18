@@ -1,0 +1,87 @@
+using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Bows;
+using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Engine.Time;
+using ConsoleRoguelike.Multiplayer.Client;
+
+namespace ConsoleRoguelike.Multiplayer.Tests.Server;
+
+public class GameServerRangedAttackTests : IAsyncDisposable
+{
+    private GameTestHost _game;
+
+    public ValueTask DisposeAsync() => _game?.DisposeAsync() ?? ValueTask.CompletedTask;
+
+    private async Task ActAsync(TimeMode mode, GameClient client, CharacterAction action, GameClient[] everyone)
+    {
+        Assert.True(await client.SubmitActionAsync(action));
+        if (mode is TimeMode.Continuous)
+        {
+            await Task.Delay(80);
+            _game.Update(everyone);
+            await _game.TickAsync(everyone);
+        }
+        else
+            await _game.UntilAsync(() => !client.IsActionPending, everyone);
+
+        await _game.SettleAsync(everyone);
+    }
+
+    [Theory]
+    [InlineData(TimeMode.TurnBased)]
+    [InlineData(TimeMode.Continuous)]
+    public async Task RangedAttack_AmmoCriticalDamageAndRejectionsAreSynced(TimeMode mode)
+    {
+        _game = new GameTestHost(names => TestGames.CreateWorld(names, world =>
+        {
+            PlayerCharacter hero = world.Players[0];
+            EventBag events = new EventBag();
+            LongBow bow = new LongBow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Wood);
+            hero.AddItem(bow);
+            hero.EquipItem(bow, BodyPart.MainHand, events);
+            hero.AlterStat(CharacterStat.RangedHit, 100, events);
+            hero.AlterStat(CharacterStat.RangedCrit, 100, events);
+            hero.AddItem(new Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+            hero.AddItem(new Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+        }), timeMode: mode);
+
+        GameClient[] clients = (await _game.StartGameAsync("Ana", "Bo")).ToArray();
+        GameClient ana = clients[0];
+        GameClient bo = clients[1];
+        List<ActionResult> rejections = new List<ActionResult>();
+        ana.ActionRejected += (_, result) => rejections.Add(result);
+        Point position = ana.World.CurrentMap.GetInhabitantPosition(ana.World.Players[1]);
+        RangedAttackAction first = new RangedAttackAction(position, ana.World.Players[1]);
+        await ActAsync(mode, ana, first, clients);
+        RangedAttackEvent shot = Assert.Single(_game.Events[bo].OfType<RangedAttackEvent>());
+        Assert.True(shot.AttackResult.IsCritical);
+        Assert.Equal(37, shot.AttackResult.DamageDealt);
+        Assert.Single(bo.World.Players[0].GetItems().OfType<Arrow>());
+        Assert.Equal(63, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
+        await _game.AssertInSyncAsync(clients);
+
+        StateJsonSerializer serializer = new StateJsonSerializer(DemoContent.TypeNames);
+        WorldState saved = serializer.DeserializeWorldCompressed(serializer.SerializeWorldCompressed(await _game.Server.CaptureWorldAsync()));
+        World loaded = World.RestoreState(saved, DemoContent.CreateProperties());
+        Assert.Single(loaded.Players[0].GetItems().OfType<Arrow>());
+
+        await ActAsync(mode, bo, new WalkAction(new Point(0, 1)), clients);
+        await ActAsync(mode, ana, first, clients);
+        Assert.IsType<InvalidTargetResult>(Assert.Single(rejections));
+        Assert.Single(ana.Hero.GetItems().OfType<Arrow>());
+
+        Point moved = ana.World.CurrentMap.GetInhabitantPosition(ana.World.Players[1]);
+        RangedAttackAction second = new RangedAttackAction(moved, ana.World.Players[1]);
+        await ActAsync(mode, ana, second, clients);
+        Assert.Empty(bo.World.Players[0].GetItems().OfType<Arrow>());
+        Assert.Equal(26, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
+        if (mode is TimeMode.TurnBased)
+            await ActAsync(mode, bo, new PassAction(), clients);
+        await ActAsync(mode, ana, second, clients);
+        Assert.IsType<NotEnoughAmmoResult>(rejections.Last());
+        Assert.Equal(2, _game.Events[bo].OfType<RangedAttackEvent>().Count());
+        await _game.AssertInSyncAsync(clients);
+    }
+}

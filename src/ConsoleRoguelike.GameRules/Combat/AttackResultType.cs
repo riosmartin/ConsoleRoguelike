@@ -6,5 +6,6 @@ public enum AttackResultType
     Dodged,
     Blocked,
     Negated,
-    Ignored
+    Ignored,
+    Missed
 }

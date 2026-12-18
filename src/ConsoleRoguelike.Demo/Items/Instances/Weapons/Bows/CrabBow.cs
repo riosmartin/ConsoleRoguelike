@@ -15,7 +15,7 @@ public class CrabBow : BaseBow
                                                material,
                                                1.6f,
                                                69,
-                                               52,
+                                               61,
                                                9)
     {
 

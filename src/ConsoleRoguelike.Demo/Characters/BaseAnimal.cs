@@ -56,7 +56,7 @@ public abstract class BaseAnimal : Creature
         return new List<Attack>() { attack };
     }
 
-    public override List<Attack> GetRangedAttacks(Attackable attackable)
+    public override List<Attack> GetRangedAttacks(Attackable attackable, int distance)
     {
         return new List<Attack>();
     }

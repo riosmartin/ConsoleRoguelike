@@ -15,7 +15,7 @@ public class CompoundBow : BaseBow
                                                    material,
                                                    2.2f,
                                                    96,
-                                                   61,
+                                                   72,
                                                    10)
     {
 

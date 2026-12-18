@@ -24,6 +24,24 @@ public class InhabitantInfoScreenTests
     }
 
     [Fact]
+    public void AttackPreview_ShowsBothMeleeAttacksAndClearsWhenTheViewChanges()
+    {
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(27, 35, _hero, _hero, _world);
+        Citizen target = new Citizen(Guid.NewGuid(), "Bob");
+        screen.SetInhabitant(target, attackPredictions: new[] { new AttackPrediction(60, 6, 40), new AttackPrediction(50, 5, 25) });
+        List<string> lines = ScreenText.Lines(screen);
+        Assert.Contains("First attack", lines);
+        Assert.Contains("Hit 60% Crit 6%", lines);
+        Assert.Contains("Exp. damage: 40", lines);
+        Assert.Contains("Second attack", lines);
+        Assert.Contains("Hit 50% Crit 5%", lines);
+        Assert.Contains("Exp. damage: 25", lines);
+
+        screen.SetInhabitant(_hero);
+        Assert.DoesNotContain(ScreenText.Lines(screen), x => x.StartsWith("Exp. damage:"));
+    }
+
+    [Fact]
     public void Constructor_NullInhabitant_Throws()
     {
         Assert.Throws<ArgumentException>(() => new InhabitantInfoScreen(30, 20, null, _hero, _world));
@@ -181,6 +199,24 @@ public class InhabitantInfoScreenTests
 
         Assert.Contains("No target selected", ScreenText.Lines(screen));
         Assert.DoesNotContain(ScreenText.Lines(screen), x => x.Contains('/'));
+    }
+
+    [Fact]
+    public void LookAt_EmptyTileClearsThePreviouslyRenderedInhabitant()
+    {
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(27, 35, _hero, _hero, _world);
+        screen.SetInhabitant(new Citizen(Guid.NewGuid(), "Bob"), Tile.StoneFloor, 0);
+        ControlHost controls = screen.ContainedScreen.GetSadComponent<ControlHost>();
+        ColoredLabel tile = Assert.Single(controls.OfType<ColoredLabel>(), x => x.DisplayText.String.Contains("Stone Floor"));
+        tile.UpdateAndRedraw(TimeSpan.Zero);
+        Assert.False(tile.IsDirty);
+
+        screen.SetInhabitant(null, Tile.StoneFloor, 0);
+        //Even the unchanged tile label must be redrawn when the old inhabitant controls disappear.
+        Assert.True(tile.IsDirty);
+        List<string> lines = ScreenText.Lines(screen);
+        Assert.Contains("No inhabitant in sight", lines);
+        Assert.DoesNotContain(lines, x => x.Contains("Bob") || x.Contains("100/100"));
     }
 
     [Fact]

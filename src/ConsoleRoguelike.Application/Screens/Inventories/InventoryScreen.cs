@@ -42,6 +42,7 @@ public class InventoryScreen : MarginContainer, TopLevelScreen
             new CommonItemPropertiesWriter(),
             new EquipmentItemDetailsWriter(),
             new MeleeItemDetailsWriter(),
+            new RangedItemDetailsWriter(),
             new UsableItemDetailsWriter(),
             new ArmorItemDetailsWriter(),
             new UsedInRecipesWriter(),

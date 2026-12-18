@@ -15,7 +15,7 @@ public class LeverCrossbow : BaseCrossbow
                                                      material,
                                                      2.7f,
                                                      120,
-                                                     49,
+                                                     43,
                                                      8)
     {
 

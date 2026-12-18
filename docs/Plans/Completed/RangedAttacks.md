@@ -1,10 +1,10 @@
 # Plan - Ranged attacks
 
-**Status:** updated draft for review. Implementation progress is tracked in the checklist in section 9.
+**Status: finished.** All six phases in section 9 are implemented and verified with targeted automated tests and hidden-window rendering checks in English and Spanish. The final implementation was approved on 2026-12-18.
 
 Implement player and NPC attacks with equipped bows and crossbows, consuming one compatible ammunition item for each shot. A failed ammunition check returns `NotEnoughAmmoResult`, following the existing action-result naming convention. Balance ranged weapon damage against melee weapons of the same hand usage, targeting approximately 30% more damage for two-handed melee weapons than for two-handed bows. Show the predicted hit chance, critical chance and damage for the current attack target in the right-hand panel. Rickard sells ammunition in Lindernix.
 
-Paths to projects below are relative to `src/`. See [Architecture.md](../Architecture.md) for the action, combat, inventory and state systems.
+Paths to projects below are relative to `src/`. See [Architecture.md](../../Architecture.md) for the action, combat, inventory and state systems.
 
 ## 1. Existing implementation and missing pieces
 
@@ -33,7 +33,7 @@ Paths to projects below are relative to `src/`. See [Architecture.md](../Archite
 | D6 | Hit, dodge and critical chances | Resolve melee and ranged weapon attacks using their attacker's hit/crit stats and combat skill, and the defender's dodge chance. Use the proposed formulas in section 5 for both resolution and the attack preview. |
 | D7 | NPCs | An NPC with a valid shot uses it before moving or attacking in melee. Otherwise it follows its existing melee/pursuit behavior. |
 | D8 | Targets | Use the existing `CanBeAttacked` and intended-target checks, so characters and attackable objects retain their own `ReceiveAttack` behavior. |
-| D9 | Attack preview | While F targeting is active, the right panel shows the effective hit chance after dodge, the probability of a critical hit, and expected damage after resistance and critical-hit weighting for the hovered target. It works for melee and ranged attacks. |
+| D9 | Attack preview | While F targeting is active, the right panel shows the effective hit chance after dodge, the probability of a critical hit, and damage on a successful normal hit after resistance. It works for melee and ranged attacks. |
 | D10 | Ammunition supplier | Rickard sells arrows and bolts alongside his existing stock. |
 
 The default vision range is 6, while several bows and crossbows have weapon ranges of 7-10. For D4 the effective shooting range is limited by the shooter's visibility too. Vision bonuses can make longer-range weapons more effective.
@@ -112,18 +112,17 @@ The proposed bow mean is 51.00, so average two-handed melee damage is 30.1% high
 
 ### Shared prediction of the attack outcome
 
-1. Add a pure calculation in GameRules `Combat/` that takes the generated `Attack` and its defender, returning the accuracy, dodge and crit probabilities and predicted damage for a normal or critical hit. Extract/reuse the resistance and critical-damage calculations from `BaseCharacter.ReceiveAttack`. The combat resolver and UI forecast must share these calculations, so the display describes the probabilities actually rolled by the server. Reading a prediction must have zero side effects, including RNG use or ammo consumption.
+1. Add a pure calculation in GameRules `Combat/` that takes the generated `Attack` and its defender, returning the accuracy, dodge and crit probabilities and predicted damage for a normal hit. Reuse the resistance calculation from combat resolution. The combat resolver and UI forecast must share these calculations, so the display describes the probabilities actually rolled by the server. Reading a prediction must have zero side effects, including RNG use or ammo consumption.
 2. Derive the three values shown in the right panel as follows, using probabilities in the interval 0-1:
 
    ```text
    effective hit = accuracy × (1 - defender dodge)
    effective crit = effective hit × critical chance given a hit
-   expected damage = effective hit × ((1 - critical chance) × normal damage
-                                      + critical chance × critical damage)
+   expected damage = normal hit damage after resistance and predictable on-hit damage
    ```
 
-   `normal damage` and `critical damage` use the defender's actual resistances, with the same integer truncation as combat. The critical chance displayed is the probability of a critical hit per attack attempt, while the weapon's crit stat is the conditional chance used after a hit. A miss or dodge contributes zero expected damage. For example, with 75% accuracy, 20% dodge, 10% conditional crit chance, 40 normal damage and 60 critical damage, the panel shows **Hit 60%, Crit 6%, Expected damage 25.2**.
-3. Account for predictable immediate weapon on-hit damage, such as `DealDamageOnHitEffect`, in the normal/critical outcomes, with its own damage type and resistance. It triggers only when the initial attack leaves an attackable target. Use a read-only way of obtaining damage from such effects within the rules so GameRules has no dependency on Demo's concrete enchantment types. Display expected damage as the predicted damage dealt (the existing `AttackResult.DamageDealt` convention, including overkill). Special attackable objects with their own resolution, such as a campfire, show their appropriate zero-damage outcome.
+   Normal damage uses the defender's actual resistances, with the same integer truncation as combat. The critical chance displayed is the probability of a critical hit per attack attempt. For example, with 75% accuracy, 20% dodge, 10% conditional crit chance and 40 normal damage, the panel shows **Hit 60%, Crit 6%, Expected damage 40**.
+3. Account for predictable immediate weapon on-hit damage, such as `DealDamageOnHitEffect`, in the normal hit outcome, with its own damage type and resistance. It triggers only when the initial attack leaves an attackable target. Use a read-only way of obtaining damage from such effects within the rules so GameRules has no dependency on Demo's concrete enchantment types. Display expected damage as the predicted damage dealt (the existing `AttackResult.DamageDealt` convention, including overkill). Special attackable objects with their own resolution, such as a campfire, show their appropriate zero-damage outcome.
 4. Build the forecast from the same attack construction as execution. One ranged attack always has one prediction. For dual-wielded melee, show compact per-weapon predictions because each weapon has its own accuracy, crit and damage. Each is the potential strike against the current target (the second may be skipped if the first kills it). For a single melee or unarmed attack, show the same three values as for ranged.
 
 ## 6. Ranged action and validation (GameRules)
@@ -157,7 +156,7 @@ Add `Characters/Actions/RangedAttackAction.cs` implementing `CharacterAction`, f
 
 ### Attack preview in the right-hand panel
 
-1. Extend `InhabitantInfoScreen` with an optional attack-preview section below the target's existing name, resources and faction/hostility details. For the attack currently aimed at the hovered target, show effective hit chance (including its dodge), effective critical-hit chance, and expected damage. Suggested labels are `Hit: 60%`, `Crit: 6%` and `Exp. damage: 25.2`, with localized equivalents. Use the GameRules prediction from section 5 to populate these values.
+1. Extend `InhabitantInfoScreen` with an optional attack-preview section below the target's existing name, resources and faction/hostility details. For the attack currently aimed at the hovered target, show effective hit chance (including its dodge), effective critical-hit chance, and expected damage. Suggested labels are `Hit: 60%`, `Crit: 6%` and `Exp. damage: 40`, with localized equivalents. Use the GameRules prediction from section 5 to populate these values.
 2. On entering `AttackState`, immediately evaluate `MapScreen.HoveredPosition` if the mouse is over a tile. On hover, use the same `GetKnownInhabitantAt`, main-hand weapon selection, distance and action validation as a click. Build the melee or ranged attack forecast against that inhabitant. If the action is invalid, show the corresponding localized reason instead of damage and chance values, keeping the existing known-inhabitant information. An empty tile, hidden tile, the hero's own tile or mouse exit clears the attack preview.
 3. Recompute the preview after world updates, including when the mouse is stationary. `MainScreen.UpdateUI` already calls the active state's `OnTileMouseOver` for the current hovered position, and `MainScreenState.OnWorldUpdated` is available for updates during event presentation. Use these hooks so changes in the target, hero position, weapon, ammo, dodge, resistance or buffs cannot leave stale numbers on-screen. Preserve `RefuseIfTargetMoved` when a player eventually clicks.
 4. Clear the preview when `AttackState` is deactivated (shot submitted, Escape/F cancellation, map transition or the hero's death). Follow `InhabitantInfoScreen`'s existing `_shown`/`HideTheOnesNotShown` pattern and update controls only when the displayed values change. The current panel uses 22-character labels and reserves the bottom rows for time controls. Fit all three values there, using compact per-weapon rows when melee has two attacks, and verify the labels in English and Spanish with `TextLimitsTests` and the real panel dimensions.
@@ -167,7 +166,7 @@ Add `Characters/Actions/RangedAttackAction.cs` implementing `CharacterAction`, f
 
 1. Add `RangedAttackEvent` in GameRules `Events/` and `RangedAttackEventPresenter` in Application `EventPresentation/Presenters/`. The presenter is discovered by `EventPresentationEngine` automatically. Use the short target impact animation pattern from `MeleeAttackEventPresenter` initially, with distinct logged messages for shots, misses, dodges and crits. Update the melee presenter to report its newly resolved outcomes too. Respect map visibility, camera position and event ordering. A short presentation keeps continuous-time tick pauses comparable to melee attacks.
 2. Map `NotEnoughAmmoResult` in `ErrorTexts.Get(ActionResult)` to `log-action-not-enough-ammo`. Add the English and Spanish texts to `log.ftl`, e.g. “You don't have enough ammunition” / “No tenés suficiente munición”. Include a message for the missing ranged weapon result if a new result type is introduced.
-3. Localize the new combat messages, ranged item details and attack preview labels in the appropriate `log.ftl` and `ui.ftl` files according to [the localization guide](../Localization/Guide.md). Extend localization text-limit tests for fixed-size labels and interpolation samples.
+3. Localize the new combat messages, ranged item details and attack preview labels in the appropriate `log.ftl` and `ui.ftl` files according to [the localization guide](../../Localization/Guide.md). Extend localization text-limit tests for fixed-size labels and interpolation samples.
 
 ### NPCs
 
@@ -187,36 +186,36 @@ Add `Characters/Actions/RangedAttackAction.cs` implementing `CharacterAction`, f
 
 Check each item as its implementation and relevant verification are completed. Check the parent phase once all of its items are done.
 
-- [ ] **Phase 1 - Ammunition, ranged weapon association and balance** (sections 3-4)
-  - [ ] 1.1 Add the Arrow and Bolt item types, category, identities, English/Spanish texts and glossary entries.
-  - [ ] 1.2 Associate arrows with bows and bolts with crossbows, and use main-hand-only ranged equipment/attack construction. Update the weapon fixtures and replace the dual-ranged-wielding expectation in `BaseHumanoidTests`.
-  - [ ] 1.3 Apply the agreed damage values. Verify the ten weapons, group averages, material/condition/quality bonuses and damage/range modifiers in `BaseRangedWeaponTests`.
-  - [ ] 1.4 Verify item registration, inventory stacking and starter equipment offers via the existing content and `StarterCharactersTests`.
-  - [ ] 1.5 Add arrows and bolts to Rickard's existing inventory and buying policy. Verify ammunition quantities and normal trading via `TraderBlueprintsTests` and `TradersTests`.
-- [ ] **Phase 2 - Combat resolution and shared attack prediction** (section 5)
-  - [ ] 2.1 Implement distance-sensitive ranged accuracy and initial melee/ranged hit chances, using the existing stat and skill bonuses.
-  - [ ] 2.2 Resolve accuracy, defender dodge and crit for melee/ranged attacks, with correctly rounded damage after resistance.
-  - [ ] 2.3 Add miss/dodge/critical result handling, hostility on unsuccessful attacks and on-hit effects on successful hits.
-  - [ ] 2.4 Implement the pure prediction of effective hit, effective crit and expected damage, including predictable on-hit damage.
-  - [ ] 2.5 Verify probability boundaries, combined nonzero hit/dodge/crit, resistance, lethal damage, normal and critical outcomes, and absence of RNG or mutations during forecasts. Update affected `BaseCharacterTests`, `BaseHumanoidTests`, weapon, combat, animal, melee action and enchantment tests.
-- [ ] **Phase 3 - Ranged action and turn execution** (section 6)
-  - [ ] 3.1 Implement `RangedAttackAction` using the main hand, target, distance and visibility, intended-target and ammunition checks.
-  - [ ] 3.2 Add `NotEnoughAmmoResult` and resolve one ammo item per valid shot, including misses, dodges, crits and negated attacks.
-  - [ ] 3.3 Emit ordered ranged attack and consequence events, run on-hit effects, and end the shooter's turn on a fired shot.
-  - [ ] 3.4 Add `RangedAttackActionTests` and engine-level checks for last/wrong/missing ammunition, range and diagonal boundaries, blocked sight, moved/replaced target, missing equipment and no mutation on invalid actions.
-- [ ] **Phase 4 - Attack targeting, right-panel preview and presentation** (section 7)
-  - [ ] 4.1 Connect F targeting to `RangedAttackAction` or `MeleeAttackAction`, as appropriate, and retain click/cancel/stale-target handling.
-  - [ ] 4.2 Show hit chance including enemy dodge, critical chance and expected damage on the right panel for the hovered target (both melee and ranged).
-  - [ ] 4.3 Refresh the preview when the world changes and clear it on invalid/unknown targets, mouse exit and end of targeting. Verify compact dual-melee display and localized invalid-action feedback.
-  - [ ] 4.4 Add the ranged item details writer, combat event presenter, melee outcome presentation and English/Spanish log/UI texts.
-  - [ ] 4.5 Verify `TargetingStatesTests`, `InhabitantInfoScreenTests`, input/command, item detail, localization and identity tests, including panel size and hover refresh with no ammo or RNG consumption. Check the visible panel in-game for both languages.
-- [ ] **Phase 5 - NPC ranged attacks** (section 7)
-  - [ ] 5.1 Extend `AttackBehavior` and its target-reachability check to use valid main-hand shots, including stationary NPCs.
-  - [ ] 5.2 Verify the NPC spends its ammunition and falls back to its existing melee/pursuit behavior when it cannot shoot.
-- [ ] **Phase 6 - Persistence, multiplayer and documentation** (section 8)
-  - [ ] 6.1 Capture/restore ammo items, Rickard's ammunition stock and ranged weapon modifiers.
-  - [ ] 6.2 Verify round trips for the ranged action, event, miss/dodge/critical results, `NotEnoughAmmoResult` and ammunition inventory deltas.
-  - [ ] 6.3 Exercise valid shots, zero-ammo rejection and moved targets through the server and clients in both time modes. Verify the client preview and inventory agree with the authoritative state.
-  - [ ] 6.4 Run the involved automated tests following the repository's testing conventions. Update the architecture reference for the new combat rules, preview, ranged action and ammunition, including removing the completed distance-based hit chance method from the unfinished list.
+- [x] **Phase 1 - Ammunition, ranged weapon association and balance** (sections 3-4)
+  - [x] 1.1 Add the Arrow and Bolt item types, category, identities, English/Spanish texts and glossary entries.
+  - [x] 1.2 Associate arrows with bows and bolts with crossbows, and use main-hand-only ranged equipment/attack construction. Update the weapon fixtures and replace the dual-ranged-wielding expectation in `BaseHumanoidTests`.
+  - [x] 1.3 Apply the agreed damage values. Verify the ten weapons, group averages, material/condition/quality bonuses and damage/range modifiers in `BaseRangedWeaponTests`.
+  - [x] 1.4 Verify item registration, inventory stacking and starter equipment offers via the existing content and `StarterCharactersTests`.
+  - [x] 1.5 Add arrows and bolts to Rickard's existing inventory and buying policy. Verify ammunition quantities and normal trading via `TraderBlueprintsTests` and `TradersTests`.
+- [x] **Phase 2 - Combat resolution and shared attack prediction** (section 5)
+  - [x] 2.1 Implement distance-sensitive ranged accuracy and initial melee/ranged hit chances, using the existing stat and skill bonuses.
+  - [x] 2.2 Resolve accuracy, defender dodge and crit for melee/ranged attacks, with correctly rounded damage after resistance.
+  - [x] 2.3 Add miss/dodge/critical result handling, hostility on unsuccessful attacks and on-hit effects on successful hits.
+  - [x] 2.4 Implement the pure prediction of effective hit, effective crit and expected damage, including predictable on-hit damage.
+  - [x] 2.5 Verify probability boundaries, combined nonzero hit/dodge/crit, resistance, lethal damage, normal and critical outcomes, and absence of RNG or mutations during forecasts. Update affected `BaseCharacterTests`, `BaseHumanoidTests`, weapon, combat, animal, melee action and enchantment tests.
+- [x] **Phase 3 - Ranged action and turn execution** (section 6)
+  - [x] 3.1 Implement `RangedAttackAction` using the main hand, target, distance and visibility, intended-target and ammunition checks.
+  - [x] 3.2 Add `NotEnoughAmmoResult` and resolve one ammo item per valid shot, including misses, dodges, crits and negated attacks.
+  - [x] 3.3 Emit ordered ranged attack and consequence events, run on-hit effects, and end the shooter's turn on a fired shot.
+  - [x] 3.4 Add `RangedAttackActionTests` and engine-level checks for last/wrong/missing ammunition, range and diagonal boundaries, blocked sight, moved/replaced target, missing equipment and no mutation on invalid actions.
+- [x] **Phase 4 - Attack targeting, right-panel preview and presentation** (section 7)
+  - [x] 4.1 Connect F targeting to `RangedAttackAction` or `MeleeAttackAction`, as appropriate, and retain click/cancel/stale-target handling.
+  - [x] 4.2 Show hit chance including enemy dodge, critical chance and expected damage on the right panel for the hovered target (both melee and ranged).
+  - [x] 4.3 Refresh the preview when the world changes and clear it on invalid/unknown targets, mouse exit and end of targeting. Verify compact dual-melee display and localized invalid-action feedback.
+  - [x] 4.4 Add the ranged item details writer, combat event presenter, melee outcome presentation and English/Spanish log/UI texts.
+  - [x] 4.5 Verify `TargetingStatesTests`, `InhabitantInfoScreenTests`, input/command, item detail, localization and identity tests, including panel size and hover refresh with no ammo or RNG consumption. Check the visible panel in-game for both languages.
+- [x] **Phase 5 - NPC ranged attacks** (section 7)
+  - [x] 5.1 Extend `AttackBehavior` and its target-reachability check to use valid main-hand shots, including stationary NPCs.
+  - [x] 5.2 Verify the NPC spends its ammunition and falls back to its existing melee/pursuit behavior when it cannot shoot.
+- [x] **Phase 6 - Persistence, multiplayer and documentation** (section 8)
+  - [x] 6.1 Capture/restore ammo items, Rickard's ammunition stock and ranged weapon modifiers.
+  - [x] 6.2 Verify round trips for the ranged action, event, miss/dodge/critical results, `NotEnoughAmmoResult` and ammunition inventory deltas.
+  - [x] 6.3 Exercise valid shots, zero-ammo rejection and moved targets through the server and clients in both time modes. Verify the client preview and inventory agree with the authoritative state.
+  - [x] 6.4 Run the involved automated tests following the repository's testing conventions. Update the architecture reference for the new combat rules, preview, ranged action and ammunition, including removing the completed distance-based hit chance method from the unfinished list.
 
 The feature is complete when a player can acquire a bow or crossbow and its ammunition from Rickard, select an attackable target with F, see the predicted hit/crit chances and expected damage in the right panel, fire the shot and expend one appropriate ammunition item. Once the last item is spent, the next otherwise valid shot must return `NotEnoughAmmoResult` without attacking. NPCs can use the same action, and the result and inventory changes must be visible consistently to all clients.

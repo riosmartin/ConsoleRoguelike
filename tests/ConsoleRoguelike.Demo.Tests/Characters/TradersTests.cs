@@ -1,5 +1,6 @@
 using ConsoleRoguelike.Demo.Items.Instances.Ingots;
 using ConsoleRoguelike.Demo.Items.Instances.Recipes;
+using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
 
 namespace ConsoleRoguelike.Demo.Tests.Characters;
 
@@ -114,7 +115,7 @@ public class TradersTests
 
     public static TheoryData<Type, Type[]> WhatEachBuys => new TheoryData<Type, Type[]>
     {
-        { typeof(Blacksmith), new[] { typeof(LongSword), typeof(LongBow), typeof(Vest), typeof(Helmet), typeof(WoodLog), typeof(Torch), typeof(CampfireKit), typeof(IronIngot), typeof(LongSwordRecipeItem) } },
+        { typeof(Blacksmith), new[] { typeof(LongSword), typeof(LongBow), typeof(Vest), typeof(Helmet), typeof(WoodLog), typeof(Torch), typeof(CampfireKit), typeof(IronIngot), typeof(LongSwordRecipeItem), typeof(Arrow), typeof(Bolt) } },
         { typeof(Alchemist), new[] { typeof(RedPotion), typeof(RedBerry), typeof(PurpleBerry), typeof(EmptyFlask), typeof(WaterFlask), typeof(BluePotionRecipeItem) } },
         { typeof(MagicMerchant), new[] { typeof(SparkWand), typeof(InertWand), typeof(BlankScroll), typeof(SparkWandRecipeItem) } },
         { typeof(FoodVendor), new[] { typeof(Apple), typeof(RawMeat), typeof(Carrot), typeof(RedBerry), typeof(PurpleBerry), typeof(Hop), typeof(Yeast) } },
@@ -134,6 +135,7 @@ public class TradersTests
             typeof(Carrot), typeof(Bread), typeof(MeatStew), typeof(Beer), typeof(RottenMatter),
             typeof(WoodLog), typeof(Torch), typeof(CampfireKit), typeof(IronIngot), typeof(WaterFlask), typeof(Hop), typeof(Yeast),
             typeof(LongSwordRecipeItem), typeof(BluePotionRecipeItem), typeof(SparkWandRecipeItem), typeof(MeatStewRecipeItem),
+            typeof(Arrow), typeof(Bolt),
         };
         BaseTrader trader = Create(traderType);
 

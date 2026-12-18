@@ -15,7 +15,7 @@ public class RecurveBow : BaseBow
                                                   material,
                                                   0.8f,
                                                   34,
-                                                  34,
+                                                  40,
                                                   7)
     {
 

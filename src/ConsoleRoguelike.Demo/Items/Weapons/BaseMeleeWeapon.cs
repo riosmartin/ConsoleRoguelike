@@ -42,12 +42,12 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
 
     public int GetHitChance(Humanoid attacker)
     {
-        return (int)(attacker.GetStat(CharacterStat.MeleeHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor);
+        return Math.Clamp((int)(75 + attacker.GetStat(CharacterStat.MeleeHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor), 5, 100);
     }
 
     public int GetCritChance(Humanoid attacker)
     {
-        return (int)(attacker.GetStat(CharacterStat.MeleeCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor);
+        return Math.Clamp((int)(attacker.GetStat(CharacterStat.MeleeCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor), 0, 100);
     }
 
     public int GetMeleeDamage(Humanoid attacker)

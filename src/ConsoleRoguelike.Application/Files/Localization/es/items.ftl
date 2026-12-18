@@ -563,6 +563,7 @@ item-category-WeaponAxe = Arma - Hacha
 item-category-WeaponBlunt = Arma - Contundente
 item-category-WeaponDagger = Arma - Daga
 item-category-WeaponBow = Arma - Arco
+item-category-Ammunition = Munición
 item-category-WeaponCrossbow = Arma - Ballesta
 item-category-Shield = Escudo
 item-category-ArmorHeavy = Armadura - Pesada
@@ -773,3 +774,16 @@ crafting-source-Anvil = Yunque
 # Los grupos de ingredientes
 ingredient-group-Vegetable = Cualquier verdura
 ingredient-group-BaseMetalIngot = Lingotes de un metal
+
+item-Arrow = { $count ->
+    [one] Flecha
+   *[other] Flechas
+}
+    .gender = feminine
+    .description = Un proyectil para un arco
+item-Bolt = { $count ->
+    [one] Virote
+   *[other] Virotes
+}
+    .gender = masculine
+    .description = Un proyectil para una ballesta

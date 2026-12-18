@@ -39,7 +39,7 @@ public class TestCreature : Creature
         return new List<Attack>();
     }
 
-    public override List<Attack> GetRangedAttacks(Attackable target)
+    public override List<Attack> GetRangedAttacks(Attackable target, int distance)
     {
         return new List<Attack>();
     }

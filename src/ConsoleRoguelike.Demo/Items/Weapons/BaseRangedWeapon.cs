@@ -8,7 +8,6 @@ using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.States;
-using System.Diagnostics.CodeAnalysis;
 
 namespace ConsoleRoguelike.Demo.Items.Weapons;
 
@@ -17,6 +16,7 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
     private const float CombatSkillHitFactor = 1f;
     private const float CombatSkillCritFactor = 0.25f;
     public CharacterSkill CombatSkill { get; }
+    public abstract Type AmmoType { get; }
     public List<OnHitEffect> OnHitEffects { get; }
     public Material Material { get; private set; }
 
@@ -45,12 +45,12 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
 
     public int GetHitChance(Humanoid attacker)
     {
-        return (int)(attacker.GetStat(CharacterStat.RangedHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor);
+        return GetHitChance(attacker, 1);
     }
 
     public int GetCritChance(Humanoid attacker)
     {
-        return (int)(attacker.GetStat(CharacterStat.RangedCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor);
+        return Math.Clamp((int)(attacker.GetStat(CharacterStat.RangedCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor), 0, 100);
     }
 
     public void AddOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag)
@@ -63,15 +63,15 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
         OnHitEffects.Remove(onHitEffect);
     }
 
-    public Attack GetRangedAttack(Humanoid attacker, Attackable defender)
+    public Attack GetRangedAttack(Humanoid attacker, Attackable defender, int distance)
     {
-        return new Attack(attacker, AttackType.Ranged, DamageType.Physical, GetRangedDamage(attacker), GetHitChance(attacker), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects));
+        return new Attack(attacker, AttackType.Ranged, DamageType.Physical, GetRangedDamage(attacker), GetHitChance(attacker, distance), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects));
     }
 
-    [ExcludeFromCodeCoverage(Justification = "Not implemented yet. Excluded from testing (docs/Architecture.md §10).")]
     public int GetHitChance(Humanoid attacker, int distance)
     {
-        throw new NotImplementedException();
+        float hitChance = 75 + attacker.GetStat(CharacterStat.RangedHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor;
+        return Math.Clamp((int)(hitChance - 5 * Math.Max(0, distance - 1)), 5, 100);
     }
 
     public int GetRangedDamage(Humanoid attacker)
@@ -101,12 +101,18 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
     {
         base.CaptureState(writer);
         writer.Write("material", Material);
+        writer.Write("baseRangedDamage", _baseRangedDamage);
+        writer.Write("baseRange", _baseRange);
         writer.Write("onHitEffects", OnHitEffects);
     }
 
     public override void RestoreState(StateReader reader)
     {
         base.RestoreState(reader);
+        if (reader.Has("baseRangedDamage"))
+            _baseRangedDamage = reader.Read<int>("baseRangedDamage");
+        if (reader.Has("baseRange"))
+            _baseRange = reader.Read<int>("baseRange");
         OnHitEffects.Clear();
         OnHitEffects.AddRange(reader.Read<List<OnHitEffect>>("onHitEffects"));
     }

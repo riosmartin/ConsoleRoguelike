@@ -29,5 +29,6 @@ public enum ItemCategory
     ValuableGold, 
     Misc,
     ScrollBlank,
-    Recipe
+    Recipe,
+    Ammunition
 }

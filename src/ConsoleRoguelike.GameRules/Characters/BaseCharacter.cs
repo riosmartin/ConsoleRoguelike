@@ -383,16 +383,9 @@ public abstract class BaseCharacter : Character, Restorable
         return new HealingResult(totalHealing);
     }
 
-    private int ApplyProtectionReductionToDamage(int damage, DamageType damageType)
+    public AttackPrediction PredictAttack(Attack attack)
     {
-        return damageType switch
-        {
-            DamageType.True => damage,
-            DamageType.Physical => (int)(damage / (1f + (GetResistance(Resistance.Physical) / 100f))),
-            DamageType.Magical => (int)(damage / (1f + (GetResistance(Resistance.Magical) / 100f))),
-            DamageType.Phantasmal => (int)(damage / (1f + (GetResistance(Resistance.Phantasmal) / 100f))),
-            _ => throw new Exception("Invalid Damage type detected"),
-        };
+        return AttackResolution.Predict(attack, this);
     }
 
     public AttackResult ReceiveAttack(Attack attack, World world, EventBag eventBag)
@@ -400,10 +393,9 @@ public abstract class BaseCharacter : Character, Restorable
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
             return AttackResult.Ignored;
 
-        int damageAfterProtection = ApplyProtectionReductionToDamage(attack.Damage, attack.DamageType);
-        AlterResourceCurrentValue(CharacterResource.Hp, -damageAfterProtection, eventBag);
-
-        AttackResult attackResult = new AttackResult(damageAfterProtection);
+        AttackResult attackResult = AttackResolution.Resolve(attack, this);
+        if (attackResult.Type == AttackResultType.Hit)
+            AlterResourceCurrentValue(CharacterResource.Hp, -attackResult.DamageDealt, eventBag);
 
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
             Die(world, eventBag);
@@ -496,7 +488,7 @@ public abstract class BaseCharacter : Character, Restorable
 
     public abstract CharacterAction GetAction(World world);
     public abstract List<Attack> GetMeleeAttacks(Attackable attackable);
-    public abstract List<Attack> GetRangedAttacks(Attackable attackable);
+    public abstract List<Attack> GetRangedAttacks(Attackable attackable, int distance);
 
     public bool CanBeAttacked()
     {

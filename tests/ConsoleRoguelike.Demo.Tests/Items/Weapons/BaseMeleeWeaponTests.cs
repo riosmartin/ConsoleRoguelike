@@ -62,7 +62,7 @@ public class BaseMeleeWeaponTests
     [Fact]
     public void GetHitChance_AddsMeleeHitAndCombatSkill()
     {
-        Assert.Equal(30, CreateLongSword().GetHitChance(CreateAttacker(meleeHit: 10, swordsSkill: 20)));
+        Assert.Equal(100, CreateLongSword().GetHitChance(CreateAttacker(meleeHit: 10, swordsSkill: 20)));
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public class BaseMeleeWeaponTests
         Hero attacker = CreateAttacker(meleeHit: 10);
         attacker.AlterBonusSkill(CharacterSkill.Axes, 50, _eventBag);
 
-        Assert.Equal(10, CreateLongSword().GetHitChance(attacker));
+        Assert.Equal(85, CreateLongSword().GetHitChance(attacker));
     }
 
     [Fact]
@@ -104,7 +104,7 @@ public class BaseMeleeWeaponTests
         Assert.Equal(AttackType.Melee, attack.AttackType);
         Assert.Equal(DamageType.Physical, attack.DamageType);
         Assert.Equal(41, attack.Damage);
-        Assert.Equal(30, attack.HitChance);
+        Assert.Equal(100, attack.HitChance);
         Assert.Equal(10, attack.CritChance);
         Assert.Equal(new OnHitEffect[] { onHitEffect }, attack.OnHitEffects);
     }

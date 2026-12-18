@@ -35,7 +35,7 @@ internal class StarterEquipment : ScreenObject
         _mode.OnSwitchSignal += ToggleMode;
         _details = new ListDetailsScreen<ItemStack, Item>(49, height - _mode.Height,
             new(),
-            new() { new CommonItemPropertiesWriter(), new EquipmentItemDetailsWriter(), new MeleeItemDetailsWriter(), new UsableItemDetailsWriter(), new ArmorItemDetailsWriter() },
+            new() { new CommonItemPropertiesWriter(), new EquipmentItemDetailsWriter(), new MeleeItemDetailsWriter(), new RangedItemDetailsWriter(), new UsableItemDetailsWriter(), new ArmorItemDetailsWriter() },
             null, null, draft.Hero, null);
         _details.Position = new Point(_list.Width + 1, 0);
         _mode.Position = new Point(_details.Position.X, _details.Height);

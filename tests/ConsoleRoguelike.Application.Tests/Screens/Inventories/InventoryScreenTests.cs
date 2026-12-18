@@ -8,6 +8,8 @@ using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Instances.Jewelries;
 using ConsoleRoguelike.Demo.Items.Instances.Potions;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Crossbows;
+using ConsoleRoguelike.Demo.Items.Instances.Weapons.Bows;
+using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Swords;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
@@ -102,6 +104,26 @@ public class InventoryScreenTests
         Assert.Contains("[E] Equip: Main Hand", lines);
         Assert.Contains("[Shift+E] Equip: Off Hand", lines);
         Assert.Contains("[G] Drop", lines);
+    }
+
+    [Fact]
+    public void RangedWeaponDetails_ShowCompatibleAmmunitionAndRange()
+    {
+        Item bow = DemoItemFactory.Create(typeof(LongBow), condition: 0, quality: 0);
+        PlayerCharacter hero = _world.Players[0];
+        hero.AddItem(bow);
+        hero.AddItem(DemoItemFactory.Create(typeof(Arrow)));
+        hero.AddItem(DemoItemFactory.Create(typeof(Arrow)));
+        hero.AddItem(DemoItemFactory.Create(typeof(Bolt)));
+        _root.OpenInventory();
+        Select(bow);
+
+        List<string> lines = ScreenText.Lines(_screen);
+        Assert.Contains(lines, x => x.Contains("2 Arrows"));
+        Assert.Contains("[Ranged]", lines);
+        Assert.Contains("Damage: 51", lines);
+        Assert.Contains("Range: 8", lines);
+        Assert.Contains("Ammo: Arrow (2 available)", lines);
     }
 
     [Fact]
