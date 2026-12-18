@@ -1,5 +1,9 @@
 using SadConsole.UI.Controls;
 using SadConsole.UI;
+using ConsoleRoguelike.Application.Localization;
+using ConsoleRoguelike.Application.Presentation.Identities;
+using ConsoleRoguelike.Application.Presentation.Identities.Maps;
+using ConsoleRoguelike.Application.Shared;
 using ConsoleRoguelike.Application.Screens.Main;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
@@ -179,6 +183,65 @@ public class InhabitantInfoScreenTests
         Assert.DoesNotContain(ScreenText.Lines(screen), x => x.Contains('/'));
     }
 
+    [Fact]
+    public void LookAt_CentersTheNamesAndFramesThemWithTheirGlyphs()
+    {
+        InhabitantInfoScreen screen = new InhabitantInfoScreen(27, 35, _hero, _hero, _world);
+        Citizen citizen = new Citizen(Guid.NewGuid(), "Bob");
+        ControlHost controls = screen.ContainedScreen.GetSadComponent<ControlHost>();
+        Label faction = Assert.Single(controls.OfType<Label>(), x => x.DisplayText == "Citizen");
+        screen.SetInhabitant(citizen);
+        faction.UpdateAndRedraw(TimeSpan.Zero);
+
+        screen.SetInhabitant(citizen, Tile.GrassFloor, 2);
+
+        ColoredLabel tile = Assert.Single(controls.OfType<ColoredLabel>(), x => x.IsVisible && x.DisplayText.String.Contains("Grass Floor"));
+        ColoredLabel inhabitant = Assert.Single(controls.OfType<ColoredLabel>(), x => x.IsVisible && x.DisplayText.String.Contains("Citizen Bob"));
+        TileIdentity tileIdentity = GameIdentities.Instance.TileIdentityProvider.Get(Tile.GrassFloor);
+        TileInhabitantIdentity inhabitantIdentity = GameIdentities.Instance.TileInhabitantIdentityProvider.Get(citizen);
+
+        Assert.Equal($"{tileIdentity.Symbol} Grass Floor {tileIdentity.Symbol}", tile.DisplayText.String);
+        Assert.Equal($"{inhabitantIdentity.Symbol} Citizen Bob {inhabitantIdentity.Symbol}", inhabitant.DisplayText.String);
+        Assert.Equal(tileIdentity.Color, tile.DisplayText[0].Foreground);
+        Assert.Equal(tileIdentity.Color, tile.DisplayText[tile.DisplayText.Length - 1].Foreground);
+        Assert.Equal(inhabitantIdentity.Color, inhabitant.DisplayText[0].Foreground);
+        Assert.All(new[] { tile, inhabitant }, x => Assert.Equal(HorizontalAlignment.Center, x.Alignment));
+        Assert.Equal(HorizontalAlignment.Center, Assert.Single(controls.OfType<Label>(), x => x.DisplayText == "Dropped items: 2").Alignment);
+        Assert.Equal(HorizontalAlignment.Center, faction.Alignment);
+        faction.UpdateAndRedraw(TimeSpan.Zero);
+        string renderedFaction = faction.Surface.GetString(0, 0, faction.Width).Replace('\0', ' ');
+        Assert.Equal("Citizen", renderedFaction.Trim());
+        Assert.InRange(renderedFaction.IndexOf("Citizen", StringComparison.Ordinal), 7, 8);
+
+        screen.SetInhabitant(null, Tile.Water, 0);
+
+        Assert.False(inhabitant.IsVisible);
+        Assert.DoesNotContain(controls.OfType<Label>(), x => x.IsVisible && x.DisplayText.StartsWith("Dropped items:"));
+    }
+
+    [Fact]
+    public void LookAt_ANameThatNeedsTwoRows_KeepsBothGlyphsAndTheWholeName()
+    {
+        string originalLanguage = GameTexts.Instance.CurrentLanguage;
+        try
+        {
+            GameTexts.Instance.SetLanguage("es");
+            InhabitantInfoScreen screen = new InhabitantInfoScreen(27, 35, _hero, _hero, _world);
+            screen.SetInhabitant(null, Tile.ArmorDisplay, 0);
+
+            TileIdentity identity = GameIdentities.Instance.TileIdentityProvider.Get(Tile.ArmorDisplay);
+            ControlHost controls = screen.ContainedScreen.GetSadComponent<ControlHost>();
+            List<ColoredLabel> labels = controls.OfType<ColoredLabel>().Where(x => x.IsVisible).OrderBy(x => x.Position.Y).ToList();
+            Assert.Equal(2, labels.Count);
+            Assert.Equal($"{identity.Symbol} {identity.Name} {identity.Symbol}", string.Join(" ", labels.Select(x => x.DisplayText.String)));
+            Assert.All(labels, x => Assert.InRange(x.DisplayText.Length, 1, x.Width));
+        }
+        finally
+        {
+            GameTexts.Instance.SetLanguage(originalLanguage);
+        }
+    }
+
     private static string GameIdentitiesName(TileInhabitant inhabitant)
     {
         return ConsoleRoguelike.Application.Presentation.Identities.GameIdentities.Instance.TileInhabitantIdentityProvider.Get(inhabitant).Name;
@@ -254,10 +317,14 @@ public class InhabitantInfoScreenTests
         Assert.DoesNotContain(ScreenText.Lines(screen), x => x.Contains("turn"));
     }
 
-    [Fact]
-    public void UpdateView_NothingChanged_ChangesNoControl_SoThePanelIsNotDrawnAgain()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UpdateView_NothingChanged_ChangesNoControl_SoThePanelIsNotDrawnAgain(bool looking)
     {
         InhabitantInfoScreen screen = new InhabitantInfoScreen(30, 40, _hero, _hero, _world);
+        if (looking)
+            screen.SetInhabitant(_hero, Tile.GrassFloor, 2);
         screen.UpdateView();
         ControlHost controls = screen.ContainedScreen.GetSadComponent<ControlHost>();
         foreach (ControlBase control in controls)

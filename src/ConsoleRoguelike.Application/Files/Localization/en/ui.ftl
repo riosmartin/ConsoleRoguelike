@@ -6,8 +6,11 @@ language-name = English
 ui-map-title = MAP
 ui-log-title = LOGS
 ui-character-title = CHARACTER
+ui-look-title = TILE
 # The lines of the character panel have 22 characters at most
 ui-character-none = No target selected
+ui-look-no-inhabitant = No inhabitant in sight
+ui-look-items = Dropped items: { $count }
 ui-character-hostile = Hostile
 ui-character-away = Away
 ui-character-dead = Dead

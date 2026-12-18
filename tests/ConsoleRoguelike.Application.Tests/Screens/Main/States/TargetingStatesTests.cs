@@ -2,6 +2,8 @@ using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Inhabitants.Campfires;
+using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.Demo.Items.Instances.Wands;
 using ConsoleRoguelike.Demo.Skills.Abilities.RedMagic;
 using ConsoleRoguelike.GameRules.Characters.Actions;
@@ -78,13 +80,48 @@ public class TargetingStatesTests
     public void LookAt_HoveringATile_ShowsWhatIsThere()
     {
         RootScreen root = CreateRoot(new Point(8, 8));
+        root.World.CurrentMap.AddItem(DemoItemFactory.Create(typeof(Apple)), new Point(8, 8), new EventBag());
         LookAtState state = Enter(root, new LookAtState(root.MainScreen, root.World, root));
 
         state.OnTileMouseOver(new Point(8, 8));
-        Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.EndsWith("Bob"));
+        List<string> lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
+        Assert.Contains("Stone Floor", lines);
+        Assert.Contains("Dropped items: 1", lines);
+        Assert.Contains(lines, x => x.EndsWith("Bob"));
+        Assert.Contains("100/100", lines);
 
         state.OnTileMouseOver(new Point(9, 9));
-        Assert.Contains("No target selected", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
+        Assert.Contains("Stone Floor", lines);
+        Assert.DoesNotContain(lines, x => x.StartsWith("Dropped items:"));
+        Assert.Contains("No inhabitant in sight", lines);
+        Assert.DoesNotContain(lines, x => x.EndsWith("Bob") || x.Contains('/'));
+    }
+
+    [Fact]
+    public void LookAt_CampfiresAndInstallations_ShowsTheirNames()
+    {
+        Point firePosition = new Point(6, 5);
+        Point anvilPosition = new Point(7, 5);
+        World world = _builder.WithTile(firePosition, Tile.GrassFloor)
+                              .WithInhabitant(new Campfire(Guid.NewGuid(), Campfire.DurationRounds), firePosition)
+                              .WithTile(anvilPosition, Tile.Anvil)
+                              .Build();
+        world.CurrentMap.AddItem(DemoItemFactory.Create(typeof(Apple)), firePosition, new EventBag());
+        RootScreen root = GameScreens.Create(world);
+        LookAtState state = Enter(root, new LookAtState(root.MainScreen, root.World, root));
+
+        state.OnTileMouseOver(firePosition);
+        List<string> lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
+        Assert.Contains("Grass Floor", lines);
+        Assert.Contains("Campfire", lines);
+        Assert.Contains("Dropped items: 1", lines);
+
+        state.OnTileMouseOver(anvilPosition);
+        lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
+        Assert.Contains("Anvil", lines);
+        Assert.DoesNotContain(lines, x => x.StartsWith("Dropped items:"));
+        Assert.DoesNotContain("Campfire", lines);
     }
 
     [Fact]
@@ -299,10 +336,22 @@ public class TargetingStatesTests
     public void Hovering_ACharacterOutOfSight_DoesNotRevealIt()
     {
         Point hiddenPosition = new Point(30, 30);
+        _builder.WithTile(hiddenPosition, Tile.GrassFloor);
         RootScreen root = CreateRoot(hiddenPosition);
+        root.World.CurrentMap.AddItem(DemoItemFactory.Create(typeof(Apple)), hiddenPosition, new EventBag());
 
-        Enter(root, new LookAtState(root.MainScreen, root.World, root)).OnTileMouseOver(hiddenPosition);
-        Assert.Contains("No target selected", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        LookAtState lookState = Enter(root, new LookAtState(root.MainScreen, root.World, root));
+        lookState.OnTileMouseOver(hiddenPosition);
+        List<string> lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
+        Assert.Contains("No target selected", lines);
+        Assert.DoesNotContain("Grass Floor", lines);
+        Assert.DoesNotContain(lines, x => x.StartsWith("Dropped items:"));
+
+        root.World.CurrentMap.Explore(new[] { hiddenPosition });
+        lookState.OnTileMouseOver(hiddenPosition);
+        lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
+        Assert.Contains("Grass Floor", lines);
+        Assert.DoesNotContain(lines, x => x.EndsWith("Bob") || x.StartsWith("Dropped items:"));
 
         Enter(root, new StealingState(root.MainScreen, root.World, root)).OnTileMouseOver(hiddenPosition);
         Assert.Contains("No target selected", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));

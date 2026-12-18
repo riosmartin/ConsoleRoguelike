@@ -595,11 +595,40 @@ public class ContinuousTimeTests
         root.MainScreen.SetState(new LookAtState(root.MainScreen, root.World, root));
         Point cell = root.MainScreen.MapScreen.WorldToScreenPosition(new Point(7, 8));
         MouseInput.MoveTo(MapSurface(root), cell);
-        Assert.True(PanelShows(root, "No target selected"));
+        Assert.True(PanelShows(root, "No inhabitant in sight"));
 
         MoveAndPresent(root, bob, new Point(7, 8));
 
         Assert.True(PanelShows(root, "Bob"));
+    }
+
+    [Fact]
+    public void Panel_FollowsTheItemCountUnderAStillMouse()
+    {
+        (RootScreen root, _) = Create();
+        Point position = new Point(6, 5);
+        MouseInput.MoveTo(MapSurface(root), root.MainScreen.MapScreen.WorldToScreenPosition(position));
+        GameScreens.Press(root, Keys.LeftShift);
+        Assert.False(PanelShows(root, "Dropped items:"));
+
+        Item first = DemoItemFactory.Create(typeof(SparkWand));
+        Item second = DemoItemFactory.Create(typeof(SparkWand));
+        EventBag events = new EventBag();
+        root.World.CurrentMap.AddItem(first, position, events);
+        root.World.CurrentMap.AddItem(second, position, events);
+        GameScreens.Present(root, events);
+        Assert.True(PanelShows(root, "Dropped items: 2"));
+
+        root.World.CurrentMap.RemoveItem(first, position, new EventBag());
+        root.MainScreen.UpdateUI();
+
+        Assert.True(PanelShows(root, "Dropped items: 1"));
+
+        events = new EventBag();
+        root.World.CurrentMap.RemoveItem(second, position, events);
+        GameScreens.Present(root, events);
+
+        Assert.False(PanelShows(root, "Dropped items:"));
     }
 
     private static MainScreenState CreateTargetingState(RootScreen root, Type type)

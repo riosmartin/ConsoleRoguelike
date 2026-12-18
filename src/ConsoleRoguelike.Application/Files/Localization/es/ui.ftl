@@ -6,8 +6,11 @@ language-name = Español
 ui-map-title = MAPA
 ui-log-title = REGISTRO
 ui-character-title = PERSONAJE
+ui-look-title = CASILLA
 # Los renglones del panel del personaje tienen 22 caracteres como máximo
 ui-character-none = Sin objetivo elegido
+ui-look-no-inhabitant = Sin habitante visible
+ui-look-items = Objetos tirados: { $count }
 ui-character-hostile = Hostil
 ui-character-away = Ausente
 # No dice "muerto" porque no se sabe el género del personaje

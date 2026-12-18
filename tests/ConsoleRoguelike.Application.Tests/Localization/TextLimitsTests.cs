@@ -50,6 +50,7 @@ public class TextLimitsTests
         ("creation-keys-.*|creation-.*-question|error-choice-.*", 154),
         ("creation-(value|maximum)", 10),
         ("ui-character-(none|hostile|away|dead)|ui-turn-(hero|waiting)|faction-.*", 22),
+        ("ui-look-(no-inhabitant|items)|tile-.*", 22),
         ("log-game-waiting|log-party-taken|log-target-moved|log-player-left-continuous|log-time-.*|log-speed-.*", 149),
         ("ui-turn-queued|time-mode-.*|ui-speed", 22),
         ("ui-time-switch", 20),

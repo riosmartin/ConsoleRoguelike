@@ -239,6 +239,7 @@ public class MapScreenTests
         RootScreen root = Create(new Point(5, 5));
         MapScreen map = root.MainScreen.MapScreen;
         Point citizenOnScreen = map.WorldToScreenPosition(new Point(6, 6));
+        root.World.CurrentMap.AddItem(DemoItemFactory.Create(typeof(ConsoleRoguelike.Demo.Items.Instances.Food.Apple)), new Point(6, 6), new EventBag());
         MouseInput.MoveTo(TileSurface(map), citizenOnScreen);
 
         GameScreens.Press(root, firstShift);
@@ -247,6 +248,8 @@ public class MapScreenTests
         AnimatedScreenObject cursor = Assert.Single(map.ContainedScreen.Children.OfType<AnimatedScreenObject>());
         Assert.Equal(citizenOnScreen, cursor.Position);
         Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.EndsWith("Bob"));
+        Assert.Contains("Stone Floor", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        Assert.Contains("Dropped items: 1", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
 
         GameScreens.Press(root, firstShift, secondShift);
         GameScreens.Press(root, secondShift);
@@ -257,6 +260,8 @@ public class MapScreenTests
         Assert.IsType<DefaultState>(root.MainScreen.State);
         Assert.DoesNotContain(cursor, map.ContainedScreen.Children);
         Assert.Contains("Hero Hero", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        Assert.DoesNotContain("Stone Floor", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
+        Assert.DoesNotContain("Dropped items: 1", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
     }
 
     private const int SmallMapWidth = 20;
