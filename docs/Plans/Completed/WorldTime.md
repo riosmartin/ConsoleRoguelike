@@ -208,3 +208,12 @@ Implement the approved deterministic, tile-based lighting design. Quantitative v
 3. The one-hour advance closing warning is included.
 4. Day/night lighting is included in section 9.
 5. Map-specific spawn schedules, rare roaming encounters and trader-specific restock frequencies are future possibilities. Keep the rules and common scheduler extensible. All current daily respawn/restock rules use the same 06:00 process.
+
+## 11. Three-player network verification
+
+`ThreePlayerWorldTimeTests` uses the production host's combined transport arrangement with one in-memory host client and two TCP guests connected over loopback. The manual server tick clock makes time boundaries repeatable while actions, snapshots and state updates travel through the ordinary network protocol.
+
+1. All three players progress together from 19:59 to 20:00 and agree on the open inn, locked shops, ejected visitor and nighttime lighting. A guest's purchase at a closed shop and a rest request while another party member is outside are rejected. The outside guest walks to the inn through network actions, the party rests ten hours through dawn, and each player pays, heals and preserves food. Stock replacement and natural wolf and bandit replenishment reach all clients. The group resumes turn-based and continuous play without resynchronization.
+2. The 19:00 warning identifies only players occupying a closing business.
+3. A rest request is rejected when a guest lacks the necessary gold. A shorter affordable rest crosses midnight and applies proportional recovery and individual fees.
+4. At 06:00, when the party occupies the northern forest, wolves remain depleted there. The southern forest replenishes and the inactive city's stock is replaced. All three replicas agree with the server, including map metadata, placements, inventories, visibility and progress.
