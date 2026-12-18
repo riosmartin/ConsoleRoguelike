@@ -11,6 +11,7 @@ tile-SlightRoad = Slight Road
 tile-TiledFloor = Tiled Floor
 tile-Signpost = Signpost
 tile-Door = Door
+tile-ClosedDoor = Closed door
 tile-Fence = Fence
 tile-CavernFloor = Cavern Floor
 tile-ForestFloor = Forest Floor
@@ -54,6 +55,25 @@ tile-Crystal = Crystal
 tile-Safe = Safe
 
 ## Borders of the map
+
+world-map-lindernix = Lindernix
+world-map-castle-dungeon = Castle Dungeon
+world-map-north-forest = Northern Forest
+world-map-northeast-forest = Northeastern Forest
+world-map-east-forest = Eastern Forest
+world-map-southeast-forest = Southeastern Forest
+world-map-south-forest = Southern Forest
+world-map-southwest-forest = Southwestern Forest
+world-map-west-forest = Western Forest
+world-map-northwest-forest = Northwestern Forest
+world-map-north-cavern = Northern Cavern
+world-map-northeast-cavern = Northeastern Cavern
+world-map-east-cavern = Eastern Cavern
+world-map-southeast-cavern = Southeastern Cavern
+world-map-south-cavern = Southern Cavern
+world-map-southwest-cavern = Southwestern Cavern
+world-map-west-cavern = Western Cavern
+world-map-northwest-cavern = Northwestern Cavern
 
 map-border-North = Way North
 map-border-East = Way East

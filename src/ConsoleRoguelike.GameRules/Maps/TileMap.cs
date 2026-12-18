@@ -17,6 +17,11 @@ public class TileMap
     //so asking whether a position is taken doesn't look at every inhabitant.
     private readonly Dictionary<Point, int> _occupation = new Dictionary<Point, int>();
     public Guid Id { get; }
+    public string NameId { get; set; } = "";
+    public List<PopulationRule> PopulationRules { get; set; } = new();
+    public List<Premises> Premises { get; set; } = new();
+    public bool HasDaylight { get; set; }
+    public List<Point> LitInterior { get; set; } = new();
     public Tile[,] Tiles { get; private set; }
     public Dictionary<Guid, MapObject<TileInhabitant>> Inhabitants { get; private set; }
     public Dictionary<Point, ItemContainer> ItemContainers { get; private set; }

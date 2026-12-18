@@ -4,6 +4,15 @@ language-name = English
 ## Main screen
 
 ui-map-title = MAP
+ui-rest-title = PARTY REST
+ui-rest-duration = { $hours } hours
+ui-rest-price = ${ $price } each / ${ $total } total
+ui-rest-wake = Wake at { $time }, day { $day }
+ui-rest-recovery = Recover up to { $percent }% HP and mana
+ui-rest-confirm = Rest
+ui-shop-hours = 06:00-20:00
+ui-shop-hours-always = Open 24 hours
+ui-shop-hours-closed = 06:00-20:00, opens 06:00
 ui-log-title = LOGS
 ui-character-title = CHARACTER
 ui-look-title = TILE

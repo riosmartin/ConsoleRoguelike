@@ -3,6 +3,7 @@
 public class MarginContainer : ScreenSurface
 {
     public string Title { get; private set; }
+    public string Clock { get; private set; }
     public ScreenSurface ContainedScreen { get; private set; }
     public MarginContainer(string title, ScreenSurface containedScreen) : base(GetContainedScreen(containedScreen).Width + 4, containedScreen.Height + 2)
     {
@@ -38,6 +39,24 @@ public class MarginContainer : ScreenSurface
         DrawBorder();
     }
 
+    public void SetClock(string clock)
+    {
+        if (Width < 12 || Clock == clock)
+            return;
+        bool redraw = Clock is null || clock is null;
+        Clock = clock;
+        if (redraw)
+            DrawBorder();
+        else
+            PrintClock();
+    }
+
+    private void PrintClock()
+    {
+        if (Clock is not null)
+            this.Print(Width - 10, 0, $"µ {Clock} Æ", Color.White, Color.Black);
+    }
+
     private void DrawBorder()
     {
         ColoredGlyph topLeftCornerGlyph = new ColoredGlyph(Color.White, Color.Black, 201);
@@ -69,7 +88,12 @@ public class MarginContainer : ScreenSurface
 
         string fullTitle = Title.Length == 0 ? string.Empty : $"µ {Title} Æ";
 
-        if (fullTitle.Length > 0)
-            this.Print(Width / 2 - fullTitle.Length / 2, 0, fullTitle);
+        int titleWidth = Clock is null ? Width - 2 : Width - 12;
+        if (fullTitle.Length > 0 && titleWidth > 0)
+        {
+            fullTitle = fullTitle[..Math.Min(fullTitle.Length, titleWidth)];
+            this.Print(1 + (titleWidth - fullTitle.Length) / 2, 0, fullTitle);
+        }
+        PrintClock();
     }
 }

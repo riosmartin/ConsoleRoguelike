@@ -71,6 +71,8 @@ public class TurnBasedTime : TimeSystem
                 played = true;
                 TileMap map = world.CurrentMap;
                 processor.ExecuteAction(currentCharacter, action, world, eventBag);
+                if (eventBag.Rested)
+                    return true;
 
                 //The new map has to be presented as it is now, before anyone else acts on it. The turn continues on the next call.
                 if (world.CurrentMap != map)

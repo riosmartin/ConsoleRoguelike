@@ -27,6 +27,8 @@ public enum Tile
     CastleWall,
     Battlement,
     WoodenDoor = 32,
+    ClosedDoor,
+    ClosedWoodenDoor,
     DenseUnderbrush = 48,
     Boulder,
     Passage = 64,
@@ -72,12 +74,12 @@ public static class TileExtensions
                                 or Tile.Hedge or Tile.LampPost or Tile.Counter or Tile.Table or Tile.Barrel or Tile.Bed or Tile.Anvil
                                 or Tile.Hearth or Tile.Cauldron or Tile.Statue or Tile.Banner or Tile.WeaponDisplay or Tile.ArmorDisplay
                                 or Tile.PotionShelf or Tile.WandDisplay or Tile.ScrollShelf or Tile.FoodDisplay or Tile.JewelDisplay
-                                or Tile.Crystal or Tile.Safe);
+                                or Tile.Crystal or Tile.Safe or Tile.ClosedDoor or Tile.ClosedWoodenDoor);
     }
 
     public static bool BlocksVision(this Tile tileType)
     {
-        return tileType is Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.BrickWall or Tile.CastleWall or Tile.Battlement or Tile.Door or Tile.WoodenDoor or Tile.DenseUnderbrush or Tile.Boulder;
+        return tileType is Tile.StoneWall or Tile.WoodenWall or Tile.CavernWall or Tile.BrickWall or Tile.CastleWall or Tile.Battlement or Tile.Door or Tile.WoodenDoor or Tile.ClosedDoor or Tile.ClosedWoodenDoor or Tile.DenseUnderbrush or Tile.Boulder;
     }
 
     public static bool Provides(this Tile tileType, CraftingSource source)

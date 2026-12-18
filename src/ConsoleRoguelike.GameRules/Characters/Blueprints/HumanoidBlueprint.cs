@@ -53,13 +53,10 @@ public abstract class HumanoidBlueprint
 
             }
         }
-        foreach (BlueprintExecutor executor in _stock)
-        {
-            foreach (Item item in executor.Execute(world))
-            {
-                humanoid.AddItem(item);
-            }
-        }
+        foreach (Item item in CreateStock(world))
+            humanoid.AddItem(item);
         return humanoid;
     }
+
+    public List<Item> CreateStock(World world) => _stock.SelectMany(executor => executor.Execute(world)).ToList();
 }

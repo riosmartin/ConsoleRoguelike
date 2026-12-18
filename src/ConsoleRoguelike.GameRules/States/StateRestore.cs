@@ -156,7 +156,14 @@ public class StateRestore : StateResolver
             }
         }
 
-        TileMap map = new TileMap(state.Id, tiles);
+        TileMap map = new TileMap(state.Id, tiles)
+        {
+            NameId = state.NameId,
+            PopulationRules = state.PopulationRules.ToList(),
+            Premises = state.Premises.ToList(),
+            HasDaylight = state.HasDaylight,
+            LitInterior = state.LitInterior.ToList(),
+        };
         map.RestoreVisibility(visibility, state.VisibleTiles.ToHashSet());
         return map;
     }

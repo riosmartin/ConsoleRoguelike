@@ -305,7 +305,9 @@ public class InhabitantInfoScreen : MarginContainer
         if (_currentTile is Tile tile)
         {
             TileIdentity identity = GameIdentities.Instance.TileIdentityProvider.Get(tile);
-            y = ShowDecoratedName(_tileNameLabels, identity.Name, identity.GetGlyph(), y);
+            string tileName = tile is Tile.ClosedDoor or Tile.ClosedWoodenDoor
+                ? identity.Name + " " + GameTexts.Instance.Get("ui-shop-hours-closed") : identity.Name;
+            y = ShowDecoratedName(_tileNameLabels, tileName, identity.GetGlyph(), y);
             if (_currentItemCount is int count && count > 0)
             {
                 SetText(_itemCountLabel, GameTexts.Instance.Get("ui-look-items", ("count", count)));

@@ -40,7 +40,7 @@ public abstract class BaseTrader : BaseNpc
 
     public override bool RefusesService(Character customer, World world)
     {
-        return Lindernix.IsWanted(customer, world);
+        return Lindernix.IsWanted(customer, world) || world.IsServiceClosed(this);
     }
 
     private List<Item> GetItemsNotWorn()

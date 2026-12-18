@@ -52,8 +52,7 @@ public class ContinuousTime : TimeSystem
             player.EndTurn(world, eventBag);
         }
 
-        world.StartNextRound();
-        world.RemoveExpiredInhabitants(eventBag);
+        world.StartNextRound(eventBag);
         return true;
     }
 
@@ -69,6 +68,16 @@ public class ContinuousTime : TimeSystem
         if (Next(world, processor, eventBag))
             return true;
 
+        //A party rest starts before the ordinary tick, including when a later player requested it.
+        //An invalid request is reported, and the ordinary tick can still be played.
+        foreach (PlayerCharacter player in world.GetLivingPlayers().Where(x => x.HasTimeAdvancingAction))
+        {
+            processor.StartTurn(player, world, eventBag);
+            processor.ExecuteAction(player, player.GetAction(world), world, eventBag);
+            if (eventBag.Rested)
+                return true;
+        }
+
         world.MovePlayersFirst();
         int round = world.CurrentRound;
         while (!world.AllPlayersDead && world.CurrentRound == round)
@@ -83,6 +92,8 @@ public class ContinuousTime : TimeSystem
                 List<PlayerCharacter> playersLeft = world.GetPlayersAfterCurrent();
                 TileMap map = world.CurrentMap;
                 processor.ExecuteAction(currentCharacter, action, world, eventBag);
+                if (eventBag.Rested)
+                    return true;
 
                 if (world.CurrentMap != map)
                 {

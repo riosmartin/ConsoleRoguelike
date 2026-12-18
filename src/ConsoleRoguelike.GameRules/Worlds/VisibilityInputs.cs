@@ -9,6 +9,7 @@ namespace ConsoleRoguelike.GameRules.Worlds;
 /// </summary>
 internal record VisibilityInputs(TileMap Map, int TerrainVersion, int VisibilityVersion, List<(Point Position, int Range)> Viewers, List<Point> Blockers)
 {
+    public int LightingVersion { get; init; }
     public static VisibilityInputs Of(TileMap map, IEnumerable<Character> viewers)
     {
         List<(Point, int)> positions = viewers.Select(x => (map.GetInhabitantPosition(x), x.VisionRange)).ToList();
@@ -22,6 +23,7 @@ internal record VisibilityInputs(TileMap Map, int TerrainVersion, int Visibility
                && Map == other.Map
                && TerrainVersion == other.TerrainVersion
                && VisibilityVersion == other.VisibilityVersion
+               && LightingVersion == other.LightingVersion
                && Viewers.SequenceEqual(other.Viewers)
                && Blockers.SequenceEqual(other.Blockers);
     }

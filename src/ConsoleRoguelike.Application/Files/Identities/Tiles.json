@@ -130,6 +130,16 @@
     "Color": [ 170, 120, 50 ],
     "Symbol": 295
   },
+  "ClosedDoor": {
+    "NameKey": "tile-ClosedDoor",
+    "Color": [ 210, 120, 60 ],
+    "Symbol": 206
+  },
+  "ClosedWoodenDoor": {
+    "NameKey": "tile-ClosedDoor",
+    "Color": [ 190, 100, 45 ],
+    "Symbol": 206
+  },
   "BrickWall": {
     "NameKey": "tile-BrickWall",
     "Color": [ 140, 68, 48 ],

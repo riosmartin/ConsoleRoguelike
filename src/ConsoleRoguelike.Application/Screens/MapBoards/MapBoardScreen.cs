@@ -57,7 +57,7 @@ public class MapBoardScreen : MarginContainer, TopLevelScreen
     {
         MapBoard = mapBoard;
         DrawTiles(map);
-        DrawPlaces();
+        DrawPlaces(map);
     }
 
     private void DrawTiles(TileMap map)
@@ -74,7 +74,7 @@ public class MapBoardScreen : MarginContainer, TopLevelScreen
         _tilesScreen.IsDirty = true;
     }
 
-    private void DrawPlaces()
+    private void DrawPlaces(TileMap map)
     {
         _numbersScreen.Clear();
         int row = _legendPosition.Y;
@@ -89,7 +89,11 @@ public class MapBoardScreen : MarginContainer, TopLevelScreen
             }
 
             ContainedScreen.Print(_legendPosition.X, row, number.PadLeft(2), Color.Black, Color.AnsiYellowBright);
-            ContainedScreen.Print(_legendPosition.X + 4, row, GameIdentities.Instance.CityPlaceIdentityProvider.Get(place).Text, Color.White);
+            string name = GameIdentities.Instance.CityPlaceIdentityProvider.Get(place).Text;
+            Premises premises = map.Premises.SingleOrDefault(x => x.Place == place.ToString());
+            if (premises is not null)
+                name += " (" + GameTexts.Instance.Get(premises.AlwaysOpen ? "ui-shop-hours-always" : "ui-shop-hours") + ")";
+            ContainedScreen.Print(_legendPosition.X + 4, row, name, Color.White);
             row += 2;
         }
         _numbersScreen.IsDirty = true;

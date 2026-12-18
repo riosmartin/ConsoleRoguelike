@@ -131,8 +131,13 @@ log-action-unable-to-equip = Ese objeto no se puede equipar ahí
 
 log-announcement = { log-the-character } anuncia: '{ $announcement }'
 log-talk-refused = { log-the-character } no quiere hablar con vos
-log-rested = Descansaste por ${ $price } y recuperaste tu HP y tu maná
-log-rest-not-needed = No necesitás descansar
+log-rested = Descansaste { $hours } horas por ${ $price } y recuperaste HP y maná. Te despertaste a las { $time }
+log-rest-outside = { $character } tiene que estar con vida y dentro de la posada
+log-rest-cannot-pay = { $character } no tiene suficiente oro para descansar
+log-rest-invalid-duration = Elegí entre 4 y 24 horas de descanso
+log-shop-closed = El comercio está cerrado hasta las 06:00
+log-shop-closing-soon = El comercio cierra en una hora (20:00)
+log-shop-closed-ejected = El comercio cerró. Te trasladaron afuera
 log-item-deposited = Depositaste { log-item-with-article }
 log-items-deposited = Depositaste { $count } objetos
 log-item-withdrawn = Retiraste { log-item-with-article }

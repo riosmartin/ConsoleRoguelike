@@ -95,8 +95,13 @@ log-action-unable-to-equip = That item can't be equipped there
 
 log-announcement = { $character } announces: '{ $announcement }'
 log-talk-refused = { $character } doesn't want to talk to you
-log-rested = You rested for ${ $price } and recovered your HP and mana
-log-rest-not-needed = You don't need to rest
+log-rested = You rested { $hours } hours for ${ $price }, recovering HP and mana. Wake time { $time }
+log-rest-outside = { $character } must be alive and inside the inn
+log-rest-cannot-pay = { $character } cannot afford the rest
+log-rest-invalid-duration = Choose between 4 and 24 hours of rest
+log-shop-closed = The shop is closed until 06:00
+log-shop-closing-soon = The shop closes in one hour (20:00)
+log-shop-closed-ejected = The shop has closed. You were moved outside
 log-item-deposited = You deposited { log-item-with-article }
 log-items-deposited = You deposited { $count } items
 log-item-withdrawn = You withdrew { log-item-with-article }

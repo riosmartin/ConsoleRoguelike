@@ -25,6 +25,11 @@ public static class StateHash
             {
                 x.Id,
                 x.Tiles,
+                x.NameId,
+                x.PopulationRules,
+                x.Premises,
+                x.HasDaylight,
+                x.LitInterior,
                 Inhabitants = x.Inhabitants.OrderBy(inhabitant => inhabitant.Id).ToList(),
                 Piles = x.ItemPiles.OrderBy(pile => pile.Position.X).ThenBy(pile => pile.Position.Y).ToList(),
             }).ToList(),

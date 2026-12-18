@@ -3,6 +3,8 @@
 public class EventBag
 {
     public readonly List<Event> Events;
+    public HashSet<Maps.TileMap> AffectedMaps { get; } = new();
+    public bool Rested { get; set; }
 
     public EventBag()
     {

@@ -47,6 +47,8 @@ public class SellItemsAction : CharacterAction
         if (performer is not Trader seller)
             return new InvalidPerformerResult(performer);
 
+        if (Buyer is Maps.TileInhabitant inhabitant && world.IsServiceClosed(inhabitant))
+            return new ShopClosedResult();
         if (!Buyer.Serves(performer, world))
             return new InvalidTargetResult();
 

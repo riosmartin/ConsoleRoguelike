@@ -17,6 +17,7 @@ public class DialogState : MainScreenState
 {
     private readonly DialogScreen _dialogScreen;
     private readonly Dialog _dialog;
+    private RestHoursScreen _restHours;
     public DialogState(MainScreen mainScreen, 
                        World world, 
                        RootScreen rootScreen,
@@ -107,8 +108,29 @@ public class DialogState : MainScreenState
 
         if (innkeeper.RefusesService(_rootScreen.Session.Hero, _world))
             _rootScreen.PrintTradeRefused(innkeeper);
-        else
-            _rootScreen.Session.SubmitAction(new RestAction(innkeeper));
+        else if (_restHours is null)
+        {
+            _restHours = new RestHoursScreen(_world);
+            _restHours.Parent = _mainScreen;
+            _restHours.Position = new Point((_mainScreen.MapScreen.Width - _restHours.Width) / 2, (_mainScreen.MapScreen.Height - _restHours.Height) / 2);
+            _restHours.OnConfirm += hours =>
+            {
+                CloseRestHours();
+                _rootScreen.Session.SubmitAction(new RestAction(innkeeper, hours));
+            };
+            _restHours.OnBack += CloseRestHours;
+            _dialogScreen.IsVisible = false;
+        }
+    }
+
+    private void CloseRestHours()
+    {
+        if (_restHours is null)
+            return;
+        _restHours.IsVisible = false;
+        _restHours.Parent = null;
+        _restHours = null;
+        _dialogScreen.IsVisible = true;
     }
 
     private void CloseDialog()
@@ -121,11 +143,17 @@ public class DialogState : MainScreenState
     {
         if (!_world.CurrentMap.InhabitantExists(_dialog.Interlocutor))
             CloseDialog();
+        else if (_world.CurrentMap.Premises.Any(x => x.Owner == _dialog.Interlocutor.Id && !_world.IsOpen(x)))
+        {
+            CloseDialog();
+            _rootScreen.PrintTradeRefused((Trader)_dialog.Interlocutor);
+        }
         else if (_dialog.Interlocutor is TownCrier crier && crier.RefusesToTalk(_rootScreen.Session.Hero, _world))
         {
             CloseDialog();
             _rootScreen.PrintTalkRefused(crier);
         }
+        _restHours?.Refresh();
     }
 
     public override void OnFinishedPresentingEvents()
@@ -143,6 +171,7 @@ public class DialogState : MainScreenState
 
     public override void OnStateDeactivated()
     {
+        CloseRestHours();
         _dialogScreen.IsVisible = false;
     }
 
@@ -158,6 +187,8 @@ public class DialogState : MainScreenState
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
+        if (_restHours is not null)
+            return _restHours.ProcessKeyboard(keyboard);
         
         if (keyboard.KeysPressed.Any(x => x.Key >= Keys.D1 && x.Key <= Keys.D9))
         {

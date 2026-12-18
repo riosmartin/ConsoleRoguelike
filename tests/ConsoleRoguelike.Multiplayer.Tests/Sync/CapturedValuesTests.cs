@@ -111,7 +111,7 @@ public class CapturedValuesTests
 
         string hash = StateHash.Compute(SyncScope.Capture(world, null, null), world.CaptureProgress(), serializer);
 
-        //The player state now includes discovery history.
-        Assert.Equal("A9B522AF15E1393B", hash);
+        //The canonical state includes the map's world-time metadata and natural population membership.
+        Assert.Equal("01E3F4A717570F0F", hash);
     }
 }

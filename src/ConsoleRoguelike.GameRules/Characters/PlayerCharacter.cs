@@ -100,6 +100,7 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     /// Whether an action is queued and hasn't been asked for yet.
     /// </summary>
     public bool HasNextAction => _nextAction is not null;
+    public bool HasTimeAdvancingAction => _nextAction is TimeAdvancingAction;
 
     public void SetNextAction(CharacterAction action)
     {

@@ -73,6 +73,7 @@ public abstract class BaseCharacter : Character, Restorable
         Name = name;
     }
     public TurnState TurnState { get; protected set; }
+    public Guid? NaturalHomeMap { get; set; }
     public bool BlocksVision { get; private set; }
     public bool AllowsItemBeneath { get; private set; }
     public Conversation Conversation { get; }
@@ -174,6 +175,7 @@ public abstract class BaseCharacter : Character, Restorable
         writer.Write("hostileCharacters", _hostileCharacters.OrderBy(x => x).ToList());
         writer.Write("lastAttacker", LastAttacker);
         writer.Write("turnState", TurnState);
+        writer.Write("naturalHomeMap", NaturalHomeMap);
     }
 
     /// <summary>
@@ -201,6 +203,7 @@ public abstract class BaseCharacter : Character, Restorable
         _hostileCharacters.UnionWith(reader.Read<List<Guid>>("hostileCharacters"));
         LastAttacker = reader.Read<Character>("lastAttacker");
         TurnState = reader.Read<TurnState>("turnState");
+        NaturalHomeMap = reader.Has("naturalHomeMap") ? reader.Read<Guid?>("naturalHomeMap") : null;
     }
 
     private static void CopyInto<TKey, TValue>(Dictionary<TKey, TValue> source, Dictionary<TKey, TValue> destination)
@@ -512,6 +515,8 @@ public abstract class BaseCharacter : Character, Restorable
     {
         TurnState = TurnState.EndingTurn;
     }
+
+    public void ResetTurn() => TurnState = TurnState.WaitingForTurn;
 
     public virtual void EndTurn(World world, EventBag eventBag)
     {

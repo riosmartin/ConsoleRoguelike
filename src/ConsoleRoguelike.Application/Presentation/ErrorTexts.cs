@@ -17,6 +17,10 @@ public static class ErrorTexts
     {
         if (result is ResourceAlreadyFullResult full)
             return GameTexts.Instance.Get("log-action-resource-full", ("resource", GameIdentities.Instance.CharacterResourceIdentityProvider.Get(full.Resource).Name));
+        if (result is PartyMemberOutsideInnResult outside)
+            return GameTexts.Instance.Get("log-rest-outside", ("character", outside.Character.Name));
+        if (result is PartyMemberCannotPayRestResult cannotPay)
+            return GameTexts.Instance.Get("log-rest-cannot-pay", ("character", cannotPay.Character.Name));
 
         return GameTexts.Instance.Get(result switch
         {
@@ -37,7 +41,8 @@ public static class ErrorTexts
             OutOfLineOfSightResult => "log-action-out-of-sight",
             OutOfRangeResult => "log-action-out-of-range",
             RecipeAlreadyKnownResult => "log-action-recipe-known",
-            RestNotNeededResult => "log-rest-not-needed",
+            InvalidRestDurationResult => "log-rest-invalid-duration",
+            ShopClosedResult => "log-shop-closed",
             UnableToEquipItemResult => "log-action-unable-to-equip",
             _ => "log-action-invalid"
         });

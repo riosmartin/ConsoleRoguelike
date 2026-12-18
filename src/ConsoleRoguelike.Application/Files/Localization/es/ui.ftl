@@ -4,6 +4,15 @@ language-name = Español
 ## Pantalla principal
 
 ui-map-title = MAPA
+ui-rest-title = DESCANSO DEL GRUPO
+ui-rest-duration = { $hours } horas
+ui-rest-price = ${ $price } por persona / ${ $total } total
+ui-rest-wake = Despertar a las { $time }, día { $day }
+ui-rest-recovery = Recuperación de hasta { $percent }% de HP y maná
+ui-rest-confirm = Descansar
+ui-shop-hours = 06:00-20:00
+ui-shop-hours-always = Abierto 24 horas
+ui-shop-hours-closed = 06:00-20:00, abre 06:00
 ui-log-title = REGISTRO
 ui-character-title = PERSONAJE
 ui-look-title = CASILLA

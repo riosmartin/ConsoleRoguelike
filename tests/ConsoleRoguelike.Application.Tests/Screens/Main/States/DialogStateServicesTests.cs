@@ -30,6 +30,8 @@ public class DialogStateServicesTests
     private void TalkTo(Character character)
     {
         _world.CurrentMap.AddInhabitant(character, new Point(6, 5));
+        if (character is Innkeeper)
+            _world.CurrentMap.Premises.Add(new Premises("Inn", character.Id, new() { new(5, 5), new(6, 5) }, new(), new(), true));
         _root.MainScreen.SetState(new DialogState(_root.MainScreen, _world, _root, character));
     }
 
@@ -43,7 +45,7 @@ public class DialogStateServicesTests
     {
         TalkTo(_innkeeper);
 
-        Assert.Contains("2) I need a bed ($50)", ScreenText.Lines(_root.MainScreen));
+        Assert.Contains("$3", string.Join(" ", ScreenText.Lines(_root.MainScreen)));
     }
 
     [Fact]
@@ -54,20 +56,22 @@ public class DialogStateServicesTests
 
         GameScreens.Press(_root, Keys.D2);
 
-        Assert.Equal((100, 150), (_hero.GetResourceCurrentValue(CharacterResource.Hp), _hero.Gold));
-        Assert.Contains("You rested for $50 and recovered your HP and mana", GameScreens.LogText(_root));
-        Assert.IsType<DialogState>(_root.MainScreen.State);
+        GameScreens.Press(_root, Keys.Enter);
+        Assert.Equal((100, 176), (_hero.GetResourceCurrentValue(CharacterResource.Hp), _hero.Gold));
+        Assert.Contains("You rested 8 hours for $24", GameScreens.LogText(_root));
+        Assert.IsType<DefaultState>(_root.MainScreen.State);
     }
 
     [Fact]
-    public void Rest_WithNothingToRecover_IsRefusedWithoutCharging()
+    public void Rest_WithNothingToRecover_AdvancesTime()
     {
         TalkTo(_innkeeper);
 
         GameScreens.Press(_root, Keys.D2);
 
-        Assert.Equal(200, _hero.Gold);
-        Assert.Contains("You don't need to rest", GameScreens.LogText(_root));
+        GameScreens.Press(_root, Keys.Enter);
+        Assert.Equal(176, _hero.Gold);
+        Assert.Equal("16:00", _world.Clock);
     }
 
     [Fact]
