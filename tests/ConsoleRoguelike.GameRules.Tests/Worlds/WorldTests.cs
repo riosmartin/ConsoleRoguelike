@@ -98,6 +98,45 @@ public class WorldTests
     }
 
     [Fact]
+    public void UpdatePlayerDiscoveries_UsesIndividualVisibilityAndCountsEachCharacterOnce()
+    {
+        TestPlayer otherPlayer = new TestPlayer();
+        World world = new TestWorldBuilder().WithSize(20, 3).WithHero(_hero, new Point(0, 1))
+                                            .WithPlayer(otherPlayer, new Point(15, 1)).WithInhabitant(_first, new Point(14, 1)).Build();
+        EventBag events = new EventBag();
+
+        Assert.Equal(TileVisibility.Visible, world.CurrentMap.GetVisibility(new Point(14, 1)));
+        world.UpdatePlayerDiscoveries(events);
+        Assert.Equal(0, _hero.GetBaseSkill(CharacterSkill.Perception));
+        Assert.Equal(16, SkillExperience.CurrentXp(otherPlayer.GetBaseSkill(CharacterSkill.Perception)));
+
+        world.CurrentMap.MoveInhabitant(_first, new Point(5, 1));
+        world.UpdatePlayerDiscoveries(events);
+        world.CurrentMap.MoveInhabitant(_first, new Point(14, 1));
+        world.UpdatePlayerDiscoveries(events);
+        world.CurrentMap.MoveInhabitant(_first, new Point(5, 1));
+        world.UpdatePlayerDiscoveries(events);
+
+        Assert.Equal(16, SkillExperience.CurrentXp(_hero.GetBaseSkill(CharacterSkill.Perception)));
+        Assert.Equal(16, SkillExperience.CurrentXp(otherPlayer.GetBaseSkill(CharacterSkill.Perception)));
+        Assert.Equal(2, events.Events.OfType<CharacterSkillXpChangedEvent>().Count());
+    }
+
+    [Fact]
+    public void GameEngine_InitialSight_TrainsBeforeThePlayerActs()
+    {
+        World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).WithInhabitant(_first, new Point(2, 1)).Build();
+        GameEngine engine = new GameEngine(world);
+        EventBag events = new EventBag();
+
+        engine.Next(events);
+        engine.Next(events);
+
+        Assert.Equal(16, SkillExperience.CurrentXp(_hero.GetBaseSkill(CharacterSkill.Perception)));
+        Assert.Single(events.Events.OfType<CharacterSkillXpChangedEvent>());
+    }
+
+    [Fact]
     public void UpdateVisibility_HeroNotOnTheMap_KeepsTheLastView()
     {
         World world = new TestWorldBuilder().WithHero(_hero, new Point(1, 1)).WithInhabitant(_first, new Point(5, 5)).Build();

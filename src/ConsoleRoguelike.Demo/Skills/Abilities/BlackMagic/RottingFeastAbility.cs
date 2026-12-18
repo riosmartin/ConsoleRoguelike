@@ -50,6 +50,7 @@ public class RottingFeastAbility : ItemTargetAbility, CharacterAbility
         int healing = GetTotalHealing(caster, targetItem);
         caster.AlterResourceCurrentValue(CharacterResource.Hp, healing, eventBag);
         eventBag.AddEvent(new RottingFeastAbilityEvent(caster, targetItem, healing));
+        SkillExperience.Award(caster, ParentSkill, SkillExperience.DirectXp, eventBag);
     }
 
     public ActionResult ValidateCasting(Character caster, Item targetItem, World world)

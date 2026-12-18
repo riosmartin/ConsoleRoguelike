@@ -68,6 +68,7 @@ public class ContinuousTimeTests
         Assert.False(_engine.Next(_eventBag));
         Assert.True(_ana.HasNextAction);
         Assert.Equal(0, _wolf.GetActionCalls);
+        Assert.Equal(0, _ana.GetBaseSkill(CharacterSkill.Perception));
     }
 
     [Fact]
@@ -79,6 +80,7 @@ public class ContinuousTimeTests
         Assert.Equal(1, _wolf.GetActionCalls);
         Assert.Equal(1, _world.CurrentRound);
         Assert.All(new Character[] { _ana, _bo, _cy, _wolf }, x => Assert.Equal(TurnState.WaitingForTurn, x.TurnState));
+        Assert.True(_ana.GetBaseSkill(CharacterSkill.Perception) > 0);
     }
 
     [Fact]

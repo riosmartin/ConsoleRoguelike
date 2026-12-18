@@ -2,6 +2,7 @@
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
@@ -205,12 +206,18 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
     public override List<Attack> GetMeleeAttacks(Attackable target)
     {
         List<Attack> attacks = new List<Attack>();
+        bool dualWielded = IsDualWielding();
         
-        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is MeleeWeapon mainHandWeapon)
-            attacks.Add(mainHandWeapon.GetMeleeAttack(this, target));
-            
-        if (_equipment[BodyPart.OffHand] is not null && _equipment[BodyPart.OffHand] is MeleeWeapon offHandWeapon)
-            attacks.Add(offHandWeapon.GetMeleeAttack(this, target));
+        foreach (BodyPart hand in new[] { BodyPart.MainHand, BodyPart.OffHand })
+        {
+            if (_equipment[hand] is MeleeWeapon weapon)
+            {
+                Attack attack = weapon.GetMeleeAttack(this, target);
+                attack.TrainingSkill = weapon.CombatSkill;
+                attack.IsDualWielded = dualWielded;
+                attacks.Add(attack);
+            }
+        }
 
         if (!attacks.Any())
             attacks.Add(GetUnarmedAttack(target));
@@ -222,14 +229,25 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
     {
         List<Attack> attacks = new List<Attack>();
 
-        if (_equipment[BodyPart.MainHand] is not null && _equipment[BodyPart.MainHand] is RangedWeapon mainHandWeapon)
-            attacks.Add(mainHandWeapon.GetRangedAttack(this, target, distance));
+        if (_equipment[BodyPart.MainHand] is RangedWeapon mainHandWeapon)
+        {
+            Attack attack = mainHandWeapon.GetRangedAttack(this, target, distance);
+            attack.TrainingSkill = mainHandWeapon.CombatSkill;
+            attack.IsDualWielded = IsDualWielding();
+            attacks.Add(attack);
+        }
 
         return attacks;
     }
 
+    private bool IsDualWielding()
+    {
+        return (_equipment[BodyPart.MainHand] is MeleeWeapon or RangedWeapon) &&
+               (_equipment[BodyPart.OffHand] is MeleeWeapon or RangedWeapon);
+    }
+
     private Attack GetUnarmedAttack(Attackable target)
     {
-        return new Attack(this, AttackType.Melee, DamageType.Physical, 1, 100, 0, null);
+        return new Attack(this, AttackType.Melee, DamageType.Physical, 1, 100, 0, null) { TrainingSkill = CharacterSkill.UnarmedCombat };
     }
 }

@@ -49,6 +49,25 @@ public class SkillsScreenTests
     }
 
     [Fact]
+    public void RefreshSkills_UpdatesXpAndLevelWithoutLosingSelection()
+    {
+        ListSurfaces.ClickRow(_list, 0);
+        _root.Session.Hero.AddSkillXp(CharacterSkill.RedMagic, 16, new EventBag());
+        _root.OnWorldUpdated();
+        Assert.Contains("Current XP : 20%", ScreenText.Lines(_screen));
+
+        _root.Session.Hero.AddSkillXp(CharacterSkill.RedMagic, 64, new EventBag());
+        _root.OnWorldUpdated();
+        Assert.Contains("Current level : 1", ScreenText.Lines(_screen));
+        Assert.Contains("Current XP : 0%", ScreenText.Lines(_screen));
+
+        _root.Session.Hero.AddSkillXp(CharacterSkill.RedMagic, 50000, new EventBag());
+        _root.OnWorldUpdated();
+        Assert.Contains("Current level : 100", ScreenText.Lines(_screen));
+        Assert.Contains("Mastered", ScreenText.Lines(_screen));
+    }
+
+    [Fact]
     public void SelectingAnAbility_ShowsHowToCastIt()
     {
         ListSurfaces.ToggleRow(_list, 2);

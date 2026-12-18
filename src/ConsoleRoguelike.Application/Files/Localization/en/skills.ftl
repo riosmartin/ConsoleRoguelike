@@ -8,6 +8,8 @@ skill-RedMagic = Red Magic
     .trained-by =
         Casting Red spells
         Creating Red spell scrolls
+        Crafting Red magic items
+        Using Red spells as crafting sources
 
 skill-BlackMagic = Black Magic
     .description = Corrupt and infect your foes with the darkest of magic arts
@@ -17,6 +19,7 @@ skill-BlackMagic = Black Magic
     .trained-by =
         Casting Black spells
         Creating Black spell scrolls
+        Crafting Black magic items
 
 skill-BlueMagic = Blue Magic
     .description = Manipulate magic essence itself to either protect yourself or suppress your enemies
@@ -26,6 +29,7 @@ skill-BlueMagic = Blue Magic
     .trained-by =
         Casting Blue spells
         Creating Blue spell scrolls
+        Crafting Blue magic items
 
 skill-GreenMagic = Green Magic
     .description = Tap the forces of nature itself to empower and revitalize
@@ -35,6 +39,7 @@ skill-GreenMagic = Green Magic
     .trained-by =
         Casting Green spells
         Creating Green spell scrolls
+        Crafting Green magic items
 
 skill-Swords = Swords
     .description = Cut through your enemies' defense with swift and decisive strikes. Applicable to all swords
@@ -224,6 +229,7 @@ skill-Perception = Perception
         +2 Trap Detection
     .trained-by =
         Identifying characters
+        Seeing characters for the first time
         Detecting sneaking foes
         Detecting traps
         Detecting hidden objects

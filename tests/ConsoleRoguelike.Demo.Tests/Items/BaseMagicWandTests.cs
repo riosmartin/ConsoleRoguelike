@@ -107,6 +107,7 @@ public class BaseMagicWandTests
 
         Assert.Equal(80, _target.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Equal(40, wand.Condition.CurrentValue);
+        Assert.Equal(16, SkillExperience.CurrentXp(_user.GetBaseSkill(CharacterSkill.RedMagic)));
     }
 
     [Fact]

@@ -1,5 +1,6 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
@@ -61,6 +62,7 @@ public class RangedAttackAction : CharacterAction
             foreach (OnHitEffect effect in attack.OnHitEffects)
                 effect.Apply(performer, target, world, eventBag);
         }
+        SkillExperience.AwardAttack(attack, target, result, eventBag);
     }
 
     private static Item FindAmmo(Humanoid shooter, RangedWeapon weapon)

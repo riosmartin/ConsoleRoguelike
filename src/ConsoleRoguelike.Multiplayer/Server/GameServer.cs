@@ -543,9 +543,10 @@ public class GameServer : JoinApprover, IAsyncDisposable
         _world = world;
         _engine = new GameEngine(world, _logger);
         _engine.OnInvalidActionResult += OnInvalidActionResult;
-        _engine.Next(new EventBag());
+        EventBag initialEvents = new EventBag();
+        _engine.Next(initialEvents);
         //In a saved game, the characters of the players who didn't join may be the first to play.
-        PassTurnsOfAwayPlayers(new EventBag());
+        PassTurnsOfAwayPlayers(initialEvents);
 
         StateCapture capture = new StateCapture();
         WorldState state = world.CaptureState(capture);
@@ -564,11 +565,15 @@ public class GameServer : JoinApprover, IAsyncDisposable
         //Compressed once for everybody.
         FullSnapshot snapshot = CreateSnapshot(state);
         List<Task<bool>> sending = _players.Where(x => x.Peer is not null).Select(x => x.Peer.SendAsync(snapshot)).ToList();
-        _ = StartClockOnceSentAsync(_engine, Task.WhenAll(sending));
+        //The initial snapshot already contains the effects of these discoveries. Present their level-ups once the players have it.
+        EventBag initialLevelUps = new EventBag();
+        foreach (CharacterBaseSkillLevelChangedEvent levelUp in initialEvents.Events.OfType<CharacterBaseSkillLevelChangedEvent>())
+            initialLevelUps.AddEvent(levelUp);
+        _ = StartClockOnceSentAsync(_engine, Task.WhenAll(sending), initialLevelUps);
     }
 
     //Preparing the world takes time, so the clock doesn't count before everybody was sent it. The loop doesn't wait meanwhile.
-    private async Task StartClockOnceSentAsync(GameEngine engine, Task sending)
+    private async Task StartClockOnceSentAsync(GameEngine engine, Task sending, EventBag initialLevelUps)
     {
         await Task.WhenAny(sending, Task.Delay(_settings.Connection.Timeout));
         Post(() =>
@@ -577,6 +582,8 @@ public class GameServer : JoinApprover, IAsyncDisposable
                 return;
 
             _sendingWorld = false;
+            if (initialLevelUps.HasEvents())
+                BroadcastUpdate(initialLevelUps, _world.CurrentMap);
             UpdateClock();
         });
     }

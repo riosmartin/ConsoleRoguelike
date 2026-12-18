@@ -25,7 +25,7 @@ public class IdentitiesTests
 
         Assert.Equal("Red Magic", identity.Name);
         Assert.Equal(new[] { "+1 Red Mana", "+Red spell power" }, identity.LevelingBenefits);
-        Assert.Equal(new[] { "Casting Red spells", "Creating Red spell scrolls" }, identity.TrainedBy);
+        Assert.Equal(new[] { "Casting Red spells", "Creating Red spell scrolls", "Crafting Red magic items", "Using Red spells as crafting sources" }, identity.TrainedBy);
     }
 
     [Fact]

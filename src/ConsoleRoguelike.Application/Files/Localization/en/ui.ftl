@@ -130,7 +130,9 @@ ui-ability-not-enough-resources = Not enough resources to cast
 ui-skill-trained-by = [Trained By]
 ui-skill-level-grants = [Each level grants]
 ui-skill-level = Current level : { $level }
+ui-skill-level-with-bonus = Current level : { $level } (bonus { $bonus })
 ui-skill-xp = Current XP : { $xp }%
+ui-skill-mastered = Mastered
 
 ## Actions on the selection. 46 characters at most, and 12 for ui-buy and ui-sell.
 

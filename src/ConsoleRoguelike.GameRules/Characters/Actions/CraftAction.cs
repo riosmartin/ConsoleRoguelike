@@ -1,5 +1,8 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Skills;
+using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Crafting;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
@@ -51,6 +54,41 @@ public class CraftAction : CharacterAction
         }
 
         eventBag.AddEvent(new CharacterCraftedItemsEvent(performer, Recipe, Ingredients, products));
+
+        SkillExperience.Award(performer, CharacterSkill.Crafting, SkillExperience.DirectXp, eventBag);
+        HashSet<CharacterSkill> relatedSkills = new HashSet<CharacterSkill>();
+        foreach (Item product in products)
+        {
+            if (GetProductSkill(product) is { } skill)
+                relatedSkills.Add(skill);
+        }
+        if (Recipe.QualitySkill is CharacterSkill.RedMagic or CharacterSkill.BlueMagic or CharacterSkill.GreenMagic or CharacterSkill.BlackMagic)
+            relatedSkills.Add(Recipe.QualitySkill.Value);
+        foreach (CharacterAbility ability in sources.Select(x => x.Match?.Provider).OfType<CharacterAbility>())
+            relatedSkills.Add(ability.ParentSkill);
+
+        relatedSkills.Remove(CharacterSkill.Crafting);
+        foreach (CharacterSkill skill in relatedSkills.OrderBy(x => x))
+            SkillExperience.Award(performer, skill, SkillExperience.IndirectXp, eventBag);
+    }
+
+    private static CharacterSkill? GetProductSkill(Item product)
+    {
+        if (product is MeleeWeapon meleeWeapon)
+            return meleeWeapon.CombatSkill;
+        if (product is RangedWeapon rangedWeapon)
+            return rangedWeapon.CombatSkill;
+
+        return product.Category switch
+        {
+            ItemCategory.ArmorLight => CharacterSkill.LightArmor,
+            ItemCategory.ArmorHeavy => CharacterSkill.HeavyArmor,
+            ItemCategory.ScrollRed => CharacterSkill.RedMagic,
+            ItemCategory.ScrollBlue => CharacterSkill.BlueMagic,
+            ItemCategory.ScrollGreen => CharacterSkill.GreenMagic,
+            ItemCategory.ScrollBlack => CharacterSkill.BlackMagic,
+            _ => null
+        };
     }
 
     public ActionResult Validate(Character performer, World world)

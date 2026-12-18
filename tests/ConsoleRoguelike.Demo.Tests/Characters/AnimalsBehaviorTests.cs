@@ -161,10 +161,14 @@ public class AnimalsBehaviorTests
             characters.Add(new Wolf(Guid.NewGuid()));
             characters.Add(new Bunny(Guid.NewGuid()));
         }
+        Random random = new Random(1);
+        List<Point> positions = MapAnalysis.Positions(map).Where(x => map.IsWalkable(x) && !map.IsOccupied(x)).ToList();
         foreach (Character character in characters)
         {
-            Point position = map.GetRandomTilePosition(x => x.IsWalkable(), x => !map.IsOccupied(x) && map.Inhabitants.Values.All(y => y.Position.Distance(x) > 8));
+            Assert.NotEmpty(positions);
+            Point position = positions[random.Next(positions.Count)];
             map.AddInhabitant(character, position);
+            positions.RemoveAll(x => x.Distance(position) <= 8);
         }
         World world = new TestWorldBuilder().WithHero(_hero).Build();
         world.SetMap(map);

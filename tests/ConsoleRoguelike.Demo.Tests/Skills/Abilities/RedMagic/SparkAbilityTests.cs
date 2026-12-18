@@ -85,6 +85,7 @@ public class SparkAbilityTests
         Assert.Equal(80, _target.GetResourceCurrentValue(CharacterResource.Hp));
         SparkAbilityEvent sparkEvent = Assert.IsType<SparkAbilityEvent>(_eventBag.Events.First());
         Assert.Equal(new SparkAbilityEvent(_caster, _target, new AttackResult(20)), sparkEvent);
+        Assert.Equal(16, Assert.Single(_eventBag.Events.OfType<CharacterSkillXpChangedEvent>()).Delta);
     }
 
     [Fact]

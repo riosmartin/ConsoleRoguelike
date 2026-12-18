@@ -514,6 +514,8 @@ public class RootScreen : ScreenObject
             InventoryScreen.RefreshItems();
         else if (ActiveScreen == CraftingScreen)
             CraftingScreen.RefreshRecipes();
+        else if (ActiveScreen == SkillsScreen)
+            SkillsScreen.RefreshSkills();
         else if (ActiveScreen == LootScreen)
             LootScreen.RefreshItems();
         else if (ActiveScreen == StealingScreen)

@@ -158,6 +158,42 @@ public class DemoContentStateTests
     }
 
     [Fact]
+    public void Player_RestoresSkillProgressAndDiscoveryHistory()
+    {
+        Hero hero = TestCharacters.CreateHero();
+        Character citizen = TestCharacters.CreateCitizen();
+        hero.DiscoverCharacter(citizen, _eventBag);
+        hero.AddSkillXp(CharacterSkill.Swords, 85, _eventBag);
+
+        Hero restored = CapturedStates.AssertRoundTrip(hero);
+        EventBag events = new EventBag();
+        Assert.False(restored.DiscoverCharacter(citizen, events));
+        Assert.Empty(events.Events);
+        Assert.Equal(16, SkillExperience.CurrentXp(restored.GetBaseSkill(CharacterSkill.Perception)));
+        Assert.Equal(1, restored.GetSkill(CharacterSkill.Swords));
+        Assert.Equal(5, SkillExperience.CurrentXp(restored.GetBaseSkill(CharacterSkill.Swords)));
+
+        restored.DiscoverCharacter(TestCharacters.CreateCitizen(), events);
+        Assert.Equal(32, SkillExperience.CurrentXp(restored.GetBaseSkill(CharacterSkill.Perception)));
+    }
+
+    [Fact]
+    public void Player_RestoresOlderStateWithEmptyDiscoveryHistory()
+    {
+        Hero hero = TestCharacters.CreateHero();
+        Character citizen = TestCharacters.CreateCitizen();
+        hero.DiscoverCharacter(citizen, _eventBag);
+        StateCapture capture = new StateCapture();
+        capture.AddEntity(hero);
+        capture.Entities.Single().Values.Remove("discoveredCharacters");
+        StateRestore restore = new StateRestore(capture.Maps, capture.Entities);
+        Hero restored = restore.GetEntity<Hero>(hero.Id);
+
+        Assert.True(restored.DiscoverCharacter(citizen, new EventBag()));
+        Assert.Equal(32, SkillExperience.CurrentXp(restored.GetBaseSkill(CharacterSkill.Perception)));
+    }
+
+    [Fact]
     public void Character_KeepsItsLastAttackerAndTheHostility()
     {
         Bandit bandit = new Bandit(Guid.NewGuid(), "Bad");

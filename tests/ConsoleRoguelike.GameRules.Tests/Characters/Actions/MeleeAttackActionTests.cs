@@ -110,4 +110,35 @@ public class MeleeAttackActionTests
         Assert.IsType<MeleeAttackEvent>(eventBag.Events.First());
         Assert.IsType<CharacterDiedEvent>(eventBag.Events.Last());
     }
+
+    [Theory]
+    [InlineData(100, 0, 32)]
+    [InlineData(100, 100, 8)]
+    [InlineData(10, 0, 16)]
+    public void Perform_PlayerWithTwoWeapons_TrainsEachResolvedStrike(int hp, int dodge, int xp)
+    {
+        TestPlayer player = new TestPlayer();
+        TestCreature target = new TestCreature(maxHp: hp);
+        World world = new TestWorldBuilder().WithHero(player, new Point(2, 2)).WithInhabitant(target, new Point(2, 3)).Build();
+        player.EquipItem(new TestMeleeWeapon(10), BodyPart.MainHand, _eventBag);
+        player.EquipItem(new TestMeleeWeapon(10), BodyPart.OffHand, _eventBag);
+        target.AlterStat(CharacterStat.Dodge, dodge, _eventBag);
+
+        new MeleeAttackAction(new Point(2, 3), target).Perform(player, world, _eventBag);
+
+        Assert.Equal(xp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Swords)));
+        Assert.Equal(xp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.DualWeapons)));
+    }
+
+    [Fact]
+    public void Perform_PlayerWithoutWeapon_TrainsUnarmedCombat()
+    {
+        TestPlayer player = new TestPlayer();
+        World world = new TestWorldBuilder().WithHero(player, new Point(2, 2)).WithInhabitant(_defender, new Point(2, 3)).Build();
+
+        new MeleeAttackAction(new Point(2, 3), _defender).Perform(player, world, _eventBag);
+
+        Assert.Equal(16, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.UnarmedCombat)));
+        Assert.Equal(0, player.GetBaseSkill(CharacterSkill.DualWeapons));
+    }
 }

@@ -86,7 +86,8 @@ public class RottingFeastAbilityTests
         RottenMatter rottenMatter = Assert.IsType<RottenMatter>(Assert.Single(_caster.GetItems()));
         Assert.Equal(100, rottenMatter.Condition.CurrentValue);
         Assert.Equal(98, _caster.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(new RottingFeastAbilityEvent(_caster, apple, 8), _eventBag.Events.Last());
+        Assert.Equal(new RottingFeastAbilityEvent(_caster, apple, 8), Assert.Single(_eventBag.Events.OfType<RottingFeastAbilityEvent>()));
+        Assert.Equal(16, Assert.Single(_eventBag.Events.OfType<CharacterSkillXpChangedEvent>()).Delta);
     }
 
     [Fact]

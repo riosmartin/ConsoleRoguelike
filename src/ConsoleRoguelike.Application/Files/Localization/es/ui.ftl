@@ -132,7 +132,9 @@ ui-ability-not-enough-resources = No te alcanzan los recursos para lanzarla
 ui-skill-trained-by = [Se entrena con]
 ui-skill-level-grants = [Cada nivel otorga]
 ui-skill-level = Nivel actual : { $level }
+ui-skill-level-with-bonus = Nivel actual : { $level } (bono { $bonus })
 ui-skill-xp = XP actual : { $xp }%
+ui-skill-mastered = Dominado
 
 ## Acciones sobre la selección. 46 caracteres como máximo, y 12 para ui-buy y ui-sell.
 

@@ -27,6 +27,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
     private readonly SkillsListScreen _skillsListScreen;
     private readonly ListDetailsScreen<SkillWithAbilities, CharacterAbility> _skillsDetailsScreen;
     private CharacterAbility _selectedAbility;
+    private (float Base, int Bonus)[] _lastSkillValues = Array.Empty<(float, int)>();
     public SkillsScreen(World world, PlayerCharacter hero) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
@@ -58,6 +59,22 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
     public void SetAbilities(CharacterAbilities characterAbilities)
     {
         _skillsListScreen.SetAbilities(characterAbilities.GetAllAbilities());
+        _lastSkillValues = GetSkillValues();
+    }
+
+    public void RefreshSkills()
+    {
+        (float Base, int Bonus)[] values = GetSkillValues();
+        if (_lastSkillValues.SequenceEqual(values))
+            return;
+
+        _lastSkillValues = values;
+        _skillsListScreen.RefreshSelection();
+    }
+
+    private (float Base, int Bonus)[] GetSkillValues()
+    {
+        return Enum.GetValues<CharacterSkill>().Select(skill => (_hero.GetBaseSkill(skill), _hero.GetBonusSkill(skill))).ToArray();
     }
 
     public void OnSelectionUpdated(List<SkillWithAbilities> selectedSkillWithAbilities, List<CharacterAbility> selectedAbilities)

@@ -9,12 +9,13 @@ public class BerrycraftAbilityTests
     private readonly Hero _caster = TestCharacters.CreateHero();
     private readonly World _world = new TestWorldBuilder().Build();
 
-    private BaseBerry CastAndGetBerry()
+    private BaseBerry CastAndGetBerry(Hero caster = null)
     {
+        caster ??= _caster;
         EventBag eventBag = new EventBag();
-        _ability.Cast(_caster, _world, eventBag);
-        BerrycraftAbilityEvent berrycraftEvent = Assert.IsType<BerrycraftAbilityEvent>(Assert.Single(eventBag.Events));
-        _caster.RemoveItem(berrycraftEvent.CreatedBerry);
+        _ability.Cast(caster, _world, eventBag);
+        BerrycraftAbilityEvent berrycraftEvent = Assert.Single(eventBag.Events.OfType<BerrycraftAbilityEvent>());
+        caster.RemoveItem(berrycraftEvent.CreatedBerry);
         return berrycraftEvent.CreatedBerry;
     }
 
@@ -48,7 +49,8 @@ public class BerrycraftAbilityTests
         _ability.Cast(_caster, _world, _eventBag);
 
         BaseBerry berry = Assert.IsAssignableFrom<BaseBerry>(Assert.Single(_caster.GetItems()));
-        Assert.Equal(new BerrycraftAbilityEvent(_caster, berry), Assert.Single(_eventBag.Events));
+        Assert.Equal(new BerrycraftAbilityEvent(_caster, berry), Assert.Single(_eventBag.Events.OfType<BerrycraftAbilityEvent>()));
+        Assert.Equal(16, Assert.Single(_eventBag.Events.OfType<CharacterSkillXpChangedEvent>()).Delta);
         Assert.Equal(100, berry.Condition.CurrentValue);
     }
 
@@ -70,12 +72,12 @@ public class BerrycraftAbilityTests
     [InlineData(40, 45, 69)]
     public void Cast_BerryQualityGrowsWithGreenMagic(int greenMagic, int minQuality, int maxQuality)
     {
-        if (greenMagic != 0)
-            _caster.AlterBonusSkill(CharacterSkill.GreenMagic, greenMagic, _eventBag);
-
         for (int i = 0; i < Iterations; i++)
         {
-            Assert.InRange(CastAndGetBerry().Quality.CurrentValue, minQuality, maxQuality);
+            Hero caster = TestCharacters.CreateHero();
+            if (greenMagic != 0)
+                caster.AlterBonusSkill(CharacterSkill.GreenMagic, greenMagic, _eventBag);
+            Assert.InRange(CastAndGetBerry(caster).Quality.CurrentValue, minQuality, maxQuality);
         }
     }
 
