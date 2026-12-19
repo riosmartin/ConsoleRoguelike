@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
 using System.Reflection;
@@ -18,6 +18,7 @@ namespace ConsoleRoguelike.GameRules.States;
 /// </summary>
 public class StateRestore : StateResolver
 {
+    private Characters.Skills.CharacterAbilities _characterAbilities;
     private readonly Dictionary<Guid, TileMap> _maps = new Dictionary<Guid, TileMap>();
     private readonly Dictionary<Guid, EntityState> _entityStates;
     private readonly Dictionary<Guid, Entity> _entities = new Dictionary<Guid, Entity>();
@@ -68,6 +69,8 @@ public class StateRestore : StateResolver
         foreach (EntityState state in states)
         {
             RestoreEntity(state.Id, state.Values);
+            if (_entities[state.Id] is Characters.BaseCharacter character)
+                character.BindAbilities(_characterAbilities, new Events.EventBag());
         }
     }
 
@@ -77,6 +80,13 @@ public class StateRestore : StateResolver
     public void RestoreEntity(Guid id, IReadOnlyDictionary<string, object> values)
     {
         ((Restorable)ResolveEntity(id)).RestoreState(new StateReader(id, values, this));
+    }
+
+    public void BindAbilities(Characters.Skills.CharacterAbilities abilities)
+    {
+        _characterAbilities = abilities;
+        foreach (var character in _entities.Values.OfType<Characters.BaseCharacter>())
+            character.BindAbilities(abilities, new Events.EventBag());
     }
 
     public T GetEntity<T>(Guid id) where T : Entity
@@ -162,6 +172,8 @@ public class StateRestore : StateResolver
             PopulationRules = state.PopulationRules.ToList(),
             Premises = state.Premises.ToList(),
             HasDaylight = state.HasDaylight,
+            IsWilderness = state.IsWilderness,
+            DepletedResources = state.DepletedResources.ToList(),
             LitInterior = state.LitInterior.ToList(),
         };
         map.RestoreVisibility(visibility, state.VisibleTiles.ToHashSet());

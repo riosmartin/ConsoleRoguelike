@@ -39,15 +39,7 @@ public abstract class BaseManaPotion : BasePotion
 
     public override void Use(Humanoid user, World world, EventBag eventBag)
     {
-        int adjustedRestoration = this.GetAdjustedValue(BaseRestoration);
-        Dictionary<CharacterResource, int> manaRestored = new();
-        foreach (CharacterResource manaType in ManaTypes)
-        {
-            int previousMana = user.GetResourceCurrentValue(manaType);
-            user.AlterResourceCurrentValue(manaType, adjustedRestoration, eventBag);
-            manaRestored[manaType] = manaRestored.GetValueOrDefault(manaType) + user.GetResourceCurrentValue(manaType) - previousMana;
-        }
-        eventBag.AddEvent(new PotionConsumedEvent(user, this, manaRestored));
+        RestoreResources(user, ManaTypes, GetRestoration(user, BaseRestoration), eventBag);
     }
 
     public override ActionResult ValidateUse(Humanoid user, World world)

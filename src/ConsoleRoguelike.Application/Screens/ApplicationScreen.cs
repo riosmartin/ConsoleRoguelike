@@ -445,7 +445,7 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
             }
             if (lobby.Players.Any(x => x.PlayerId == Game.Client.PlayerId && x.CharacterId.HasValue))
                 _ = Game.Client.EditCharacterAsync(seed);
-            CreationScreen = new CharacterCreationScreen(_draft, _creationProperties.CharacterAbilities);
+            CreationScreen = new CharacterCreationScreen(_draft, _creationProperties.CharacterAbilities, _creationProperties.CraftingRecipes);
             CreationScreen.Submitted += build => _choiceSending = Game.Client.SubmitCharacterAsync(++_choiceId, seed, build);
             CreationScreen.Cancelled += () => _deferred.Enqueue(CancelDraft);
             Children.Add(CreationScreen);

@@ -125,38 +125,13 @@ skill-Crossbows = Crossbows
         Repairing crossbows
         Crafting crossbows
 
-skill-UnarmedCombat = Unarmed Combat
-    .description = Release your bare-handed fury in a flurry of blows. Applicable when fighting with your bare hands
-    .leveling-benefits =
-        1% Hit with your hands
-        +0.5% Critical with your hands
-    .trained-by =
-        Striking foes with your hands
-        Missing attacks with your hands
-
-skill-DualWeapons = Dual Weapons
+skill-DualWielding = Dual Wielding
     .description = Strike quick and relentlessly with a weapon in each hand. Applicable when wearing a weapon (of any type) in each hand
     .leveling-benefits =
         -1% Hit penalty while dual wielding
     .trained-by =
         Striking foes while dual wielding
         Missing attacks while dual wielding
-
-skill-Shields = Shields
-    .description = Block the direst of strikes with your trusty shield
-    .leveling-benefits =
-        +0.25% Shield block chance
-    .trained-by =
-        Blocking attacks with your shield
-        Receiving attacks while wearing a shield
-
-skill-Throwing = Throwing
-    .description = Your hands become weapons when throwing all kinds of objects at your enemies. Applicable when throwing any object
-    .leveling-benefits =
-        +1% throwing power
-        +1% throwing precision
-    .trained-by =
-        Throwing items
 
 skill-HeavyArmor = Heavy Armor
     .description = Become the immovable object by wearing the sturdiest armors this world has to offer. Applicable to plate, chain and scale armors
@@ -182,45 +157,6 @@ skill-LightArmor = Light Armor
         Repairing light armor
         Crafting light armor
 
-skill-Sneaking = Sneaking
-    .description = Become a shadow in the night and strike unseen
-    .leveling-benefits =
-        -1% sneaking movement speed penalty
-        +2 Stealth
-        +2% Backstab Power
-        +1 Stealth Detection
-        +1 Trap detection
-        +1 Stealing
-    .trained-by =
-        Sneaking past characters undetected
-        Performing sneak attacks
-        Slightly by stealing
-
-skill-Crafting = Crafting
-    .description = Build and repair all kind of items. Be the artisan you always dreamt.
-    .leveling-benefits =
-        +1 Crafting Power
-        +1% Repair effectiveness
-        +1% Tool use efficiency
-        +1% Deconstruction effectiveness
-    .trained-by =
-        Crafting any item
-        Deconstructing any item
-        Repairing any item
-
-skill-Legerdemain = Legerdemain
-    .description = Nothing can evade your fingers' dexterity, neither a precious item, nor loot behind a lock
-    .leveling-benefits =
-        +1 Lockpicking
-        +1 Stealing
-        +1 Stealth
-        +1 Trap Disarming
-    .trained-by =
-        Picking Locks
-        Stealing
-        Disarming Traps
-        Laying traps
-
 skill-Perception = Perception
     .description = Nothing and nobody can hide under your eagle's eye.
     .leveling-benefits =
@@ -234,22 +170,64 @@ skill-Perception = Perception
         Detecting traps
         Detecting hidden objects
 
-skill-Persuasion = Persuasion
-    .description = Achieve your goals by convincing allies and foes for your own benefit
+skill-Trading = Trading
+    .description = Get better prices when buying and selling goods.
     .leveling-benefits =
         +1 Bartering
     .trained-by =
         Buying and selling items
-        Hiring Mercenaries
 
-skill-Evasion = Evasion
-    .description = Move like a feather in the wind and avoid attacks with grace
+skill-Sneaking = Sneaking
+    .description = Become a shadow in the night and strike unseen.
     .leveling-benefits =
-        +Dodge %
-        +% to avoid triggering traps
+        +1% Stealth power
+        +1% Stealth detection
+        +2% Backstab power
+        +1 Stealing
+    .trained-by =
+        Moving unnoticed near enemies
+        Slightly by stealing
+
+skill-Athletics = Athletics
+    .description = Improve your mobility and ability to dodge attacks.
+    .leveling-benefits =
+        +0.2% Dodge chance
+        +0.25% Digestion
     .trained-by =
         Dodging attacks
-        Avoiding and triggering traps
+        Walking (1 XP per 5 steps)
+
+skill-Alchemy = Alchemy
+    .description = Brew potions from magical ingredients.
+    .leveling-benefits =
+        Improved potion crafting quality
+    .trained-by =
+        Crafting potions
+        Drinking potions
+
+skill-Smithing = Smithing
+    .description = Craft weapons, armor and metal goods.
+    .leveling-benefits =
+        +0.25% base crafting quality
+    .trained-by =
+        Crafting weapons, armor and metal goods
+
+skill-Cooking = Cooking
+    .description = Prepare food, dishes and drinks.
+    .leveling-benefits =
+        +0.25% base cooking quality
+    .trained-by =
+        Preparing food, dishes and drinks
+
+skill-Survival = Survival
+    .description = Develop practical techniques for surviving in the wilderness.
+    .leveling-benefits =
+        Improved survival crafting quality
+        +0.25% Digestion
+        +1% Gathering power
+    .trained-by =
+        Crafting survival items
+        Walking in wilderness and gathering
 
 ## Abilities
 
@@ -272,3 +250,44 @@ ability-RottingFeastAbility = Rotting Feast
 ability-MysticAugmentAbility = Mystic Augment
     .description = Infuse a potion or wand with magical essence to improve its quality
     .cast = Improve a potion or wand's quality by { $qualityImprovement }
+
+ability-RedManaCapacityAbility = Red Mana Reserve
+    .description = Increases maximum red mana by 5.
+    .cast = +5 maximum red mana
+ability-ArcaneAffinityAbility = Arcane Affinity
+    .description = Grants 2 effective levels of Blue Magic.
+    .cast = +2 Blue Magic
+ability-BlueManaCapacityAbility = Blue Mana Reserve
+    .description = Increases maximum blue mana by 2.
+    .cast = +2 maximum blue mana
+ability-PreciseSlashAbility = Precise Slash
+    .description = Attack an adjacent target with your sword and increased accuracy.
+    .cast = Requires a sword. +10 hit chance.
+
+ability-StealthAbility = Stealth
+    .description = Hide from observers. Attacking reveals you.
+    .cast = Toggle stealth
+
+ability-ShadowstepAbility = Shadowstep
+    .description = Move next to a character up to 4 tiles away. Strike hostile targets with increased accuracy and critical chance.
+    .cast = +20 hit and critical chance
+
+ability-CloakOfShadowsAbility = Cloak of Shadows
+    .description = Double your dodge chance for 3 rounds.
+    .cast = Double dodge for 3 rounds
+
+ability-EvasionAbility = Evasion
+    .description = Increase dodge by 20 plus 0.5 per Athletics level for 3 rounds.
+    .cast = Increases dodge for 3 rounds
+
+ability-LeapAbility = Leap
+    .description = Jump up to 4 tiles across water and small obstacles.
+    .cast = Jump to a free tile
+
+ability-AdrenalineRushAbility = Adrenaline Rush
+    .description = Gain 25% Resilience and critical chance for 4 rounds.
+    .cast = +25% resilience and crit for 4 rounds
+
+ability-EfficientPotionsAbility = Efficient Potions
+    .description = Potions you drink are 25% more effective.
+    .cast = +25% potion efficiency

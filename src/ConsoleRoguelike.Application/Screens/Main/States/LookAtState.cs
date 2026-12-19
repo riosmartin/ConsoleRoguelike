@@ -32,7 +32,7 @@ public class LookAtState : MainScreenState
         TileVisibility visibility = map.GetVisibility(tilePosition);
         Tile? tile = visibility is TileVisibility.Hidden ? null : map.GetTile(tilePosition);
         int? itemCount = visibility is TileVisibility.Visible ? map.GetItemContainerAt(tilePosition)?.Count() ?? 0 : null;
-        TileInhabitant inhabitant = map.GetKnownInhabitantAt(tilePosition);
+        TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
         _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant, tile, itemCount);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
     }

@@ -111,9 +111,9 @@ public class TraderBlueprintsTests
     {
         Assert.All(CreateStocks(new AlchemistBlueprint()), stock =>
         {
-            Assert.Equal(46, stock.Count);
+            Assert.Equal(65, stock.Count);
             Assert.Equal(15, stock.Count(x => x is BasePotion));
-            Assert.Equal(20, stock.Count(x => x is Berry));
+            Assert.Equal(29, stock.Count(x => x is Berry));
             Assert.InRange(stock.Count(x => x is BlueBerry), 10, 20);
             Assert.Equal(10, stock.Count(x => x is EmptyFlask));
             Assert.Single(stock.OfType<BluePotionRecipeItem>());

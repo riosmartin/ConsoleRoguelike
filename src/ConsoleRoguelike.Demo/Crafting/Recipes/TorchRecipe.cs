@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.GameRules.Crafting;
 
@@ -12,7 +13,7 @@ public class TorchRecipe : BaseRecipe
                                     new IngredientRequirement(typeof(WoodLog), 2),
                                     new SourceRequirement(CraftingSource.Fire),
                                 },
-                                isKnownFromStart: true)
+                                isKnownFromStart: true, unlockedBy: new[] { new SkillRequirement(CharacterSkill.Survival, 0) })
     {
 
     }

@@ -39,7 +39,7 @@ public class AttackState : MainScreenState
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        TileInhabitant inhabitant = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
+        TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
 
         PlayerCharacter hero = _rootScreen.Session.Hero;
@@ -59,6 +59,8 @@ public class AttackState : MainScreenState
 
         int distance = (int)Math.Ceiling(_world.CurrentMap.GetInhabitantPosition(hero).Distance(tilePosition));
         List<Attack> attacks = action is RangedAttackAction ? hero.GetRangedAttacks(inhabitant, distance) : hero.GetMeleeAttacks(inhabitant);
+        if (attacks.Count > 0 && inhabitant is Character target && hero.HasBuff(typeof(ConsoleRoguelike.GameRules.Characters.Buffs.StealthBuff)) && !_world.IsAwareOf(target, hero))
+            attacks[0].BackstabMultiplier = 1 + hero.GetStat(CharacterStat.BackstabPower) / (action is RangedAttackAction ? 200 : 100);
         _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant, attackPredictions: attacks.Select(inhabitant.PredictAttack).ToList());
     }
 
@@ -89,7 +91,7 @@ public class AttackState : MainScreenState
             return;
 
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
-        TileInhabitant target = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
+        TileInhabitant target = _world.GetKnownInhabitantAt(tilePosition);
         if (target is null || target == _rootScreen.Session.Hero || !target.CanBeAttacked())
         {
             _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-nothing-to-attack"));

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
+using ConsoleRoguelike.Application.Presentation.Identities.Characters.Resources;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.GameRules.Characters;
@@ -23,6 +23,6 @@ public class ManaPotionDescriptor : Descriptor
             manaSymbols += StringParsing.SetColor(manaIdentity.Color, $"{manaIdentity.Symbol}");
         }
 
-        return new (string, object)[] { ("manaRestoration", manaPotion.GetAdjustedValue(BaseManaPotion.BaseRestoration)), ("manaSymbols", manaSymbols) };
+        return new (string, object)[] { ("manaRestoration", manaPotion.GetRestoration(character, BaseManaPotion.BaseRestoration)), ("manaSymbols", manaSymbols) };
     }
 }

@@ -52,7 +52,7 @@ public static class SkillExperience
         if (attack.TrainingSkill is { } skill)
             Award(attack.Attacker, skill, xp, eventBag);
         if (attack.IsDualWielded)
-            Award(attack.Attacker, CharacterSkill.DualWeapons, xp, eventBag);
+            Award(attack.Attacker, CharacterSkill.DualWielding, xp, eventBag);
     }
 
     public static void AwardDefense(Character defender, Attack attack, AttackResult result, EventBag eventBag)
@@ -63,9 +63,8 @@ public static class SkillExperience
         if (attack.AttackType is AttackType.Melee or AttackType.Ranged)
         {
             if (result.Type == AttackResultType.Dodged)
-                Award(player, CharacterSkill.Evasion, DirectXp, eventBag);
-            else if (result.Type == AttackResultType.Hit)
-                Award(player, CharacterSkill.Evasion, FailedXp(DirectXp), eventBag);
+                Award(player, CharacterSkill.Athletics, DirectXp, eventBag);
+
         }
 
         if (attack.DamageType != DamageType.Physical)

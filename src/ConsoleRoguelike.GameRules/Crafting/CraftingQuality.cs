@@ -18,9 +18,13 @@ public static class CraftingQuality
     /// </summary>
     public static float GetBonus(Character crafter, Recipe recipe)
     {
-        float bonus = crafter.GetStat(CharacterStat.CraftingPower) * CraftingPowerFactor * (1f + crafter.GetAttribute(recipe.QualityAttribute) / 100f);
+        float craftingPower = crafter.GetStat(CharacterStat.CraftingPower);
+
+        float bonus = craftingPower * CraftingPowerFactor * (1f + crafter.GetAttribute(recipe.QualityAttribute) / 100f);
+        if (recipe.GetProfessionSkill() is { } profession)
+            bonus += crafter.GetSkill(profession) * CraftingPowerFactor;
         if (recipe.QualitySkill is { } skill)
-            bonus += crafter.GetSkill(skill) * QualitySkillFactor;
+            bonus += crafter.GetSkill(skill) * (recipe.GetProfessionSkill() == Characters.Skills.CharacterSkill.Smithing ? 0.05f : QualitySkillFactor);
 
         return Math.Clamp(bonus, 0f, MaxBonus);
     }

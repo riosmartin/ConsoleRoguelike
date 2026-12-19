@@ -40,6 +40,7 @@ public class SkillDetailsWriter : ElementDetailsWriter<SkillWithAbilities>
         int level = context.Hero.GetSkill(element.Skill);
         int bonus = context.Hero.GetBonusSkill(element.Skill);
         row++;
+        ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-skill-base-level", ("level", (int)baseSkill)), new Point(1, row++), Color.AnsiWhite, controls);
         string levelText = bonus == 0 ? GameTexts.Instance.Get("ui-skill-level", ("level", level))
                                      : GameTexts.Instance.Get("ui-skill-level-with-bonus", ("level", level), ("bonus", bonus));
         ListDetailsWriterUtils.CreateDefaultLabel(levelText, new Point(1, row++), Color.AnsiWhite, controls);

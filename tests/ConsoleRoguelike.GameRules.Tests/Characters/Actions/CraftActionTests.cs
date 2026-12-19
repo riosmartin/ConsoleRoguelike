@@ -15,6 +15,7 @@ public class CraftActionTests
     {
         return new TestRecipe
         {
+            IsKnownFromStart = true,
             Requirements = new CraftingRequirement[] { new IngredientRequirement(typeof(TestIngredient), 1), new SourceRequirement(CraftingSource.Fire) },
             Costs = redManaCost == 0 ? new Dictionary<CharacterResource, int>() : new Dictionary<CharacterResource, int> { { CharacterResource.RedMana, redManaCost } },
         };
@@ -149,5 +150,22 @@ public class CraftActionTests
         action.Perform(_player, BuildWorld(), _eventBag);
 
         Assert.Null(_player.GetEquipment(BodyPart.OffHand));
+    }
+
+    [Fact]
+    public void Validate_RecipeRequiresBaseSkillOrLearning()
+    {
+        _builder.WithTile(Position + new Point(1, 1), Tile.Hearth);
+        _player.AddItem(_ingredient);
+        var recipe = new TestRecipe
+        {
+            UnlockedBy = new[] { new SkillRequirement(CharacterSkill.Swords, 5) },
+        };
+        CraftAction action = new(recipe, new List<Item> { _ingredient });
+        World world = BuildWorld();
+        _player.AlterBonusSkill(CharacterSkill.Swords, 5, _eventBag);
+        Assert.IsType<NotEnoughSkillResult>(action.Validate(_player, world));
+        _player.LearnRecipe(recipe, _eventBag);
+        Assert.IsType<SuccessfulActionResult>(action.Validate(_player, world));
     }
 }

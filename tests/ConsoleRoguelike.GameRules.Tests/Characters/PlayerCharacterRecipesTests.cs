@@ -13,7 +13,7 @@ public class PlayerCharacterRecipesTests
 
     private static TestRecipe CreateUnlockedRecipe()
     {
-        return new TestRecipe { UnlockedBy = new[] { new SkillRequirement(CharacterSkill.Swords, 5), new SkillRequirement(CharacterSkill.Crafting, 2) } };
+        return new TestRecipe { UnlockedBy = new[] { new SkillRequirement(CharacterSkill.Swords, 5), new SkillRequirement(CharacterSkill.Cooking, 2) } };
     }
 
     [Fact]
@@ -38,7 +38,7 @@ public class PlayerCharacterRecipesTests
     public void KnowsRecipe_UnlockedBySkills_NeedsAllOfThem(int swords, int crafting, bool expected)
     {
         _player.AlterBaseSkill(CharacterSkill.Swords, swords, _eventBag);
-        _player.AlterBaseSkill(CharacterSkill.Crafting, crafting, _eventBag);
+        _player.AlterBaseSkill(CharacterSkill.Cooking, crafting, _eventBag);
 
         Assert.Equal(expected, _player.KnowsRecipe(CreateUnlockedRecipe()));
     }
@@ -47,7 +47,7 @@ public class PlayerCharacterRecipesTests
     public void KnowsRecipe_SkillBonuses_DontUnlockIt()
     {
         _player.AlterBonusSkill(CharacterSkill.Swords, 50, _eventBag);
-        _player.AlterBonusSkill(CharacterSkill.Crafting, 50, _eventBag);
+        _player.AlterBonusSkill(CharacterSkill.Cooking, 50, _eventBag);
 
         Assert.False(_player.KnowsRecipe(CreateUnlockedRecipe()));
     }

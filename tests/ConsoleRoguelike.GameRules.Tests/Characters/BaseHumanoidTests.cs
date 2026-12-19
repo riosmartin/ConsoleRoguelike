@@ -59,7 +59,7 @@ public class BaseHumanoidTests
     [Fact]
     public void Bartering_IsRaisedByPersuasion()
     {
-        _humanoid.AlterBonusSkill(CharacterSkill.Persuasion, 12, _eventBag);
+        _humanoid.AlterBonusSkill(CharacterSkill.Trading, 12, _eventBag);
         _humanoid.AlterStat(CharacterStat.Bartering, 3, _eventBag);
 
         Assert.Equal(15f, _humanoid.Bartering);

@@ -17,6 +17,8 @@ public static class ErrorTexts
     {
         if (result is ResourceAlreadyFullResult full)
             return GameTexts.Instance.Get("log-action-resource-full", ("resource", GameIdentities.Instance.CharacterResourceIdentityProvider.Get(full.Resource).Name));
+        if (result is PartyMemberOutsideTentResult tent)
+            return GameTexts.Instance.Get("log-rest-outside-tent", ("character", tent.Character.Name));
         if (result is PartyMemberOutsideInnResult outside)
             return GameTexts.Instance.Get("log-rest-outside", ("character", outside.Character.Name));
         if (result is PartyMemberCannotPayRestResult cannotPay)
@@ -38,6 +40,8 @@ public static class ErrorTexts
             NotEnoughConditionResult => "log-action-not-enough-condition",
             NotEnoughResourcesResult => "log-action-not-enough-resources",
             NotEnoughSkillResult => "log-action-not-enough-skill",
+            AbilityOnCooldownResult => "log-ability-cooldown",
+            SwordRequiredResult => "log-ability-sword-required",
             OutOfLineOfSightResult => "log-action-out-of-sight",
             OutOfRangeResult => "log-action-out-of-range",
             RecipeAlreadyKnownResult => "log-action-recipe-known",

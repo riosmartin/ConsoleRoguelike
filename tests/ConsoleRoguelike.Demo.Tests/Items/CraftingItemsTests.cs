@@ -103,7 +103,7 @@ public class CraftingItemsTests
     public void RecipeItem_AlreadyKnown_CantBeRead()
     {
         LongSwordRecipeItem recipeItem = Give<LongSwordRecipeItem>();
-        _hero.AlterBaseSkill(CharacterSkill.Swords, 15, _eventBag);
+        _hero.AlterBaseSkill(CharacterSkill.Smithing, 15, _eventBag);
 
         Assert.IsType<RecipeAlreadyKnownResult>(recipeItem.ValidateUse(_hero, _world));
     }
@@ -148,7 +148,7 @@ public class CraftingItemsTests
         action.Perform(hero, world, _eventBag);
 
         Assert.IsType<ShortSword>(Assert.Single(hero.GetItems()));
-        Assert.Equal(8, SkillExperience.CurrentXp(hero.GetBaseSkill(CharacterSkill.Swords)));
-        Assert.Equal(16, SkillExperience.CurrentXp(hero.GetBaseSkill(CharacterSkill.Crafting)));
+        Assert.Equal(0, SkillExperience.CurrentXp(hero.GetBaseSkill(CharacterSkill.Swords)));
+        Assert.Equal(16, SkillExperience.CurrentXp(hero.GetBaseSkill(CharacterSkill.Smithing)));
     }
 }

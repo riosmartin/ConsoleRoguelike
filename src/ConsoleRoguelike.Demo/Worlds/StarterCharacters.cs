@@ -10,6 +10,7 @@ using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Creation;
 using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Items.Enchantments;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -23,7 +24,9 @@ public static class StarterCharacters
 
     public static CharacterDraft CreateDraft(WorldProperties properties, int seed, string name)
     {
-        return new CharacterDraft(new Hero(Guid.NewGuid(), name, 100), CreateOffers(properties, new Random(seed)));
+        Hero hero = new Hero(Guid.NewGuid(), name, 100);
+        hero.BindAbilities(properties.CharacterAbilities, new EventBag());
+        return new CharacterDraft(hero, CreateOffers(properties, new Random(seed)));
     }
 
     private static List<StarterOffer> CreateOffers(WorldProperties properties, Random random)

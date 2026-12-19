@@ -54,6 +54,8 @@ public class TurnProcessor
         ActionResult actionValidationResult = action.Validate(performer, world);
         if (actionValidationResult is not SuccessfulActionResult)
         {
+            if (action is WalkAction walk && world.CurrentMap.GetInhabitantAt(world.CurrentMap.GetInhabitantPosition(performer) + walk.Direction) is Character blocker)
+                world.RevealTo(performer, blocker);
             HandleInvalidAction(performer, action, actionValidationResult, world, eventBag);
             return;
         }

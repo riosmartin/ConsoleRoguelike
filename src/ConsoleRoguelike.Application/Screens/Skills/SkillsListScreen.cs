@@ -1,26 +1,26 @@
-﻿using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
 using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Skills;
-using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Crafting;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Screens.Skills;
 
-public class SkillsListScreen : ListScreen<SkillWithAbilities, CharacterAbility>
+public class SkillsListScreen : ListScreen<SkillWithAbilities, SkillUnlock>
 {
     public SkillsListScreen(int width,
                             int height,
-                            PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-skills-title"), width, height, CreateColumns(hero), new ListOptions(false), CreateFooter(hero))
+                            PlayerCharacter hero, World world = null) : base(GameTexts.Instance.Get("ui-skills-title"), width, height, CreateColumns(hero, world), new ListOptions(false), CreateFooter(hero))
     {
 
     }
 
-    private static List<ListColumn<SkillWithAbilities, CharacterAbility>> CreateColumns(PlayerCharacter hero)
+    private static List<ListColumn<SkillWithAbilities, SkillUnlock>> CreateColumns(PlayerCharacter hero, World world)
     {
-        return new List<ListColumn<SkillWithAbilities, CharacterAbility>>()
+        return new List<ListColumn<SkillWithAbilities, SkillUnlock>>()
         {
-            new SkillAbilityNameColumn(97, hero),
+            new SkillAbilityNameColumn(97, hero, world),
         };
     }
 
@@ -29,41 +29,24 @@ public class SkillsListScreen : ListScreen<SkillWithAbilities, CharacterAbility>
         return new SkillsListFooter(hero);
     }
 
-    public void SetAbilities(IEnumerable<CharacterAbility> abilities)
+    public void SetAbilities(IEnumerable<CharacterAbility> abilities, CraftingRecipes recipes = null)
     {
         List<SkillWithAbilities> data = new List<SkillWithAbilities>();
 
         foreach (CharacterSkill skill in Enum.GetValues(typeof(CharacterSkill)))
         {
-            //TODO : This can be updated to support multi-skill requirements
-            List<CharacterAbility> skillAbilities = abilities.Where(x => x.ParentSkill == skill)
-                                                             .OrderBy(x => x.MinimumSkillRequired)
-                                                             .ToList();
+            List<SkillUnlock> skillAbilities = abilities.Where(x => x.ParentSkill == skill)
+                .Select(x => new SkillUnlock(skill, x.MinimumSkillRequired, x, null)).ToList();
+            if (recipes is not null)
+                skillAbilities.AddRange(recipes.GetRecipesForSkill(skill).Select(x =>
+                    new SkillUnlock(skill, x.UnlockedBy.Where(r => r.Skill == skill).Max(r => r.RequiredAmount), null, x)));
+            skillAbilities = skillAbilities.OrderBy(x => x.RequiredLevel).ToList();
             SkillWithAbilities skillWithAbilities = new SkillWithAbilities(skill, skillAbilities);
 
             data.Add(skillWithAbilities);
         }
 
         SetData(data);
-    }
-
-    private List<ItemStack> CreateItemStacks(List<Item> items)
-    {
-        List<ItemStack> itemStacks = new List<ItemStack>();
-        foreach (Item item in items)
-        {
-            ItemStack itemStack = itemStacks.SingleOrDefault(x => x.BaseItemType == item.GetType());
-            if (itemStack is null)
-            {
-                itemStack = new ItemStack(item);
-                itemStacks.Add(itemStack);
-            }
-            else
-            {
-                itemStack.AddItem(item);
-            }
-        }
-        return itemStacks;
     }
 
 }

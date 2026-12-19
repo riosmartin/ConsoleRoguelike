@@ -256,3 +256,27 @@ ui-item-recipe-known = Already learned
 # These can take three rows
 ui-item-used-in = Used in: { $recipes }
 ui-item-used-in-more = Used in: { $recipes } and { $count } more
+
+ui-unlock-recipe = Recipe
+ui-unlock-passive = Passive
+ui-unlock-active = Active
+ui-passive-active = Active
+ui-passive-inactive = Inactive
+ui-ability-cooldown = Cooldown: { $rounds } rounds
+ui-ability-cooldown-remaining = Ready in { $rounds } rounds
+ui-recipe-base-requirement = Base { $skill }: { $level }
+ui-recipe-learned = Learned
+ui-recipe-unlocked = Unlocked
+ui-recipe-locked = Locked
+ui-skill-base-level = Base level: { $level }
+
+ui-buff-stealth = Stealth
+ui-buff-evasion = Evasion
+ui-buff-cloak = Cloak of Shadows
+ui-buff-adrenaline = Adrenaline Rush
+ui-tent-pack = Pack tent
+ui-gather-depletion = Depletion: { $chance }%
+
+ui-ability-list-cooldown = [CD:{ $rounds }]
+ui-ability-list-cooldown-remaining = [CD:{ $rounds }, { $remaining } remaining]
+ui-crafting-learn-by-skill-only = Learn it with { $skills }

@@ -77,7 +77,7 @@ public class CraftingInOtherScreensTests
     public void Inventory_SaysWhenARecipeIsAlreadyKnown(int swords, bool known)
     {
         if (swords > 0)
-            _builder.Hero.AlterBaseSkill(CharacterSkill.Swords, swords, _eventBag);
+            _builder.Hero.AlterBaseSkill(CharacterSkill.Smithing, swords, _eventBag);
         CraftingFixtures.Give<LongSwordRecipeItem>(_builder.Hero);
 
         string text = ScreenText.All(OpenInventoryOnTheFirstItem().InventoryScreen);
@@ -88,7 +88,7 @@ public class CraftingInOtherScreensTests
     [Fact]
     public void ReadingAKnownRecipe_SaysItIsKnown()
     {
-        _builder.Hero.AlterBaseSkill(CharacterSkill.Swords, 15, _eventBag);
+        _builder.Hero.AlterBaseSkill(CharacterSkill.Smithing, 15, _eventBag);
         LongSwordRecipeItem recipeItem = CraftingFixtures.Give<LongSwordRecipeItem>(_builder.Hero);
         RootScreen root = GameScreens.Create(_builder.Build());
 

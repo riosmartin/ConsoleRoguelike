@@ -28,6 +28,22 @@ public class SkillsScreenTests
     }
 
     [Fact]
+    public void CooldownLabelsUpdateWhileSkillsScreenIsOpen()
+    {
+        var ability = new ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic.BerrycraftAbility();
+        ListSurfaces.ToggleRow(_list, 2);
+        Assert.Contains("[CD:5]", ScreenText.All(_list));
+        _root.Session.Hero.StartAbilityCooldown(ability, _world.CurrentRound);
+        _root.OnWorldUpdated();
+        Assert.Contains("[CD:5, 5 remaining]", ScreenText.All(_list));
+        _world.AdvanceRounds(2, new EventBag());
+        _root.OnWorldUpdated();
+        Assert.Contains("[CD:5, 3 remaining]", ScreenText.All(_list));
+        _world.AdvanceRounds(3, new EventBag());
+        _root.OnWorldUpdated();
+        Assert.Contains("[CD:5]", ScreenText.All(_list));
+    }
+    [Fact]
     public void SetAbilities_ListsEverySkillWithTheHeroLevel()
     {
         List<string> lines = ScreenText.Lines(_list);

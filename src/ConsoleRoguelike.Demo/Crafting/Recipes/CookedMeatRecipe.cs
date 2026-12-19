@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Items.Instances.Food;
 using ConsoleRoguelike.GameRules.Crafting;
@@ -13,7 +14,7 @@ public class CookedMeatRecipe : BaseRecipe
                                          new IngredientRequirement(typeof(RawMeat), 1),
                                          new SourceRequirement(CraftingSource.Fire),
                                      },
-                                     isKnownFromStart: true)
+                                     isKnownFromStart: true, unlockedBy: new[] { new SkillRequirement(CharacterSkill.Cooking, 0) })
     {
 
     }

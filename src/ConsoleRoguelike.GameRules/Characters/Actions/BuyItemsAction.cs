@@ -39,7 +39,7 @@ public class BuyItemsAction : CharacterAction
         buyer.AlterGold(-totalBuyPrice, eventBag);
 
         eventBag.AddEvent(new CharacterBoughtItemsEvent(performer, Items, totalBuyPrice));
-        SkillExperience.Award(performer, CharacterSkill.Persuasion, xp, eventBag);
+        SkillExperience.Award(performer, CharacterSkill.Trading, xp, eventBag);
     }
 
     public ActionResult Validate(Character performer, World world)

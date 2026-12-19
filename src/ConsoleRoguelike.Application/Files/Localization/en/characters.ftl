@@ -119,3 +119,9 @@ inhabitant-IronVein = Iron Vein
 inhabitant-SmallFishingSpot = Small Fishing Spot
 inhabitant-BigFishingSpot = Big Fishing Spot
 inhabitant-GeneralTrader = General Trader
+
+stat-PotionEfficiency = Potion efficiency
+stat-Digestion = Digestion
+stat-GatheringPower = Gathering power
+stat-Resilience = Resilience
+stat-DodgeMultiplier = Dodge multiplier

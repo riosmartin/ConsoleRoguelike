@@ -117,3 +117,4 @@ announcement-RingsFreeOfCurses = Voldo swears that all his rings are free of cur
 announcement-StewAndBeer = Marla has stew on the fire and beer in the barrel!
 announcement-CountedCoins = Aldric has counted every coin in the bank. Twice!
 announcement-BobsSupplies = Pickaxes, rods and torches! Bob has supplies near the west gate!
+inhabitant-DeployedTent = Tent

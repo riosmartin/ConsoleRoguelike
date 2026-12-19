@@ -152,3 +152,12 @@ log-gather-needs-axe = You need an axe, sword or dagger
 log-action-not-enough-condition = The tool is too worn
 log-resource-gathered = Gathered { $item } (quality { $quality }). { $tool } condition: { $condition }
 log-resource-gathered-depleted = Gathered { $item } (quality { $quality }), node depleted. { $tool } condition: { $condition }
+
+log-ability-cooldown = That ability is on cooldown.
+log-ability-sword-required = You need an equipped sword.
+log-passive-activated = Passive activated: { $ability }.
+log-passive-deactivated = Passive deactivated: { $ability }.
+log-rest-outside-tent = { $character } must be inside the tent.
+
+log-buff-applied = You gained { $buff }.
+log-buff-expired = { $buff } ended.

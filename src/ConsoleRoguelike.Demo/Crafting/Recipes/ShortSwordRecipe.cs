@@ -4,7 +4,7 @@ namespace ConsoleRoguelike.Demo.Crafting.Recipes;
 
 public class ShortSwordRecipe : BaseSwordRecipe
 {
-    public ShortSwordRecipe() : base(typeof(ShortSword), 2, 5)
+    public ShortSwordRecipe() : base(typeof(ShortSword), 2, 0)
     {
 
     }

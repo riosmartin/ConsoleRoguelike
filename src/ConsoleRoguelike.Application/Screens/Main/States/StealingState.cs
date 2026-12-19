@@ -28,7 +28,7 @@ public class StealingState : MainScreenState
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        TileInhabitant inhabitant = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
+        TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
         _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
     }
@@ -54,7 +54,7 @@ public class StealingState : MainScreenState
             return;
 
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
-        TileInhabitant target = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
+        TileInhabitant target = _world.GetKnownInhabitantAt(tilePosition);
         if (target is null || target is not Stealable stealable)
         {
             _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-nothing-to-steal"));

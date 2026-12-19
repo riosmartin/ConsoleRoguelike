@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.GameRules.Crafting;
 
@@ -12,7 +13,7 @@ public class WaterFlaskRecipe : BaseRecipe
                                          new IngredientRequirement(typeof(EmptyFlask), 1),
                                          new SourceRequirement(CraftingSource.Water, allowsCarried: false),
                                      },
-                                     isKnownFromStart: true)
+                                     isKnownFromStart: true, unlockedBy: new[] { new SkillRequirement(CharacterSkill.Survival, 0) })
     {
 
     }

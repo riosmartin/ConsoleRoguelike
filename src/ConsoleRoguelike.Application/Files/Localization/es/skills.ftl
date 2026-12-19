@@ -125,38 +125,13 @@ skill-Crossbows = Ballestas
         Reparar ballestas
         Craftear ballestas
 
-skill-UnarmedCombat = Combate sin armas
-    .description = Liberá tu furia en una ráfaga de golpes a mano limpia. Se aplica al pelear con las manos vacías
-    .leveling-benefits =
-        +1% Prob. de golpear con las manos
-        +0,5% Prob. de crítico con las manos
-    .trained-by =
-        Golpear enemigos con las manos
-        Errar ataques con las manos
-
-skill-DualWeapons = Dos armas
+skill-DualWielding = Dos armas
     .description = Golpeá rápido y sin descanso con un arma en cada mano. Se aplica al llevar un arma (de cualquier tipo) en cada mano
     .leveling-benefits =
         -1% Penalización al golpear con dos armas
     .trained-by =
         Golpear enemigos con dos armas
         Errar ataques con dos armas
-
-skill-Shields = Escudos
-    .description = Bloqueá hasta los golpes más terribles con tu fiel escudo
-    .leveling-benefits =
-        +0,25% Prob. de bloquear con el escudo
-    .trained-by =
-        Bloquear ataques con el escudo
-        Recibir ataques usando un escudo
-
-skill-Throwing = Arrojar objetos
-    .description = Tus manos se vuelven armas al arrojarles todo tipo de objetos a tus enemigos. Se aplica al arrojar cualquier objeto
-    .leveling-benefits =
-        +1% Potencia al arrojar
-        +1% Precisión al arrojar
-    .trained-by =
-        Arrojar objetos
 
 skill-HeavyArmor = Armadura pesada
     .description = Convertite en el objeto inamovible con las armaduras más resistentes de este mundo. Se aplica a armaduras de placas, mallas y escamas
@@ -182,45 +157,6 @@ skill-LightArmor = Armadura ligera
         Reparar armadura ligera
         Craftear armadura ligera
 
-skill-Sneaking = Infiltración
-    .description = Convertite en una sombra en la noche y golpeá sin que te vean
-    .leveling-benefits =
-        -1% Lentitud al moverte en sigilo
-        +2 Sigilo
-        +2% Ataque por la espalda
-        +1 Detección de sigilo
-        +1 Detección de trampas
-        +1 Robo
-    .trained-by =
-        Pasar cerca de otros sin que te detecten
-        Atacar en sigilo
-        Un poco al robar
-
-skill-Crafting = Crafteo
-    .description = Construí y repará todo tipo de objetos. Dedicate al crafteo como siempre soñaste.
-    .leveling-benefits =
-        +1 Poder de crafteo
-        +1% Efectividad al reparar
-        +1% Eficiencia al usar herramientas
-        +1% Efectividad al desarmar objetos
-    .trained-by =
-        Craftear cualquier objeto
-        Desarmar cualquier objeto
-        Reparar cualquier objeto
-
-skill-Legerdemain = Prestidigitación
-    .description = Nada se le escapa a la destreza de tus dedos, ni un objeto valioso ni un botín bajo llave
-    .leveling-benefits =
-        +1 Abrir cerraduras
-        +1 Robo
-        +1 Sigilo
-        +1 Desarmar trampas
-    .trained-by =
-        Abrir cerraduras
-        Robar
-        Desarmar trampas
-        Colocar trampas
-
 skill-Perception = Percepción
     .description = Nada ni nadie puede esconderse de tu ojo de águila.
     .leveling-benefits =
@@ -234,22 +170,64 @@ skill-Perception = Percepción
         Detectar trampas
         Detectar objetos ocultos
 
-skill-Persuasion = Persuasión
-    .description = Alcanzá tus metas convenciendo a aliados y enemigos para tu propio beneficio
+skill-Trading = Comercio
+    .description = Conseguí mejores precios al comprar y vender objetos.
     .leveling-benefits =
         +1 Regateo
     .trained-by =
         Comprar y vender objetos
-        Contratar mercenarios
 
-skill-Evasion = Evasión
-    .description = Movete como una pluma en el viento y evitá los ataques con gracia
+skill-Sneaking = Infiltración
+    .description = Convertite en una sombra y golpeá sin que te vean.
     .leveling-benefits =
-        +% de esquivar
-        +% de no activar trampas
+        +1% Poder de sigilo
+        +1% Detección de sigilo
+        +2% Ataque por la espalda
+        +1 Robo
+    .trained-by =
+        Moverte sin que te detecten
+        Un poco al robar
+
+skill-Athletics = Atletismo
+    .description = Mejorá tu movilidad y tu capacidad para esquivar ataques.
+    .leveling-benefits =
+        +0,2% Probabilidad de esquivar
+        +0,25% Digestión
     .trained-by =
         Esquivar ataques
-        Evitar y activar trampas
+        Caminar (1 XP cada 5 pasos)
+
+skill-Alchemy = Alquimia
+    .description = Elaborá pociones con ingredientes mágicos.
+    .leveling-benefits =
+        Mejor calidad al craftear pociones
+    .trained-by =
+        Craftear pociones
+        Beber pociones
+
+skill-Smithing = Herrería
+    .description = Fabricá armas, armaduras y objetos de metal.
+    .leveling-benefits =
+        +0,25% Calidad base de crafteo
+    .trained-by =
+        Craftear armas, armaduras y objetos de metal
+
+skill-Cooking = Cocina
+    .description = Prepará alimentos, platos y bebidas.
+    .leveling-benefits =
+        +0,25% Calidad base al cocinar
+    .trained-by =
+        Cocinar alimentos, platos y bebidas
+
+skill-Survival = Supervivencia
+    .description = Desarrollá técnicas prácticas para sobrevivir en la naturaleza.
+    .leveling-benefits =
+        Mejor calidad de objetos de supervivencia
+        +0,25% Digestión
+        +1% Poder de recolección
+    .trained-by =
+        Craftear objetos de supervivencia
+        Caminar en la naturaleza y recolectar
 
 ## Habilidades
 
@@ -272,3 +250,44 @@ ability-RottingFeastAbility = Festín putrefacto
 ability-MysticAugmentAbility = Mejora mística
     .description = Infundí esencia mágica en una poción o una varita para mejorar su calidad
     .cast = Mejora en { $qualityImprovement } la calidad de una poción o una varita
+
+ability-RedManaCapacityAbility = Reserva de maná rojo
+    .description = Aumenta el maná rojo máximo en 5.
+    .cast = +5 de maná rojo máximo
+ability-ArcaneAffinityAbility = Afinidad arcana
+    .description = Otorga 2 niveles efectivos de Magia azul.
+    .cast = +2 de Magia azul
+ability-BlueManaCapacityAbility = Reserva de maná azul
+    .description = Aumenta el maná azul máximo en 2.
+    .cast = +2 de maná azul máximo
+ability-PreciseSlashAbility = Tajo preciso
+    .description = Ataca a un objetivo adyacente con tu espada y más precisión.
+    .cast = Requiere una espada. +10 de probabilidad de acierto.
+
+ability-StealthAbility = Sigilo
+    .description = Ocultate de los observadores. Atacar te revela.
+    .cast = Activar o desactivar sigilo
+
+ability-ShadowstepAbility = Paso de sombra
+    .description = Movete junto a un personaje a hasta 4 casillas. Golpeá objetivos hostiles con más precisión y probabilidad de crítico.
+    .cast = +20 de acierto y crítico
+
+ability-CloakOfShadowsAbility = Manto de sombras
+    .description = Duplicá tu probabilidad de esquivar por 3 rondas.
+    .cast = Doble evasión por 3 rondas
+
+ability-EvasionAbility = Evasión
+    .description = Aumentá la evasión en 20 más 0,5 por nivel de Atletismo por 3 rondas.
+    .cast = Aumenta la evasión por 3 rondas
+
+ability-LeapAbility = Salto
+    .description = Saltá hasta 4 casillas sobre agua y obstáculos pequeños.
+    .cast = Saltá a una casilla libre
+
+ability-AdrenalineRushAbility = Subidón de adrenalina
+    .description = Ganás 25% de resiliencia y de crítico por 4 rondas.
+    .cast = +25% resiliencia y crítico por 4 rondas
+
+ability-EfficientPotionsAbility = Pociones eficientes
+    .description = Las pociones que bebés son un 25% más efectivas.
+    .cast = +25% eficacia de pociones

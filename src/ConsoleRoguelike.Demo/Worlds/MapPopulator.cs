@@ -222,6 +222,7 @@ public class MapPopulator
 
         Point position = positions[_random.Next(positions.Count)];
         positions.Remove(position);
+        ((BaseCharacter)character).BindAbilities(_world.Properties.CharacterAbilities, new EventBag());
         map.AddInhabitant(character, position);
 
         return position;

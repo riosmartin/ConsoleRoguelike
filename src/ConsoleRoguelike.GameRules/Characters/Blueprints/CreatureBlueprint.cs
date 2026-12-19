@@ -14,6 +14,7 @@ public class CreatureBlueprint
     public Character Create(Guid id, World world)
     {
         Creature creature = (Creature)Activator.CreateInstance(_creatureType, id);
+        creature.BindAbilities(world?.Properties?.CharacterAbilities, new Events.EventBag());
         return creature;
     }
 }

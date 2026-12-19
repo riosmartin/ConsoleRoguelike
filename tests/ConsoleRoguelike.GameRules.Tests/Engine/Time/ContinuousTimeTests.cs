@@ -158,7 +158,7 @@ public class ContinuousTimeTests
 
         Assert.Empty(potion.Calls);
         //Not the 15 food of the potion: only what the turn eats.
-        Assert.Equal(99, _bo.GetResourceCurrentValue(CharacterResource.Food));
+        Assert.Equal(100, _bo.GetResourceCurrentValue(CharacterResource.Food));
         Assert.Equal(1, _bo.EndedTurns);
     }
 

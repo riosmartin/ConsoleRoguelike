@@ -1,3 +1,4 @@
+using ConsoleRoguelike.Demo.Inhabitants.Resources;
 using ConsoleRoguelike.Demo.Characters.Actions;
 using ConsoleRoguelike.Demo.Characters.Actions.Results;
 using ConsoleRoguelike.Demo.Events;
@@ -95,6 +96,12 @@ public class ThreePlayerWorldTimeTests
             TileMap remote = world.GetMaps().Single(x => x.NameId == "south-forest");
             Point arrival = active.Inhabitants.Values.First(x => x.Object is Wolf).Position;
             foreach (TileMap map in new[] { active, remote })
+            {
+                Tree tree = map.Inhabitants.Values.Select(x => x.Object).OfType<Tree>().First();
+                map.DepletedResources.Add(new DepletedResource(typeof(Tree).FullName, map.GetInhabitantPosition(tree)));
+                map.RemoveInhabitant(tree);
+            }
+            foreach (TileMap map in new[] { active, remote })
                 foreach (Wolf wolf in map.Inhabitants.Values.Select(x => x.Object).OfType<Wolf>().ToList())
                     map.RemoveInhabitant(wolf);
             world.ChangeMap(active, arrival, world.Players[0]);
@@ -104,6 +111,9 @@ public class ThreePlayerWorldTimeTests
         GameClient[] clients = (await host.StartGameAsync("Host", "Guest One", "Guest Two")).ToArray();
         TileMap city = clients[0].World.GetMaps().Single(x => x.NameId == "lindernix");
         List<Guid> stock = city.Inhabitants.Values.Select(x => x.Object).OfType<Blacksmith>().Single().GetItemsForSale().Select(x => x.Id).ToList();
+        Dictionary<Guid, Point> depletedSites = clients[0].World.GetMaps().Where(x => x.DepletedResources.Count > 0)
+            .ToDictionary(x => x.Id, x => x.DepletedResources.Single().Position);
+        Assert.Equal(2, depletedSites.Count);
         await host.TickAsync(clients);
         await host.UntilAsync(() => clients.All(x => x.World.Clock == "06:00"), clients);
         Assert.All(clients, client =>
@@ -111,6 +121,11 @@ public class ThreePlayerWorldTimeTests
             Assert.DoesNotContain(client.World.CurrentMap.Inhabitants.Values, x => x.Object is Wolf);
             TileMap remote = client.World.GetMaps().Single(x => x.NameId == "south-forest");
             Assert.InRange(remote.Inhabitants.Values.Count(x => x.Object is Wolf), 4, 6);
+            foreach (TileMap map in new[] { client.World.CurrentMap, remote })
+            {
+                Assert.Empty(map.DepletedResources);
+                Assert.DoesNotContain(map.Inhabitants.Values, x => x.Object is Tree && x.Position == depletedSites[map.Id]);
+            }
             TileMap remoteCity = client.World.GetMaps().Single(x => x.NameId == "lindernix");
             Assert.Empty(remoteCity.Inhabitants.Values.Select(x => x.Object).OfType<Blacksmith>().Single().GetItemsForSale().Select(x => x.Id).Intersect(stock));
         });

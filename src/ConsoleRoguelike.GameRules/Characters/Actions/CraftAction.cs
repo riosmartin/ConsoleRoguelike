@@ -45,6 +45,8 @@ public class CraftAction : CharacterAction
                 crafter.AlterResourceCurrentValue(cost.Key, -cost.Value, eventBag);
             }
             source.Match.Provider.OnUsedForCrafting(crafter, world, eventBag);
+            if (source.Match.Provider is CharacterAbility ability)
+                crafter.StartAbilityCooldown(ability, world.CurrentRound);
         }
 
         foreach (Item product in products)
@@ -55,11 +57,13 @@ public class CraftAction : CharacterAction
 
         eventBag.AddEvent(new CharacterCraftedItemsEvent(performer, Recipe, Ingredients, products));
 
-        SkillExperience.Award(performer, CharacterSkill.Crafting, SkillExperience.DirectXp, eventBag);
+        CharacterSkill? profession = Recipe.GetProfessionSkill();
+        if (profession is { } professionSkill)
+            SkillExperience.Award(performer, professionSkill, SkillExperience.DirectXp, eventBag);
         HashSet<CharacterSkill> relatedSkills = new HashSet<CharacterSkill>();
         foreach (Item product in products)
         {
-            if (GetProductSkill(product) is { } skill)
+            if (profession != CharacterSkill.Smithing && GetProductSkill(product) is { } skill)
                 relatedSkills.Add(skill);
         }
         if (Recipe.QualitySkill is CharacterSkill.RedMagic or CharacterSkill.BlueMagic or CharacterSkill.GreenMagic or CharacterSkill.BlackMagic)
@@ -67,7 +71,7 @@ public class CraftAction : CharacterAction
         foreach (CharacterAbility ability in sources.Select(x => x.Match?.Provider).OfType<CharacterAbility>())
             relatedSkills.Add(ability.ParentSkill);
 
-        relatedSkills.Remove(CharacterSkill.Crafting);
+        if (profession.HasValue) relatedSkills.Remove(profession.Value);
         foreach (CharacterSkill skill in relatedSkills.OrderBy(x => x))
             SkillExperience.Award(performer, skill, SkillExperience.IndirectXp, eventBag);
     }
@@ -95,6 +99,8 @@ public class CraftAction : CharacterAction
     {
         if (performer is not PlayerCharacter crafter)
             return new InvalidPerformerResult(performer);
+        if (!crafter.KnowsRecipe(Recipe))
+            return new NotEnoughSkillResult();
 
         foreach (Item ingredient in Ingredients)
         {

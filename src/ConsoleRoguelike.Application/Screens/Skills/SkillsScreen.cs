@@ -25,18 +25,18 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
     private readonly World _world;
     private readonly PlayerCharacter _hero;
     private readonly SkillsListScreen _skillsListScreen;
-    private readonly ListDetailsScreen<SkillWithAbilities, CharacterAbility> _skillsDetailsScreen;
+    private readonly ListDetailsScreen<SkillWithAbilities, SkillUnlock> _skillsDetailsScreen;
     private CharacterAbility _selectedAbility;
-    private (float Base, int Bonus)[] _lastSkillValues = Array.Empty<(float, int)>();
+    private int[] _lastValues = Array.Empty<int>();
     public SkillsScreen(World world, PlayerCharacter hero) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
         _hero = hero;
         UseMouse = false;
 
-        _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, hero);
+        _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, hero, world);
 
-        List<ElementDetailsWriter<CharacterAbility>> abilityWriters = new List<ElementDetailsWriter<CharacterAbility>>()
+        List<ElementDetailsWriter<SkillUnlock>> abilityWriters = new List<ElementDetailsWriter<SkillUnlock>>()
         {
             new AbilityDetailsWriter(),
             new AbilityActionsWriter(),
@@ -47,7 +47,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
             new SkillDetailsWriter(),
         };
 
-        _skillsDetailsScreen = new ListDetailsScreen<SkillWithAbilities, CharacterAbility>(49, 41, parentWriters, abilityWriters, null, null, hero, world);
+        _skillsDetailsScreen = new ListDetailsScreen<SkillWithAbilities, SkillUnlock>(49, 41, parentWriters, abilityWriters, null, null, hero, world);
         _skillsDetailsScreen.Position = new Point(_skillsListScreen.Width + 1, 0);
 
         _skillsListScreen.OnSelectedRowsUpdated += OnSelectionUpdated;
@@ -58,26 +58,29 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
 
     public void SetAbilities(CharacterAbilities characterAbilities)
     {
-        _skillsListScreen.SetAbilities(characterAbilities.GetAllAbilities());
-        _lastSkillValues = GetSkillValues();
+        _skillsListScreen.SetAbilities(characterAbilities.GetAllAbilities(), _world.Properties.CraftingRecipes);
+        _lastValues = GetValues();
     }
 
     public void RefreshSkills()
     {
-        (float Base, int Bonus)[] values = GetSkillValues();
-        if (_lastSkillValues.SequenceEqual(values))
+        int[] values = GetValues();
+        if (_lastValues.SequenceEqual(values))
             return;
 
-        _lastSkillValues = values;
+        _lastValues = values;
         _skillsListScreen.RefreshSelection();
     }
 
-    private (float Base, int Bonus)[] GetSkillValues()
+    private int[] GetValues()
     {
-        return Enum.GetValues<CharacterSkill>().Select(skill => (_hero.GetBaseSkill(skill), _hero.GetBonusSkill(skill))).ToArray();
+        return Enum.GetValues<CharacterSkill>().SelectMany(skill => new[] { BitConverter.SingleToInt32Bits(_hero.GetBaseSkill(skill)), _hero.GetBonusSkill(skill) })
+            .Concat(Enum.GetValues<CharacterResource>().Select(_hero.GetResourceCurrentValue))
+            .Concat(_world.Properties.CharacterAbilities.GetAllAbilities().Select(x => _hero.GetAbilityCooldown(x, _world.CurrentRound)))
+            .Concat(_world.Properties.CraftingRecipes.GetAllRecipes().Select(x => _hero.KnowsRecipe(x) ? 1 : 0))
+            .ToArray();
     }
-
-    public void OnSelectionUpdated(List<SkillWithAbilities> selectedSkillWithAbilities, List<CharacterAbility> selectedAbilities)
+    public void OnSelectionUpdated(List<SkillWithAbilities> selectedSkillWithAbilities, List<SkillUnlock> selectedAbilities)
     {
         _selectedAbility = null;
         if (selectedSkillWithAbilities.Count == 0 && selectedAbilities.Count == 0)
@@ -85,7 +88,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
         else if (selectedSkillWithAbilities.Count == 0 && selectedAbilities.Count == 1)
         {
             _skillsDetailsScreen.PrintChild(selectedAbilities.First());
-            _selectedAbility = selectedAbilities.First();
+            _selectedAbility = selectedAbilities.First().Ability;
         }
         else if (selectedSkillWithAbilities.Count == 1 && selectedAbilities.Count == 0)
             _skillsDetailsScreen.PrintParent(selectedSkillWithAbilities.First());
@@ -109,7 +112,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.F))
         {
-            if (_selectedAbility is ActiveAbility && _hero.HasEnoughSkill(_selectedAbility))
+            if (_selectedAbility is ActiveAbility active && (_hero.HasEnoughSkill(_selectedAbility) || _selectedAbility is StealthToggleAbility && _hero.HasBuff(typeof(ConsoleRoguelike.GameRules.Characters.Buffs.StealthBuff))) && _hero.HasEnoughResources(active.AbilityCosts) && _hero.GetAbilityCooldown(_selectedAbility, _world.CurrentRound) == 0)
             {
                 if (_selectedAbility is TileTargetAbility tileTargetAbility)
                 {

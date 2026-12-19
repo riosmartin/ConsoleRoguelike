@@ -1,8 +1,9 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Attributes.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
+
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Characters.Skills;
@@ -15,7 +16,7 @@ using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public abstract class BaseCharacter : Character, Restorable
+public abstract partial class BaseCharacter : Character, Restorable
 {
     public const int BaseVisionRange = 6;
     private const int MinimumVisionRange = 1;
@@ -33,27 +34,26 @@ public abstract class BaseCharacter : Character, Restorable
     private static readonly Dictionary<CharacterSkill, SkillLevelingHandler> _skillLevelingHandlers = new Dictionary<CharacterSkill, SkillLevelingHandler>
     {
         {CharacterSkill.Axes, new AxesSkillLevelingHandler()},
+        {CharacterSkill.Alchemy, new CraftingProfessionSkillLevelingHandler()},
+        {CharacterSkill.Smithing, new CraftingProfessionSkillLevelingHandler()},
+        {CharacterSkill.Cooking, new CraftingProfessionSkillLevelingHandler()},
+        {CharacterSkill.Survival, new SurvivalSkillLevelingHandler()},
         {CharacterSkill.BlackMagic, new BlackMagicSkillLevelingHandler()},
         {CharacterSkill.BlueMagic, new BlueMagicSkillLevelingHandler()},
         {CharacterSkill.BluntWeapons, new BluntWeaponsSkillLevelingHandler()},
         {CharacterSkill.Bows, new BowsSkillLevelingHandler()},
-        {CharacterSkill.Crafting, new CraftingSkillLevelingHandler()},
         {CharacterSkill.Crossbows, new CrossbowsSkillLevelingHandler()},
         {CharacterSkill.Daggers, new DaggersSkillLevelingHandler()},
-        {CharacterSkill.DualWeapons, new DualWeaponsSkillLevelingHandler()},
-        {CharacterSkill.Evasion, new EvasionSkillLevelingHandler()},
+        {CharacterSkill.DualWielding, new DualWieldingSkillLevelingHandler()},
+        {CharacterSkill.Athletics, new AthleticsSkillLevelingHandler()},
         {CharacterSkill.GreenMagic, new GreenMagicSkillLevelingHandler()},
         {CharacterSkill.HeavyArmor, new HeavyArmorSkillLevelingHandler()},
-        {CharacterSkill.Legerdemain, new LegerdemainSkillLevelingHandler()},
         {CharacterSkill.LightArmor, new LightArmorSkillLevelingHandler()},
         {CharacterSkill.Perception, new PerceptionSkillLevelingHandler()},
-        {CharacterSkill.Persuasion, new PersuasionSkillLevelingHandler()},
+        {CharacterSkill.Trading, new TradingSkillLevelingHandler()},
         {CharacterSkill.RedMagic, new RedMagicSkillLevelingHandler()},
-        {CharacterSkill.Shields, new ShieldsSkillLevelingHandler()},
         {CharacterSkill.Sneaking, new SneakingSkillLevelingHandler()},
         {CharacterSkill.Swords, new SwordsSkillLevelingHandler()},
-        {CharacterSkill.Throwing, new ThrowingSkillLevelingHandler()},
-        {CharacterSkill.UnarmedCombat, new UnarmedCombatSkillLevelingHandler()},
     };
 
     private readonly Dictionary<CharacterAttribute, int> _attributes;
@@ -84,6 +84,7 @@ public abstract class BaseCharacter : Character, Restorable
     /// The last character that attacked this one, until it is forgotten.
     /// </summary>
     public Character LastAttacker { get; private set; }
+    public Guid? PursuitTargetId { get; set; }
 
     //Rounded before truncating, so a value that should be whole isn't lowered by float precision errors.
     public int VisionRange => Math.Max(MinimumVisionRange, (int)Math.Round(GetStat(CharacterStat.VisionRange), 2));
@@ -131,6 +132,7 @@ public abstract class BaseCharacter : Character, Restorable
         }
 
         _stats[CharacterStat.VisionRange] = BaseVisionRange;
+        _stats[CharacterStat.BackstabPower] = 100;
     }
 
     public abstract int GetResistance(Resistance resistance);
@@ -140,18 +142,31 @@ public abstract class BaseCharacter : Character, Restorable
         if (_buffs.ContainsKey(buff.GetType()))
             throw new Exception("Tried adding an existing buff into a character");
 
+        using var change = BeginSkillChange(eventBag);
         _buffs.Add(buff.GetType(), buff);
+        buff.Apply(this, eventBag);
+        eventBag.AddEvent(new CharacterBuffChangedEvent(this, buff.GetType().Name, true));
     }
 
     public void RemoveBuff(Buff buff, EventBag eventBag)
     {
-        _buffs.Remove(buff.GetType());
+        using var change = BeginSkillChange(eventBag);
+        if (_buffs.Remove(buff.GetType(), out Buff active))
+        {
+            active.Remove(this, eventBag);
+            eventBag.AddEvent(new CharacterBuffChangedEvent(this, active.GetType().Name, false));
+        }
     }
 
     public void ReplaceBuff(Buff newBuff, EventBag eventBag)
     {
-        _buffs[newBuff.GetType()] = newBuff ;
+        using var change = BeginSkillChange(eventBag);
+        RemoveBuff(newBuff, eventBag);
+        AddBuff(newBuff, eventBag);
     }
+
+    public IReadOnlyCollection<Buff> Buffs => _buffs.Values;
+    public T GetBuff<T>() where T : Buff => _buffs.GetValueOrDefault(typeof(T)) as T;
 
     public bool HasBuff(Type buffType)
     {
@@ -168,12 +183,15 @@ public abstract class BaseCharacter : Character, Restorable
         writer.Write("attributes", _attributes);
         writer.Write("baseSkills", _baseSkills);
         writer.Write("bonusSkills", _bonusSkills);
+        writer.Write("activePassives", _activePassives.OrderBy(x => x, StringComparer.Ordinal).ToList());
+        writer.Write("abilityReadyRounds", _abilityReadyRounds);
         writer.Write("stats", _stats);
         writer.Write("buffs", _buffs.Values.ToList());
         writer.Write("factions", _factions.OrderBy(x => x).ToList());
         writer.Write("enemyFactions", _enemyFactions.OrderBy(x => x).ToList());
         writer.Write("hostileCharacters", _hostileCharacters.OrderBy(x => x).ToList());
         writer.Write("lastAttacker", LastAttacker);
+        writer.Write("pursuitTargetId", PursuitTargetId);
         writer.Write("turnState", TurnState);
         writer.Write("naturalHomeMap", NaturalHomeMap);
     }
@@ -187,6 +205,9 @@ public abstract class BaseCharacter : Character, Restorable
         CopyInto(reader.Read<Dictionary<CharacterAttribute, int>>("attributes"), _attributes);
         CopyInto(reader.Read<Dictionary<CharacterSkill, ResourceF>>("baseSkills"), _baseSkills);
         CopyInto(reader.Read<Dictionary<CharacterSkill, int>>("bonusSkills"), _bonusSkills);
+        _activePassives.Clear();
+        _activePassives.UnionWith(reader.Read<List<string>>("activePassives"));
+        CopyInto(reader.Read<Dictionary<string, int>>("abilityReadyRounds"), _abilityReadyRounds);
         CopyInto(reader.Read<Dictionary<CharacterStat, float>>("stats"), _stats);
 
         _buffs.Clear();
@@ -202,6 +223,7 @@ public abstract class BaseCharacter : Character, Restorable
         _hostileCharacters.Clear();
         _hostileCharacters.UnionWith(reader.Read<List<Guid>>("hostileCharacters"));
         LastAttacker = reader.Read<Character>("lastAttacker");
+        PursuitTargetId = reader.Read<Guid?>("pursuitTargetId");
         TurnState = reader.Read<TurnState>("turnState");
         NaturalHomeMap = reader.Has("naturalHomeMap") ? reader.Read<Guid?>("naturalHomeMap") : null;
     }
@@ -279,6 +301,8 @@ public abstract class BaseCharacter : Character, Restorable
     public virtual void OnPlayerLeftMap()
     {
         _hostileCharacters.Clear();
+        PursuitTargetId = null;
+        if (GetBuff<StealthBuff>() is { } stealth) { stealth.DetectedBy.Clear(); stealth.LastRolls.Clear(); }
         ForgetLastAttacker();
     }
 
@@ -299,11 +323,23 @@ public abstract class BaseCharacter : Character, Restorable
 
     public void AlterResourceCurrentValue(CharacterResource resource, int delta, EventBag eventBag)
     {
+        if (_pendingResourceMaxChanges.Remove(resource, out int pendingMaximum))
+            ApplyResourceMaxValue(resource, pendingMaximum, eventBag);
         _resources[resource].AlterCurrentValue(delta);
         eventBag.AddEvent(new CharacterResourceCurrentValueChangedEvent(this, resource, delta));
     }
 
     public void AlterResourceMaxValue(CharacterResource resource, int delta, EventBag eventBag)
+    {
+        if (_skillChangeDepth > 0 && _characterAbilities is not null)
+        {
+            _pendingResourceMaxChanges[resource] = _pendingResourceMaxChanges.GetValueOrDefault(resource) + delta;
+            return;
+        }
+        ApplyResourceMaxValue(resource, delta, eventBag);
+    }
+
+    private void ApplyResourceMaxValue(CharacterResource resource, int delta, EventBag eventBag)
     {
         _resources[resource].AlterMaxValue(delta);
         eventBag.AddEvent(new CharacterResourceMaxValueChangedEvent(this, resource, delta));
@@ -327,6 +363,7 @@ public abstract class BaseCharacter : Character, Restorable
         if (delta == 0)
             throw new ArgumentException("delta cannot be 0");
 
+        using var change = BeginSkillChange(eventBag);
         float currentValue = _baseSkills[skill].CurrentValue;
 
         _baseSkills[skill].AlterCurrentValue(delta);
@@ -389,6 +426,7 @@ public abstract class BaseCharacter : Character, Restorable
 
     public void AlterBonusSkill(CharacterSkill skill, int delta, EventBag eventBag)
     {
+        using var change = BeginSkillChange(eventBag);
         float newValue = _bonusSkills[skill] + delta;
         float currentValue = _bonusSkills[skill];
 
@@ -427,6 +465,8 @@ public abstract class BaseCharacter : Character, Restorable
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
             return AttackResult.Ignored;
 
+        if (attack.AttackType == AttackType.Magic)
+            StealthCombat.BreakStealth(attack.Attacker, world, eventBag);
         AttackResult attackResult = AttackResolution.Resolve(attack, this);
         if (attackResult.Type == AttackResultType.Hit)
             AlterResourceCurrentValue(CharacterResource.Hp, -attackResult.DamageDealt, eventBag);

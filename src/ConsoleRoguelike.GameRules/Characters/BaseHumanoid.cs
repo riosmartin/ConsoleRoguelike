@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
@@ -161,6 +161,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         if (!equippableItem.BodyParts.Any(x => x == bodyPart))
             throw new Exception($"Tried equipping an item in an incompatible slot ({item.GetType()} in {bodyPart})");
 
+        using var change = BeginSkillChange(eventBag);
         this.UnequipIfEquipped(item, eventBag);
         foreach (BodyPart slot in this.GetSlotsInTheWay(equippableItem, bodyPart))
         {
@@ -176,6 +177,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         if (_equipment[bodyPart] is null)
             throw new Exception($"Tried unequipping a null equipped item on {bodyPart}");
 
+        using var change = BeginSkillChange(eventBag);
         Item item = _equipment[bodyPart];
         Equipment equippableItem = (Equipment)item;
 
@@ -248,6 +250,6 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
 
     private Attack GetUnarmedAttack(Attackable target)
     {
-        return new Attack(this, AttackType.Melee, DamageType.Physical, 1, 100, 0, null) { TrainingSkill = CharacterSkill.UnarmedCombat };
+        return new Attack(this, AttackType.Melee, DamageType.Physical, 1, 100, 0, null);
     }
 }

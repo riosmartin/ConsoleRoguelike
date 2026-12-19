@@ -35,7 +35,6 @@ public class StealItemsAction : CharacterAction
             eventBag.AddEvent(new CharacterFailedToStealItemsEvent(performer, Target, Items));
             if (Target is Character victim && victim.HasFaction(CharacterFaction.Citizen) && performer.HasFaction(CharacterFaction.Player))
                 world.SetFactionHostility(CharacterFaction.Citizen, CharacterFaction.Player, eventBag);
-            SkillExperience.Award(performer, CharacterSkill.Legerdemain, SkillExperience.FailedXp(xp), eventBag);
             SkillExperience.Award(performer, CharacterSkill.Sneaking, SkillExperience.FailedXp(xp / 2), eventBag);
             return;
         }
@@ -51,7 +50,6 @@ public class StealItemsAction : CharacterAction
         }
 
         eventBag.AddEvent(new CharacterStoleItemsEvent(performer, Target, Items));
-        SkillExperience.Award(performer, CharacterSkill.Legerdemain, xp, eventBag);
         SkillExperience.Award(performer, CharacterSkill.Sneaking, xp / 2, eventBag);
     }
 

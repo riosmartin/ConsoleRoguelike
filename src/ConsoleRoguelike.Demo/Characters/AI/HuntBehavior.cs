@@ -16,11 +16,12 @@ public class HuntBehavior : AIBehavior
 
     public CharacterAction GetAction(Character performer, World world)
     {
-        HashSet<Point> targets = world.GetLivingPlayers().Where(x => performer.IsHostileTo(x, world))
+        HashSet<Point> targets = world.GetLivingPlayers().Where(x => performer.IsHostileTo(x, world) && world.IsAwareOf(performer, x))
                                                          .Select(x => world.CurrentMap.GetInhabitantPosition(x))
                                                          .ToHashSet();
-        if (!targets.Any())
-            return null;
+        if (!targets.Any()) { performer.PursuitTargetId = null; return null; }
+        performer.PursuitTargetId = world.GetLivingPlayers().Where(x => targets.Contains(world.CurrentMap.GetInhabitantPosition(x)))
+            .OrderBy(x => world.CurrentMap.GetInhabitantPosition(x).Distance(world.CurrentMap.GetInhabitantPosition(performer))).First().Id;
 
         Point position = world.CurrentMap.GetInhabitantPosition(performer);
         List<Point> adjacentTargets = targets.Where(x => position.IsAdjacent(x)).ToList();

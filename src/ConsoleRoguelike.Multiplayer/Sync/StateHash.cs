@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.States;
+using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.Multiplayer.Serialization;
 using System.Security.Cryptography;
 using System.Text;
@@ -29,6 +29,8 @@ public static class StateHash
                 x.PopulationRules,
                 x.Premises,
                 x.HasDaylight,
+                x.IsWilderness,
+                x.DepletedResources,
                 x.LitInterior,
                 Inhabitants = x.Inhabitants.OrderBy(inhabitant => inhabitant.Id).ToList(),
                 Piles = x.ItemPiles.OrderBy(pile => pile.Position.X).ThenBy(pile => pile.Position.Y).ToList(),

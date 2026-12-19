@@ -76,7 +76,7 @@ public static class CraftingSources
             return new CraftingSourceMatch((CraftingSourceProvider)item);
 
         CraftingSourceProvider ability = world.Properties.CharacterAbilities.GetAllAbilities()
-                                              .Where(x => x is CraftingSourceProvider provider && crafter.HasEnoughSkill(x) && CanUse(crafter, provider, source, costs))
+                                              .Where(x => x is CraftingSourceProvider provider && crafter.HasEnoughSkill(x) && crafter.GetAbilityCooldown(x, world.CurrentRound) == 0 && CanUse(crafter, provider, source, costs))
                                               .OrderBy(x => x.GetType().FullName, StringComparer.Ordinal)
                                               .Cast<CraftingSourceProvider>()
                                               .FirstOrDefault();

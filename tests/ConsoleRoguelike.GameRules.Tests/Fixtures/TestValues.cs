@@ -20,6 +20,8 @@ public static class TestValues
             return TestItems.Create();
         if (type == typeof(List<Item>))
             return new List<Item> { TestItems.Create() };
+        if (type == typeof(PassiveAbility))
+            return new TestPassive();
         if (type == typeof(Recipe))
             return new TestRecipe();
         if (type == typeof(TileMap))

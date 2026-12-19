@@ -115,6 +115,7 @@ The gender decides the articles and endings around the name ("una Espada larga a
 | 364 | Small Fish | **Pescado chico** | masculine | Pescados chicos | |
 | 365 | Big Fish | **Pescado grande** | masculine | Pescados grandes | |
 | 366 | Cooked Fish | **Pescado cocido** | masculine | Pescados cocidos | |
+| 375 | Hemp | **Cáñamo** | masculine | Cáñamo | Plant fiber for rope |
 | 339 | (Item) Recipe | **Receta de (objeto)** | feminine | Recetas de (objeto) | "Receta de poción azul" |
 
 ## Materials and fabrics
@@ -143,28 +144,27 @@ The gender decides the articles and endings around the name ("una Espada larga a
 
 | # | English | Spanish | Note |
 |---|---|---|---|
-| 78 | Red Magic | **Magia roja** |  |
-| 79 | Black Magic | **Magia negra** |  |
-| 80 | Blue Magic | **Magia azul** |  |
-| 81 | Green Magic | **Magia verde** |  |
-| 82 | Swords | **Espadas** |  |
-| 83 | Axes | **Hachas** |  |
-| 84 | Daggers | **Dagas** |  |
-| 85 | Blunt Weapons | **Armas contundentes** |  |
-| 86 | Bows | **Arcos** |  |
-| 87 | Crossbows | **Ballestas** |  |
-| 88 | Unarmed Combat | **Combate sin armas** |  |
-| 89 | Dual Weapons | **Dos armas** |  |
-| 90 | Shields | **Escudos** |  |
-| 91 | Throwing | **Arrojar objetos** | "Lanzar" is used for spells |
-| 92 | Heavy Armor | **Armadura pesada** |  |
-| 93 | Light Armor | **Armadura ligera** |  |
-| 94 | Sneaking | **Infiltración** | "Sigilo" is the Stealth stat, which this skill increases |
-| 95 | Crafting | **Crafteo** | Also "craftear" in sentences |
-| 96 | Legerdemain | **Prestidigitación** |  |
-| 97 | Perception | **Percepción** |  |
-| 98 | Persuasion | **Persuasión** |  |
-| 99 | Evasion | **Evasión** |  |
+| 78 | Red Magic | **Magia roja** | |
+| 79 | Blue Magic | **Magia azul** | |
+| 80 | Green Magic | **Magia verde** | |
+| 81 | Black Magic | **Magia negra** | |
+| 82 | Swords | **Espadas** | |
+| 83 | Axes | **Hachas** | |
+| 84 | Blunt Weapons | **Armas contundentes** | |
+| 85 | Daggers | **Dagas** | |
+| 86 | Bows | **Arcos** | |
+| 87 | Crossbows | **Ballestas** | |
+| 88 | Dual Wielding | **Dos armas** | |
+| 89 | Heavy Armor | **Armadura pesada** | |
+| 90 | Light Armor | **Armadura ligera** | |
+| 91 | Alchemy | **Alquimia** | |
+| 92 | Perception | **Percepción** | |
+| 93 | Trading | **Comercio** | |
+| 94 | Sneaking | **Infiltración** | "Sigilo" is the Stealth stat |
+| 95 | Athletics | **Atletismo** | |
+| 96 | Smithing | **Herrería** | |
+| 97 | Cooking | **Cocina** | |
+| 98 | Survival | **Supervivencia** | |
 
 ## Abilities
 

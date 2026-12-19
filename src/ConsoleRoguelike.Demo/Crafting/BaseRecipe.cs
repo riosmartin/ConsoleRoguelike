@@ -13,6 +13,7 @@ public abstract class BaseRecipe : Recipe
 {
     public RecipeCategory Category { get; }
     public bool IsKnownFromStart { get; }
+    public virtual bool CanLearnFromItem => true;
     public IReadOnlyList<SkillRequirement> UnlockedBy { get; }
     public IReadOnlyList<CraftingRequirement> Requirements { get; }
     public Dictionary<CharacterResource, int> Costs { get; }
@@ -39,7 +40,7 @@ public abstract class BaseRecipe : Recipe
         QualityAttribute = qualityAttribute;
     }
 
-    public List<Item> CreateProducts(Humanoid crafter, IReadOnlyList<Item> ingredients)
+    public virtual List<Item> CreateProducts(Humanoid crafter, IReadOnlyList<Item> ingredients)
     {
         ItemCondition condition = new ItemCondition(GetCondition(ingredients));
         ItemQuality quality = new ItemQuality(CraftingQuality.GetQuality(crafter, this, ingredients));

@@ -188,3 +188,12 @@ log-gather-needs-axe = Necesitás un hacha, espada o daga
 log-action-not-enough-condition = La herramienta está muy gastada
 log-resource-gathered = Recolectaste { $item } (calidad { $quality }). Estado de { $tool }: { $condition }
 log-resource-gathered-depleted = Recolectaste { $item } (calidad { $quality }), recurso agotado. Estado de { $tool }: { $condition }
+
+log-ability-cooldown = Esa habilidad está en tiempo de recarga.
+log-ability-sword-required = Necesitás una espada equipada.
+log-passive-activated = Habilidad pasiva activada: { $ability }.
+log-passive-deactivated = Habilidad pasiva desactivada: { $ability }.
+log-rest-outside-tent = { $character } debe estar dentro de la tienda.
+
+log-buff-applied = Obtienes { $buff }.
+log-buff-expired = { $buff } ha terminado.

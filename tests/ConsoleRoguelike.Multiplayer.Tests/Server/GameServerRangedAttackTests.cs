@@ -63,7 +63,7 @@ public class GameServerRangedAttackTests : IAsyncDisposable
         Assert.Equal(63, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Equal(16, SkillExperience.CurrentXp(ana.Hero.GetBaseSkill(CharacterSkill.Bows)));
         Assert.Equal(16, SkillExperience.CurrentXp(bo.World.Players[0].GetBaseSkill(CharacterSkill.Bows)));
-        Assert.Equal(4, SkillExperience.CurrentXp(bo.Hero.GetBaseSkill(CharacterSkill.Evasion)));
+        Assert.Equal(0, SkillExperience.CurrentXp(bo.Hero.GetBaseSkill(CharacterSkill.Athletics)));
         await _game.AssertInSyncAsync(clients);
 
         StateJsonSerializer serializer = new StateJsonSerializer(DemoContent.TypeNames);

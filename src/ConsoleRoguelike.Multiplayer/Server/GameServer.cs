@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Creation;
@@ -885,7 +885,7 @@ public class GameServer : JoinApprover, IAsyncDisposable
                                                                       x.RemovedPiles,
                                                                       x.Tiles,
                                                                       x.Explored,
-                                                                      x.Visible)).ToList();
+                                                                      x.Visible) { DepletedResources = x.DepletedResources }).ToList();
         WorldProgressState progress = changes.Progress;
         ProgressChange progressChange = new ProgressChange(_ids.GetId(progress.CurrentMapId),
                                                            progress.CurrentRound,

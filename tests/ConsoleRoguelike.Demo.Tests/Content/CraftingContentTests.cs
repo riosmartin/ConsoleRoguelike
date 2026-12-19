@@ -40,7 +40,7 @@ public class CraftingContentTests
         IEnumerable<Type> registered = new WorldGenerator().CreateWorldProperties().CraftingRecipes.GetAllRecipes().Select(x => x.GetType());
 
         Assert.Empty(GetRecipeTypes().Except(registered));
-        Assert.Equal(15, GetRecipeTypes().Count());
+        Assert.Equal(27, GetRecipeTypes().Count());
     }
 
     [Theory]
@@ -56,7 +56,7 @@ public class CraftingContentTests
     {
         int items = CreateRecipeItems().Count(x => x.Recipe.GetType() == recipeType);
 
-        Assert.Equal(Create(recipeType).IsKnownFromStart ? 0 : 1, items);
+        Assert.Equal(Create(recipeType).IsKnownFromStart || !Create(recipeType).CanLearnFromItem ? 0 : 1, items);
     }
 
     [Theory]
@@ -91,11 +91,15 @@ public class CraftingContentTests
         }
         Assert.Contains(recipe.Requirements.OfType<IngredientRequirement>(), x => x.AffectsQuality);
 
-        Item product = Assert.Single(recipe.CreateProducts(TestCharacters.CreateHero(), ingredients));
+        var products = recipe.CreateProducts(TestCharacters.CreateHero(), ingredients);
+        Assert.NotEmpty(products);
+        foreach (Item product in products)
+        {
 
         Assert.IsType(recipe.ProductType, product);
         Assert.InRange(product.Quality.CurrentValue, 0, 100);
         Assert.InRange(product.Condition.CurrentValue, 0, 100);
+        }
     }
 
     [Theory]

@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Demo.Characters.Blueprints;
+using ConsoleRoguelike.Demo.Inhabitants.Resources;
 using ConsoleRoguelike.Demo.Worlds;
 using ConsoleRoguelike.GameRules.Engine.Time;
 using ConsoleRoguelike.GameRules.Engine;
@@ -26,6 +27,11 @@ public class DailyWorldUpdateTests
         trader.AlterGold(-trader.Gold, new EventBag());
 
         TileMap forest = world.GetMaps().First(x => x.PopulationRules.Any(rule => rule.CharacterType.EndsWith(".Bandit")));
+        List<Tree> trees = forest.Inhabitants.Values.Select(x => x.Object).OfType<Tree>().ToList();
+        Tree depletedTree = trees.First();
+        Point depletedSite = forest.GetInhabitantPosition(depletedTree);
+        forest.RemoveInhabitant(depletedTree);
+        forest.DepletedResources.Add(new DepletedResource(typeof(Tree).FullName, depletedSite));
         List<Wolf> wolves = forest.Inhabitants.Values.Select(x => x.Object).OfType<Wolf>().ToList();
         Point spawnPosition = forest.GetInhabitantPosition(wolves[0]);
         foreach (Wolf wolf in wolves)
@@ -59,6 +65,11 @@ public class DailyWorldUpdateTests
         Assert.InRange(forest.Inhabitants.Values.Select(x => x.Object).OfType<Wolf>().Count(x => x.NaturalHomeMap == forest.Id), 4, 6);
         Assert.True(forest.InhabitantExists(summoned));
         Assert.Contains(forest, events.AffectedMaps);
+        Assert.Empty(forest.DepletedResources);
+        List<Tree> regeneratedTrees = forest.Inhabitants.Values.Select(x => x.Object).OfType<Tree>().ToList();
+        Assert.Equal(trees.Count, regeneratedTrees.Count);
+        Tree regenerated = Assert.Single(regeneratedTrees.Except(trees));
+        Assert.NotEqual(depletedSite, forest.GetInhabitantPosition(regenerated));
 
         List<Item> nextStock = trader.GetItemsForSale();
         world.ChangeMap(forest, forest.GetNearestFreePosition(spawnPosition), hero);

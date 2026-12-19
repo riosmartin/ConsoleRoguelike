@@ -572,5 +572,12 @@
       "Type": "RecipeItemDescriptor",
       "TemplateKey": "item-recipe.use"
     }
-  }
+  },
+  "AloeVera": { "NameKey": "item-AloeVera", "DescriptionKey": "item-AloeVera.description" },
+  "ClothRoll": { "NameKey": "item-ClothRoll", "DescriptionKey": "item-ClothRoll.description" },
+  "Hemp": { "NameKey": "item-Hemp", "DescriptionKey": "item-Hemp.description" },
+  "Rope": { "NameKey": "item-Rope", "DescriptionKey": "item-Rope.description" },
+  "Tent": { "NameKey": "item-Tent", "DescriptionKey": "item-Tent.description", "UseOnTileDescriptor": { "Type": "GenericDescriptor", "TemplateKey": "item-Tent.use" } },
+  "LightHealingPotion": { "NameKey": "item-LightHealingPotion", "DescriptionKey": "item-LightHealingPotion.description", "UseOnSelfDescriptor": { "Type": "HealingPotionDescriptor", "TemplateKey": "item-LightHealingPotion.use" } },
+  "TentRecipeItem": { "NameKey": "item-TentRecipeItem", "DescriptionKey": "item-recipe.description", "UseOnSelfDescriptor": { "Type": "RecipeItemDescriptor", "TemplateKey": "item-recipe.use" } }
 }

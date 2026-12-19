@@ -153,6 +153,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
     public void UpdateUI()
     {
         InhabitantInfoScreen.UpdateView();
+        MapScreen.SynchronizeInhabitants();
         MapScreen.UpdateView();
         RootScreen.OnWorldUpdated();
         RootScreen.TellIfWaiting();

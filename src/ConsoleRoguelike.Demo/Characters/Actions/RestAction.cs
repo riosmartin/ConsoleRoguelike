@@ -46,17 +46,22 @@ public class RestAction : TimeAdvancingAction
             guest.AlterGold(-price, eventBag);
         Innkeeper.AlterGold(price * world.Players.Count, eventBag);
 
-        world.Rest((PlayerCharacter)performer, Hours, eventBag);
+        RestParty((PlayerCharacter)performer, world, eventBag, Hours, price);
+    }
+
+    public static void RestParty(PlayerCharacter performer, World world, EventBag eventBag, int hours, int price)
+    {
+        world.Rest(performer, hours, eventBag);
         foreach (PlayerCharacter guest in world.Players)
         {
             foreach (CharacterResource resource in _recoveredResources)
             {
-                int recovery = (int)Math.Ceiling(guest.GetResourceMaxValue(resource) * Math.Min(Hours, 8) / 8.0);
+                int recovery = (int)Math.Ceiling(guest.GetResourceMaxValue(resource) * Math.Min(hours, 8) / 8.0);
                 int amount = Math.Min(GetMissing(guest, resource), recovery);
                 if (amount > 0)
                     guest.AlterResourceCurrentValue(resource, amount, eventBag);
             }
-            eventBag.AddEvent(new CharacterRestedEvent(guest, price, Hours, world.CurrentRound));
+            eventBag.AddEvent(new CharacterRestedEvent(guest, price, hours, world.CurrentRound));
         }
     }
 

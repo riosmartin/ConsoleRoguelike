@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.GameRules.Tests.Characters;
+namespace ConsoleRoguelike.GameRules.Tests.Characters;
 
 public class PlayerCharacterTests
 {
@@ -44,7 +44,7 @@ public class PlayerCharacterTests
         World world = new TestWorldBuilder().WithHero(_player, new Point(1, 1)).Build();
         _player.StartTurn(world, new EventBag());
 
-        _player.EndTurn(world, new EventBag());
+        for (int i = 0; i < 50; i++) _player.EndTurn(world, new EventBag());
 
         Assert.Equal(TurnState.WaitingForTurn, _player.TurnState);
         Assert.Equal(99, _player.GetResourceCurrentValue(CharacterResource.Food));

@@ -30,7 +30,7 @@ public class TileTargetAbilityState : MainScreenState
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        TileInhabitant inhabitant = _world.CurrentMap.GetKnownInhabitantAt(tilePosition);
+        TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
         if (inhabitant is not null)
             _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
         else
@@ -58,7 +58,7 @@ public class TileTargetAbilityState : MainScreenState
         if (RefuseIfTargetMoved(tilePosition))
             return;
 
-        _rootScreen.Session.SubmitAction(new CastTileTargetAbilityAction(_ability, tilePosition, _world.CurrentMap.GetKnownInhabitantAt(tilePosition)));
+        _rootScreen.Session.SubmitAction(new CastTileTargetAbilityAction(_ability, tilePosition, _world.GetKnownInhabitantAt(tilePosition)));
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
     }
 }

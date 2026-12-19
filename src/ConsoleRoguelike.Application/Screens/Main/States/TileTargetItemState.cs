@@ -58,7 +58,7 @@ public class TileTargetItemState : MainScreenState
         if (RefuseIfTargetMoved(tilePosition))
             return;
 
-        _rootScreen.Session.SubmitAction(new UseItemOnTileAction(_item, tilePosition, _world.CurrentMap.GetKnownInhabitantAt(tilePosition)));
+        _rootScreen.Session.SubmitAction(new UseItemOnTileAction(_item, tilePosition, _world.GetKnownInhabitantAt(tilePosition)));
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
     }
 }

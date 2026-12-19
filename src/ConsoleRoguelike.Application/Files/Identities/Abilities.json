@@ -38,6 +38,93 @@
       "Type": "MysticAugmentAbilityCastDescriptor",
       "TemplateKey": "ability-MysticAugmentAbility.cast"
     }
+  },
+  "RedManaCapacityAbility": {
+    "NameKey": "ability-RedManaCapacityAbility",
+    "DescriptionKey": "ability-RedManaCapacityAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-RedManaCapacityAbility.cast"
+    }
+  },
+  "ArcaneAffinityAbility": {
+    "NameKey": "ability-ArcaneAffinityAbility",
+    "DescriptionKey": "ability-ArcaneAffinityAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-ArcaneAffinityAbility.cast"
+    }
+  },
+  "BlueManaCapacityAbility": {
+    "NameKey": "ability-BlueManaCapacityAbility",
+    "DescriptionKey": "ability-BlueManaCapacityAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-BlueManaCapacityAbility.cast"
+    }
+  },
+  "PreciseSlashAbility": {
+    "NameKey": "ability-PreciseSlashAbility",
+    "DescriptionKey": "ability-PreciseSlashAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-PreciseSlashAbility.cast"
+    }
+  },
+  "StealthAbility": {
+    "NameKey": "ability-StealthAbility",
+    "DescriptionKey": "ability-StealthAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-StealthAbility.cast"
+    }
+  },
+  "ShadowstepAbility": {
+    "NameKey": "ability-ShadowstepAbility",
+    "DescriptionKey": "ability-ShadowstepAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-ShadowstepAbility.cast"
+    }
+  },
+  "CloakOfShadowsAbility": {
+    "NameKey": "ability-CloakOfShadowsAbility",
+    "DescriptionKey": "ability-CloakOfShadowsAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-CloakOfShadowsAbility.cast"
+    }
+  },
+  "EvasionAbility": {
+    "NameKey": "ability-EvasionAbility",
+    "DescriptionKey": "ability-EvasionAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-EvasionAbility.cast"
+    }
+  },
+  "LeapAbility": {
+    "NameKey": "ability-LeapAbility",
+    "DescriptionKey": "ability-LeapAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-LeapAbility.cast"
+    }
+  },
+  "AdrenalineRushAbility": {
+    "NameKey": "ability-AdrenalineRushAbility",
+    "DescriptionKey": "ability-AdrenalineRushAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-AdrenalineRushAbility.cast"
+    }
+  },
+  "EfficientPotionsAbility": {
+    "NameKey": "ability-EfficientPotionsAbility",
+    "DescriptionKey": "ability-EfficientPotionsAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-EfficientPotionsAbility.cast"
+    }
   }
 }
-

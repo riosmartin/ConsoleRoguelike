@@ -745,3 +745,49 @@ item-Bolt = { $count ->
    *[other] Bolts
 }
     .description = A projectile for a crossbow
+
+item-AloeVera = { $count ->
+    [one] Aloe vera
+   *[other] Aloe vera
+}
+    .description = A medicinal plant used to brew healing potions.
+
+item-ClothRoll = { $count ->
+    [one] Cloth roll
+   *[other] Cloth rolls
+}
+    .description = Cloth used to make rope and shelter.
+
+item-Rope = { $count ->
+    [one] Rope
+   *[other] Ropes
+}
+    .description = A sturdy rope.
+
+item-Tent = { $count ->
+    [one] Tent
+   *[other] Tents
+}
+    .description = A heavy portable shelter for the party.
+    .use = Deploy a shelter
+
+item-LightHealingPotion = { $count ->
+    [one] Potion of Light Healing
+   *[other] Potions of Light Healing
+}
+    .description = A potion that restores health.
+    .use = Restores { $healing }{ RESOURCE("Hp") }
+
+
+item-TentRecipeItem = { $count ->
+    [one] Tent recipe
+   *[other] Tent recipes
+}
+
+item-Hemp = { $count ->
+    [one] Hemp
+   *[other] Hemp
+}
+    .description = Plant fibers used to make rope.
+
+recipe-HempRope = Rope (hemp)

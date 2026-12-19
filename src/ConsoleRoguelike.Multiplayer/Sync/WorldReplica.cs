@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
@@ -110,6 +110,7 @@ public class WorldReplica
             }
         }
 
+        if (change.DepletedResources is not null) map.DepletedResources = change.DepletedResources.ToList();
         if (change.Tiles is not null)
         {
             for (int i = 0; i < change.Tiles.Length; i++)

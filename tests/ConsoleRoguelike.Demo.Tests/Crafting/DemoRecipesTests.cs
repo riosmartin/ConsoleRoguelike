@@ -17,11 +17,31 @@ public class DemoRecipesTests
     }
 
     [Fact]
+    public void HempRopeIsAStarterRecipeAndSteelRequiresBaseSmithing25()
+    {
+        Hero hero = new Hero(Guid.NewGuid(), "New", 100);
+        Recipe rope = new HempRopeRecipe();
+        Recipe steel = new SteelIngotRecipe();
+        IngredientRequirement hemp = Assert.Single(rope.Requirements.OfType<IngredientRequirement>());
+        Assert.Equal(typeof(Hemp), hemp.ItemType);
+        Assert.Equal(2, hemp.Amount);
+        Assert.True(hero.KnowsRecipe(rope));
+        Assert.False(hero.KnowsRecipe(steel));
+        EventBag events = new();
+        hero.AlterBaseSkill(CharacterSkill.Smithing, 24, events);
+        hero.AlterBonusSkill(CharacterSkill.Smithing, 1, events);
+        Assert.False(hero.KnowsRecipe(steel));
+        hero.LearnRecipe(steel, events);
+        Assert.False(hero.KnowsRecipe(steel));
+        hero.AlterBaseSkill(CharacterSkill.Smithing, 1, events);
+        Assert.True(hero.KnowsRecipe(steel));
+    }
+    [Fact]
     public void CookedMeatAndSurvival_AreKnownFromTheStart()
     {
         Hero newHero = new Hero(Guid.NewGuid(), "New", 100);
-        Recipe[] known = { new CookedMeatRecipe(), new WaterFlaskRecipe(), new CampfireKitRecipe(), new TorchRecipe() };
-        Recipe[] unknown = { new MeatStewRecipe(), new BeerRecipe(), new BluePotionRecipe(), new ShortSwordRecipe(), new SparkWandRecipe() };
+        Recipe[] known = { new CookedMeatRecipe(), new WaterFlaskRecipe(), new CampfireKitRecipe(), new TorchRecipe(), new BluePotionRecipe(), new ShortSwordRecipe() };
+        Recipe[] unknown = { new MeatStewRecipe(), new BeerRecipe(), new SparkWandRecipe() };
 
         Assert.All(known, x => Assert.True(newHero.KnowsRecipe(x)));
         Assert.All(unknown, x => Assert.False(newHero.KnowsRecipe(x)));

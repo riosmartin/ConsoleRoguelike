@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens;
+using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Main.States;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Actions;
@@ -28,9 +28,14 @@ public class WalkCommand : Command
     {
         Point targetPosition = world.CurrentMap.GetInhabitantPosition(rootScreen.Session.Hero) + _delta;
         TileInhabitant tileInhabitant = world.CurrentMap.GetInhabitantAt(targetPosition);
+        if (tileInhabitant is Character hidden && !world.IsVisibleToParty(hidden)) tileInhabitant = null;
         if (tileInhabitant is not null)
         {
-            if (tileInhabitant is Signpost signpost)
+            if (tileInhabitant is ConsoleRoguelike.Demo.Inhabitants.Camping.DeployedTent tent)
+            {
+                rootScreen.MainScreen.SetState(new TentState(rootScreen.MainScreen, world, rootScreen, tent));
+            }
+            else if (tileInhabitant is Signpost signpost)
             {
                 rootScreen.Session.SubmitAction(new ReadSignpostAction(signpost));
             } 

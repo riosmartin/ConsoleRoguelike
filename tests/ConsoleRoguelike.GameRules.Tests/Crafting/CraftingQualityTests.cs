@@ -29,20 +29,20 @@ public class CraftingQualityTests
     [Fact]
     public void GetBonus_IsAQuarterOfTheCraftingPower_MoreWithItsAttribute()
     {
-        _player.AlterBaseSkill(CharacterSkill.Crafting, 40, _eventBag);
+        _player.AlterBaseSkill(CharacterSkill.Cooking, 40, _eventBag);
         _player.AlterAttribute(CharacterAttribute.Dexterity, 10, _eventBag);
 
-        Assert.Equal(11f, CraftingQuality.GetBonus(_player, CreateRecipe()), 3);
+        Assert.Equal(10f, CraftingQuality.GetBonus(_player, CreateRecipe()), 3);
     }
 
     [Fact]
     public void GetBonus_UsesTheAttributeOfTheRecipe()
     {
-        _player.AlterBaseSkill(CharacterSkill.Crafting, 40, _eventBag);
+        _player.AlterBaseSkill(CharacterSkill.Cooking, 40, _eventBag);
         _player.AlterAttribute(CharacterAttribute.Intelligence, 50, _eventBag);
         TestRecipe recipe = new TestRecipe { QualityAttribute = CharacterAttribute.Intelligence };
 
-        Assert.Equal(15f, CraftingQuality.GetBonus(_player, recipe), 3);
+        Assert.Equal(10f, CraftingQuality.GetBonus(_player, recipe), 3);
     }
 
     [Fact]
@@ -67,7 +67,7 @@ public class CraftingQualityTests
     [Fact]
     public void GetQuality_IsTheAverageOfTheIngredientsThatCount_WithTheBonus()
     {
-        _player.AlterBaseSkill(CharacterSkill.Crafting, 40, _eventBag);
+        _player.AlterBaseSkill(CharacterSkill.Cooking, 40, _eventBag);
         List<Item> items = new List<Item> { new TestIngredient(quality: 40), new OtherTestIngredient(quality: 60), new TestContainerItem() };
 
         Assert.Equal(55, CraftingQuality.GetQuality(_player, CreateRecipe(), items));

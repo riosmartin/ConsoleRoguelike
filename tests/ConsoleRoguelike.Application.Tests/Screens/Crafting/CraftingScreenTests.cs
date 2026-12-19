@@ -22,8 +22,8 @@ namespace ConsoleRoguelike.Application.Tests.Screens.Crafting;
 [Collection(SadConsoleCollection.Name)]
 public class CraftingScreenTests
 {
-    private const int CookedMeatRow = 6;
-    private const int MeatStewRow = 7;
+    private const int CookedMeatRow = 11;
+    private const int MeatStewRow = 12;
 
     private static readonly Point Around = new Point(6, 6);
 
@@ -96,11 +96,11 @@ public class CraftingScreenTests
     {
         string text = Text(Open());
 
-        foreach (string expected in new[] { "Survival", "Food", "Drinks", "Alchemy", "Wands", "Swords", "Ingots", "Cooked Fish", "Cooked Meat", "Beer", "3/3", "2/3", "0/3" })
+        foreach (string expected in new[] { "Survival", "Food", "Drinks", "Alchemy", "Wands", "Swords", "Ingots", "Cooked Fish", "Cooked Meat", "Beer", "7/8", "2/3", "5/5" })
         {
             Assert.Contains(expected, text);
         }
-        Assert.Contains("8 recipes known, 0 craftable", text);
+        Assert.Contains("20 recipes known, 0 craftable", text);
     }
 
     [Fact]
@@ -207,9 +207,9 @@ public class CraftingScreenTests
         RootScreen root = Open();
 
         //The last sword recipe has the highest skill requirement.
-        Select(root, 17);
+        Select(root, 26);
 
-        Assert.Contains("Learn it with Swords 25, or read its recipe", Text(root));
+        Assert.Contains("Learn it with Smithing 25", Text(root));
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public class CraftingScreenTests
 
         Select(root, 0);
 
-        Assert.Contains("Known: 3 of 3", Text(root));
+        Assert.Contains("Known: 7 of 8", Text(root));
         Assert.Contains("Can be crafted now: 0", Text(root));
     }
 
@@ -429,10 +429,10 @@ public class CraftingScreenTests
     {
         RootScreen root = GameScreens.Create(_builder.Build());
 
-        Hero.AlterBaseSkill(CharacterSkill.Swords, 5, _eventBag);
+        Hero.AlterBaseSkill(CharacterSkill.Smithing, 15, _eventBag);
         root.OnWorldUpdated();
 
-        Assert.Contains("Your skills unlocked a new recipe: Short Sword", GameScreens.LogText(root));
+        Assert.Contains("Your skills unlocked a new recipe: Long Sword", GameScreens.LogText(root));
     }
 
     /// <summary>

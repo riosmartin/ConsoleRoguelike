@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Worlds.MapGenerators;
+using ConsoleRoguelike.Demo.Worlds.MapGenerators;
 using ConsoleRoguelike.GameRules.Maps;
 
 namespace ConsoleRoguelike.Demo.Worlds;
@@ -54,6 +54,8 @@ public class OverworldGenerator
         string direction = (cell.Y < 1 ? "north" : cell.Y > 1 ? "south" : "") + (cell.X < 1 ? "west" : cell.X > 1 ? "east" : "");
         forest.NameId = $"{direction}-forest";
         forest.HasDaylight = true;
+        forest.IsWilderness = true;
+        cavern.IsWilderness = true;
         cavern.NameId = $"{direction}-cavern";
 
         MapExit forestExit = new TransitionPlacer(forest, _random).PlaceRandomExit(CavernEntranceBorderDistance);

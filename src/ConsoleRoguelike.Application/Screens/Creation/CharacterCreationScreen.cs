@@ -40,7 +40,7 @@ public class CharacterCreationScreen : BaseMenuScreen
     public event Action Cancelled;
     public bool IsSubmitting { get; private set; }
 
-    public CharacterCreationScreen(CharacterDraft draft, CharacterAbilities abilities) : base(GameTexts.Instance.Get("creation-title"))
+    public CharacterCreationScreen(CharacterDraft draft, CharacterAbilities abilities, ConsoleRoguelike.GameRules.Crafting.CraftingRecipes recipes = null) : base(GameTexts.Instance.Get("creation-title"))
     {
         _draft = draft;
         int tabWidth = ContainedScreen.Width / TabNameKeys.Length;
@@ -67,7 +67,7 @@ public class CharacterCreationScreen : BaseMenuScreen
 
         _overview = new CreationOverview(draft, ListHeight);
         _skills = new SkillsListScreen(98, ListHeight, draft.Hero);
-        ListDetailsScreen<SkillWithAbilities, CharacterAbility> details = new(49, ListHeight,
+        ListDetailsScreen<SkillWithAbilities, SkillUnlock> details = new(49, ListHeight,
             new() { new SkillDetailsWriter() }, new() { new AbilityDetailsWriter() }, null, null, draft.Hero, null);
         details.Position = new Point(_skills.Width + 1, 0);
         _skillsPanel.Children.Add(details);
@@ -82,7 +82,7 @@ public class CharacterCreationScreen : BaseMenuScreen
             else
                 details.PrintNullSelection();
         };
-        _skills.SetAbilities(abilities.GetAllAbilities());
+        _skills.SetAbilities(abilities.GetAllAbilities(), recipes);
         _skills.SelectVisibleRow(0);
 
         _equipment = new StarterEquipment(draft, ListHeight);

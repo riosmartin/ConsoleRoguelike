@@ -41,7 +41,7 @@ public class BaseCharacterTests
 
         Assert.All(Enum.GetValues<CharacterAttribute>(), x => Assert.Equal(0, character.GetAttribute(x)));
         Assert.All(Enum.GetValues<CharacterSkill>(), x => Assert.Equal(0, character.GetSkill(x)));
-        Assert.All(Enum.GetValues<CharacterStat>().Where(x => x != CharacterStat.VisionRange), x => Assert.Equal(0, character.GetStat(x)));
+        Assert.All(Enum.GetValues<CharacterStat>().Where(x => x != CharacterStat.VisionRange && x != CharacterStat.BackstabPower), x => Assert.Equal(0, character.GetStat(x)));
         Assert.Equal(6, character.GetStat(CharacterStat.VisionRange));
     }
 
@@ -194,10 +194,10 @@ public class BaseCharacterTests
     {
         TestCreature character = new TestCreature();
 
-        character.AlterBaseSkill(CharacterSkill.Persuasion, 0.5f, _eventBag);
+        character.AlterBaseSkill(CharacterSkill.Trading, 0.5f, _eventBag);
 
-        Assert.Equal(0.5f, character.GetBaseSkill(CharacterSkill.Persuasion));
-        Assert.Equal(0, character.GetSkill(CharacterSkill.Persuasion));
+        Assert.Equal(0.5f, character.GetBaseSkill(CharacterSkill.Trading));
+        Assert.Equal(0, character.GetSkill(CharacterSkill.Trading));
         Assert.Equal(0, character.GetStat(CharacterStat.Bartering));
         CharacterSkillChangedEvent changed = Assert.IsType<CharacterSkillChangedEvent>(Assert.Single(_eventBag.Events));
         Assert.Equal(0.5f, changed.Delta);
@@ -207,11 +207,11 @@ public class BaseCharacterTests
     public void AlterBaseSkill_CrossingLevels_AppliesItsLevelingAndEmitsLevelChanged()
     {
         TestCreature character = new TestCreature();
-        character.AlterBaseSkill(CharacterSkill.Persuasion, 0.5f, _eventBag);
+        character.AlterBaseSkill(CharacterSkill.Trading, 0.5f, _eventBag);
 
-        character.AlterBaseSkill(CharacterSkill.Persuasion, 2f, _eventBag);
+        character.AlterBaseSkill(CharacterSkill.Trading, 2f, _eventBag);
 
-        Assert.Equal(2, character.GetSkill(CharacterSkill.Persuasion));
+        Assert.Equal(2, character.GetSkill(CharacterSkill.Trading));
         Assert.Equal(2, character.GetStat(CharacterStat.Bartering));
         CharacterBaseSkillLevelChangedEvent levelChanged = Assert.Single(_eventBag.Events.OfType<CharacterBaseSkillLevelChangedEvent>());
         Assert.Equal(2, levelChanged.NewValue);
@@ -221,11 +221,11 @@ public class BaseCharacterTests
     public void AlterBaseSkill_AboveTheMaximum_IsClampedAndLevelsUpToTheClampedValue()
     {
         TestCreature character = new TestCreature();
-        character.AlterBaseSkill(CharacterSkill.Persuasion, 99f, _eventBag);
+        character.AlterBaseSkill(CharacterSkill.Trading, 99f, _eventBag);
 
-        character.AlterBaseSkill(CharacterSkill.Persuasion, 10f, _eventBag);
+        character.AlterBaseSkill(CharacterSkill.Trading, 10f, _eventBag);
 
-        Assert.Equal(100f, character.GetBaseSkill(CharacterSkill.Persuasion));
+        Assert.Equal(100f, character.GetBaseSkill(CharacterSkill.Trading));
         Assert.Equal(100, character.GetStat(CharacterStat.Bartering));
         Assert.Equal(100, _eventBag.Events.OfType<CharacterBaseSkillLevelChangedEvent>().Last().NewValue);
     }
@@ -234,10 +234,10 @@ public class BaseCharacterTests
     public void AlterBaseSkill_AlreadyAtTheMaximum_DoesNotLevelUp()
     {
         TestCreature character = new TestCreature();
-        character.AlterBaseSkill(CharacterSkill.Persuasion, 100f, _eventBag);
+        character.AlterBaseSkill(CharacterSkill.Trading, 100f, _eventBag);
         int levelEvents = _eventBag.Events.OfType<CharacterBaseSkillLevelChangedEvent>().Count();
 
-        character.AlterBaseSkill(CharacterSkill.Persuasion, 5f, _eventBag);
+        character.AlterBaseSkill(CharacterSkill.Trading, 5f, _eventBag);
 
         Assert.Equal(levelEvents, _eventBag.Events.OfType<CharacterBaseSkillLevelChangedEvent>().Count());
         Assert.Equal(100, character.GetStat(CharacterStat.Bartering));
@@ -302,7 +302,7 @@ public class BaseCharacterTests
     }
 
     [Theory]
-    [InlineData(100, 0, 24, 16, 4)]
+    [InlineData(100, 0, 24, 16, 0)]
     [InlineData(100, 100, 6, 4, 16)]
     [InlineData(0, 0, 6, 4, 0)]
     public void ReceiveAttack_PlayerWithMixedArmor_GrantsXpForEachPieceAndEvasion(int accuracy, int dodge, int lightXp, int heavyXp, int evasionXp)
@@ -321,8 +321,8 @@ public class BaseCharacterTests
 
         Assert.Equal(lightXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.LightArmor)));
         Assert.Equal(heavyXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.HeavyArmor)));
-        Assert.Equal(evasionXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Evasion)));
-        Assert.Equal(0, attacker.GetBaseSkill(CharacterSkill.UnarmedCombat));
+        Assert.Equal(evasionXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Athletics)));
+        Assert.All(Enum.GetValues<CharacterSkill>(), skill => Assert.Equal(0, attacker.GetBaseSkill(skill)));
     }
 
     [Fact]
@@ -338,7 +338,7 @@ public class BaseCharacterTests
 
         Assert.True(player.IsDead);
         Assert.Equal(40, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.LightArmor)));
-        Assert.Equal(4, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Evasion)));
+        Assert.Equal(0, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Athletics)));
     }
 
     [Fact]

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.States;
+using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.Multiplayer.Sync;
 
@@ -10,8 +10,9 @@ public record TrackedMapChange(Guid MapId, List<InhabitantPlacementState> Placed
     /// <summary>
     /// The tiles explored since it was last sent, when clients can't compute them. Null otherwise, as <see cref="Visible"/>.
     /// </summary>
+    public List<GameRules.Maps.DepletedResource> DepletedResources { get; init; }
     public List<Point> Explored { get; init; }
     public List<Point> Visible { get; init; }
 
-    public bool IsEmpty => !Placed.Any() && !Removed.Any() && !Piles.Any() && !RemovedPiles.Any() && Tiles is null && Explored is null;
+    public bool IsEmpty => !Placed.Any() && !Removed.Any() && !Piles.Any() && !RemovedPiles.Any() && Tiles is null && Explored is null && DepletedResources is null;
 }

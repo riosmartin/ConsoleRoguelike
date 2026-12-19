@@ -114,9 +114,9 @@ public class StealItemsActionTests
     }
 
     [Theory]
-    [InlineData(0, 40, 20)]
-    [InlineData(1000, 10, 5)]
-    public void Perform_PlayerTheft_UsesTotalValueAndOutcome(int detection, int legerdemainXp, int sneakingXp)
+    [InlineData(0, 20)]
+    [InlineData(1000, 5)]
+    public void Perform_PlayerTheft_UsesTotalValueAndOutcome(int detection, int sneakingXp)
     {
         TestPlayer player = new TestPlayer();
         Item second = TestItems.Create(baseValue: 100, condition: 100);
@@ -127,7 +127,6 @@ public class StealItemsActionTests
 
         new StealItemsAction(new List<Item> { _item, second }, _victim).Perform(player, world, _eventBag);
 
-        Assert.Equal(legerdemainXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Legerdemain)));
         Assert.Equal(sneakingXp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Sneaking)));
     }
 }

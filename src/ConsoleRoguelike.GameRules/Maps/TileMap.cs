@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
@@ -21,6 +21,8 @@ public class TileMap
     public List<PopulationRule> PopulationRules { get; set; } = new();
     public List<Premises> Premises { get; set; } = new();
     public bool HasDaylight { get; set; }
+    public bool IsWilderness { get; set; }
+    public List<DepletedResource> DepletedResources { get; set; } = new();
     public List<Point> LitInterior { get; set; } = new();
     public Tile[,] Tiles { get; private set; }
     public Dictionary<Guid, MapObject<TileInhabitant>> Inhabitants { get; private set; }

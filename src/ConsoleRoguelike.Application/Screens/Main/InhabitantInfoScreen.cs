@@ -1,4 +1,4 @@
-﻿using SadConsole.UI;
+using SadConsole.UI;
 using SadConsole.UI.Controls;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Factions;
@@ -38,6 +38,7 @@ public class InhabitantInfoScreen : MarginContainer
     private readonly Label _nameLabel;
     private readonly List<ColoredLabel> _tileNameLabels = new List<ColoredLabel>();
     private readonly List<ColoredLabel> _inhabitantNameLabels = new List<ColoredLabel>();
+    private readonly List<Label> _buffLabels = new();
     private readonly List<Label> _attackLabels = new List<Label>();
     private IReadOnlyList<AttackPrediction> _attackPredictions;
     private string _attackError;
@@ -441,6 +442,25 @@ public class InhabitantInfoScreen : MarginContainer
                 ShowCharacterLabel(_awayLabel, y++);
         }
 
+        int buffIndex = 0;
+        foreach (var buff in character.Buffs)
+        {
+            if (y >= _speedLabel.Position.Y) break;
+            if (buffIndex == _buffLabels.Count)
+                _buffLabels.Add(CreateLabel(ContainedScreen.GetSadComponent<ControlHost>(), Color.Cyan, string.Empty));
+            string key = buff switch
+            {
+                ConsoleRoguelike.GameRules.Characters.Buffs.StealthBuff => "ui-buff-stealth",
+                ConsoleRoguelike.GameRules.Characters.Buffs.EvasionBuff => "ui-buff-evasion",
+                ConsoleRoguelike.GameRules.Characters.Buffs.CloakOfShadowsBuff => "ui-buff-cloak",
+                _ => "ui-buff-adrenaline"
+            };
+            string text = GameTexts.Instance.Get(key);
+            if (buff.ExpiresAtRound.HasValue) text += $" ({Math.Max(0, buff.ExpiresAtRound.Value - _world.CurrentRound)})";
+            Label label = _buffLabels[buffIndex++];
+            SetText(label, text);
+            ShowLabel(label, y++);
+        }
         return y;
     }
 
