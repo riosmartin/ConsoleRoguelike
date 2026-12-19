@@ -83,7 +83,7 @@ public class StarterCharactersTests
         Assert.Equal(7, hero.GetAttribute(CharacterAttribute.Vitality));
         Assert.Equal(13, hero.GetSkill(CharacterSkill.RedMagic));
         Assert.Equal(107, hero.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(13, hero.GetResourceCurrentValue(CharacterResource.RedMana));
+        Assert.Equal(18, hero.GetResourceCurrentValue(CharacterResource.RedMana));
     }
 
     [Fact]

@@ -256,3 +256,16 @@ ui-item-recipe-known = Already learned
 # These can take three rows
 ui-item-used-in = Used in: { $recipes }
 ui-item-used-in-more = Used in: { $recipes } and { $count } more
+
+ui-unlock-recipe = Recipe
+ui-unlock-passive = Passive
+ui-unlock-active = Active
+ui-passive-active = Active
+ui-passive-inactive = Inactive
+ui-ability-cooldown = Cooldown: { $rounds } rounds
+ui-ability-cooldown-remaining = Ready in { $rounds } rounds
+ui-recipe-base-requirement = Base { $skill }: { $level }
+ui-recipe-learned = Learned
+ui-recipe-unlocked = Unlocked
+ui-recipe-locked = Locked
+ui-skill-base-level = Base level: { $level }

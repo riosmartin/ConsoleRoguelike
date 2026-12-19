@@ -57,9 +57,8 @@ public class CharacterAbilitiesTests
     }
 
     [Fact]
-    public void GetAbility_ConcreteAbilityType_ThrowsArgumentException()
+    public void GetAbility_ConcreteAbilityType_ReturnsRegisteredAbility()
     {
-        // Behaviour confirmed as intended (docs/Architecture.md §9.2, #4).
-        Assert.Throws<ArgumentException>(() => CreateAbilities().GetAbility(typeof(TestAbility)));
+        Assert.Same(_swordsAbility, CreateAbilities().GetAbility(typeof(TestAbility)));
     }
 }

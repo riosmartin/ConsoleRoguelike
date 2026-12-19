@@ -7,12 +7,12 @@ using ConsoleRoguelike.GameRules.Characters.Abilities;
 
 namespace ConsoleRoguelike.Application.Screens.Skills;
 
-public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAbility>
+public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, SkillUnlock>
 {
-    private readonly Character _character;
+    private readonly PlayerCharacter _character;
     public int Width { get; }
 
-    public SkillAbilityNameColumn(int width, Character character)
+    public SkillAbilityNameColumn(int width, PlayerCharacter character)
     {
         Width = width;
         _character = character;
@@ -31,14 +31,11 @@ public class SkillAbilityNameColumn : ListColumn<SkillWithAbilities, CharacterAb
         return StringParsing.Parse(rawText);
     }
 
-    public ColoredString GetChildContent(CharacterAbility child)
+    public ColoredString GetChildContent(SkillUnlock child)
     {
-        SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(child.ParentSkill);
-        AbilityIdentity abilityIdentity = GameIdentities.Instance.AbilityIdentityProvider.Get(child);
-        Color textColor = _character.HasEnoughSkill(child) ? Color.White : Color.Gray;
-
-        string rawText = $" {skillIdentity.GetSymbolString()} [c:r f:{textColor.GetColorString()}][{child.MinimumSkillRequired}] {abilityIdentity.Name}[c:u]";
-        rawText = $"{StringAlignment.Left(rawText, Width - 2)}";
-        return StringParsing.Parse(rawText);
+        SkillIdentity skillIdentity = GameIdentities.Instance.SkillIdentityProvider.Get(child.Skill);
+        Color textColor = child.IsAvailable(_character) ? Color.White : Color.Gray;
+        string rawText = $" {skillIdentity.GetSymbolString()} [c:r f:{textColor.GetColorString()}][{child.RequiredLevel}] {child.Name} ({child.Kind})[c:u]";
+        return StringParsing.Parse(StringAlignment.Left(rawText, Width - 2));
     }
 }

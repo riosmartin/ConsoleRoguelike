@@ -56,6 +56,8 @@ public class World
         _turnQueue = new TurnQueue(new List<Character>(), 0);
         _hostileFactions = new Dictionary<CharacterFaction, HashSet<CharacterFaction>>();
         Properties = properties;
+        foreach (BaseCharacter player in _players)
+            player.BindAbilities(properties?.CharacterAbilities, new EventBag());
     }
 
     public void SetMap(TileMap tileMap)
@@ -81,6 +83,8 @@ public class World
 
     public void Initialize()
     {
+        foreach (BaseCharacter character in GetMaps().SelectMany(x => x.Inhabitants.Values).Select(x => x.Object).OfType<BaseCharacter>())
+            character.BindAbilities(Properties?.CharacterAbilities, new EventBag());
         _turnQueue.SetCharacters(CurrentMap.Inhabitants.Values.Where(x => x.Object is Character).Select(x => x.Object as Character).ToList());
         UpdateVisibility();
     }
@@ -477,6 +481,7 @@ public class World
     {
         World world = new World(state.Players.Select(restore.GetEntity<PlayerCharacter>).ToList(), properties);
         world.RestoreProgress(new WorldProgressState(state.CurrentMapId, state.CurrentRound, state.TimeMode, state.TurnQueue, state.HostileFactions) { Speed = state.Speed }, restore);
+        restore.BindAbilities(properties?.CharacterAbilities);
         return world;
     }
 

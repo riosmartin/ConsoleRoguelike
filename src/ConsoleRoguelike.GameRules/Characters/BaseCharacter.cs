@@ -3,6 +3,7 @@ using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Attributes.LevelingHandlers;
 using ConsoleRoguelike.GameRules.Characters.Buffs;
+
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Characters.Skills;
@@ -15,7 +16,7 @@ using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.GameRules.Characters;
 
-public abstract class BaseCharacter : Character, Restorable
+public abstract partial class BaseCharacter : Character, Restorable
 {
     public const int BaseVisionRange = 6;
     private const int MinimumVisionRange = 1;
@@ -168,6 +169,8 @@ public abstract class BaseCharacter : Character, Restorable
         writer.Write("attributes", _attributes);
         writer.Write("baseSkills", _baseSkills);
         writer.Write("bonusSkills", _bonusSkills);
+        writer.Write("activePassives", _activePassives.OrderBy(x => x, StringComparer.Ordinal).ToList());
+        writer.Write("abilityReadyRounds", _abilityReadyRounds);
         writer.Write("stats", _stats);
         writer.Write("buffs", _buffs.Values.ToList());
         writer.Write("factions", _factions.OrderBy(x => x).ToList());
@@ -187,6 +190,9 @@ public abstract class BaseCharacter : Character, Restorable
         CopyInto(reader.Read<Dictionary<CharacterAttribute, int>>("attributes"), _attributes);
         CopyInto(reader.Read<Dictionary<CharacterSkill, ResourceF>>("baseSkills"), _baseSkills);
         CopyInto(reader.Read<Dictionary<CharacterSkill, int>>("bonusSkills"), _bonusSkills);
+        _activePassives.Clear();
+        _activePassives.UnionWith(reader.Read<List<string>>("activePassives"));
+        CopyInto(reader.Read<Dictionary<string, int>>("abilityReadyRounds"), _abilityReadyRounds);
         CopyInto(reader.Read<Dictionary<CharacterStat, float>>("stats"), _stats);
 
         _buffs.Clear();
@@ -299,11 +305,23 @@ public abstract class BaseCharacter : Character, Restorable
 
     public void AlterResourceCurrentValue(CharacterResource resource, int delta, EventBag eventBag)
     {
+        if (_pendingResourceMaxChanges.Remove(resource, out int pendingMaximum))
+            ApplyResourceMaxValue(resource, pendingMaximum, eventBag);
         _resources[resource].AlterCurrentValue(delta);
         eventBag.AddEvent(new CharacterResourceCurrentValueChangedEvent(this, resource, delta));
     }
 
     public void AlterResourceMaxValue(CharacterResource resource, int delta, EventBag eventBag)
+    {
+        if (_skillChangeDepth > 0 && _characterAbilities is not null)
+        {
+            _pendingResourceMaxChanges[resource] = _pendingResourceMaxChanges.GetValueOrDefault(resource) + delta;
+            return;
+        }
+        ApplyResourceMaxValue(resource, delta, eventBag);
+    }
+
+    private void ApplyResourceMaxValue(CharacterResource resource, int delta, EventBag eventBag)
     {
         _resources[resource].AlterMaxValue(delta);
         eventBag.AddEvent(new CharacterResourceMaxValueChangedEvent(this, resource, delta));
@@ -327,6 +345,7 @@ public abstract class BaseCharacter : Character, Restorable
         if (delta == 0)
             throw new ArgumentException("delta cannot be 0");
 
+        using var change = BeginSkillChange(eventBag);
         float currentValue = _baseSkills[skill].CurrentValue;
 
         _baseSkills[skill].AlterCurrentValue(delta);
@@ -389,6 +408,7 @@ public abstract class BaseCharacter : Character, Restorable
 
     public void AlterBonusSkill(CharacterSkill skill, int delta, EventBag eventBag)
     {
+        using var change = BeginSkillChange(eventBag);
         float newValue = _bonusSkills[skill] + delta;
         float currentValue = _bonusSkills[skill];
 

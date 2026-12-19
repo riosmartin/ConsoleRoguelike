@@ -272,3 +272,16 @@ ability-RottingFeastAbility = Festín putrefacto
 ability-MysticAugmentAbility = Mejora mística
     .description = Infundí esencia mágica en una poción o una varita para mejorar su calidad
     .cast = Mejora en { $qualityImprovement } la calidad de una poción o una varita
+
+ability-RedManaCapacityAbility = Reserva de maná rojo
+    .description = Aumenta el maná rojo máximo en 5.
+    .cast = +5 de maná rojo máximo
+ability-ArcaneAffinityAbility = Afinidad arcana
+    .description = Otorga 2 niveles efectivos de Magia azul.
+    .cast = +2 de Magia azul
+ability-BlueManaCapacityAbility = Reserva de maná azul
+    .description = Aumenta el maná azul máximo en 2.
+    .cast = +2 de maná azul máximo
+ability-PreciseSlashAbility = Tajo preciso
+    .description = Ataca a un objetivo adyacente con tu espada y más precisión.
+    .cast = Requiere una espada. +10 de probabilidad de acierto.

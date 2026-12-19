@@ -45,6 +45,8 @@ public class CraftAction : CharacterAction
                 crafter.AlterResourceCurrentValue(cost.Key, -cost.Value, eventBag);
             }
             source.Match.Provider.OnUsedForCrafting(crafter, world, eventBag);
+            if (source.Match.Provider is CharacterAbility ability)
+                crafter.StartAbilityCooldown(ability, world.CurrentRound);
         }
 
         foreach (Item product in products)
@@ -95,6 +97,8 @@ public class CraftAction : CharacterAction
     {
         if (performer is not PlayerCharacter crafter)
             return new InvalidPerformerResult(performer);
+        if (!crafter.KnowsRecipe(Recipe))
+            return new NotEnoughSkillResult();
 
         foreach (Item ingredient in Ingredients)
         {

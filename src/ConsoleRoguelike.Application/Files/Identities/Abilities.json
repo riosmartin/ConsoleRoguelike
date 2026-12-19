@@ -38,6 +38,37 @@
       "Type": "MysticAugmentAbilityCastDescriptor",
       "TemplateKey": "ability-MysticAugmentAbility.cast"
     }
+  },
+  "RedManaCapacityAbility": {
+    "NameKey": "ability-RedManaCapacityAbility",
+    "DescriptionKey": "ability-RedManaCapacityAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-RedManaCapacityAbility.cast"
+    }
+  },
+  "ArcaneAffinityAbility": {
+    "NameKey": "ability-ArcaneAffinityAbility",
+    "DescriptionKey": "ability-ArcaneAffinityAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-ArcaneAffinityAbility.cast"
+    }
+  },
+  "BlueManaCapacityAbility": {
+    "NameKey": "ability-BlueManaCapacityAbility",
+    "DescriptionKey": "ability-BlueManaCapacityAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-BlueManaCapacityAbility.cast"
+    }
+  },
+  "PreciseSlashAbility": {
+    "NameKey": "ability-PreciseSlashAbility",
+    "DescriptionKey": "ability-PreciseSlashAbility.description",
+    "CastDescriptor": {
+      "Type": "GenericDescriptor",
+      "TemplateKey": "ability-PreciseSlashAbility.cast"
+    }
   }
 }
-

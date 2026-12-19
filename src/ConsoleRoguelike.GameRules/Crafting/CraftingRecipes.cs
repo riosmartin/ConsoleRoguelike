@@ -16,6 +16,11 @@ public class CraftingRecipes
                           .ToList();
     }
 
+    public IEnumerable<Recipe> GetRecipesForSkill(Characters.Skills.CharacterSkill skill)
+    {
+        return _recipes.Where(x => x.UnlockedBy.Any(requirement => requirement.Skill == skill));
+    }
+
     public IEnumerable<Recipe> GetAllRecipes()
     {
         return new List<Recipe>(_recipes);

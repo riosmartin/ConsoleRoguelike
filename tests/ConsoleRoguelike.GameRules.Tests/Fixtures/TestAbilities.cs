@@ -105,3 +105,14 @@ public class LethalAbility : SelfTargetAbility
         return new SuccessfulActionResult();
     }
 }
+
+public class TestPassive : PassiveAbility
+{
+    public CharacterSkill ParentSkill => CharacterSkill.Swords;
+    public int MinimumSkillRequired => 20;
+    public IReadOnlyList<ConsoleRoguelike.GameRules.Characters.Mutators.CharacterMutator> Mutations { get; } =
+        new ConsoleRoguelike.GameRules.Characters.Mutators.CharacterMutator[]
+        {
+            new ConsoleRoguelike.GameRules.Characters.Mutators.BonusSkillMutator(CharacterSkill.Evasion, 5)
+        };
+}

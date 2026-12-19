@@ -25,11 +25,17 @@ public class MeleeAttackAction : CharacterAction
     }
 
     public void Perform(Character performer, World world, EventBag eventBag)
-    {   
+    {
+        Perform(performer, world, eventBag, null, 0);
+    }
+
+    public void Perform(Character performer, World world, EventBag eventBag, CharacterSkill? weaponSkill, int hitBonus)
+    {
         TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(Target);
         List<Attack> attacks = performer.GetMeleeAttacks(inhabitant);
-        foreach (Attack attack in attacks)
+        foreach (Attack attack in attacks.Where(x => weaponSkill is null || x.TrainingSkill == weaponSkill))
         {
+            attack.HitChance += hitBonus;
             int eventIndex = eventBag.Events.Count;
             AttackResult attackResult = inhabitant.ReceiveAttack(attack, world, eventBag);
             eventBag.InsertEvent(new MeleeAttackEvent(performer, inhabitant, attackResult), eventIndex);

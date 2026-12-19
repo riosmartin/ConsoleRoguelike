@@ -221,8 +221,8 @@ skill-Legerdemain = Legerdemain
         Disarming Traps
         Laying traps
 
-skill-Perception = Perception
     .description = Nothing and nobody can hide under your eagle's eye.
+skill-Perception = Perception
     .leveling-benefits =
         +1% Vision range
         +2 Stealth Detection

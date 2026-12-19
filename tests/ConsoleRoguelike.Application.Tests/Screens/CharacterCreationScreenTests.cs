@@ -147,17 +147,19 @@ public class CharacterCreationScreenTests
 
         Press(Keys.Space);
         Assert.Equal(Color.Gray, AbilityColor("Spark", 1));
-        Assert.Equal(Color.Gray, AbilityColor("Apocalypse", 2));
+        Assert.Equal(Color.Gray, AbilityColor("Red Mana Reserve", 2));
+        Assert.Contains("Passive", ScreenText.All(list));
+        Assert.Equal(Color.Gray, AbilityColor("Apocalypse", 4));
         Assert.Contains("[100] Apocalypse", ScreenText.All(list));
         Press(Keys.D);
         Assert.Equal(Color.White, AbilityColor("Spark", 1));
-        Assert.Equal(Color.Gray, AbilityColor("Apocalypse", 2));
+        Assert.Equal(Color.Gray, AbilityColor("Apocalypse", 4));
         Press(Keys.Space);
         Assert.DoesNotContain("Apocalypse", ScreenText.All(list));
 
         draft.Hero.AlterBonusSkill(CharacterSkill.RedMagic, 99, new EventBag());
         Press(Keys.Space);
-        Assert.Equal(Color.White, AbilityColor("Apocalypse", 2));
+        Assert.Equal(Color.White, AbilityColor("Apocalypse", 4));
     }
 
     [Fact]

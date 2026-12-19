@@ -264,3 +264,16 @@ ui-item-recipe-known = Ya aprendida
 # Estos pueden ocupar tres filas
 ui-item-used-in = Se usa en: { $recipes }
 ui-item-used-in-more = Se usa en: { $recipes } y { $count } más
+
+ui-unlock-recipe = Receta
+ui-unlock-passive = Pasiva
+ui-unlock-active = Activa
+ui-passive-active = Activa
+ui-passive-inactive = Inactiva
+ui-ability-cooldown = Recarga: { $rounds } rondas
+ui-ability-cooldown-remaining = Lista en { $rounds } rondas
+ui-recipe-base-requirement = { $skill } base: { $level }
+ui-recipe-learned = Aprendida
+ui-recipe-unlocked = Desbloqueada
+ui-recipe-locked = Bloqueada
+ui-skill-base-level = Nivel base: { $level }

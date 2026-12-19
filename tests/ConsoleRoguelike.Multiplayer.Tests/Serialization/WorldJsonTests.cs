@@ -37,6 +37,34 @@ public class WorldJsonTests
     }
 
     [Fact]
+    public void ActivePassivesAndCooldowns_RoundTripWithoutReapplyingMutations()
+    {
+        World world = TestGames.CreateWorld(new List<string> { "Ana" });
+        PlayerCharacter hero = world.Players[0];
+        var affinity = new ConsoleRoguelike.Demo.Skills.Abilities.ArcaneAffinityAbility();
+        var blue = new ConsoleRoguelike.Demo.Skills.Abilities.BlueManaCapacityAbility();
+        var berry = new ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic.BerrycraftAbility();
+        var events = new EventBag();
+        hero.AlterBaseSkill(ConsoleRoguelike.GameRules.Characters.Skills.CharacterSkill.RedMagic, 15, events);
+        hero.StartAbilityCooldown(berry, world.CurrentRound);
+        string json = _serializer.SerializeWorld(world.CaptureState());
+        World restored = World.RestoreState(_serializer.DeserializeWorld(json), world.Properties);
+        hero = restored.Players[0];
+
+        Assert.Equal(json, _serializer.SerializeWorld(restored.CaptureState()));
+        Assert.True(hero.IsPassiveActive(affinity));
+        Assert.True(hero.IsPassiveActive(blue));
+        Assert.Equal(4, hero.GetResourceMaxValue(CharacterResource.BlueMana));
+        Assert.Equal(5, hero.GetAbilityCooldown(berry, restored.CurrentRound));
+        hero.AlterBaseSkill(ConsoleRoguelike.GameRules.Characters.Skills.CharacterSkill.RedMagic, -15, events);
+        Assert.False(hero.IsPassiveActive(affinity));
+        Assert.False(hero.IsPassiveActive(blue));
+        Assert.Equal(0, hero.GetResourceMaxValue(CharacterResource.BlueMana));
+        restored.AdvanceRounds(5, events);
+        Assert.Equal(0, hero.GetAbilityCooldown(berry, restored.CurrentRound));
+    }
+
+    [Fact]
     public void GeneratedWorld_Compressed_IsRestoredAsItWas()
     {
         World world = new WorldGenerator().Generate();

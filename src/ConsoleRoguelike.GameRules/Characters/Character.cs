@@ -58,6 +58,9 @@ public interface Character : Entity,
     public List<Attack> GetMeleeAttacks(Attackable target);
     public List<Attack> GetRangedAttacks(Attackable target, int distance);
     public bool HasEnoughSkill(CharacterAbility ability);
+    public bool IsPassiveActive(PassiveAbility ability);
+    public int GetAbilityCooldown(CharacterAbility ability, int currentRound);
+    public void StartAbilityCooldown(CharacterAbility ability, int currentRound);
     public bool HasEnoughResources(Dictionary<CharacterResource, int> resources);
     public void PerformAction(CharacterAction action, World gamestate, EventBag eventBag);
     public void EndTurn(World world, EventBag eventBag);

@@ -6,10 +6,13 @@ using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Skills.Details;
 
-public class AbilityActionsWriter : ElementDetailsWriter<CharacterAbility>
+public class AbilityActionsWriter : ElementDetailsWriter<SkillUnlock>
 {
-    public void Write(CharacterAbility element, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
+    public void Write(SkillUnlock unlock, DetailsWriterContext context, ref int row, ControlHost controls, ScreenSurface screenSurface)
     {
+        CharacterAbility element = unlock.Ability;
+        if (element is not ActiveAbility)
+            return;
         if (!context.Hero.HasEnoughSkill(element))
         {
             ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-ability-level-required", ("level", element.MinimumSkillRequired)), new Point(1, row++), Color.AnsiRedBright, controls);
@@ -18,6 +21,8 @@ public class AbilityActionsWriter : ElementDetailsWriter<CharacterAbility>
         
         if (element is ActiveAbility activeAbility)
         {
+            if (context.World is not null && context.Hero.GetAbilityCooldown(element, context.World.CurrentRound) > 0)
+                return;
             if (!context.Hero.HasEnoughResources(activeAbility.AbilityCosts))
                 ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-ability-not-enough-resources"), new Point(1, row++), Color.AnsiRedBright, controls);
             else

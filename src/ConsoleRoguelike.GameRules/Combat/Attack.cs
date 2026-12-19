@@ -10,7 +10,7 @@ public class Attack
     public AttackType AttackType { get; }
     public DamageType DamageType { get; }
     public int Damage { get; }
-    public int HitChance { get; }
+    public int HitChance { get; internal set; }
     public int CritChance { get; }
     public List<OnHitEffect> OnHitEffects { get; }
     public CharacterSkill? TrainingSkill { get; internal set; }

@@ -34,6 +34,7 @@ public abstract class HumanoidBlueprint
         
         Humanoid humanoid = (Humanoid)Activator.CreateInstance(HumanoidType, id, name);
         EventBag mockEventBag = new EventBag();
+        ((BaseCharacter)humanoid).BindAbilities(world.Properties.CharacterAbilities, mockEventBag);
         foreach (BlueprintExecutor executor in _startingItems)
         {
             foreach (Item item in executor.Execute(world))

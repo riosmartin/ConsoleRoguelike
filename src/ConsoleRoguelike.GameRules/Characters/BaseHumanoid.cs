@@ -161,6 +161,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         if (!equippableItem.BodyParts.Any(x => x == bodyPart))
             throw new Exception($"Tried equipping an item in an incompatible slot ({item.GetType()} in {bodyPart})");
 
+        using var change = BeginSkillChange(eventBag);
         this.UnequipIfEquipped(item, eventBag);
         foreach (BodyPart slot in this.GetSlotsInTheWay(equippableItem, bodyPart))
         {
@@ -176,6 +177,7 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
         if (_equipment[bodyPart] is null)
             throw new Exception($"Tried unequipping a null equipped item on {bodyPart}");
 
+        using var change = BeginSkillChange(eventBag);
         Item item = _equipment[bodyPart];
         Equipment equippableItem = (Equipment)item;
 

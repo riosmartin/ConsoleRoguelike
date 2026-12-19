@@ -38,6 +38,8 @@ public static class ErrorTexts
             NotEnoughConditionResult => "log-action-not-enough-condition",
             NotEnoughResourcesResult => "log-action-not-enough-resources",
             NotEnoughSkillResult => "log-action-not-enough-skill",
+            AbilityOnCooldownResult => "log-ability-cooldown",
+            SwordRequiredResult => "log-ability-sword-required",
             OutOfLineOfSightResult => "log-action-out-of-sight",
             OutOfRangeResult => "log-action-out-of-range",
             RecipeAlreadyKnownResult => "log-action-recipe-known",
