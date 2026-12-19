@@ -8,15 +8,6 @@
     "DarkColor": [ 100, 30, 30 ],
     "Symbol": 275
   },
-  "BlackMagic": {
-    "NameKey": "skill-BlackMagic",
-    "DescriptionKey": "skill-BlackMagic.description",
-    "LevelingBenefitsKey": "skill-BlackMagic.leveling-benefits",
-    "TrainedByKey": "skill-BlackMagic.trained-by",
-    "BrightColor": [ 238, 130, 238 ],
-    "DarkColor": [ 119, 65, 116 ],
-    "Symbol": 259
-  },
   "BlueMagic": {
     "NameKey": "skill-BlueMagic",
     "DescriptionKey": "skill-BlueMagic.description",
@@ -34,6 +25,15 @@
     "BrightColor": [ 85, 250, 85 ],
     "DarkColor": [ 42, 125, 42 ],
     "Symbol": 277
+  },
+  "BlackMagic": {
+    "NameKey": "skill-BlackMagic",
+    "DescriptionKey": "skill-BlackMagic.description",
+    "LevelingBenefitsKey": "skill-BlackMagic.leveling-benefits",
+    "TrainedByKey": "skill-BlackMagic.trained-by",
+    "BrightColor": [ 238, 130, 238 ],
+    "DarkColor": [ 119, 65, 116 ],
+    "Symbol": 259
   },
   "Swords": {
     "NameKey": "skill-Swords",
@@ -53,15 +53,6 @@
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 262
   },
-  "Daggers": {
-    "NameKey": "skill-Daggers",
-    "DescriptionKey": "skill-Daggers.description",
-    "LevelingBenefitsKey": "skill-Daggers.leveling-benefits",
-    "TrainedByKey": "skill-Daggers.trained-by",
-    "BrightColor": [ 210, 210, 210 ],
-    "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 266
-  },
   "BluntWeapons": {
     "NameKey": "skill-BluntWeapons",
     "DescriptionKey": "skill-BluntWeapons.description",
@@ -70,6 +61,15 @@
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 263
+  },
+  "Daggers": {
+    "NameKey": "skill-Daggers",
+    "DescriptionKey": "skill-Daggers.description",
+    "LevelingBenefitsKey": "skill-Daggers.leveling-benefits",
+    "TrainedByKey": "skill-Daggers.trained-by",
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ],
+    "Symbol": 266
   },
   "Bows": {
     "NameKey": "skill-Bows",
@@ -89,41 +89,14 @@
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 267
   },
-  "UnarmedCombat": {
-    "NameKey": "skill-UnarmedCombat",
-    "DescriptionKey": "skill-UnarmedCombat.description",
-    "LevelingBenefitsKey": "skill-UnarmedCombat.leveling-benefits",
-    "TrainedByKey": "skill-UnarmedCombat.trained-by",
-    "BrightColor": [ 210, 210, 210 ],
-    "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 272
-  },
-  "DualWeapons": {
-    "NameKey": "skill-DualWeapons",
-    "DescriptionKey": "skill-DualWeapons.description",
-    "LevelingBenefitsKey": "skill-DualWeapons.leveling-benefits",
-    "TrainedByKey": "skill-DualWeapons.trained-by",
+  "DualWielding": {
+    "NameKey": "skill-DualWielding",
+    "DescriptionKey": "skill-DualWielding.description",
+    "LevelingBenefitsKey": "skill-DualWielding.leveling-benefits",
+    "TrainedByKey": "skill-DualWielding.trained-by",
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 285
-  },
-  "Shields": {
-    "NameKey": "skill-Shields",
-    "DescriptionKey": "skill-Shields.description",
-    "LevelingBenefitsKey": "skill-Shields.leveling-benefits",
-    "TrainedByKey": "skill-Shields.trained-by",
-    "BrightColor": [ 210, 210, 210 ],
-    "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 260
-  },
-  "Throwing": {
-    "NameKey": "skill-Throwing",
-    "DescriptionKey": "skill-Throwing.description",
-    "LevelingBenefitsKey": "skill-Throwing.leveling-benefits",
-    "TrainedByKey": "skill-Throwing.trained-by",
-    "BrightColor": [ 210, 210, 210 ],
-    "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 282
   },
   "HeavyArmor": {
     "NameKey": "skill-HeavyArmor",
@@ -143,32 +116,14 @@
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 283
   },
-  "Sneaking": {
-    "NameKey": "skill-Sneaking",
-    "DescriptionKey": "skill-Sneaking.description",
-    "LevelingBenefitsKey": "skill-Sneaking.leveling-benefits",
-    "TrainedByKey": "skill-Sneaking.trained-by",
+  "Alchemy": {
+    "NameKey": "skill-Alchemy",
+    "DescriptionKey": "skill-Alchemy.description",
+    "LevelingBenefitsKey": "skill-Alchemy.leveling-benefits",
+    "TrainedByKey": "skill-Alchemy.trained-by",
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 279
-  },
-  "Crafting": {
-    "NameKey": "skill-Crafting",
-    "DescriptionKey": "skill-Crafting.description",
-    "LevelingBenefitsKey": "skill-Crafting.leveling-benefits",
-    "TrainedByKey": "skill-Crafting.trained-by",
-    "BrightColor": [ 210, 210, 210 ],
-    "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 278
-  },
-  "Legerdemain": {
-    "NameKey": "skill-Legerdemain",
-    "DescriptionKey": "skill-Legerdemain.description",
-    "LevelingBenefitsKey": "skill-Legerdemain.leveling-benefits",
-    "TrainedByKey": "skill-Legerdemain.trained-by",
-    "BrightColor": [ 210, 210, 210 ],
-    "DarkColor": [ 105, 105, 105 ],
-    "Symbol": 279
+    "Symbol": 257
   },
   "Perception": {
     "NameKey": "skill-Perception",
@@ -179,22 +134,58 @@
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 280
   },
-  "Persuasion": {
-    "NameKey": "skill-Persuasion",
-    "DescriptionKey": "skill-Persuasion.description",
-    "LevelingBenefitsKey": "skill-Persuasion.leveling-benefits",
-    "TrainedByKey": "skill-Persuasion.trained-by",
+  "Trading": {
+    "NameKey": "skill-Trading",
+    "DescriptionKey": "skill-Trading.description",
+    "LevelingBenefitsKey": "skill-Trading.leveling-benefits",
+    "TrainedByKey": "skill-Trading.trained-by",
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 287
   },
-  "Evasion": {
-    "NameKey": "skill-Evasion",
-    "DescriptionKey": "skill-Evasion.description",
-    "LevelingBenefitsKey": "skill-Evasion.leveling-benefits",
-    "TrainedByKey": "skill-Evasion.trained-by",
+  "Sneaking": {
+    "NameKey": "skill-Sneaking",
+    "DescriptionKey": "skill-Sneaking.description",
+    "LevelingBenefitsKey": "skill-Sneaking.leveling-benefits",
+    "TrainedByKey": "skill-Sneaking.trained-by",
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ],
+    "Symbol": 279
+  },
+  "Athletics": {
+    "NameKey": "skill-Athletics",
+    "DescriptionKey": "skill-Athletics.description",
+    "LevelingBenefitsKey": "skill-Athletics.leveling-benefits",
+    "TrainedByKey": "skill-Athletics.trained-by",
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 274
+  },
+  "Smithing": {
+    "NameKey": "skill-Smithing",
+    "DescriptionKey": "skill-Smithing.description",
+    "LevelingBenefitsKey": "skill-Smithing.leveling-benefits",
+    "TrainedByKey": "skill-Smithing.trained-by",
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ],
+    "Symbol": 278
+  },
+  "Cooking": {
+    "NameKey": "skill-Cooking",
+    "DescriptionKey": "skill-Cooking.description",
+    "LevelingBenefitsKey": "skill-Cooking.leveling-benefits",
+    "TrainedByKey": "skill-Cooking.trained-by",
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ],
+    "Symbol": 258
+  },
+  "Survival": {
+    "NameKey": "skill-Survival",
+    "DescriptionKey": "skill-Survival.description",
+    "LevelingBenefitsKey": "skill-Survival.leveling-benefits",
+    "TrainedByKey": "skill-Survival.trained-by",
+    "BrightColor": [ 210, 210, 210 ],
+    "DarkColor": [ 105, 105, 105 ],
+    "Symbol": 275
   }
 }

@@ -51,6 +51,7 @@ public class RangedAttackAction : CharacterAction
         TileInhabitant target = world.CurrentMap.GetInhabitantAt(Target);
         int distance = (int)Math.Ceiling(world.CurrentMap.GetInhabitantPosition(performer).Distance(Target));
         Attack attack = performer.GetRangedAttacks(target, distance).Single();
+        StealthCombat.PrepareAttack(attack, target, world, eventBag);
         shooter.RemoveItem(FindAmmo(shooter, weapon));
 
         int eventIndex = eventBag.Events.Count;

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 
@@ -11,7 +11,8 @@ public class Attack
     public DamageType DamageType { get; }
     public int Damage { get; }
     public int HitChance { get; internal set; }
-    public int CritChance { get; }
+    public int CritChance { get; internal set; }
+    public float BackstabMultiplier { get; set; } = 1;
     public List<OnHitEffect> OnHitEffects { get; }
     public CharacterSkill? TrainingSkill { get; internal set; }
     public bool IsDualWielded { get; internal set; }

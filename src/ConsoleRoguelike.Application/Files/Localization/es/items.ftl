@@ -868,3 +868,56 @@ item-Bolt = { $count ->
 }
     .gender = masculine
     .description = Un proyectil para una ballesta
+
+item-AloeVera = { $count ->
+    [one] Aloe vera
+   *[other] Aloe vera
+}
+    .description = Planta medicinal utilizada para elaborar pociones curativas.
+    .gender = masculine
+
+item-ClothRoll = { $count ->
+    [one] Rollo de tela
+   *[other] Rollos de tela
+}
+    .description = Tela para fabricar cuerdas y refugios.
+    .gender = masculine
+
+item-Rope = { $count ->
+    [one] Cuerda
+   *[other] Cuerdas
+}
+    .description = Una cuerda resistente.
+    .gender = feminine
+
+item-Tent = { $count ->
+    [one] Tienda
+   *[other] Tiendas
+}
+    .description = Un refugio portátil pesado para el grupo.
+    .gender = feminine
+    .use = Armá un refugio
+
+item-LightHealingPotion = { $count ->
+    [one] Poción de curación leve
+   *[other] Pociones de curación leve
+}
+    .description = Una poción que restaura la salud.
+    .gender = feminine
+    .use = Restaura { $healing }{ RESOURCE("Hp") }
+
+
+item-TentRecipeItem = { $count ->
+    [one] Receta de tienda
+   *[other] Recetas de tienda
+}
+    .gender = feminine
+
+item-Hemp = { $count ->
+    [one] Cáñamo
+   *[other] Cáñamo
+}
+    .gender = masculine
+    .description = Fibras vegetales para fabricar cuerdas.
+
+recipe-HempRope = Cuerda (cáñamo)

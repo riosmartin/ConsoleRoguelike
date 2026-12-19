@@ -113,6 +113,6 @@ public class TestPassive : PassiveAbility
     public IReadOnlyList<ConsoleRoguelike.GameRules.Characters.Mutators.CharacterMutator> Mutations { get; } =
         new ConsoleRoguelike.GameRules.Characters.Mutators.CharacterMutator[]
         {
-            new ConsoleRoguelike.GameRules.Characters.Mutators.BonusSkillMutator(CharacterSkill.Evasion, 5)
+            new ConsoleRoguelike.GameRules.Characters.Mutators.BonusSkillMutator(CharacterSkill.Athletics, 5)
         };
 }

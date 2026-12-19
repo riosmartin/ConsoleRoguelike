@@ -53,14 +53,14 @@ public class CharacterMutatorsTests
     [Fact]
     public void BonusSkillMutator_MutateAndUnmutate_AlterTheBonusSkill()
     {
-        BonusSkillMutator mutator = new BonusSkillMutator(CharacterSkill.Persuasion, 5);
+        BonusSkillMutator mutator = new BonusSkillMutator(CharacterSkill.Trading, 5);
 
         mutator.Mutate(_character, _eventBag);
-        Assert.Equal(5, _character.GetBonusSkill(CharacterSkill.Persuasion));
-        Assert.Equal(5, _character.GetSkill(CharacterSkill.Persuasion));
+        Assert.Equal(5, _character.GetBonusSkill(CharacterSkill.Trading));
+        Assert.Equal(5, _character.GetSkill(CharacterSkill.Trading));
 
         mutator.Unmutate(_character, _eventBag);
-        Assert.Equal(0, _character.GetBonusSkill(CharacterSkill.Persuasion));
+        Assert.Equal(0, _character.GetBonusSkill(CharacterSkill.Trading));
     }
 
     [Fact]

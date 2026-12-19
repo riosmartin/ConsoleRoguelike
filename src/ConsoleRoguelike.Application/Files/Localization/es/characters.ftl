@@ -185,3 +185,9 @@ inhabitant-GeneralTrader = Comerciante
     .gender = masculine
 inhabitant-Campfire = Fogata
     .gender = feminine
+
+stat-PotionEfficiency = Eficacia de pociones
+stat-Digestion = Digestión
+stat-GatheringPower = Poder de recolección
+stat-Resilience = Resiliencia
+stat-DodgeMultiplier = Multiplicador de evasión

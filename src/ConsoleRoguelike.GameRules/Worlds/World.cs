@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Factions;
 using ConsoleRoguelike.GameRules.Engine;
 using ConsoleRoguelike.GameRules.Engine.Time;
@@ -8,7 +8,7 @@ using ConsoleRoguelike.GameRules.States;
 
 namespace ConsoleRoguelike.GameRules.Worlds;
 
-public class World
+public partial class World
 {
     private readonly TurnQueue _turnQueue;
     private readonly Dictionary<CharacterFaction, HashSet<CharacterFaction>> _hostileFactions;
@@ -181,6 +181,7 @@ public class World
     public bool UpdatePlayerDiscoveries(EventBag eventBag)
     {
         UpdateVisibility();
+        RefreshStealth();
         bool discovered = false;
         bool rangeChanged = false;
         foreach (PlayerCharacter player in GetLivingPlayers())
@@ -214,7 +215,8 @@ public class World
         if (intendedTarget is null && performer is not PlayerCharacter)
             return true;
 
-        return CurrentMap.GetInhabitantAt(position)?.Id == intendedTarget?.Id;
+        return CurrentMap.GetInhabitantAt(position)?.Id == intendedTarget?.Id &&
+            (intendedTarget is not Character target || IsVisibleToPartyOrObserver(performer, target));
     }
 
     /// <summary>
@@ -230,7 +232,7 @@ public class World
         return CurrentMap.Inhabitants.Values.Where(x => visibleTiles.Contains(x.Position))
                                             .Select(x => x.Object)
                                             .OfType<Character>()
-                                            .Where(x => x.Id != character.Id)
+                                            .Where(x => x.Id != character.Id && IsAwareOf(character, x))
                                             .ToList();
     }
 
@@ -302,7 +304,10 @@ public class World
         while (CurrentRound < destination)
         {
             long boundary = WorldClock.NextBoundaryRound(CurrentRound, Properties?.ScheduleMinutes ?? WorldClock.DailyBoundaries);
-            CurrentRound = (int)Math.Min(destination, boundary);
+            int expiry = NextBuffExpiryRound();
+            CurrentRound = (int)Math.Min(Math.Min(destination, boundary), expiry);
+            ExpireBuffs(eventBag);
+            if (!sleeping) RefreshStealth();
             RemoveExpiredInhabitants(eventBag);
             if (CurrentRound != boundary)
                 continue;

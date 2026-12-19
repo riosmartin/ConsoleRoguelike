@@ -1,3 +1,4 @@
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.Demo.Items.Instances.Ingots;
 using ConsoleRoguelike.GameRules.Crafting;
@@ -12,7 +13,7 @@ public class BronzeIngotRecipe : BaseRecipe
         new IngredientRequirement(typeof(TinOre), 1),
         new SourceRequirement(CraftingSource.Anvil),
         new SourceRequirement(CraftingSource.Fire),
-    }, isKnownFromStart: true)
+    }, isKnownFromStart: true, unlockedBy: new[] { new SkillRequirement(CharacterSkill.Smithing, 0) })
     {
     }
 }

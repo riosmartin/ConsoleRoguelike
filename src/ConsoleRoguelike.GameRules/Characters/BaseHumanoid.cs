@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Conversations;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
@@ -250,6 +250,6 @@ public abstract class BaseHumanoid : BaseCharacter, Humanoid
 
     private Attack GetUnarmedAttack(Attackable target)
     {
-        return new Attack(this, AttackType.Melee, DamageType.Physical, 1, 100, 0, null) { TrainingSkill = CharacterSkill.UnarmedCombat };
+        return new Attack(this, AttackType.Melee, DamageType.Physical, 1, 100, 0, null);
     }
 }

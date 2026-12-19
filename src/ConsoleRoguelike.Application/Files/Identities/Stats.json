@@ -97,6 +97,10 @@
   },
   "CarryingCapacity": {
     "NameKey": "stat-CarryingCapacity"
-  }
-
+  },
+  "PotionEfficiency": { "NameKey": "stat-PotionEfficiency" },
+  "Digestion": { "NameKey": "stat-Digestion" },
+  "GatheringPower": { "NameKey": "stat-GatheringPower" },
+  "Resilience": { "NameKey": "stat-Resilience" },
+  "DodgeMultiplier": { "NameKey": "stat-DodgeMultiplier" }
 }

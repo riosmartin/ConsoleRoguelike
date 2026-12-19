@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Combat;
@@ -24,6 +24,7 @@ public interface Character : Entity,
     public Conversation Conversation { get; }
     public IReadOnlyCollection<CharacterFaction> Factions { get; }
     public Character LastAttacker { get; }
+    public Guid? PursuitTargetId { get; set; }
     public void AddFaction(CharacterFaction faction);
     public void RemoveFaction(CharacterFaction faction);
     public bool HasFaction(CharacterFaction faction);
@@ -40,6 +41,8 @@ public interface Character : Entity,
     public void RemoveBuff(Buff buff, EventBag eventBag);
     public void ReplaceBuff(Buff newBuff, EventBag eventBag);
     public bool HasBuff(Type buffType);
+    public IReadOnlyCollection<Buff> Buffs { get; }
+    public T GetBuff<T>() where T : Buff;
     public int GetResourceCurrentValue(CharacterResource resource);
     public int GetResourceMaxValue(CharacterResource resource);
     public bool IsResourceFull(CharacterResource resource);

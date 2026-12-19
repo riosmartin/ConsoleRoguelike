@@ -153,5 +153,6 @@
     "NameKey": "inhabitant-Campfire",
     "Symbol": 275,
     "Color": [ 255, 170, 40 ]
-  }
+  },
+  "DeployedTent": { "NameKey": "inhabitant-DeployedTent", "Symbol": 281, "Color": [ 210, 170, 100 ] }
 }

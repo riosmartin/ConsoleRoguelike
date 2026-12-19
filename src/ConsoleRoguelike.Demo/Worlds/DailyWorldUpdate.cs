@@ -1,3 +1,4 @@
+using ConsoleRoguelike.Shared;
 using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Characters.Blueprints;
 using ConsoleRoguelike.GameRules.Characters;
@@ -31,6 +32,7 @@ public static class DailyWorldUpdate
                 && world.TakeExpiredInhabitants(map).Count > 0;
             if (morning)
             {
+                changed |= RegenerateResources(world, map);
                 foreach (BaseTrader trader in map.Inhabitants.Values.Select(x => x.Object).OfType<BaseTrader>())
                 {
                     if (world.Properties.HumanoidBlueprints.GetValueOrDefault(trader.GetType()) is BaseTraderBlueprint blueprint)
@@ -58,6 +60,39 @@ public static class DailyWorldUpdate
             if (changed)
                 events.AffectedMaps.Add(map);
         }
+    }
+
+    private static bool RegenerateResources(World world, TileMap map)
+    {
+        if (map.DepletedResources.Count == 0) return false;
+        var depletedSites = map.DepletedResources.Select(x => x.Position).ToHashSet();
+        bool changed = false;
+        foreach (DepletedResource depleted in map.DepletedResources.ToList())
+        {
+            Type type = GameRules.States.StateTypes.Resolve(depleted.NodeType);
+            Point[] candidates = new Rectangle(0, 0, map.Width, map.Height).Positions()
+                .Where(x => !depletedSites.Contains(x) && !map.IsOccupied(x) && !map.IsNextToExit(x) &&
+                    map.GetTransitionAt(x) is null && !map.Premises.Any(p => p.Contains(x)))
+                .Where(x => IsResourceSite(map, x, type))
+                .Where(x => map != world.CurrentMap || world.GetLivingPlayers().All(p => map.GetInhabitantPosition(p).Distance(x) > 4))
+                .ToArray();
+            if (candidates.Length == 0) continue;
+            var node = (TileInhabitant)Activator.CreateInstance(type, Guid.NewGuid());
+            map.AddInhabitant(node, candidates[Random.Shared.Next(candidates.Length)]);
+            map.DepletedResources.Remove(depleted);
+            changed = true;
+        }
+        return changed;
+    }
+
+    private static bool IsResourceSite(TileMap map, Point point, Type type)
+    {
+        Tile tile = map.GetTile(point);
+        if (type == typeof(Inhabitants.Resources.Tree))
+            return tile is Tile.GrassFloor or Tile.ForestFloor;
+        if (type == typeof(Inhabitants.Resources.SmallFishingSpot) || type == typeof(Inhabitants.Resources.BigFishingSpot))
+            return tile == Tile.Water && PointExtensions.OrthogonalDirections.Any(d => map.IsWalkable(point + d));
+        return tile == Tile.CavernWall && PointExtensions.OrthogonalDirections.Any(d => !map.IsOutOfBounds(point + d) && map.GetTile(point + d) == Tile.CavernFloor);
     }
 
     private static void Restock(BaseTrader trader, BaseTraderBlueprint blueprint, World world, EventBag events)

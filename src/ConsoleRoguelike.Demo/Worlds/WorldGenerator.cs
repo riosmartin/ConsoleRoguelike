@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Characters;
+using ConsoleRoguelike.Demo.Characters;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Items;
 using ConsoleRoguelike.Demo.Items.Enchantments;
@@ -211,7 +211,7 @@ public class WorldGenerator
         hero.AlterBonusSkill(CharacterSkill.RedMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.BlackMagic, 10, new EventBag());
         hero.AlterBonusSkill(CharacterSkill.BlueMagic, 10, new EventBag());
-        //hero.AlterSkill(CharacterSkill.Persuasion, 100, new EventBag());
+        //hero.AlterSkill(CharacterSkill.Trading, 100, new EventBag());
         ShortSword sword1 = _itemGenerator.GenerateShortSword();
         sword1.AddCharacterMutator(new AttributeMutator(CharacterAttribute.Strength, 1));
         sword1.AddCharacterMutator(new AttributeMutator(CharacterAttribute.Vitality, 2));

@@ -19,6 +19,6 @@ public class Alchemist : BaseTrader
     {
         Type type = item.GetType();
         return ItemPool.Potions.Contains(type) || ItemPool.Berries.Contains(type) || ItemPool.AlchemyRecipes.Contains(type)
-               || item is EmptyFlask or WaterFlask;
+               || item is EmptyFlask or WaterFlask or AloeVera;
     }
 }

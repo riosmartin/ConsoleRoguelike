@@ -22,6 +22,6 @@ public static class CraftingPresentationUtils
         string skills = string.Join(", ", recipe.UnlockedBy.Select(x => GameTexts.Instance.Get("ui-crafting-skill-level",
                                                                                               ("skill", GameIdentities.Instance.SkillIdentityProvider.Get(x.Skill).Name),
                                                                                               ("level", x.RequiredAmount))));
-        return GameTexts.Instance.Get("ui-crafting-learn-by-skill", ("skills", skills));
+        return GameTexts.Instance.Get(recipe.CanLearnFromItem ? "ui-crafting-learn-by-skill" : "ui-crafting-learn-by-skill-only", ("skills", skills));
     }
 }

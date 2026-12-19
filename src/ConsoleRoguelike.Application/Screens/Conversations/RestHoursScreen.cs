@@ -9,6 +9,7 @@ namespace ConsoleRoguelike.Application.Screens.Conversations;
 public class RestHoursScreen : MarginContainer
 {
     private readonly World _world;
+    private readonly int _pricePerHour;
     private readonly Label _duration;
     private readonly Label _price;
     private readonly Label _wake;
@@ -17,9 +18,10 @@ public class RestHoursScreen : MarginContainer
     public event Action<int> OnConfirm;
     public event Action OnBack;
 
-    public RestHoursScreen(World world) : base(GameTexts.Instance.Get("ui-rest-title"), new ScreenSurface(54, 13))
+    public RestHoursScreen(World world, int pricePerHour = RestAction.PricePerHour, Action onPack = null) : base(GameTexts.Instance.Get("ui-rest-title"), new ScreenSurface(54, 13))
     {
         _world = world;
+        _pricePerHour = pricePerHour;
         UseMouse = true;
         ContainedScreen.UseMouse = true;
         ControlHost controls = new();
@@ -32,6 +34,8 @@ public class RestHoursScreen : MarginContainer
         AddButton(controls, "+", 43, 7, () => Change(1));
         AddButton(controls, GameTexts.Instance.Get("ui-rest-confirm"), 1, 10, () => OnConfirm?.Invoke(Hours), 25);
         AddButton(controls, GameTexts.Instance.Get("menu-back"), 28, 10, () => OnBack?.Invoke(), 25);
+        if (onPack is not null)
+            AddButton(controls, GameTexts.Instance.Get("ui-tent-pack"), 15, 7, onPack, 24);
         Refresh();
     }
 
@@ -58,7 +62,7 @@ public class RestHoursScreen : MarginContainer
     public void Refresh()
     {
         int wakeRound = _world.CurrentRound + Hours * WorldClock.RoundsPerHour;
-        int price = Hours * RestAction.PricePerHour;
+        int price = Hours * _pricePerHour;
         _duration.DisplayText = GameTexts.Instance.Get("ui-rest-duration", ("hours", Hours));
         _price.DisplayText = GameTexts.Instance.Get("ui-rest-price", ("price", price), ("total", price * _world.Players.Count));
         _wake.DisplayText = GameTexts.Instance.Get("ui-rest-wake", ("time", WorldClock.Format(wakeRound)), ("day", (int)WorldClock.Day(wakeRound)));

@@ -1,32 +1,26 @@
-﻿namespace ConsoleRoguelike.GameRules.Characters.Skills;
+namespace ConsoleRoguelike.GameRules.Characters.Skills;
 
 public enum CharacterSkill
 {
-    //Magic
     RedMagic,
     BlueMagic,
     GreenMagic,
     BlackMagic,
-    //Combat
-    BluntWeapons,
     Swords,
     Axes,
+    BluntWeapons,
     Daggers,
     Bows,
     Crossbows,
-    UnarmedCombat,
-    DualWeapons,
-    Throwing,
-    //Defense
-    LightArmor,
+    DualWielding,
     HeavyArmor,
-    Shields,
-    Evasion,
-    //Nasty Deeds
-    Sneaking,
-    Legerdemain,
-    //General
-    Persuasion,
+    LightArmor,
+    Alchemy,
     Perception,
-    Crafting,
+    Trading,
+    Sneaking,
+    Athletics,
+    Smithing,
+    Cooking,
+    Survival,
 }

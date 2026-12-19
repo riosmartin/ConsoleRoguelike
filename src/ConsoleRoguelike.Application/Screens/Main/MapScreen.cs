@@ -277,6 +277,8 @@ public class MapScreen : MarginContainer
         return _emptyGlyph;
     }
 
+    public void SynchronizeInhabitants() => LoadInhabitants(_map.Inhabitants);
+
     public void DrawInhabitants()
     {
         _charactersScreen.Clear();
@@ -288,6 +290,7 @@ public class MapScreen : MarginContainer
             if (IsOutOfScreen(screenPosition))
                 continue;
 
+            if (inhabitantMapObject.Object is Character hidden && !_session.World.IsVisibleToParty(hidden)) continue;
             if (!_map.IsInhabitantKnown(inhabitantMapObject.Object, inhabitantMapObject.Position))
                 continue;
 

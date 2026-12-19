@@ -17,13 +17,13 @@ public class CastSelfTargetAbilityAction : CharacterAction
     public void Perform(Character performer, World world, EventBag eventBag)
     {
         Ability.Cast(performer, world, eventBag);
-        if (Ability is CharacterAbility skillAbility)
+        if (Ability is CharacterAbility skillAbility && Ability is not StealthToggleAbility)
             performer.StartAbilityCooldown(skillAbility, world.CurrentRound);
     }
 
     public ActionResult Validate(Character performer, World world)
     {
-        if (Ability is CharacterAbility characterAbility && !performer.HasEnoughSkill(characterAbility))
+        if (Ability is CharacterAbility characterAbility && !performer.HasEnoughSkill(characterAbility) && !(Ability is StealthToggleAbility && performer.HasBuff(typeof(Buffs.StealthBuff))))
             return new NotEnoughSkillResult();
         if (Ability is CharacterAbility skillAbility && performer.GetAbilityCooldown(skillAbility, world.CurrentRound) > 0)
             return new AbilityOnCooldownResult();

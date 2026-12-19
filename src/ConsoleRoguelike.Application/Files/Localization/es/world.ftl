@@ -117,3 +117,4 @@ announcement-RingsFreeOfCurses = ¡Voldo jura que ninguno de sus anillos está m
 announcement-StewAndBeer = ¡Marla tiene guiso en el fuego y cerveza en el barril!
 announcement-CountedCoins = ¡Aldric contó cada moneda del banco. Dos veces!
 announcement-BobsSupplies = ¡Picos, cañas y antorchas! ¡Bob tiene suministros cerca de la puerta oeste!
+inhabitant-DeployedTent = Tienda

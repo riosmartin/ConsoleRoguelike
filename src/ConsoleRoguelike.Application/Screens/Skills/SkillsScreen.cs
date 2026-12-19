@@ -34,7 +34,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
         _hero = hero;
         UseMouse = false;
 
-        _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, hero);
+        _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, hero, world);
 
         List<ElementDetailsWriter<SkillUnlock>> abilityWriters = new List<ElementDetailsWriter<SkillUnlock>>()
         {
@@ -112,7 +112,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
         }
         else if (keyboard.IsKeyPressed(Keys.F))
         {
-            if (_selectedAbility is ActiveAbility active && _hero.HasEnoughSkill(_selectedAbility) && _hero.HasEnoughResources(active.AbilityCosts) && _hero.GetAbilityCooldown(_selectedAbility, _world.CurrentRound) == 0)
+            if (_selectedAbility is ActiveAbility active && (_hero.HasEnoughSkill(_selectedAbility) || _selectedAbility is StealthToggleAbility && _hero.HasBuff(typeof(ConsoleRoguelike.GameRules.Characters.Buffs.StealthBuff))) && _hero.HasEnoughResources(active.AbilityCosts) && _hero.GetAbilityCooldown(_selectedAbility, _world.CurrentRound) == 0)
             {
                 if (_selectedAbility is TileTargetAbility tileTargetAbility)
                 {

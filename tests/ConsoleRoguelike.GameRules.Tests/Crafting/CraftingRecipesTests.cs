@@ -14,7 +14,7 @@ public class CraftingRecipesTests
     public void GetAllRecipes_AreByCategoryAndThenByTheSkillToUnlockThem()
     {
         TestRecipe sword = new TestRecipe { Category = RecipeCategory.Swords };
-        TestRecipe hard = new TestRecipe { Category = RecipeCategory.Food, UnlockedBy = new[] { new SkillRequirement(CharacterSkill.Crafting, 20) } };
+        TestRecipe hard = new TestRecipe { Category = RecipeCategory.Food, UnlockedBy = new[] { new SkillRequirement(CharacterSkill.Cooking, 20) } };
         TestRecipe easy = new TestRecipe { Category = RecipeCategory.Food };
 
         Assert.Equal(new[] { easy, hard, sword }, new CraftingRecipes(new[] { sword, hard, easy }).GetAllRecipes());

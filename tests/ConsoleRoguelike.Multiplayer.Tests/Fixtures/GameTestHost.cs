@@ -215,6 +215,8 @@ public class GameTestHost : IAsyncDisposable
                 x.PopulationRules,
                 x.Premises,
                 x.HasDaylight,
+                x.IsWilderness,
+                x.DepletedResources,
                 x.LitInterior,
             }).ToList(),
             Entities = state.Entities.OrderBy(x => x.Id).ToList(),

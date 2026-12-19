@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
@@ -29,13 +29,17 @@ public class MeleeAttackAction : CharacterAction
         Perform(performer, world, eventBag, null, 0);
     }
 
-    public void Perform(Character performer, World world, EventBag eventBag, CharacterSkill? weaponSkill, int hitBonus)
+    public void Perform(Character performer, World world, EventBag eventBag, CharacterSkill? weaponSkill, int hitBonus, int critBonus = 0, bool singleStrike = false)
     {
         TileInhabitant inhabitant = world.CurrentMap.GetInhabitantAt(Target);
         List<Attack> attacks = performer.GetMeleeAttacks(inhabitant);
-        foreach (Attack attack in attacks.Where(x => weaponSkill is null || x.TrainingSkill == weaponSkill))
+        IEnumerable<Attack> selected = attacks.Where(x => weaponSkill is null || x.TrainingSkill == weaponSkill);
+        if (singleStrike) selected = selected.Take(1);
+        foreach (Attack attack in selected)
         {
             attack.HitChance += hitBonus;
+            attack.CritChance += critBonus;
+            StealthCombat.PrepareAttack(attack, inhabitant, world, eventBag);
             int eventIndex = eventBag.Events.Count;
             AttackResult attackResult = inhabitant.ReceiveAttack(attack, world, eventBag);
             eventBag.InsertEvent(new MeleeAttackEvent(performer, inhabitant, attackResult), eventIndex);

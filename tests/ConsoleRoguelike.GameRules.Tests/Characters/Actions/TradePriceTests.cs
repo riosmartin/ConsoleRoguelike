@@ -8,7 +8,7 @@ public class TradePriceTests
     {
         TestHumanoid trader = new TestHumanoid();
         if (persuasion != 0)
-            trader.AlterBonusSkill(CharacterSkill.Persuasion, persuasion, _eventBag);
+            trader.AlterBonusSkill(CharacterSkill.Trading, persuasion, _eventBag);
         return trader;
     }
 

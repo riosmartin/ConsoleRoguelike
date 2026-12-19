@@ -127,18 +127,18 @@ public class MeleeAttackActionTests
         new MeleeAttackAction(new Point(2, 3), target).Perform(player, world, _eventBag);
 
         Assert.Equal(xp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Swords)));
-        Assert.Equal(xp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.DualWeapons)));
+        Assert.Equal(xp, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.DualWielding)));
     }
 
     [Fact]
-    public void Perform_PlayerWithoutWeapon_TrainsUnarmedCombat()
+    public void Perform_PlayerWithoutWeapon_DoesNotTrainAWeaponSkill()
     {
         TestPlayer player = new TestPlayer();
         World world = new TestWorldBuilder().WithHero(player, new Point(2, 2)).WithInhabitant(_defender, new Point(2, 3)).Build();
 
         new MeleeAttackAction(new Point(2, 3), _defender).Perform(player, world, _eventBag);
 
-        Assert.Equal(16, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.UnarmedCombat)));
-        Assert.Equal(0, player.GetBaseSkill(CharacterSkill.DualWeapons));
+        Assert.All(Enum.GetValues<CharacterSkill>(), skill => Assert.Equal(0, player.GetBaseSkill(skill)));
+        Assert.Equal(0, player.GetBaseSkill(CharacterSkill.DualWielding));
     }
 }

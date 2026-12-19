@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -86,7 +86,10 @@ public class StateChangeTracker
                                     before.Inhabitants.Select(x => x.Id).Where(x => !currentInhabitants.Contains(x)).ToList(),
                                     after.ItemPiles.Where(x => !previousPiles.TryGetValue(x.Position, out List<Guid> items) || !items.SequenceEqual(x.Items)).ToList(),
                                     before.ItemPiles.Select(x => x.Position).Where(x => !currentPiles.Contains(x)).ToList(),
-                                    before.Tiles.SequenceEqual(after.Tiles) ? null : after.Tiles);
+                                    before.Tiles.SequenceEqual(after.Tiles) ? null : after.Tiles)
+        {
+            DepletedResources = before.DepletedResources.SequenceEqual(after.DepletedResources) ? null : after.DepletedResources
+        };
     }
 
     private static TrackedMapChange WithVisibility(TrackedMapChange change, MapState before, MapState after)

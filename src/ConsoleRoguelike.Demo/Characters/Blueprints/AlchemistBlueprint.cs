@@ -32,6 +32,10 @@ public class AlchemistBlueprint : BaseTraderBlueprint
         new BlueprintExecutor(_berryStockBlueprint, 100, 10, 10),
         new BlueprintExecutor(_flaskStockBlueprint, 100, 10, 10),
         new BlueprintExecutor(_blueBerryStockBlueprint, 100, 10, 10),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(RedBerry)), 100, 3, 3),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(GreenBerry)), 100, 3, 3),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(BlackBerry)), 100, 3, 3),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(AloeVera)), 100, 10, 10),
         new CopyForEachPlayerExecutor(_recipeStockBlueprint)
     };
 

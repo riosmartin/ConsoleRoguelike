@@ -13,6 +13,7 @@ public interface Recipe
 {
     public RecipeCategory Category { get; }
     public bool IsKnownFromStart { get; }
+    public bool CanLearnFromItem => true;
 
     /// <summary>
     /// The base skills that unlock it, all of them. Without any, skills don't unlock it.

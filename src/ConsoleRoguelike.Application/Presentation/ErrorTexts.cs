@@ -17,6 +17,8 @@ public static class ErrorTexts
     {
         if (result is ResourceAlreadyFullResult full)
             return GameTexts.Instance.Get("log-action-resource-full", ("resource", GameIdentities.Instance.CharacterResourceIdentityProvider.Get(full.Resource).Name));
+        if (result is PartyMemberOutsideTentResult tent)
+            return GameTexts.Instance.Get("log-rest-outside-tent", ("character", tent.Character.Name));
         if (result is PartyMemberOutsideInnResult outside)
             return GameTexts.Instance.Get("log-rest-outside", ("character", outside.Character.Name));
         if (result is PartyMemberCannotPayRestResult cannotPay)

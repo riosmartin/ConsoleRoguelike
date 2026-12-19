@@ -1,5 +1,7 @@
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Inhabitants.Banking;
+using ConsoleRoguelike.Demo.Inhabitants.Camping;
+using ConsoleRoguelike.Demo.Items.Instances;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
@@ -28,6 +30,7 @@ public class MessageTestWorld
     public BankVault Vault { get; } = new BankVault(Guid.NewGuid());
     public Campfire Campfire { get; } = new Campfire(Guid.NewGuid(), 300);
     public Headstone Headstone { get; }
+    public DeployedTent Tent { get; } = new DeployedTent(Guid.NewGuid(), new Tent(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(50)));
     public ItemContainer Pile { get; }
     public List<Item> HeroItems { get; }
 
@@ -52,6 +55,7 @@ public class MessageTestWorld
         map.AddInhabitant(Innkeeper, new Point(8, 1));
         map.AddInhabitant(Vault, new Point(9, 1));
         map.AddInhabitant(Campfire, new Point(10, 1));
+        map.AddInhabitant(Tent, new Point(10, 2));
 
         HeroItems = DemoContent.ConcreteTypes<Item>().Select(DemoContent.CreateItem).ToList();
         HeroItems.Add(new TestUsableOnItemItem(Guid.NewGuid(), new ItemCondition(50), new ItemQuality(50)));
@@ -115,7 +119,7 @@ public class MessageTestWorld
         if (typeof(Ability).IsAssignableFrom(type))
             return World.Properties.CharacterAbilities.GetAllAbilities().First(type.IsInstanceOfType);
 
-        object[] entities = { Blacksmith, Bandit, Wolf, Hero, Signpost, Headstone, Innkeeper, Vault, Campfire };
+        object[] entities = { Blacksmith, Bandit, Wolf, Hero, Signpost, Headstone, Innkeeper, Vault, Campfire, Tent };
         return entities.Concat(HeroItems).FirstOrDefault(type.IsInstanceOfType)
                ?? throw new NotSupportedException($"No test value for {type.Name}");
     }

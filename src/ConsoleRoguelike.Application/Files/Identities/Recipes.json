@@ -58,5 +58,17 @@
   "SparkWandRecipe": {
     "NameKey": "item-SparkWand",
     "DescriptionKey": "item-SparkWand.description"
-  }
+  },
+  "PugioRecipe": { "NameKey": "item-Pugio", "DescriptionKey": "item-Pugio.description" },
+  "HandAxeRecipe": { "NameKey": "item-HandAxe", "DescriptionKey": "item-HandAxe.description" },
+  "PickaxeRecipe": { "NameKey": "item-Pickaxe", "DescriptionKey": "item-Pickaxe.description" },
+  "RedPotionRecipe": { "NameKey": "item-RedPotion", "DescriptionKey": "item-RedPotion.description" },
+  "GreenPotionRecipe": { "NameKey": "item-GreenPotion", "DescriptionKey": "item-GreenPotion.description" },
+  "BlackPotionRecipe": { "NameKey": "item-BlackPotion", "DescriptionKey": "item-BlackPotion.description" },
+  "LightHealingPotionRecipe": { "NameKey": "item-LightHealingPotion", "DescriptionKey": "item-LightHealingPotion.description" },
+  "ArrowRecipe": { "NameKey": "item-Arrow", "DescriptionKey": "item-Arrow.description" },
+  "BoltRecipe": { "NameKey": "item-Bolt", "DescriptionKey": "item-Bolt.description" },
+  "HempRopeRecipe": { "NameKey": "recipe-HempRope", "DescriptionKey": "item-Rope.description" },
+  "RopeRecipe": { "NameKey": "item-Rope", "DescriptionKey": "item-Rope.description" },
+  "TentRecipe": { "NameKey": "item-Tent", "DescriptionKey": "item-Tent.description" }
 }

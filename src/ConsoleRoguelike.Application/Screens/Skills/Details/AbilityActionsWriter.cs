@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Screens.Lists.Details;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
@@ -13,7 +13,7 @@ public class AbilityActionsWriter : ElementDetailsWriter<SkillUnlock>
         CharacterAbility element = unlock.Ability;
         if (element is not ActiveAbility)
             return;
-        if (!context.Hero.HasEnoughSkill(element))
+        if (!context.Hero.HasEnoughSkill(element) && !(element is StealthToggleAbility && context.Hero.HasBuff(typeof(ConsoleRoguelike.GameRules.Characters.Buffs.StealthBuff))))
         {
             ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-ability-level-required", ("level", element.MinimumSkillRequired)), new Point(1, row++), Color.AnsiRedBright, controls);
             return;

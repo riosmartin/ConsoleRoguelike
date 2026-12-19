@@ -56,7 +56,7 @@ public class GatherState : MainScreenState
     public override void OnTileMouseOver(Point tilePosition)
     {
         _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
-        if (_world.CurrentMap.GetKnownInhabitantAt(tilePosition) is not ResourceNode node)
+        if (_world.GetKnownInhabitantAt(tilePosition) is not ResourceNode node)
         {
             _mainScreen.InhabitantInfoScreen.SetInhabitant(null, gatheringPreview: new[] { GameTexts.Instance.Get("log-nothing-to-gather") });
             return;
@@ -67,6 +67,7 @@ public class GatherState : MainScreenState
         List<string> preview = new List<string>
         {
             GameTexts.Instance.Get("ui-gather-yield", ("item", GameIdentities.Instance.ItemIdentityProvider.Get(node.ProductType).Name)),
+            GameTexts.Instance.Get("ui-gather-depletion", ("chance", GameTexts.Instance.FormatDecimal(GatheringRules.GetDepletionChance(hero) * 100, "0.#"))),
         };
 
         ActionResult result = new GatherAction(tilePosition, node.Id, tool?.Id ?? Guid.Empty).Validate(hero, _world);
@@ -89,7 +90,7 @@ public class GatherState : MainScreenState
         if (RefuseIfTargetMoved(tilePosition))
             return;
 
-        if (_world.CurrentMap.GetKnownInhabitantAt(tilePosition) is not ResourceNode node)
+        if (_world.GetKnownInhabitantAt(tilePosition) is not ResourceNode node)
         {
             _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-nothing-to-gather"));
             return;

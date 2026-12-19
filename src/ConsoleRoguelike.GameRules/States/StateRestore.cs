@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Shared;
 using System.Reflection;
@@ -172,6 +172,8 @@ public class StateRestore : StateResolver
             PopulationRules = state.PopulationRules.ToList(),
             Premises = state.Premises.ToList(),
             HasDaylight = state.HasDaylight,
+            IsWilderness = state.IsWilderness,
+            DepletedResources = state.DepletedResources.ToList(),
             LitInterior = state.LitInterior.ToList(),
         };
         map.RestoreVisibility(visibility, state.VisibleTiles.ToHashSet());

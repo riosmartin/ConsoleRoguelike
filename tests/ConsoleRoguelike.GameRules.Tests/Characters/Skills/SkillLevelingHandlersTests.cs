@@ -14,27 +14,21 @@ public class SkillLevelingHandlersTests
         { new BlueMagicSkillLevelingHandler(), new[] { CharacterStat.BlueSpellpower }, new[] { CharacterResource.BlueMana } },
         { new GreenMagicSkillLevelingHandler(), new[] { CharacterStat.GreenSpellpower }, new[] { CharacterResource.GreenMana } },
         { new BlackMagicSkillLevelingHandler(), new[] { CharacterStat.BlackSpellpower }, new[] { CharacterResource.BlackMana } },
-        { new CraftingSkillLevelingHandler(), new[] { CharacterStat.CraftingPower, CharacterStat.RepairPower }, Array.Empty<CharacterResource>() },
-        { new EvasionSkillLevelingHandler(), new[] { CharacterStat.Dodge, CharacterStat.TrapAvoiding }, Array.Empty<CharacterResource>() },
-        { new LegerdemainSkillLevelingHandler(), new[] { CharacterStat.Lockpicking, CharacterStat.Stealing, CharacterStat.Stealth, CharacterStat.TrapDisarming }, Array.Empty<CharacterResource>() },
-        { new PersuasionSkillLevelingHandler(), new[] { CharacterStat.Bartering }, Array.Empty<CharacterResource>() },
-        { new SneakingSkillLevelingHandler(), new[] { CharacterStat.Stealth, CharacterStat.StealthDetection, CharacterStat.BackstabPower, CharacterStat.TrapDetection, CharacterStat.Stealing }, Array.Empty<CharacterResource>() },
-        { new ThrowingSkillLevelingHandler(), new[] { CharacterStat.ThrowingPower, CharacterStat.ThrowingPrecision }, Array.Empty<CharacterResource>() },
+        { new TradingSkillLevelingHandler(), new[] { CharacterStat.Bartering }, Array.Empty<CharacterResource>() },
     };
 
     public static TheoryData<SkillLevelingHandler> HandlersWithoutEffects => new TheoryData<SkillLevelingHandler>
     {
         new AxesSkillLevelingHandler(),
+        new CraftingProfessionSkillLevelingHandler(),
         new BluntWeaponsSkillLevelingHandler(),
         new BowsSkillLevelingHandler(),
         new CrossbowsSkillLevelingHandler(),
         new DaggersSkillLevelingHandler(),
-        new DualWeaponsSkillLevelingHandler(),
+        new DualWieldingSkillLevelingHandler(),
         new HeavyArmorSkillLevelingHandler(),
         new LightArmorSkillLevelingHandler(),
-        new ShieldsSkillLevelingHandler(),
         new SwordsSkillLevelingHandler(),
-        new UnarmedCombatSkillLevelingHandler(),
     };
 
     [Theory]
@@ -91,8 +85,21 @@ public class SkillLevelingHandlersTests
     {
         TestCreature character = new TestCreature();
 
-        new PersuasionSkillLevelingHandler().OnSkillLevelChanged(8, 5, character, new EventBag());
+        new TradingSkillLevelingHandler().OnSkillLevelChanged(8, 5, character, new EventBag());
 
         Assert.Equal(-3, character.GetStat(CharacterStat.Bartering));
+    }
+
+    [Fact]
+    public void AthleticsAndSneaking_ApplyTheirIndividualLevelBonuses()
+    {
+        TestCreature character = new();
+        EventBag events = new();
+        new AthleticsSkillLevelingHandler().OnSkillLevelChanged(0, 10, character, events);
+        new SneakingSkillLevelingHandler().OnSkillLevelChanged(0, 10, character, events);
+        Assert.Equal(2f, character.GetStat(CharacterStat.Dodge));
+        Assert.Equal(10f, character.GetStat(CharacterStat.Stealth));
+        Assert.Equal(10f, character.GetStat(CharacterStat.StealthDetection));
+        Assert.Equal(120f, character.GetStat(CharacterStat.BackstabPower));
     }
 }

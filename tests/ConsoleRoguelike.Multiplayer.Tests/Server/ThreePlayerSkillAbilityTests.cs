@@ -1,3 +1,7 @@
+using ConsoleRoguelike.Demo.Inhabitants.Camping;
+using ConsoleRoguelike.Demo.Items.Instances;
+using ConsoleRoguelike.Demo.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Buffs;
 using ConsoleRoguelike.Demo.Items.Instances.Jewelries;
 using ConsoleRoguelike.Demo.Skills.Abilities;
 using ConsoleRoguelike.Demo.Skills.Abilities.GreenMagic;
@@ -108,5 +112,53 @@ public class ThreePlayerSkillAbilityTests
         await host.UntilAsync(() => clients.All(x => x.World.TimeMode == TimeMode.TurnBased), clients);
         Assert.All(clients, client => Assert.Equal(0, client.World.Players[2].GetAbilityCooldown(berry, client.World.CurrentRound)));
         await host.AssertInSyncAsync(clients);
+    }
+
+    [Fact]
+    public async Task TimedBuffsStealthAndFreeTentRestStayInSync()
+    {
+        await using GameTestHost host = new(names => TestGames.CreateWorld(names, world =>
+        {
+            world.CurrentMap.HasDaylight = true;
+            world.CurrentMap.IsWilderness = true;
+            world.CurrentMap.MoveInhabitant(world.Players[0], new Point(4, 4));
+            world.CurrentMap.MoveInhabitant(world.Players[1], new Point(3, 4));
+            world.CurrentMap.MoveInhabitant(world.Players[2], new Point(3, 6));
+            world.Players[1].AlterBaseSkill(CharacterSkill.Athletics, 35, new EventBag());
+            world.Players[2].AlterBaseSkill(CharacterSkill.Sneaking, 35, new EventBag());
+            world.Players[0].AddItem(new Tent(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(50)));
+        }), timeMode: TimeMode.Continuous, useTcpGuests: true);
+        GameClient[] clients = (await host.StartGameAsync("Host", "Guest One", "Guest Two")).ToArray();
+
+        async Task Act(GameClient client, CharacterAction action)
+        {
+            Assert.True(await client.SubmitActionAsync(action));
+            await host.SettleAsync(clients);
+            await host.TickAsync(clients);
+            await host.UntilAsync(() => !client.IsActionPending, clients);
+            await host.AssertInSyncAsync(clients);
+        }
+
+        await Act(clients[0], new UseItemOnTileAction(clients[0].Hero.GetItems().OfType<Tent>().Single(), new Point(5, 5)));
+        Assert.All(clients, client => Assert.Single(client.World.CurrentMap.Inhabitants.Values.Where(x => x.Object is DeployedTent)));
+        await Act(clients[1], new WalkAction(new Point(1, 1)));
+        await Act(clients[2], new WalkAction(new Point(1, 0)));
+        await Act(clients[1], new CastSelfTargetAbilityAction(new EvasionAbility()));
+        Assert.All(clients, client => Assert.NotNull(client.World.Players[1].GetBuff<EvasionBuff>()));
+        await Act(clients[2], new CastSelfTargetAbilityAction(new StealthAbility()));
+        Assert.All(clients, client => Assert.NotNull(client.World.Players[2].GetBuff<StealthBuff>()));
+        await Act(clients[1], new CastSelfTargetAbilityAction(new AdrenalineRushAbility()));
+        Assert.All(clients, client => Assert.Equal(25, client.World.Players[1].GetStat(CharacterStat.Resilience)));
+        int[] gold = clients[0].World.Players.Select(x => x.Gold).ToArray();
+        DeployedTent tent = clients[2].World.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<DeployedTent>().Single();
+        await Act(clients[2], new TentRestAction(tent, 4));
+        Assert.All(clients, client =>
+        {
+            Assert.Equal(TimeMode.TurnBased, client.World.TimeMode);
+            Assert.Null(client.World.Players[1].GetBuff<EvasionBuff>());
+            Assert.Null(client.World.Players[1].GetBuff<AdrenalineRushBuff>());
+            Assert.Equal(0, client.World.Players[1].GetStat(CharacterStat.Resilience));
+            Assert.Equal(gold, client.World.Players.Select(x => x.Gold));
+        });
     }
 }

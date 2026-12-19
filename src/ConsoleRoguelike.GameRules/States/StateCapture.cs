@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Items;
+using ConsoleRoguelike.GameRules.Items;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Maps.MapObjects;
 using ConsoleRoguelike.GameRules.Shared;
@@ -163,6 +163,8 @@ public class StateCapture : StateResolver
             PopulationRules = map.PopulationRules.ToList(),
             Premises = map.Premises.ToList(),
             HasDaylight = map.HasDaylight,
+            IsWilderness = map.IsWilderness,
+            DepletedResources = map.DepletedResources.ToList(),
             LitInterior = map.LitInterior.ToList(),
         };
     }

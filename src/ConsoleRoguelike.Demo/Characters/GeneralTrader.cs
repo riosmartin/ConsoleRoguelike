@@ -15,7 +15,7 @@ public class GeneralTrader : BaseTrader
 
     public override bool Buys(Item item)
     {
-        return item is BaseGatheringTool or BaseAxe or WoodLog or Torch ||
+        return item is BaseGatheringTool or BaseAxe or WoodLog or Torch or ClothRoll or Hemp or Rope or Tent or ConsoleRoguelike.Demo.Items.Instances.Recipes.TentRecipeItem ||
                ItemPool.RawMinerals.Contains(item.GetType()) || ItemPool.MetalIngots.Contains(item.GetType());
     }
 }

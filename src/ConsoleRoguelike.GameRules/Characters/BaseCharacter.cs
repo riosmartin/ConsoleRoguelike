@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Abilities;
+using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Attributes;
 using ConsoleRoguelike.GameRules.Characters.Attributes.LevelingHandlers;
@@ -34,27 +34,26 @@ public abstract partial class BaseCharacter : Character, Restorable
     private static readonly Dictionary<CharacterSkill, SkillLevelingHandler> _skillLevelingHandlers = new Dictionary<CharacterSkill, SkillLevelingHandler>
     {
         {CharacterSkill.Axes, new AxesSkillLevelingHandler()},
+        {CharacterSkill.Alchemy, new CraftingProfessionSkillLevelingHandler()},
+        {CharacterSkill.Smithing, new CraftingProfessionSkillLevelingHandler()},
+        {CharacterSkill.Cooking, new CraftingProfessionSkillLevelingHandler()},
+        {CharacterSkill.Survival, new SurvivalSkillLevelingHandler()},
         {CharacterSkill.BlackMagic, new BlackMagicSkillLevelingHandler()},
         {CharacterSkill.BlueMagic, new BlueMagicSkillLevelingHandler()},
         {CharacterSkill.BluntWeapons, new BluntWeaponsSkillLevelingHandler()},
         {CharacterSkill.Bows, new BowsSkillLevelingHandler()},
-        {CharacterSkill.Crafting, new CraftingSkillLevelingHandler()},
         {CharacterSkill.Crossbows, new CrossbowsSkillLevelingHandler()},
         {CharacterSkill.Daggers, new DaggersSkillLevelingHandler()},
-        {CharacterSkill.DualWeapons, new DualWeaponsSkillLevelingHandler()},
-        {CharacterSkill.Evasion, new EvasionSkillLevelingHandler()},
+        {CharacterSkill.DualWielding, new DualWieldingSkillLevelingHandler()},
+        {CharacterSkill.Athletics, new AthleticsSkillLevelingHandler()},
         {CharacterSkill.GreenMagic, new GreenMagicSkillLevelingHandler()},
         {CharacterSkill.HeavyArmor, new HeavyArmorSkillLevelingHandler()},
-        {CharacterSkill.Legerdemain, new LegerdemainSkillLevelingHandler()},
         {CharacterSkill.LightArmor, new LightArmorSkillLevelingHandler()},
         {CharacterSkill.Perception, new PerceptionSkillLevelingHandler()},
-        {CharacterSkill.Persuasion, new PersuasionSkillLevelingHandler()},
+        {CharacterSkill.Trading, new TradingSkillLevelingHandler()},
         {CharacterSkill.RedMagic, new RedMagicSkillLevelingHandler()},
-        {CharacterSkill.Shields, new ShieldsSkillLevelingHandler()},
         {CharacterSkill.Sneaking, new SneakingSkillLevelingHandler()},
         {CharacterSkill.Swords, new SwordsSkillLevelingHandler()},
-        {CharacterSkill.Throwing, new ThrowingSkillLevelingHandler()},
-        {CharacterSkill.UnarmedCombat, new UnarmedCombatSkillLevelingHandler()},
     };
 
     private readonly Dictionary<CharacterAttribute, int> _attributes;
@@ -85,6 +84,7 @@ public abstract partial class BaseCharacter : Character, Restorable
     /// The last character that attacked this one, until it is forgotten.
     /// </summary>
     public Character LastAttacker { get; private set; }
+    public Guid? PursuitTargetId { get; set; }
 
     //Rounded before truncating, so a value that should be whole isn't lowered by float precision errors.
     public int VisionRange => Math.Max(MinimumVisionRange, (int)Math.Round(GetStat(CharacterStat.VisionRange), 2));
@@ -132,6 +132,7 @@ public abstract partial class BaseCharacter : Character, Restorable
         }
 
         _stats[CharacterStat.VisionRange] = BaseVisionRange;
+        _stats[CharacterStat.BackstabPower] = 100;
     }
 
     public abstract int GetResistance(Resistance resistance);
@@ -141,18 +142,31 @@ public abstract partial class BaseCharacter : Character, Restorable
         if (_buffs.ContainsKey(buff.GetType()))
             throw new Exception("Tried adding an existing buff into a character");
 
+        using var change = BeginSkillChange(eventBag);
         _buffs.Add(buff.GetType(), buff);
+        buff.Apply(this, eventBag);
+        eventBag.AddEvent(new CharacterBuffChangedEvent(this, buff.GetType().Name, true));
     }
 
     public void RemoveBuff(Buff buff, EventBag eventBag)
     {
-        _buffs.Remove(buff.GetType());
+        using var change = BeginSkillChange(eventBag);
+        if (_buffs.Remove(buff.GetType(), out Buff active))
+        {
+            active.Remove(this, eventBag);
+            eventBag.AddEvent(new CharacterBuffChangedEvent(this, active.GetType().Name, false));
+        }
     }
 
     public void ReplaceBuff(Buff newBuff, EventBag eventBag)
     {
-        _buffs[newBuff.GetType()] = newBuff ;
+        using var change = BeginSkillChange(eventBag);
+        RemoveBuff(newBuff, eventBag);
+        AddBuff(newBuff, eventBag);
     }
+
+    public IReadOnlyCollection<Buff> Buffs => _buffs.Values;
+    public T GetBuff<T>() where T : Buff => _buffs.GetValueOrDefault(typeof(T)) as T;
 
     public bool HasBuff(Type buffType)
     {
@@ -177,6 +191,7 @@ public abstract partial class BaseCharacter : Character, Restorable
         writer.Write("enemyFactions", _enemyFactions.OrderBy(x => x).ToList());
         writer.Write("hostileCharacters", _hostileCharacters.OrderBy(x => x).ToList());
         writer.Write("lastAttacker", LastAttacker);
+        writer.Write("pursuitTargetId", PursuitTargetId);
         writer.Write("turnState", TurnState);
         writer.Write("naturalHomeMap", NaturalHomeMap);
     }
@@ -208,6 +223,7 @@ public abstract partial class BaseCharacter : Character, Restorable
         _hostileCharacters.Clear();
         _hostileCharacters.UnionWith(reader.Read<List<Guid>>("hostileCharacters"));
         LastAttacker = reader.Read<Character>("lastAttacker");
+        PursuitTargetId = reader.Read<Guid?>("pursuitTargetId");
         TurnState = reader.Read<TurnState>("turnState");
         NaturalHomeMap = reader.Has("naturalHomeMap") ? reader.Read<Guid?>("naturalHomeMap") : null;
     }
@@ -285,6 +301,8 @@ public abstract partial class BaseCharacter : Character, Restorable
     public virtual void OnPlayerLeftMap()
     {
         _hostileCharacters.Clear();
+        PursuitTargetId = null;
+        if (GetBuff<StealthBuff>() is { } stealth) { stealth.DetectedBy.Clear(); stealth.LastRolls.Clear(); }
         ForgetLastAttacker();
     }
 
@@ -447,6 +465,8 @@ public abstract partial class BaseCharacter : Character, Restorable
         if (_resources[CharacterResource.Hp].CurrentValue == 0)
             return AttackResult.Ignored;
 
+        if (attack.AttackType == AttackType.Magic)
+            StealthCombat.BreakStealth(attack.Attacker, world, eventBag);
         AttackResult attackResult = AttackResolution.Resolve(attack, this);
         if (attackResult.Type == AttackResultType.Hit)
             AlterResourceCurrentValue(CharacterResource.Hp, -attackResult.DamageDealt, eventBag);

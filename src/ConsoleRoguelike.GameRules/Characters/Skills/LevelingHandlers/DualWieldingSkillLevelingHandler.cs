@@ -1,8 +1,8 @@
-﻿using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Characters.Skills.LevelingHandlers;
 
-public class ShieldsSkillLevelingHandler : SkillLevelingHandler
+public class DualWieldingSkillLevelingHandler : SkillLevelingHandler
 {
 
     public void OnSkillLevelChanged(int oldValue, int newValue, Character character, EventBag eventBag)

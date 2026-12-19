@@ -193,3 +193,7 @@ log-ability-cooldown = Esa habilidad está en tiempo de recarga.
 log-ability-sword-required = Necesitás una espada equipada.
 log-passive-activated = Habilidad pasiva activada: { $ability }.
 log-passive-deactivated = Habilidad pasiva desactivada: { $ability }.
+log-rest-outside-tent = { $character } debe estar dentro de la tienda.
+
+log-buff-applied = Obtienes { $buff }.
+log-buff-expired = { $buff } ha terminado.

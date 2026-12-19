@@ -157,3 +157,7 @@ log-ability-cooldown = That ability is on cooldown.
 log-ability-sword-required = You need an equipped sword.
 log-passive-activated = Passive activated: { $ability }.
 log-passive-deactivated = Passive deactivated: { $ability }.
+log-rest-outside-tent = { $character } must be inside the tent.
+
+log-buff-applied = You gained { $buff }.
+log-buff-expired = { $buff } ended.

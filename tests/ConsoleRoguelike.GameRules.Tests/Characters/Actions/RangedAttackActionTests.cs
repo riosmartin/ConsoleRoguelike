@@ -51,7 +51,7 @@ public class RangedAttackActionTests
         new RangedAttackAction(position, _target).Perform(_shooter, world, _events);
 
         Assert.Equal(16, SkillExperience.CurrentXp(_shooter.GetBaseSkill(CharacterSkill.Bows)));
-        Assert.Equal(16, SkillExperience.CurrentXp(_shooter.GetBaseSkill(CharacterSkill.DualWeapons)));
+        Assert.Equal(16, SkillExperience.CurrentXp(_shooter.GetBaseSkill(CharacterSkill.DualWielding)));
     }
 
     [Theory]

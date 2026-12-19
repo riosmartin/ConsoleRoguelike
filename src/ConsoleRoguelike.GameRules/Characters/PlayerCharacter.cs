@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Crafting;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Events;
@@ -16,6 +16,9 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     //Enough to survive the end of the turn in which it comes back, and some more.
     private const int ResurrectionMinimumFood = 10;
     private CharacterAction _nextAction;
+    private int _athleticsSteps;
+    private int _survivalSteps;
+    private int _foodProgress;
     private readonly List<Recipe> _learnedRecipes;
     private readonly HashSet<Guid> _discoveredCharacters;
 
@@ -43,6 +46,9 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     {
         base.CaptureState(writer);
         writer.Write("isDead", IsDead);
+        writer.Write("athleticsSteps", _athleticsSteps);
+        writer.Write("survivalSteps", _survivalSteps);
+        writer.Write("foodProgress", _foodProgress);
         //In a fixed order, so every copy hashes the same.
         writer.Write("learnedRecipes", _learnedRecipes.OrderBy(x => x.GetType().FullName, StringComparer.Ordinal).ToList());
         writer.Write("discoveredCharacters", _discoveredCharacters.OrderBy(x => x).ToList());
@@ -52,6 +58,9 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     {
         base.RestoreState(reader);
         IsDead = reader.Read<bool>("isDead");
+        _athleticsSteps = reader.Read<int>("athleticsSteps");
+        _survivalSteps = reader.Read<int>("survivalSteps");
+        _foodProgress = reader.Read<int>("foodProgress");
         _learnedRecipes.Clear();
         _learnedRecipes.AddRange(reader.Read<List<Recipe>>("learnedRecipes"));
         _discoveredCharacters.Clear();
@@ -83,13 +92,13 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     public bool KnowsRecipe(Recipe recipe)
     {
         return recipe.IsKnownFromStart
-               || HasLearnedRecipe(recipe)
+               || (recipe.CanLearnFromItem && HasLearnedRecipe(recipe))
                || (recipe.UnlockedBy.Any() && recipe.UnlockedBy.All(x => GetBaseSkill(x.Skill) >= x.RequiredAmount));
     }
 
     public void LearnRecipe(Recipe recipe, EventBag eventBag)
     {
-        if (HasLearnedRecipe(recipe))
+        if (!recipe.CanLearnFromItem || HasLearnedRecipe(recipe))
             return;
 
         _learnedRecipes.Add(recipe);
@@ -107,6 +116,27 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
         _nextAction = action;
     }
 
+    public void TrainWalking(World world, EventBag events)
+    {
+        if (++_athleticsSteps == 5)
+        {
+            _athleticsSteps = 0;
+            AddSkillXp(CharacterSkill.Athletics, 1, events);
+        }
+        if (world.CurrentMap.IsWilderness && ++_survivalSteps == 5)
+        {
+            _survivalSteps = 0;
+            AddSkillXp(CharacterSkill.Survival, 1, events);
+        }
+        if (HasBuff(typeof(Buffs.StealthBuff)))
+        {
+            world.RefreshStealth();
+            if (world.CurrentMap.Inhabitants.Values.Select(x => x.Object).OfType<Character>().Any(x =>
+                x.IsHostileTo(this, world) && world.CanSee(x, world.CurrentMap.GetInhabitantPosition(this)) && !world.IsAwareOf(x, this)))
+                AddSkillXp(CharacterSkill.Sneaking, 2, events);
+        }
+    }
+
     public override void EndTurn(World world, EventBag eventBag)
     {
         ProcessFoodConsumption(world, eventBag);
@@ -116,6 +146,9 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
     //Only the player needs to eat. Starving isn't an attack, it just takes HP.
     private void ProcessFoodConsumption(World world, EventBag eventBag)
     {
+        float digestion = Math.Clamp(GetStat(CharacterStat.Digestion), 0f, 100f);
+        if (digestion >= 100)
+            return;
         if (GetResourceCurrentValue(CharacterResource.Food) == 0)
         {
             //Create a "Starve" action or something like that to encapsulate
@@ -125,9 +158,14 @@ public abstract class PlayerCharacter : BaseHumanoid, Humanoid
             if (GetResourceCurrentValue(CharacterResource.Hp) == 0)
                 Die(world, eventBag);
         }
-        else if (world.CurrentRound % FoodConsumptionRounds == 0)
+        else
         {
-            AlterResourceCurrentValue(CharacterResource.Food, -1, eventBag);
+            _foodProgress += 10000 - (int)Math.Round(digestion * 100);
+            if (_foodProgress >= FoodConsumptionRounds * 10000)
+            {
+                _foodProgress -= FoodConsumptionRounds * 10000;
+                AlterResourceCurrentValue(CharacterResource.Food, -1, eventBag);
+            }
         }
     }
 

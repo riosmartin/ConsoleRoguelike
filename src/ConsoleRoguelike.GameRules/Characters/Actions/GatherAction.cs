@@ -1,4 +1,5 @@
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Gathering;
 using ConsoleRoguelike.GameRules.Items;
@@ -51,10 +52,15 @@ public class GatherAction : CharacterAction
         gatherer.AddItem(resource);
         tool.AlterCondition(-GatheringRules.GetConditionCost(tool), eventBag);
 
-        bool depleted = Rng.Bool();
-        if (depleted)
-            world.CurrentMap.RemoveInhabitant(node);
 
+        bool depleted = Rng.Float(0, 1) < GatheringRules.GetDepletionChance(gatherer);
+        if (depleted)
+        {
+            world.CurrentMap.DepletedResources.Add(new Maps.DepletedResource(node.GetType().FullName, Target));
+            world.CurrentMap.RemoveInhabitant(node);
+        }
+
+        SkillExperience.Award(gatherer, CharacterSkill.Survival, 4, eventBag);
         eventBag.AddEvent(new CharacterGatheredResourceEvent(gatherer, resource, tool, node, Target, depleted, tool.Condition.CurrentValue));
     }
 

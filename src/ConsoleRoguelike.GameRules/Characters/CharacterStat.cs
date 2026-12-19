@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.GameRules.Characters;
+namespace ConsoleRoguelike.GameRules.Characters;
 
 public enum CharacterStat
 {
@@ -34,5 +34,10 @@ public enum CharacterStat
     RepairPower,
     VisionRange,
     SkillLearning,
+    PotionEfficiency,
+    Digestion,
+    GatheringPower,
+    Resilience,
+    DodgeMultiplier,
     CarryingCapacity
 }

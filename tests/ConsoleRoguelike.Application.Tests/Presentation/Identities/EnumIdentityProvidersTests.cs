@@ -93,7 +93,7 @@ public class EnumIdentityProvidersTests
 
         Assert.Equal("Vitality", attributes.Get(CharacterAttribute.Vitality).Name);
         Assert.Equal("Food", resources.Get(CharacterResource.Food).Name);
-        Assert.Equal("Crafting", skills.Get(CharacterSkill.Crafting).Name);
+        Assert.Equal("Cooking", skills.Get(CharacterSkill.Cooking).Name);
         Assert.Equal("Stealing", stats.Get(CharacterStat.Stealing).Name);
         Assert.Equal("Hunter", factions.Get(CharacterFaction.Hunter).Name);
         Assert.Equal("Phantasmal", damageTypes.Get(DamageType.Phantasmal).Name);

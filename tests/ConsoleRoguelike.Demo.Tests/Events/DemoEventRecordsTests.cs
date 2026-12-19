@@ -30,7 +30,7 @@ public class DemoEventRecordsTests
             return new Apple(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0));
         if (type == typeof(BaseBerry))
             return new RedBerry(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0));
-        if (type == typeof(BaseManaPotion))
+        if (type == typeof(BasePotion))
             return new RedPotion(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0));
         if (type == typeof(AttackResult))
             return new AttackResult(5);

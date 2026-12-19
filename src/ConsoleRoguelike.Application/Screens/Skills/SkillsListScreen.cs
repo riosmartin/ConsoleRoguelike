@@ -1,8 +1,9 @@
-﻿using ConsoleRoguelike.Application.Screens.Lists;
+using ConsoleRoguelike.Application.Screens.Lists;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Crafting;
+using ConsoleRoguelike.GameRules.Worlds;
 
 namespace ConsoleRoguelike.Application.Screens.Skills;
 
@@ -10,16 +11,16 @@ public class SkillsListScreen : ListScreen<SkillWithAbilities, SkillUnlock>
 {
     public SkillsListScreen(int width,
                             int height,
-                            PlayerCharacter hero) : base(GameTexts.Instance.Get("ui-skills-title"), width, height, CreateColumns(hero), new ListOptions(false), CreateFooter(hero))
+                            PlayerCharacter hero, World world = null) : base(GameTexts.Instance.Get("ui-skills-title"), width, height, CreateColumns(hero, world), new ListOptions(false), CreateFooter(hero))
     {
 
     }
 
-    private static List<ListColumn<SkillWithAbilities, SkillUnlock>> CreateColumns(PlayerCharacter hero)
+    private static List<ListColumn<SkillWithAbilities, SkillUnlock>> CreateColumns(PlayerCharacter hero, World world)
     {
         return new List<ListColumn<SkillWithAbilities, SkillUnlock>>()
         {
-            new SkillAbilityNameColumn(97, hero),
+            new SkillAbilityNameColumn(97, hero, world),
         };
     }
 

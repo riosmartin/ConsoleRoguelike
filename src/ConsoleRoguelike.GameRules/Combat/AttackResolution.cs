@@ -12,27 +12,32 @@ public static class AttackResolution
 
     private static int GetAccuracy(Attack attack) => RollsChances(attack) ? Math.Clamp(attack.HitChance, 0, 100) : 100;
 
-    private static int GetDodge(Attack attack, Character defender) => RollsChances(attack) ? Math.Clamp((int)defender.GetStat(CharacterStat.Dodge), 0, 100) : 0;
+    private static float GetDodge(Attack attack, Character defender) => RollsChances(attack) ? Math.Clamp(defender.GetStat(CharacterStat.Dodge) * (1 + defender.GetStat(CharacterStat.DodgeMultiplier) / 100), 0, 100) : 0;
 
     private static int GetCritChance(Attack attack) => RollsChances(attack) ? Math.Clamp(attack.CritChance, 0, 100) : 0;
 
-    private static bool Roll(int chance) => chance >= 100 || (chance > 0 && Rng.Int(1, 100) <= chance);
+    private static bool Roll(float chance) => chance >= 100 || (chance > 0 && Rng.Float(0, 100) < chance);
 
-    public static int GetDamageAfterResistance(Attackable defender, int damage, DamageType damageType)
+    public static int GetDamageAfterResistance(Attackable defender, float damage, DamageType damageType)
     {
-        return damageType switch
+        if (damageType == DamageType.True) return (int)damage;
+        float result = damageType switch
         {
             DamageType.True => damage,
-            DamageType.Physical => (int)(damage / (1f + defender.GetResistance(Resistance.Physical) / 100f)),
-            DamageType.Magical => (int)(damage / (1f + defender.GetResistance(Resistance.Magical) / 100f)),
-            DamageType.Phantasmal => (int)(damage / (1f + defender.GetResistance(Resistance.Phantasmal) / 100f)),
+            DamageType.Physical => damage / (1f + defender.GetResistance(Resistance.Physical) / 100f),
+            DamageType.Magical => damage / (1f + defender.GetResistance(Resistance.Magical) / 100f),
+            DamageType.Phantasmal => damage / (1f + defender.GetResistance(Resistance.Phantasmal) / 100f),
             _ => throw new Exception("Invalid Damage type detected"),
         };
+        if (defender is Character character)
+            result *= 1 - Math.Clamp(character.GetStat(CharacterStat.Resilience), 0, 100) / 100;
+        return (int)result;
     }
 
     private static int GetDamage(Attack attack, Character defender, bool critical)
     {
-        int damage = critical ? (int)(attack.Damage * CriticalDamageMultiplier) : attack.Damage;
+        float scale = attack.BackstabMultiplier * (critical ? CriticalDamageMultiplier : 1);
+        float damage = attack.Damage * scale;
         return GetDamageAfterResistance(defender, damage, attack.DamageType);
     }
 

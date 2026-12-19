@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Actions;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
@@ -37,13 +37,18 @@ public class AttackBehavior : AIBehavior
 
         CharacterAction action = FollowTarget(performer, world);
         if (action is not null)
+        {
+            performer.PursuitTargetId = _target?.Id;
             return action;
+        }
+        performer.PursuitTargetId = null;
 
         Character newTarget = _targetDetector.Detect(performer, world).FirstOrDefault(x => CanReach(performer, x, world));
         if (newTarget is null)
             return null;
 
         SetTarget(newTarget, world);
+        performer.PursuitTargetId = newTarget.Id;
         return FollowTarget(performer, world);
     }
 
@@ -90,7 +95,8 @@ public class AttackBehavior : AIBehavior
         Point performerPosition = world.CurrentMap.GetInhabitantPosition(performer);
         Point targetPosition = world.CurrentMap.GetInhabitantPosition(_target);
 
-        RangedAttackAction rangedAttack = GetRangedAttack(performer, targetPosition, world);
+        bool aware = world.IsAwareOf(performer, _target);
+        RangedAttackAction rangedAttack = aware ? GetRangedAttack(performer, targetPosition, world) : null;
         if (rangedAttack is not null)
         {
             _blockedActions = 0;
@@ -98,13 +104,13 @@ public class AttackBehavior : AIBehavior
             return rangedAttack;
         }
 
-        if (performerPosition.IsAdjacent(targetPosition))
+        if (aware && performerPosition.IsAdjacent(targetPosition))
         {
             _blockedActions = 0;
             return new MeleeAttackAction(targetPosition);
         }
 
-        bool isTargetVisible = world.CanSee(performer, targetPosition);
+        bool isTargetVisible = aware && world.CanSee(performer, targetPosition);
         if (isTargetVisible)
             _lastKnownPosition = targetPosition;
 

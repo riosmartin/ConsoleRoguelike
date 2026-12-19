@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Skills.Abilities.Events;
+using ConsoleRoguelike.Demo.Skills.Abilities.Events;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Abilities;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
@@ -41,6 +41,7 @@ public class SparkAbility : TileTargetAbility, CharacterAbility, CraftingSourceP
 
     public void Cast(Character caster, Point tilePosition, World world, EventBag eventBag)
     {
+        StealthCombat.BreakStealth(caster, world, eventBag);
         TileInhabitant target = world.CurrentMap.GetInhabitantAt(tilePosition);
         int eventIndex = eventBag.Events.Count;
         AttackResult attackResult = target.ReceiveAttack(new Attack(caster, AttackType.Magic, DamageType.Magical, GetScaledDamage(caster), 2000, 0, null), world, eventBag);
@@ -68,6 +69,7 @@ public class SparkAbility : TileTargetAbility, CharacterAbility, CraftingSourceP
         Point casterPosition = world.CurrentMap.GetInhabitantPosition(caster);
         if (casterPosition.Distance(tilePosition) > Range)
             return new OutOfRangeResult();
+
 
         TileInhabitant target = world.CurrentMap.GetInhabitantAt(tilePosition);
 

@@ -269,3 +269,14 @@ ui-recipe-learned = Learned
 ui-recipe-unlocked = Unlocked
 ui-recipe-locked = Locked
 ui-skill-base-level = Base level: { $level }
+
+ui-buff-stealth = Stealth
+ui-buff-evasion = Evasion
+ui-buff-cloak = Cloak of Shadows
+ui-buff-adrenaline = Adrenaline Rush
+ui-tent-pack = Pack tent
+ui-gather-depletion = Depletion: { $chance }%
+
+ui-ability-list-cooldown = [CD:{ $rounds }]
+ui-ability-list-cooldown-remaining = [CD:{ $rounds }, { $remaining } remaining]
+ui-crafting-learn-by-skill-only = Learn it with { $skills }

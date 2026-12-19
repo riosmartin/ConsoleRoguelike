@@ -22,13 +22,13 @@ public class TextLimitsTests
         ("ammo", "Virote"), ("range", 10), ("hit", "99.9"), ("crit", "99.9"), ("expectedDamage", "999.9"),
         ("tool", "Pico de hierro"), ("condition", 99), ("min", 30),
         ("hours", 24), ("time", "23:59"), ("day", 999), ("percent", 100),
-        ("ability", "Chispa"), ("address", "255.255.255.255"), ("announcement", "x"), ("attacker", Name), ("available", 99), ("bodyPart", Name), ("bodyParts", "Legs"), ("capacity", 8), ("chance", "100%"),
+        ("ability", "Chispa"), ("buff", "Descarga de adrenalina"), ("address", "255.255.255.255"), ("announcement", "x"), ("attacker", Name), ("available", 99), ("bodyPart", Name), ("bodyParts", "Legs"), ("capacity", 8), ("chance", "100%"),
         ("character", Name), ("cost", "99"), ("count", 99), ("damage", 999), ("damageType", "Phantasmal"), ("detection", 999), ("effect", "x"), ("food", 99), ("foodRestoration", 99), ("gender", "masculine"),
         ("gold", 99999), ("headstone", "x"), ("healing", 99), ("heroGold", 99999), ("inhabitant", "x"), ("item", Name), ("itemName", "x"), ("language", "Portuguese"), ("level", 999), ("mana", 99),
         ("manaRestoration", 99), ("manaSymbol", "x"), ("manaGains", "3x, 7x, 12x, 0x"), ("manaSymbols", "xxxx"), ("shortcut", "T"), ("max", 99), ("maxHealing", 99), ("message", "x"), ("minHealing", 99), ("name", "x"), ("performer", Name), ("player", PlayerName),
         ("points", 99), ("port", 65535), ("price", 99999), ("quality", 99), ("qualityImprovement", 99), ("quantity", 99), ("reason", "x"), ("resistance", "Phantasmal Resistance"), ("resource", "x"),
         ("resurrected", Name), ("bonus", 100), ("craftable", 99), ("crafter", CharacterName), ("items", "Ajo"), ("known", 99), ("missing", "Lingotes de un metal"),
-        ("provider", "Antorcha"), ("providers", "x"), ("recipe", "Varita de chispas"), ("recipes", "Guiso de carne"), ("rounds", 300), ("skill", "Armas contundentes"), ("speed", 3), ("skills", "Espadas 15"), ("use", "-10 de estado"), ("save", new string('S', 40)), ("scaledDamage", 999), ("stealing", "999"), ("target", Name), ("total", 99999), ("traderGold", 99999), ("value", 999), ("weight", "999.99"), ("xp", 99)
+        ("provider", "Antorcha"), ("providers", "x"), ("recipe", "Varita de chispas"), ("recipes", "Guiso de carne"), ("rounds", 300), ("remaining", 300), ("skill", "Armas contundentes"), ("speed", 3), ("skills", "Espadas 15"), ("use", "-10 de estado"), ("save", new string('S', 40)), ("scaledDamage", 999), ("stealing", "999"), ("target", Name), ("total", 99999), ("traderGold", 99999), ("value", 999), ("weight", "999.99"), ("xp", 99)
     };
 
     private static readonly (string Keys, int Max)[] Limits =

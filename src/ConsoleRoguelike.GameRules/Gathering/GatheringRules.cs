@@ -4,6 +4,8 @@ namespace ConsoleRoguelike.GameRules.Gathering;
 
 public static class GatheringRules
 {
+    public static double GetDepletionChance(Character gatherer)
+        => 0.5 * Math.Pow(0.5, Math.Max(0, gatherer.GetStat(CharacterStat.GatheringPower)) / 100);
     public const int QualityVariation = 5;
 
     public static int GetConditionCost(GatheringTool tool) => tool.IsImprovisedGatheringTool ? 5 : 1;

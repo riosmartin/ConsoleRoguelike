@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Actions.Results;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Maps;
 using ConsoleRoguelike.GameRules.Worlds;
@@ -21,11 +21,15 @@ public class WalkAction : CharacterAction
         if (world.CurrentMap.IsOutOfBounds(newPosition))
         {
             ChangeMap(performer, GetBorderTransition(performer, world), world, eventBag);
+            if (performer is PlayerCharacter traveler)
+                traveler.TrainWalking(world, eventBag);
             return;
         }
 
         eventBag.AddEvent(new CharacterWalkedEvent(performer, world.CurrentMap.GetInhabitantPosition(performer), newPosition));
         world.CurrentMap.MoveInhabitant(performer, newPosition);
+        if (performer is PlayerCharacter walkingPlayer && Direction != Point.None && Direction != new Point(0, 0))
+            walkingPlayer.TrainWalking(world, eventBag);
 
         MapTransition transition = world.CurrentMap.GetTransitionAt(newPosition);
         if (transition is null || performer is not PlayerCharacter)

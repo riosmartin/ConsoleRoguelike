@@ -40,10 +40,10 @@ public class TradeActionsTests
         List<Item> items = new List<Item> { item };
 
         new BuyItemsAction(items, _merchant).Perform(player, world, _eventBag);
-        Assert.Equal(16, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Persuasion)));
+        Assert.Equal(16, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Trading)));
         new SellItemsAction(items, _merchant).Perform(player, world, _eventBag);
-        Assert.Equal(32, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Persuasion)));
-        Assert.Equal(0, _merchant.GetBaseSkill(CharacterSkill.Persuasion));
+        Assert.Equal(32, SkillExperience.CurrentXp(player.GetBaseSkill(CharacterSkill.Trading)));
+        Assert.Equal(0, _merchant.GetBaseSkill(CharacterSkill.Trading));
     }
 
     [Fact]

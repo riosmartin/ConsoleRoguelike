@@ -19,7 +19,7 @@ public abstract class BaseSwordRecipe : BaseRecipe
                                                             new IngredientRequirement(typeof(BaseMetalIngot), ingots, isSameType: true),
                                                             new SourceRequirement(CraftingSource.Anvil),
                                                         },
-                                                        unlockedBy: new[] { new SkillRequirement(CharacterSkill.Swords, requiredSkill) },
+                                                        unlockedBy: new[] { new SkillRequirement(CharacterSkill.Smithing, requiredSkill) },
                                                         qualitySkill: CharacterSkill.Swords)
     {
 

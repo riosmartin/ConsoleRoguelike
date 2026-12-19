@@ -37,7 +37,7 @@ public class CastTileTargetAbilityAction : CharacterAction
         if (Ability is CharacterAbility skillAbility && performer.GetAbilityCooldown(skillAbility, world.CurrentRound) > 0)
             return new AbilityOnCooldownResult();
 
-        if (!world.CanSee(performer, TargetTile))
+        if (Ability.RequiresLineOfSight && !world.CanSee(performer, TargetTile))
             return new OutOfLineOfSightResult();
 
         ActionResult result = Ability.ValidateCasting(performer, TargetTile, world);

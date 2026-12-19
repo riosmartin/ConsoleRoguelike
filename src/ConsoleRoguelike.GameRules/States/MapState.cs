@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Maps;
+using ConsoleRoguelike.GameRules.Maps;
 
 namespace ConsoleRoguelike.GameRules.States;
 
@@ -20,5 +20,7 @@ public record MapState(Guid Id,
     public List<PopulationRule> PopulationRules { get; init; } = new();
     public List<Premises> Premises { get; init; } = new();
     public bool HasDaylight { get; init; }
+    public bool IsWilderness { get; init; }
+    public List<DepletedResource> DepletedResources { get; init; } = new();
     public List<Point> LitInterior { get; init; } = new();
 }

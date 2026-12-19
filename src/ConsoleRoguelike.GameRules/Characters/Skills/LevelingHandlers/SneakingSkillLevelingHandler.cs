@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Characters.Skills.LevelingHandlers;
 
@@ -10,8 +10,9 @@ public class SneakingSkillLevelingHandler : SkillLevelingHandler
         int delta = newValue - oldValue;
         character.AlterStat(CharacterStat.Stealth, delta, eventBag);
         character.AlterStat(CharacterStat.StealthDetection, delta, eventBag);
-        character.AlterStat(CharacterStat.BackstabPower, delta, eventBag);
-        character.AlterStat(CharacterStat.TrapDetection, delta, eventBag);
+        character.AlterStat(CharacterStat.BackstabPower, delta * 2, eventBag);
         character.AlterStat(CharacterStat.Stealing, delta, eventBag);
+
+
     }
 }

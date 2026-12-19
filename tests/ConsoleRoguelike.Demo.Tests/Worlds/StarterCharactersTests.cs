@@ -56,7 +56,7 @@ public class StarterCharactersTests
         });
 
         StarterOffer unit = first.InStock.First(x => x.Price < CharacterDraft.StartingGold);
-        Assert.True(first.TryAlterSkill(CharacterSkill.Persuasion, 30));
+        Assert.True(first.TryAlterSkill(CharacterSkill.Trading, 30));
         Assert.False(first.TryTrade(new[] { unit.Id, unit.Id }, true));
         Assert.True(first.TryTrade(new[] { unit.Id }, true));
         Assert.Equal(CharacterDraft.StartingGold - unit.Price, first.Hero.Gold);
