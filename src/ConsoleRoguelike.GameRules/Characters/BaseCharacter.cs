@@ -467,6 +467,9 @@ public abstract partial class BaseCharacter : Character, Restorable
 
         if (attack.AttackType == AttackType.Magic)
             StealthCombat.BreakStealth(attack.Attacker, world, eventBag);
+        if (world.TimeMode == Engine.Time.TimeMode.Continuous && this is PlayerCharacter && attack.Attacker.Id != Id)
+            eventBag.PlayerAttacked = true;
+
         AttackResult attackResult = AttackResolution.Resolve(attack, this);
         if (attackResult.Type == AttackResultType.Hit)
             AlterResourceCurrentValue(CharacterResource.Hp, -attackResult.DamageDealt, eventBag);

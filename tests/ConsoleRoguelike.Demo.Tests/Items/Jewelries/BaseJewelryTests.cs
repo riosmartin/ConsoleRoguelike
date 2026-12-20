@@ -27,7 +27,7 @@ public class BaseJewelryTests
     }
 
     [Theory]
-    [InlineData(Material.Wood, 100)]
+    [InlineData(Material.Bronze, 150)]
     [InlineData(Material.Iron, 200)]
     [InlineData(Material.Steel, 300)]
     public void BaseValue_ScalesWithTheMaterial(Material material, int expected)
@@ -36,7 +36,7 @@ public class BaseJewelryTests
     }
 
     [Theory]
-    [InlineData(Material.Wood, 0, 0, 7)]
+    [InlineData(Material.Bronze, 0, 0, 11)]
     [InlineData(Material.Iron, 0, 0, 15)]
     [InlineData(Material.Steel, 0, 0, 22)]
     [InlineData(Material.Iron, 100, 100, 30)]

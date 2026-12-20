@@ -10,6 +10,9 @@ public class AbilityIdentity
 
     public string Name => GameTexts.Instance.Get(_nameKey);
     public string Description => GameTexts.Instance.Get(_descriptionKey);
+    public int? Glyph { get; set; }
+    [JsonConverter(typeof(ColorJsonConverter))]
+    public Color GlyphColor { get; set; }
     [JsonConverter(typeof(DescriptorJsonConverter))]
     public Descriptor CastDescriptor { get; set; }
 

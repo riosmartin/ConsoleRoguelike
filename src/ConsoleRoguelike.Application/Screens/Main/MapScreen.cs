@@ -26,6 +26,8 @@ public class MapScreen : MarginContainer
     private readonly ScreenSurface _tileMapScreen;
     private readonly ScreenSurface _charactersScreen;
     private readonly ScreenSurface _itemContainersScreen;
+    private readonly ScreenSurface _projectileScreen;
+    private readonly ScreenSurface _projectileAnimationScreen;
     private Point _cameraOrigin;
     private Point _cameraSize;
     private Dictionary<Guid, MapObject<TileInhabitant>> _inhabitants;
@@ -76,10 +78,14 @@ public class MapScreen : MarginContainer
         _tileMapScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
         _charactersScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
         _itemContainersScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height);
+        _projectileScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height) { UseMouse = false };
+        _projectileAnimationScreen = new ScreenSurface(ContainedScreen.Width, ContainedScreen.Height) { UseMouse = false };
         SetZoom(2);
         ContainedScreen.Children.Add(_tileMapScreen);
         ContainedScreen.Children.Add(_itemContainersScreen);
         ContainedScreen.Children.Add(_charactersScreen);
+        ContainedScreen.Children.Add(_projectileScreen);
+        ContainedScreen.Children.Add(_projectileAnimationScreen);
         _charactersScreen.UseMouse = false;
         _itemContainersScreen.UseMouse = false;
         _tileMapScreen.UseMouse = true;
@@ -87,6 +93,32 @@ public class MapScreen : MarginContainer
         _tileMapScreen.MouseMove += OnMouseMoved;
         _tileMapScreen.MouseExit += OnMouseExit;
         _tileMapScreen.MouseButtonClicked += OnMouseButtonClicked;
+    }
+
+    public void ClearProjectilePath() => _projectileScreen.Fill(_emptyGlyph);
+    public void ClearProjectileAnimation() => _projectileAnimationScreen.Fill(_emptyGlyph);
+
+    public void DrawProjectileAnimation(Point position, int glyph, Color color)
+    {
+        ClearProjectileAnimation();
+        Point cell = WorldToScreenPosition(position);
+        if (!IsOutOfScreen(cell) && IsTileVisible(position))
+            _projectileAnimationScreen.SetCellAppearance(cell.X, cell.Y, new ColoredGlyph(color, Color.Transparent, glyph));
+    }
+
+    public void DrawProjectilePath(IEnumerable<Point> path, Point? blocker = null, bool uncertain = false)
+    {
+        ClearProjectilePath();
+        List<Point> visiblePath = path.Where(position => !IsOutOfScreen(WorldToScreenPosition(position)) && IsTileVisible(position)).ToList();
+        for (int i = 0; i < visiblePath.Count; i++)
+        {
+            Point position = visiblePath[i];
+            Point cell = WorldToScreenPosition(position);
+            bool unknown = uncertain && i == visiblePath.Count - 1 && position != blocker;
+            Color color = position == blocker ? Color.OrangeRed : unknown ? Color.Gray : Color.Cyan;
+            int glyph = position == blocker ? 88 : unknown ? 63 : 250;
+            _projectileScreen.SetCellAppearance(cell.X, cell.Y, new ColoredGlyph(color, Color.Transparent, glyph));
+        }
     }
 
     public void ZoomIn()
@@ -115,6 +147,10 @@ public class MapScreen : MarginContainer
         _tileMapScreen.FontSize = FontSize * zoom;
         _charactersScreen.FontSize = FontSize * zoom;
         _itemContainersScreen.FontSize = FontSize * zoom;
+        _projectileScreen.FontSize = FontSize * zoom;
+        _projectileAnimationScreen.FontSize = FontSize * zoom;
+        ClearProjectileAnimation();
+        ClearProjectilePath();
         _cameraSize = new Point(ContainedScreen.Width / zoom, ContainedScreen.Height / zoom);
 
         //The cells are as big as the zoom, so what was kept by cell means nothing now.

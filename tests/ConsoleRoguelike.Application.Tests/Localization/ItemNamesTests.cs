@@ -44,7 +44,7 @@ public class ItemNamesTests : IDisposable
         foreach (Type type in DemoTypes.ConcreteTypesOf<Item>().Cast<object[]>().Select(x => (Type)x[0]))
         {
             Item sample = DemoItemFactory.Create(type);
-            List<Material> materials = sample is MadeOfMaterial ? Enum.GetValues<Material>().ToList() : new List<Material> { Material.Wood };
+            List<Material> materials = sample is MadeOfMaterial ? Enum.GetValues<Material>().ToList() : new List<Material> { Material.Bronze };
             List<Fabric> fabrics = sample is MadeOfFabric ? Enum.GetValues<Fabric>().ToList() : new List<Fabric> { Fabric.Cloth };
             foreach (Material material in materials)
             foreach (Fabric fabric in fabrics)
@@ -64,7 +64,7 @@ public class ItemNamesTests : IDisposable
     [InlineData(typeof(GreatSword), Material.Steel, typeof(ArcanistEnchantment), "Espadón de acero arcano")]
     [InlineData(typeof(HandAxe), Material.Steel, typeof(ArcanistEnchantment), "Hacha de mano de acero arcana")]
     [InlineData(typeof(Boots), Material.Iron, typeof(ScoutingEnchantment), "Botas de cuero de Vigía")]
-    [InlineData(typeof(LongSword), Material.Wood, typeof(GildedEnchantment), "Espada larga de madera adornada")]
+    [InlineData(typeof(LongSword), Material.Bronze, typeof(GildedEnchantment), "Espada larga de bronce adornada")]
     [InlineData(typeof(GreatSword), Material.Iron, typeof(GildedEnchantment), "Espadón de hierro adornado")]
     [InlineData(typeof(HandAxe), Material.Iron, typeof(GildedEnchantment), "Hacha de mano de hierro adornada")]
     [InlineData(typeof(Gloves), Material.Iron, typeof(GildedEnchantment), "Guantes de cuero adornados")]

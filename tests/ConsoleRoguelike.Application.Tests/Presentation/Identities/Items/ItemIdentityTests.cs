@@ -33,7 +33,7 @@ public class ItemIdentityTests
     }
 
     [Theory]
-    [InlineData(Material.Wood, "Wooden Long Sword")]
+    [InlineData(Material.Bronze, "Bronze Long Sword")]
     [InlineData(Material.Iron, "Iron Long Sword")]
     [InlineData(Material.Steel, "Steel Long Sword")]
     public void GetFullName_MaterialItem_IncludesTheMaterial(Material material, string expectedName)
@@ -57,10 +57,10 @@ public class ItemIdentityTests
     [Fact]
     public void GetFullName_PrefixEnchantment_IsPlacedBeforeTheMaterial()
     {
-        Item sword = DemoItemFactory.Create(typeof(LongSword), material: Material.Wood);
+        Item sword = DemoItemFactory.Create(typeof(LongSword), material: Material.Bronze);
         sword.SetEnchantment(new GildedEnchantment());
 
-        Assert.Equal(Colored(sword, "Gilded Wooden Long Sword"), Identities.ItemIdentityProvider.Get(sword).GetFullName(sword));
+        Assert.Equal(Colored(sword, "Gilded Bronze Long Sword"), Identities.ItemIdentityProvider.Get(sword).GetFullName(sword));
     }
 
     [Theory]

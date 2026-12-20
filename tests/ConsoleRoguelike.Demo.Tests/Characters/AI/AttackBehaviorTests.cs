@@ -54,6 +54,22 @@ public class AttackBehaviorTests
     }
 
     [Fact]
+    public void GetAction_StationaryArcherDoesNotFireThroughAnInterveningCreature()
+    {
+        Citizen archer = TestCharacters.CreateCitizen("Archer");
+        TestCreature blocker = new TestCreature();
+        EventBag events = new EventBag();
+        LongBow bow = new LongBow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron);
+        archer.EquipItem(bow, BodyPart.MainHand, events);
+        archer.AddItem(new ConsoleRoguelike.Demo.Items.Instances.Ammunition.Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+        World world = new TestWorldBuilder().WithInhabitant(archer, new Point(2, 2))
+            .WithInhabitant(blocker, new Point(3, 2)).WithInhabitant(_target, new Point(5, 2)).Build();
+        AttackBehavior behavior = new AttackBehavior(Detector, canMove: false);
+        Assert.Null(behavior.GetAction(archer, world));
+        Assert.Single(archer.GetItems(), x => x.Category == ItemCategory.Ammunition);
+    }
+
+    [Fact]
     public void GetAction_NobodyToAttack_ReturnsNull()
     {
         Assert.Null(GetAction(CreateCorridor(10, new Point(0, 0), new Point(6, 0))));

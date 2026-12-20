@@ -291,3 +291,7 @@ ability-AdrenalineRushAbility = Adrenaline Rush
 ability-EfficientPotionsAbility = Efficient Potions
     .description = Potions you drink are 25% more effective.
     .cast = +25% potion efficiency
+
+ability-IceBoltAbility = Ice Bolt
+    .description = Launch a bolt of ice that stops at the first obstacle or character.
+    .cast = Deals { $scaledDamage } Magical damage.

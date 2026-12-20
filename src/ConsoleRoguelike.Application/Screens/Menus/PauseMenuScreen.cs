@@ -13,18 +13,20 @@ namespace ConsoleRoguelike.Application.Screens.Menus;
 public class PauseMenuScreen : MarginContainer, TopLevelScreen
 {
     private const int MenuWidth = 64;
-    private const int MenuHeight = 13;
+    private const int MenuHeight = 17;
 
     public delegate void OnSignalEvent();
     public event OnSignalEvent OnResumeSignal;
     public event OnSignalEvent OnLeaveSignal;
     public event OnSignalEvent OnSaveSignal;
+    public event OnSignalEvent OnKeyboardSettingsSignal;
 
     private readonly PlayerRole _role;
     private readonly ControlHost _controls = new();
     private readonly ButtonBox _resume;
     private readonly ButtonBox _save;
     private readonly ButtonBox _leave;
+    private readonly ButtonBox _keyboard;
     private readonly ButtonBox _yes;
     private readonly ButtonBox _no;
 
@@ -45,7 +47,8 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
 
         _resume = AddButton(GameTexts.Instance.Get("menu-pause-resume"), 40, 10, 0, Resume);
         _save = AddButton(GameTexts.Instance.Get("menu-pause-save"), 40, 10, 4, Save);
-        _leave = AddButton(LeaveText, 40, 10, CanSave ? 8 : 4, Leave);
+        _keyboard = AddButton(GameTexts.Instance.Get("menu-keyboard-settings-shortcut"), 40, 10, CanSave ? 8 : 4, () => OnKeyboardSettingsSignal?.Invoke());
+        _leave = AddButton(LeaveText, 40, 10, CanSave ? 12 : 8, Leave);
         _yes = AddButton(GameTexts.Instance.Get("menu-pause-yes"), 24, 5, 6, Leave);
         _no = AddButton(GameTexts.Instance.Get("menu-pause-no"), 24, 31, 6, Reset);
         Draw();
@@ -83,6 +86,7 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
         _resume.IsVisible = !IsConfirming;
         _save.IsVisible = !IsConfirming && CanSave;
         _leave.IsVisible = !IsConfirming;
+        _keyboard.IsVisible = !IsConfirming;
         _yes.IsVisible = IsConfirming;
         _no.IsVisible = IsConfirming;
 
@@ -128,6 +132,8 @@ public class PauseMenuScreen : MarginContainer, TopLevelScreen
 
         if (keyboard.IsKeyPressed(Keys.Escape))
             Resume();
+        else if (keyboard.IsKeyPressed(Keys.K))
+            OnKeyboardSettingsSignal?.Invoke();
         else if (keyboard.IsKeyPressed(Keys.L))
             Leave();
         else if (keyboard.IsKeyPressed(Keys.S) && CanSave)

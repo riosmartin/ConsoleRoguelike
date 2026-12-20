@@ -532,9 +532,12 @@ public class ApplicationScreen : ScreenObject, IAsyncDisposable
 
     private void ShowRootScreen()
     {
+        var previousLog = RootScreen?.MainScreen.LogScreen;
         bool replacesScreens = RootScreen is not null;
         RemoveRootScreen();
-        RootScreen = new RootScreen(Game.GetSession(), Game.Role, Game.JoinRequests);
+        RootScreen = new RootScreen(Game.GetSession(), Game.Role, Game.JoinRequests, _settings);
+        if (previousLog is not null)
+            RootScreen.MainScreen.LogScreen.CopyHistoryFrom(previousLog);
         RootScreen.OnRestartSignal += () => _deferred.Enqueue(OnGameOverContinuing);
         RootScreen.OnLeaveSignal += () => _deferred.Enqueue(() => LeaveGame(null));
         RootScreen.OnDisconnectedSignal += closure => _deferred.Enqueue(() => OnDisconnected(closure));

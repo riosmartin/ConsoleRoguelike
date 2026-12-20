@@ -67,7 +67,7 @@ public class MaterialAndFabricItemBlueprintTests
     [Fact]
     public void MaterialItemBlueprint_Build_RollsEveryMaterialOfTheTable()
     {
-        Dictionary<Material, int> materialTable = new Dictionary<Material, int> { { Material.Wood, 1 }, { Material.Iron, 1 }, { Material.Steel, 1 } };
+        Dictionary<Material, int> materialTable = new Dictionary<Material, int> { { Material.Bronze, 1 }, { Material.Iron, 1 }, { Material.Steel, 1 } };
         MaterialItemBlueprint blueprint = new MaterialItemBlueprint(typeof(LongSword), 50, 50, 50, 50, null, materialTable);
         World world = new TestWorldBuilder().Build();
         HashSet<Material> materials = new HashSet<Material>();

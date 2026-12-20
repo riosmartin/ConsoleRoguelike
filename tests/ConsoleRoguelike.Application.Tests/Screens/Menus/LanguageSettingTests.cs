@@ -166,6 +166,21 @@ public class LanguageSettingTests : IAsyncLifetime
     }
 
     [Fact]
+    public void AbilityBindings_AreSavedPerHeroAndKeepTheLanguage()
+    {
+        GameSettings settings = new GameSettings(_path, _logger);
+        settings.SetLanguage("en");
+        Guid hero = Guid.NewGuid();
+        string[] bindings = new string[9];
+        bindings[8] = "IceBoltAbility";
+        settings.SetAbilityBindings(hero, bindings);
+        GameSettings loaded = new GameSettings(_path, _logger);
+        Assert.Equal("en", loaded.Language);
+        Assert.Equal(bindings, loaded.GetAbilityBindings(hero));
+        Assert.All(loaded.GetAbilityBindings(Guid.NewGuid()), Assert.Null);
+    }
+
+    [Fact]
     public void Settings_WithoutAPath_AreKeptInMemory()
     {
         GameSettings settings = new GameSettings();

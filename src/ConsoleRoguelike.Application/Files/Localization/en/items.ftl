@@ -497,9 +497,6 @@ item-category-Recipe = Recipe
 
 ## Materials. The item name is the one of an item made of it.
 
-material-Wood = Wood
-    .item-name = Wooden { $itemName }
-
 material-Iron = Iron
     .item-name = Iron { $itemName }
 

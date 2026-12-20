@@ -22,6 +22,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
     public MapScreen MapScreen { get; private set; }
     public InhabitantInfoScreen InhabitantInfoScreen { get; private set; }
     public LogScreen LogScreen { get; private set; }
+    public AbilityBarScreen AbilityBar { get; private set; }
     public MainScreenState State { get; private set; }
     private readonly HashSet<Keys> _ignoredKeys = new HashSet<Keys>();
     private bool _switchKeyHeld;
@@ -44,13 +45,18 @@ public class MainScreen : MarginContainer, TopLevelScreen
         InhabitantInfoScreen.OnSwitchTimeSignal += () => SwitchTime();
         InhabitantInfoScreen.Position = new(MapScreen.Position.X + MapScreen.Width + 1, 0);
 
-        LogScreen = new LogScreen(RootScreen.ScreenSize.X - 8, 6);
+        LogScreen = new LogScreen(RootScreen.ScreenSize.X - 44, 6);
         MarginContainer logContainer = new MarginContainer(GameTexts.Instance.Get("ui-log-title"), LogScreen);
         logContainer.Position = new(0, MapScreen.Position.Y + MapScreen.Height);
 
         ContainedScreen.Children.Add(MapScreen);
         ContainedScreen.Children.Add(InhabitantInfoScreen);
         ContainedScreen.Children.Add(logContainer);
+        AbilityBar = new AbilityBarScreen(32, rootScreen);
+        AbilityBar.OnAbilityHover += name => logContainer.SetTitle(name is null ? GameTexts.Instance.Get("ui-log-title") : $"{GameTexts.Instance.Get("ui-log-title")} - {name}");
+        MarginContainer bar = new MarginContainer(GameTexts.Instance.Get("ui-ability-bar"), AbilityBar);
+        bar.Position = new Point(logContainer.Width, logContainer.Position.Y);
+        ContainedScreen.Children.Add(bar);
 
         SetState(new DefaultState(this, World, RootScreen));
     }
@@ -71,6 +77,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
     {
         base.Update(delta);
         ReceiveAndPresent(delta);
+        AbilityBar.Refresh();
 
         //Something still shown after its frame, as an animation, makes the clock wait, so every player sees it whole.
         RootScreen.Session.SetPresenting(RootScreen.Session.IsContinuous() && RootScreen.EventPresentationEngine.IsPresenting);
@@ -119,7 +126,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
         bool changed = RootScreen.Session.Update(eventBag);
 
         //Who switches is told by its event. Nobody does when a tick failed.
-        if (World.TimeMode != previousTimeMode && !eventBag.Events.OfType<TimeModeChangedEvent>().Any())
+        if (World.TimeMode != previousTimeMode && !eventBag.Events.Any(x => x is TimeModeChangedEvent or CombatTimeModeChangedEvent))
         {
             TimeModeIdentity identity = GameIdentities.Instance.TimeModeIdentityProvider.Get(World.TimeMode);
             LogScreen.PrintMessage(identity.GetChangedText());
@@ -193,7 +200,7 @@ public class MainScreen : MarginContainer, TopLevelScreen
     /// </summary>
     public void IgnoreHeldSwitchKey()
     {
-        _switchKeyHeld = GameHost.Instance.Keyboard.KeysDown.Any(x => x.Key == Keys.Tab);
+        _switchKeyHeld = GameHost.Instance.Keyboard.KeysDown.Any(x => x.Key == GameplayKeyBindings.Time.Key);
     }
 
     /// <summary>
@@ -220,9 +227,10 @@ public class MainScreen : MarginContainer, TopLevelScreen
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
         _ignoredKeys.IntersectWith(keyboard.KeysDown.Select(x => x.Key));
+        int abilitySlot = RootScreen.AbilityBindings.PressedSlot(keyboard);
 
         //Releasing Shift ends look mode even when no keys are down or events are still being shown.
-        bool shiftHeld = keyboard.IsKeyDown(Keys.LeftShift) || keyboard.IsKeyDown(Keys.RightShift);
+        bool shiftHeld = keyboard.IsKeyDown(GameplayKeyBindings.Look.Key) || keyboard.IsKeyDown(Keys.RightShift);
         if (State is LookAtState && !shiftHeld)
             SetState(new DefaultState(this, World, RootScreen));
 
@@ -231,15 +239,31 @@ public class MainScreen : MarginContainer, TopLevelScreen
             return true;
 
         //Pausing can't wait for the presentation. Only the press counts: the repeats would keep switching.
-        bool switchKeyPressed = !_switchKeyHeld && keyboard.IsKeyPressed(Keys.Tab);
-        _switchKeyHeld = keyboard.KeysDown.Any(x => x.Key == Keys.Tab);
+        bool switchKeyPressed = !_switchKeyHeld && keyboard.IsKeyPressed(GameplayKeyBindings.Time.Key);
+        _switchKeyHeld = keyboard.KeysDown.Any(x => x.Key == GameplayKeyBindings.Time.Key);
         if (switchKeyPressed && SwitchTime())
             return true;
         //Speed 1 is the fastest: F2 goes towards it and F1 towards the slowest.
-        if (keyboard.IsKeyPressed(Keys.F2) && ChangeSpeed(-1))
+        if (keyboard.IsKeyPressed(GameplayKeyBindings.Faster.Key) && ChangeSpeed(-1))
             return true;
-        if (keyboard.IsKeyPressed(Keys.F1) && ChangeSpeed(1))
+        if (keyboard.IsKeyPressed(GameplayKeyBindings.Slower.Key) && ChangeSpeed(1))
             return true;
+
+        if (keyboard.IsKeyPressed(GameplayKeyBindings.LogUp.Key))
+        {
+            LogScreen.Scroll(-LogScreen.Height);
+            return true;
+        }
+        if (keyboard.IsKeyPressed(GameplayKeyBindings.LogDown.Key))
+        {
+            LogScreen.Scroll(LogScreen.Height);
+            return true;
+        }
+        if (keyboard.IsKeyPressed(GameplayKeyBindings.LogEnd.Key))
+        {
+            LogScreen.Scroll(int.MaxValue);
+            return true;
+        }
 
         if (RootScreen.IsInputBlocked || _ignoredKeys.Count > 0 || !keyboard.HasKeysDown)
             return true;
@@ -247,6 +271,13 @@ public class MainScreen : MarginContainer, TopLevelScreen
         if (State is DefaultState && shiftHeld && World.CurrentMap.InhabitantExists(RootScreen.Session.Hero))
         {
             SetState(new LookAtState(this, World, RootScreen));
+            return true;
+        }
+
+        if (State is DefaultState && abilitySlot >= 0)
+        {
+            if (World.CurrentMap.InhabitantExists(RootScreen.Session.Hero) && RootScreen.AbilityBindings.Get(abilitySlot) is { } ability)
+                RootScreen.ActivateAbility(ability);
             return true;
         }
 

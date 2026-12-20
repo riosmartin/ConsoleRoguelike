@@ -26,12 +26,14 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
     private readonly PlayerCharacter _hero;
     private readonly SkillsListScreen _skillsListScreen;
     private readonly ListDetailsScreen<SkillWithAbilities, SkillUnlock> _skillsDetailsScreen;
+    private readonly AbilityBindings _bindings;
     private CharacterAbility _selectedAbility;
     private int[] _lastValues = Array.Empty<int>();
-    public SkillsScreen(World world, PlayerCharacter hero) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
+    public SkillsScreen(World world, PlayerCharacter hero, AbilityBindings bindings = null) : base("", new ScreenSurface(RootScreen.ScreenSize.X - 4, RootScreen.ScreenSize.Y - 2))
     {
         _world = world;
         _hero = hero;
+        _bindings = bindings ?? new AbilityBindings(world, hero, new Localization.GameSettings());
         UseMouse = false;
 
         _skillsListScreen = new SkillsListScreen(RootScreen.ScreenSize.X - 62, 41, hero, world);
@@ -39,7 +41,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
         List<ElementDetailsWriter<SkillUnlock>> abilityWriters = new List<ElementDetailsWriter<SkillUnlock>>()
         {
             new AbilityDetailsWriter(),
-            new AbilityActionsWriter(),
+            new AbilityActionsWriter(_bindings),
         };
 
         List<ElementDetailsWriter<SkillWithAbilities>> parentWriters = new List<ElementDetailsWriter<SkillWithAbilities>>()
@@ -101,6 +103,7 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
 
     public override bool ProcessKeyboard(Keyboard keyboard)
     {
+        int slot = _bindings.PressedSlot(keyboard);
         if (keyboard.IsKeyPressed(Keys.Escape) || keyboard.IsKeyPressed(Keys.Q))
         {
             Close();
@@ -110,9 +113,21 @@ public class SkillsScreen : MarginContainer, TopLevelScreen
         {
             return true;
         }
+        else if (_selectedAbility is ActiveAbility && slot >= 0)
+        {
+            _bindings.Bind(slot, _selectedAbility);
+            _skillsListScreen.RefreshSelection();
+            return true;
+        }
+        else if (_selectedAbility is ActiveAbility && keyboard.IsKeyPressed(Keys.Delete))
+        {
+            _bindings.Clear(_selectedAbility);
+            _skillsListScreen.RefreshSelection();
+            return true;
+        }
         else if (keyboard.IsKeyPressed(Keys.F))
         {
-            if (_selectedAbility is ActiveAbility active && (_hero.HasEnoughSkill(_selectedAbility) || _selectedAbility is StealthToggleAbility && _hero.HasBuff(typeof(ConsoleRoguelike.GameRules.Characters.Buffs.StealthBuff))) && _hero.HasEnoughResources(active.AbilityCosts) && _hero.GetAbilityCooldown(_selectedAbility, _world.CurrentRound) == 0)
+            if (_bindings.CanActivate(_selectedAbility))
             {
                 if (_selectedAbility is TileTargetAbility tileTargetAbility)
                 {

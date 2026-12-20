@@ -157,7 +157,7 @@ public class WorldGeneratorTests
         Assert.Equal(7, _world.Players[0].VisionRange);
         Assert.Equal(-1, _world.Players[0].GetStat(CharacterStat.Dodge));
         Attack attack = Assert.Single(_world.Players[0].GetMeleeAttacks(null));
-        Assert.InRange(attack.Damage, 15, 25);
+        Assert.InRange(attack.Damage, 22, 37);
         Assert.NotEmpty(attack.OnHitEffects);
         Assert.All(Enum.GetValues<BodyPart>().Where(x => x is not BodyPart.MainHand), x => Assert.Null(_world.Players[0].GetEquipment(x)));
     }

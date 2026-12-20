@@ -28,11 +28,12 @@ public class RangedAttackAction : CharacterAction
         if (shooter.GetEquipment(BodyPart.MainHand) is not RangedWeapon weapon)
             return new NoRangedWeaponResult();
 
-        TileInhabitant target = world.CurrentMap.GetInhabitantAt(Target);
-        if (target is null || target == performer || !target.CanBeAttacked() || !world.IsIntendedTarget(performer, Target, IntendedTarget))
+        Point origin = world.CurrentMap.GetInhabitantPosition(performer);
+        if (Target == origin || world.CurrentMap.IsOutOfBounds(Target) ||
+            IntendedTarget is not null && !world.IsIntendedTarget(performer, Target, IntendedTarget))
             return new InvalidTargetResult();
 
-        if (world.CurrentMap.GetInhabitantPosition(performer).Distance(Target) > weapon.GetRange(shooter))
+        if (origin.Distance(Target) > weapon.GetRange(shooter))
             return new OutOfRangeResult();
 
         if (!world.CanSee(performer, Target))
@@ -48,11 +49,22 @@ public class RangedAttackAction : CharacterAction
     {
         Humanoid shooter = (Humanoid)performer;
         RangedWeapon weapon = (RangedWeapon)shooter.GetEquipment(BodyPart.MainHand);
-        TileInhabitant target = world.CurrentMap.GetInhabitantAt(Target);
-        int distance = (int)Math.Ceiling(world.CurrentMap.GetInhabitantPosition(performer).Distance(Target));
+        Point origin = world.CurrentMap.GetInhabitantPosition(performer);
+        ProjectilePath path = ProjectilePath.Trace(world, origin, Target);
+        TileInhabitant target = path.ImpactTarget;
+        shooter.RemoveItem(FindAmmo(shooter, weapon));
+
+        if (target?.CanBeAttacked() != true)
+        {
+            StealthCombat.BreakStealth(performer, world, eventBag);
+            eventBag.AddEvent(new RangedProjectileEvent(performer, path.Cells, false, path.Blocker.HasValue));
+            return;
+        }
+
+        int distance = (int)Math.Ceiling(origin.Distance(path.Blocker.Value));
         Attack attack = performer.GetRangedAttacks(target, distance).Single();
         StealthCombat.PrepareAttack(attack, target, world, eventBag);
-        shooter.RemoveItem(FindAmmo(shooter, weapon));
+        eventBag.AddEvent(new RangedProjectileEvent(performer, path.Cells, true, false));
 
         int eventIndex = eventBag.Events.Count;
         AttackResult result = target.ReceiveAttack(attack, world, eventBag);

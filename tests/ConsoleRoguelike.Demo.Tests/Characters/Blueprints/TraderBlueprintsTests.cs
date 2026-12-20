@@ -161,7 +161,7 @@ public class TraderBlueprintsTests
             Assert.InRange(stock.Count(x => x is FishingRod), 4, 6);
             Assert.InRange(stock.Count(x => x is BaseAxe), 4, 6);
             Assert.Contains(stock, x => x is Pickaxe { Material: Material.Iron });
-            Assert.Contains(stock, x => x is FishingRod { Material: Material.Wood });
+            Assert.Contains(stock, x => x is FishingRod { Material: Material.Bronze });
             Assert.Contains(stock, x => x is HandAxe);
             foreach (Type type in new[] { typeof(CopperOre), typeof(TinOre), typeof(Coal), typeof(IronOre), typeof(BronzeIngot), typeof(IronIngot), typeof(SteelIngot), typeof(WoodLog), typeof(Torch) })
                 Assert.Contains(stock, x => x.GetType() == type);
@@ -216,7 +216,7 @@ public class TraderBlueprintsTests
         List<Material> materials = stock.OfType<MadeOfMaterial>().Select(x => x.Material).ToList();
         List<Fabric> fabrics = stock.OfType<MadeOfFabric>().Select(x => x.Fabric).ToList();
 
-        Assert.InRange(materials.Count(x => x == Material.Wood) / (float)materials.Count, 0.54f, 0.66f);
+        Assert.InRange(materials.Count(x => x == Material.Bronze) / (float)materials.Count, 0.54f, 0.66f);
         Assert.InRange(materials.Count(x => x == Material.Steel) / (float)materials.Count, 0.005f, 0.06f);
         Assert.InRange(fabrics.Count(x => x == Fabric.Cloth) / (float)fabrics.Count, 0.52f, 0.68f);
         Assert.InRange(fabrics.Count(x => x == Fabric.Hardleather) / (float)fabrics.Count, 0.002f, 0.07f);

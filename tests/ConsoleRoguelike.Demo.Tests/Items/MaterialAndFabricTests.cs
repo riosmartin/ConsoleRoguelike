@@ -6,7 +6,7 @@ namespace ConsoleRoguelike.Demo.Tests.Items;
 public class MaterialAndFabricTests
 {
     [Theory]
-    [InlineData(Material.Wood, 0.5f)]
+    [InlineData(Material.Bronze, 0.75f)]
     [InlineData(Material.Iron, 1f)]
     [InlineData(Material.Steel, 1.5f)]
     public void GetMaterialMultiplier_ReturnsTheMaterialMultiplier(Material material, float expected)

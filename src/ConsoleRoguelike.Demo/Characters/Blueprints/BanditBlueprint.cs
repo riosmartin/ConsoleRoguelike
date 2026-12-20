@@ -31,8 +31,7 @@ public class BanditBlueprint : HumanoidBlueprint
 
     private static readonly Dictionary<Material, int> _materialTable = new Dictionary<Material, int>()
     {
-        {Material.Wood, 560 },
-        {Material.Bronze, 40 },
+        {Material.Bronze, 600 },
         {Material.Iron, 375 },
         {Material.Steel, 25 },
     };

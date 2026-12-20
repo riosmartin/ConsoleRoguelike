@@ -28,7 +28,7 @@ public class StarterCharactersTests
     {
         CharacterDraft draft = StarterCharacters.CreateDraft(new WorldGenerator().CreateWorldProperties(), 5, "Gatherer");
         StarterOffer pickaxe = draft.InStock.First(x => x.Item is Pickaxe { Material: Material.Iron });
-        StarterOffer rod = draft.InStock.First(x => x.Item is FishingRod { Material: Material.Wood });
+        StarterOffer rod = draft.InStock.First(x => x.Item is FishingRod { Material: Material.Bronze });
         StarterOffer axe = draft.InStock.First(x => x.Item is ConsoleRoguelike.Demo.Items.Instances.Weapons.Axes.HandAxe);
         Assert.True(draft.TryTrade(new[] { pickaxe.Id, rod.Id, axe.Id }, true));
     }
@@ -50,7 +50,7 @@ public class StarterCharactersTests
             Assert.Equal(50, x.Item.Quality.CurrentValue);
             Assert.Equal(x.Item.Value, x.Price);
             if (x.Item is MadeOfMaterial material)
-                Assert.Equal(x.Item is Pickaxe ? Material.Iron : Material.Wood, material.Material);
+                Assert.Equal(x.Item is Pickaxe ? Material.Iron : Material.Bronze, material.Material);
             if (x.Item is MadeOfFabric fabric)
                 Assert.Equal(Fabric.Cloth, fabric.Fabric);
         });
@@ -109,13 +109,13 @@ public class StarterCharactersTests
     }
 
     [Fact]
-    public void Shop_HasAWoodenRingAndNecklace_AlsoAmongTheEnchantedOffers()
+    public void Shop_HasABronzeRingAndNecklace_AlsoAmongTheEnchantedOffers()
     {
         WorldProperties properties = new WorldGenerator().CreateWorldProperties();
         List<StarterOffer> plain = StarterCharacters.CreateDraft(properties, 3, "Trader").InStock.Where(x => x.Item.Enchantment is null).ToList();
 
-        Assert.Equal(175, Assert.Single(plain, x => x.Item is Ring).Price);
-        Assert.Equal(262, Assert.Single(plain, x => x.Item is Necklace).Price);
+        Assert.Equal(262, Assert.Single(plain, x => x.Item is Ring).Price);
+        Assert.Equal(393, Assert.Single(plain, x => x.Item is Necklace).Price);
         Assert.Contains(Enumerable.Range(0, 30).SelectMany(seed => StarterCharacters.CreateDraft(properties, seed, "Trader").InStock),
                         x => x.Item is BaseJewelry && x.Item.Enchantment is not null);
     }

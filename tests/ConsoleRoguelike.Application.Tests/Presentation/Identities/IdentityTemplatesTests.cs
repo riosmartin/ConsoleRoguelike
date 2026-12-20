@@ -87,7 +87,7 @@ public class IdentityTemplatesTests
         Assert.Equal(new[] { typeof(DealDamageOnHitEffect) }, DemoTypes.ConcreteTypesOf<OnHitEffect>().Cast<object[]>().Select(x => (Type)x[0]));
     }
 
-    public static TheoryData<Material> Materials => new TheoryData<Material> { Material.Wood, Material.Iron, Material.Steel };
+    public static TheoryData<Material> Materials => new TheoryData<Material> { Material.Bronze, Material.Iron, Material.Steel };
 
     [Theory]
     [MemberData(nameof(Materials))]

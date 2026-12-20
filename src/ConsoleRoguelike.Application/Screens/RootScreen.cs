@@ -77,6 +77,7 @@ public class RootScreen : ScreenObject
 
     public PlayerRole Role { get; }
 
+    public AbilityBindings AbilityBindings { get; }
     public World World { get; set; }
     public GameSession Session { get; set; }
     public EventPresentationEngine EventPresentationEngine { get; set; }
@@ -96,6 +97,7 @@ public class RootScreen : ScreenObject
     public InventoryAbilityItemTargetScreen InventoryAbilityItemTargetScreen { get; set; }
     public GameOverScreen GameOverScreen { get; set; }
     public PauseMenuScreen PauseMenuScreen { get; set; }
+    public KeyboardSettingsScreen KeyboardSettingsScreen { get; private set; }
     public SaveGameScreen SaveGameScreen { get; set; }
 
     /// <summary>
@@ -115,12 +117,13 @@ public class RootScreen : ScreenObject
     /// </summary>
     public bool IsInputBlocked => EventPresentationEngine.IsPresenting && !Session.IsContinuous();
 
-    public RootScreen(GameSession session, PlayerRole role = PlayerRole.SinglePlayer, HostJoinRequests joinRequests = null)
+    public RootScreen(GameSession session, PlayerRole role = PlayerRole.SinglePlayer, HostJoinRequests joinRequests = null, Localization.GameSettings settings = null)
     {
         UseMouse = true;
         Session = session;
         Role = role;
         World = session.World;
+        AbilityBindings = new AbilityBindings(World, session.Hero, settings ?? new Localization.GameSettings());
         _map = World.CurrentMap;
         _timeMode = World.TimeMode;
         _knownRecipes = GetKnownRecipes().Select(x => x.GetType()).ToHashSet();
@@ -185,7 +188,7 @@ public class RootScreen : ScreenObject
         MapBoardScreen.IsVisible = false;
         MapBoardScreen.OnCloseSignal += OnMapBoardScreenClosing;
 
-        SkillsScreen = new SkillsScreen(World, Session.Hero);
+        SkillsScreen = new SkillsScreen(World, Session.Hero, AbilityBindings);
         SkillsScreen.Position = new Point(0, 0);
         SkillsScreen.IsVisible = false;
         SkillsScreen.OnCloseSignal += OnSkillsScreenClosing;
@@ -220,6 +223,9 @@ public class RootScreen : ScreenObject
         PauseMenuScreen.OnResumeSignal += OpenMainScreen;
         PauseMenuScreen.OnLeaveSignal += OnPauseMenuLeaving;
         PauseMenuScreen.OnSaveSignal += OpenSaveGameScreen;
+        KeyboardSettingsScreen = new KeyboardSettingsScreen(Session.Hero, World, Role == PlayerRole.Host) { IsVisible = false };
+        KeyboardSettingsScreen.OnCloseSignal += OpenPauseMenu;
+        PauseMenuScreen.OnKeyboardSettingsSignal += () => SetActiveScreen(KeyboardSettingsScreen);
 
         SaveGameScreen = new SaveGameScreen();
         SaveGameScreen.IsVisible = false;
@@ -244,6 +250,7 @@ public class RootScreen : ScreenObject
         Screens.Add(GameOverScreen);
         Screens.Add(PauseMenuScreen);
         Screens.Add(SaveGameScreen);
+        Screens.Add(KeyboardSettingsScreen);
 
         foreach (ScreenSurface screen in Screens)
         {
@@ -480,7 +487,7 @@ public class RootScreen : ScreenObject
     /// </summary>
     private void UpdateActiveScreen(bool travelled)
     {
-        if (ActiveScreen == MainScreen || ActiveScreen == GameOverScreen || ActiveScreen == PauseMenuScreen || ActiveScreen == SaveGameScreen)
+        if (ActiveScreen == MainScreen || ActiveScreen == GameOverScreen || ActiveScreen == PauseMenuScreen || ActiveScreen == SaveGameScreen || ActiveScreen == KeyboardSettingsScreen)
             return;
 
         bool subjectGone = !World.CurrentMap.InhabitantExists(Session.Hero)
@@ -554,6 +561,21 @@ public class RootScreen : ScreenObject
         MainScreen.IgnoreHeldKeys();
     }
 
+    public void ActivateAbility(CharacterAbility ability)
+    {
+        if (!AbilityBindings.CanActivate(ability))
+        {
+            MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-ability-unavailable"));
+            return;
+        }
+        if (ability is TileTargetAbility tile)
+            OnTileTargetAbilityCastSelected(tile);
+        else if (ability is SelfTargetAbility self)
+            OnSelfTargetAbilityCastSelected(self);
+        else if (ability is ItemTargetAbility item)
+            OnItemTargetAbilityCastSelected(item);
+    }
+
     private void OnTileTargetAbilityCastSelected(TileTargetAbility ability)
     {
         MainScreen.SetState(new TileTargetAbilityState(MainScreen, World, this, ability));
@@ -606,7 +628,7 @@ public class RootScreen : ScreenObject
             OnPauseChangedSignal?.Invoke(IsPaused);
     }
 
-    private bool IsPaused => ActiveScreen is not null && (ActiveScreen == PauseMenuScreen || ActiveScreen == SaveGameScreen);
+    private bool IsPaused => ActiveScreen is not null && (ActiveScreen == PauseMenuScreen || ActiveScreen == SaveGameScreen || ActiveScreen == KeyboardSettingsScreen);
 
     public void OpenMainScreen()
     {

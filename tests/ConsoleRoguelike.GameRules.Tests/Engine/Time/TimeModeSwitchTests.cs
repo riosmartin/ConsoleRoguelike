@@ -36,6 +36,22 @@ public class TimeModeSwitchTests
     }
 
     [Fact]
+    public void AttackInContinuousTime_StopsBeforeAnotherCreatureActs()
+    {
+        _world.SetTimeMode(TimeMode.Continuous);
+        _bear.ActionProvider = _ => new ScriptedAction(effect: (attacker, world, events) =>
+            _ana.ReceiveAttack(new Attack(attacker, AttackType.Magic, DamageType.Magical, 1, 2000, 0, null), world, events));
+
+        _engine.Tick(_eventBag);
+
+        Assert.Equal(TimeMode.TurnBased, _world.TimeMode);
+        Assert.Single(_eventBag.Events.OfType<CombatTimeModeChangedEvent>());
+        Assert.Same(_ana, AwaitedPlayer);
+        Assert.Equal(1, _bear.GetActionCalls);
+        Assert.Equal(0, _wolf.GetActionCalls);
+    }
+
+    [Fact]
     public void Switching_ChangesTheMode_AndSaysWhoDidIt()
     {
         Assert.True(Switch(TimeMode.Continuous));

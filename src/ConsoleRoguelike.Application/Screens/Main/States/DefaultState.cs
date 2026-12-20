@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 public class DefaultState : MainScreenState
 {
     //The menu and the zoom are for the dead too.
-    private static readonly Keys[] _livingHeroKeys = { Keys.W, Keys.S, Keys.A, Keys.D, Keys.Space, Keys.I, Keys.G, Keys.Q, Keys.T, Keys.F, Keys.C, Keys.H };
+    private static readonly Keys[] _livingHeroKeys = { GameplayKeyBindings.North.Key, GameplayKeyBindings.South.Key, GameplayKeyBindings.West.Key, GameplayKeyBindings.East.Key, GameplayKeyBindings.Pass.Key, GameplayKeyBindings.Inventory.Key, GameplayKeyBindings.Pickup.Key, GameplayKeyBindings.Skills.Key, GameplayKeyBindings.Steal.Key, GameplayKeyBindings.Attack.Key, GameplayKeyBindings.Craft.Key, GameplayKeyBindings.Gather.Key };
 
     public DefaultState(MainScreen mainScreen, World world, RootScreen rootScreen) : base(mainScreen, world, rootScreen)
     {
@@ -23,67 +23,67 @@ public class DefaultState : MainScreenState
         //Every key works outside the hero's turn too: the session refuses the actions sent then.
         Command command = null;
 
-        if (keyboard.IsKeyPressed(Keys.W))
+        if (keyboard.IsKeyPressed(GameplayKeyBindings.North.Key))
         {
             command = new WalkCommand(new Point(0, -1));
         }
-        else if (keyboard.IsKeyPressed(Keys.S))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.South.Key))
         {
             command = new WalkCommand(new Point(0, 1));
         }
-        else if (keyboard.IsKeyPressed(Keys.A))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.West.Key))
         {
             command = new WalkCommand(new Point(-1, 0));
         }
-        else if (keyboard.IsKeyPressed(Keys.D))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.East.Key))
         {
             command = new WalkCommand(new Point(1, 0));
         }
-        else if (keyboard.IsKeyPressed(Keys.Space))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Pass.Key))
         {
             command = new PassCommand();
         }
-        else if (keyboard.IsKeyPressed(Keys.I))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Inventory.Key))
         {
             _rootScreen.OpenInventory();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.G))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Pickup.Key))
         {
             command = new PickUpItemsCommand();
         }
-        else if (keyboard.IsKeyPressed(Keys.Q))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Skills.Key))
         {
             _rootScreen.OpenSkillsScreen();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.C))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Craft.Key))
         {
             _rootScreen.OpenCraftingScreen();
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.T))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Steal.Key))
         {
             _mainScreen.SetState(new StealingState(_mainScreen, _world, _rootScreen));
         }
-        else if (keyboard.IsKeyPressed(Keys.F))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Attack.Key))
         {
             _mainScreen.SetState(new AttackState(_mainScreen, _world, _rootScreen));
         }
-        else if (keyboard.IsKeyPressed(Keys.H))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Gather.Key))
         {
             _mainScreen.SetState(new GatherState(_mainScreen, _world, _rootScreen));
             return true;
         }
-        else if (keyboard.IsKeyPressed(Keys.OemPlus))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.ZoomIn.Key))
         {
             _mainScreen.MapScreen.ZoomIn();
         }
-        else if (keyboard.IsKeyPressed(Keys.OemMinus))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.ZoomOut.Key))
         {
             _mainScreen.MapScreen.ZoomOut();
         }
-        else if (keyboard.IsKeyPressed(Keys.Escape))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.Pause.Key))
         {
             _rootScreen.OpenPauseMenu();
             return true;

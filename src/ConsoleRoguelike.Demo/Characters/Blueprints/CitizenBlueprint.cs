@@ -30,8 +30,7 @@ public class CitizenBlueprint : HumanoidBlueprint
 
     private static readonly Dictionary<Material, int> _materialTable = new Dictionary<Material, int>()
     {
-        {Material.Wood, 680 },
-        {Material.Bronze, 70 },
+        {Material.Bronze, 750 },
         {Material.Iron, 240 },
         {Material.Steel, 10 },
     };
