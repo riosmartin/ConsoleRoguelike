@@ -342,6 +342,35 @@ public class EventPresentersTests
     }
 
     [Fact]
+    public void RangedProjectile_AnimatesEachCellThenClearsTheGlyph()
+    {
+        var map = _root.MainScreen.MapScreen;
+        Point first = new Point(6, 5);
+        Point second = new Point(7, 5);
+        EventBag bag = new EventBag();
+        bag.AddEvent(new RangedProjectileEvent(_hero, new List<Point> { first, second }, false, false));
+        _root.EventPresentationEngine.AddEvents(bag);
+        _root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(16), true);
+
+        ScreenSurface overlay = map.ContainedScreen.Children.OfType<ScreenSurface>().Last();
+        Point firstCell = map.WorldToScreenPosition(first);
+        Point secondCell = map.WorldToScreenPosition(second);
+        Assert.Equal(249, overlay.Surface[firstCell].Glyph);
+        _root.EventPresentationEngine.Update(TimeSpan.FromMilliseconds(65), true);
+        Assert.Equal(0, overlay.Surface[firstCell].Glyph);
+        Assert.Equal(249, overlay.Surface[secondCell].Glyph);
+        GameLoop.Settle(_root);
+        Assert.Equal(0, overlay.Surface[secondCell].Glyph);
+        Assert.Contains("Your shot lands on the ground", GameScreens.LogText(_root));
+    }
+
+    [Fact]
+    public void RangedProjectile_EntirelyOutsideTheVisibleMapDoesNotDelayPresentation()
+    {
+        Present(new RangedProjectileEvent(_farCitizen, new List<Point> { new Point(190, 54), new Point(190, 53) }, false, false));
+    }
+
+    [Fact]
     public void RangedAttack_LogsHitsMissesDodgesAndCriticalHits()
     {
         Assert.Contains("You shot Citizen Bob for 4 Damage", PresentWhole(new RangedAttackEvent(_hero, _citizen, new AttackResult(4))));

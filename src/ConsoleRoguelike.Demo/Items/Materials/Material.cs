@@ -4,10 +4,9 @@ namespace ConsoleRoguelike.Demo.Items.Materials;
 
 public enum Material
 {
-    Wood,
-    Iron,
-    Steel,
-    Bronze,
+    Iron = 1,
+    Steel = 2,
+    Bronze = 3,
 }
 
 public static class MaterialExtensions
@@ -16,7 +15,6 @@ public static class MaterialExtensions
     {
         return material switch
         {
-            Material.Wood => 0.5f,
             Material.Iron => 1f,
             Material.Steel => 1.5f,
             Material.Bronze => 0.75f,
@@ -28,7 +26,6 @@ public static class MaterialExtensions
     {
         return material switch
         {
-            Material.Wood => 0,
             Material.Bronze => 5,
             Material.Iron => 10,
             Material.Steel => 20,

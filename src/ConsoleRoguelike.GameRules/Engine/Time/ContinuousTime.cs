@@ -106,6 +106,20 @@ public class ContinuousTime : TimeSystem
             if (world.CurrentMap.InhabitantExists(currentCharacter))
                 currentCharacter.Pass(world, eventBag);
             processor.EndTurn(currentCharacter, world, eventBag);
+            if (eventBag.PlayerAttacked)
+            {
+                // The attack has completed. Close the remaining NPC turns without actions so
+                // the next player gets a chance to respond before another hostile action.
+                while (!world.AllPlayersDead && world.CurrentRound == round && world.CurrentCharacter() is not PlayerCharacter)
+                {
+                    Character remaining = world.CurrentCharacter();
+                    processor.StartTurn(remaining, world, eventBag);
+                    if (world.CurrentMap.InhabitantExists(remaining))
+                        remaining.Pass(world, eventBag);
+                    processor.EndTurn(remaining, world, eventBag);
+                }
+                return true;
+            }
         }
 
         return true;

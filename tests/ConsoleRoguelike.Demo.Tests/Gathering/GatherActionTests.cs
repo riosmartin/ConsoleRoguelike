@@ -51,7 +51,7 @@ public class GatherActionTests
     public void Selection_PrefersUsableAxesAndFallsBackToSwordsAndDaggers()
     {
         Tree tree = new Tree(Guid.NewGuid());
-        HandAxe axe = new HandAxe(Guid.NewGuid(), new ItemCondition(1), new ItemQuality(1), Material.Wood);
+        HandAxe axe = new HandAxe(Guid.NewGuid(), new ItemCondition(1), new ItemQuality(1), Material.Bronze);
         ShortSword sword = new ShortSword(Guid.NewGuid(), new ItemCondition(100), new ItemQuality(100), Material.Steel);
         _hero.AddItem(sword);
         _hero.AddItem(axe);

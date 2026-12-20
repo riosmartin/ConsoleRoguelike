@@ -161,3 +161,13 @@ log-rest-outside-tent = { $character } must be inside the tent.
 
 log-buff-applied = You gained { $buff }.
 log-buff-expired = { $buff } ended.
+
+log-combat-time-switch = Combat started. Time switched to turn-based.
+log-ability-unavailable = That ability is currently unavailable.
+log-ice-bolt-hit = Ice Bolt hits { $target } for { $damage } damage.
+log-ice-bolt-impact = Ice Bolt strikes the ground or an obstacle.
+
+log-ice-bolt-miss = Ice Bolt deals no damage to { $target }.
+
+log-projectile-obstacle = Your shot hits an obstacle.
+log-projectile-ground = Your shot lands on the ground.

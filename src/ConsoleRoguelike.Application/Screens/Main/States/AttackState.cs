@@ -35,26 +35,69 @@ public class AttackState : MainScreenState
     {
         StopTargetCursor(_animation);
         _mainScreen.InhabitantInfoScreen.ClearAttackPreview();
+        _mainScreen.MapScreen.ClearProjectilePath();
     }
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
-        _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
-
-        PlayerCharacter hero = _rootScreen.Session.Hero;
-        if (inhabitant is null || inhabitant == hero || !inhabitant.CanBeAttacked())
+        if (_world.CurrentMap.IsOutOfBounds(tilePosition))
         {
-            _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
+            _animation.IsVisible = false;
+            _mainScreen.MapScreen.ClearProjectilePath();
+            _mainScreen.InhabitantInfoScreen.SetInhabitant(null);
             return;
         }
 
-        CharacterAction action = CreateAction(tilePosition, inhabitant);
-        ActionResult result = action.Validate(hero, _world);
-        if (result is not SuccessfulActionResult)
-        {
-            _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant, attackError: ErrorTexts.Get(result));
+        TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
+        _animation.IsVisible = true;
+        _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+
+        PlayerCharacter hero = _rootScreen.Session.Hero;
+        if (!_world.CurrentMap.InhabitantExists(hero))
             return;
+
+        CharacterAction action = CreateAction(tilePosition, inhabitant);
+        if (action is RangedAttackAction && hero.GetEquipment(BodyPart.MainHand) is RangedWeapon weapon)
+        {
+            if (inhabitant == hero)
+            {
+                _mainScreen.MapScreen.ClearProjectilePath();
+                _mainScreen.InhabitantInfoScreen.SetInhabitant(hero);
+                return;
+            }
+
+            ProjectilePath path = DrawProjectilePreview(tilePosition, weapon.GetRange(hero));
+            ActionResult result = action.Validate(hero, _world);
+            if (result is not SuccessfulActionResult)
+            {
+                _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant, attackError: ErrorTexts.Get(result));
+                return;
+            }
+
+            if (path.ImpactTarget?.CanBeAttacked() != true)
+            {
+                _mainScreen.InhabitantInfoScreen.SetInhabitant(path.ImpactTarget ?? inhabitant,
+                    attackError: path.Blocker.HasValue ? GameTexts.Instance.Get("ui-projectile-blocked") : null);
+                return;
+            }
+
+            inhabitant = path.ImpactTarget;
+            tilePosition = path.Blocker.Value;
+        }
+        else
+        {
+            _mainScreen.MapScreen.ClearProjectilePath();
+            if (inhabitant is null || inhabitant == hero || !inhabitant.CanBeAttacked())
+            {
+                _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
+                return;
+            }
+            ActionResult result = action.Validate(hero, _world);
+            if (result is not SuccessfulActionResult)
+            {
+                _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant, attackError: ErrorTexts.Get(result));
+                return;
+            }
         }
 
         int distance = (int)Math.Ceiling(_world.CurrentMap.GetInhabitantPosition(hero).Distance(tilePosition));
@@ -92,13 +135,12 @@ public class AttackState : MainScreenState
 
         _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
         TileInhabitant target = _world.GetKnownInhabitantAt(tilePosition);
-        if (target is null || target == _rootScreen.Session.Hero || !target.CanBeAttacked())
+        CharacterAction action = CreateAction(tilePosition, target);
+        if (target == _rootScreen.Session.Hero || action is MeleeAttackAction && (target is null || !target.CanBeAttacked()))
         {
             _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-nothing-to-attack"));
             return;
         }
-
-        CharacterAction action = CreateAction(tilePosition, target);
         if (action is MeleeAttackAction && !_world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero).IsAdjacent(tilePosition))
         {
             _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-too-far-to-attack"));

@@ -98,7 +98,7 @@ public static class StarterCharacters
     {
         List<object> arguments = new() { Guid.NewGuid(), new ItemCondition(100), new ItemQuality(50) };
         if (typeof(MadeOfMaterial).IsAssignableFrom(type))
-            arguments.Add(type == typeof(Pickaxe) ? Material.Iron : Material.Wood);
+            arguments.Add(type == typeof(Pickaxe) ? Material.Iron : Material.Bronze);
         else if (typeof(MadeOfFabric).IsAssignableFrom(type))
             arguments.Add(Fabric.Cloth);
 

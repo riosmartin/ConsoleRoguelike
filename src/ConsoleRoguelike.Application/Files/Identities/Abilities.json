@@ -1,5 +1,17 @@
 {
+  "IceBoltAbility": {
+    "Glyph": 15,
+    "GlyphColor": [ 140, 220, 255 ],
+    "NameKey": "ability-IceBoltAbility",
+    "DescriptionKey": "ability-IceBoltAbility.description",
+    "CastDescriptor": {
+      "Type": "IceBoltAbilityCastDescriptor",
+      "TemplateKey": "ability-IceBoltAbility.cast"
+    }
+  },
   "SparkAbility": {
+    "Glyph": 42,
+    "GlyphColor": [ 255, 120, 50 ],
     "NameKey": "ability-SparkAbility",
     "DescriptionKey": "ability-SparkAbility.description",
     "CastDescriptor": {

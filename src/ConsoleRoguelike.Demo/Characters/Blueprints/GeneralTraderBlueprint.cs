@@ -18,7 +18,7 @@ public class GeneralTraderBlueprint : BaseTraderBlueprint
 
     private static readonly Dictionary<Material, int> _rodMaterials = new Dictionary<Material, int>
     {
-        { Material.Wood, 75 },
+        { Material.Bronze, 75 },
         { Material.Iron, 20 },
         { Material.Steel, 5 },
     };
@@ -35,9 +35,9 @@ public class GeneralTraderBlueprint : BaseTraderBlueprint
         new BlueprintExecutor(CreateStockBlueprint(typeof(ConsoleRoguelike.Demo.Items.Instances.Recipes.TentRecipeItem)), 100, 1, 1),
         new BlueprintExecutor(ToolStock(typeof(Pickaxe), new Dictionary<Material, int> { { Material.Iron, 1 } }), 100),
         new BlueprintExecutor(ToolStock(typeof(Pickaxe), _pickaxeMaterials), 100, 3, 5),
-        new BlueprintExecutor(ToolStock(typeof(FishingRod), new Dictionary<Material, int> { { Material.Wood, 1 } }), 100),
+        new BlueprintExecutor(ToolStock(typeof(FishingRod), new Dictionary<Material, int> { { Material.Bronze, 1 } }), 100),
         new BlueprintExecutor(ToolStock(typeof(FishingRod), _rodMaterials), 100, 3, 5),
-        new BlueprintExecutor(ToolStock(typeof(HandAxe), new Dictionary<Material, int> { { Material.Wood, 1 } }), 100),
+        new BlueprintExecutor(ToolStock(typeof(HandAxe), new Dictionary<Material, int> { { Material.Bronze, 1 } }), 100),
         new BlueprintExecutor(ToolStock(typeof(BaseAxe), MaterialTable), 100, 3, 5),
         new BlueprintExecutor(CreateStockBlueprint(typeof(WoodLog)), 100, 15, 25),
         new BlueprintExecutor(CreateStockBlueprint(typeof(CopperOre)), 100, 8, 12),

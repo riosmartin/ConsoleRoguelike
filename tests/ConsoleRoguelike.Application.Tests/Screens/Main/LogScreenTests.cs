@@ -38,7 +38,7 @@ public class LogScreenTests
     }
 
     [Fact]
-    public void PrintMessage_DropsMessagesThatNoLongerFit()
+    public void PrintMessage_KeepsMessagesThatScrollOffTheScreen()
     {
         _log.PrintMessage("one");
         _log.PrintMessage("two");
@@ -47,6 +47,8 @@ public class LogScreenTests
 
         Assert.DoesNotContain(ScreenText.Lines(_log), x => x.Contains("one"));
         Assert.Equal(new[] { "- two", "- three", "- four" }, ScreenText.Lines(_log));
+        _log.Scroll(-1);
+        Assert.Equal(new[] { "- one", "- two", "- three" }, ScreenText.Lines(_log));
     }
 
     [Fact]

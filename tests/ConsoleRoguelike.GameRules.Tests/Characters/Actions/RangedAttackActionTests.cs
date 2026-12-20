@@ -38,7 +38,52 @@ public class RangedAttackActionTests
         Assert.Single(_shooter.GetItems().OfType<TestAmmo>());
         Assert.Contains(other, _shooter.GetItems());
         Assert.Equal(80, _target.GetResourceCurrentValue(CharacterResource.Hp));
-        Assert.Equal(20, Assert.IsType<RangedAttackEvent>(events.Events.First()).AttackResult.DamageDealt);
+        RangedProjectileEvent flight = Assert.IsType<RangedProjectileEvent>(events.Events[0]);
+        Assert.Equal(new[] { new Point(3, 2), new Point(4, 2), position }, flight.Path);
+        Assert.True(flight.ReachesTarget);
+        Assert.Equal(20, Assert.IsType<RangedAttackEvent>(events.Events[1]).AttackResult.DamageDealt);
+    }
+
+    [Fact]
+    public void Shot_InterceptsAnInhabitantBeforeItsTarget()
+    {
+        Point position = new Point(5, 2);
+        World world = CreateWorld(position);
+        TestCreature blocker = new TestCreature(maxHp: 100);
+        world.CurrentMap.AddInhabitant(blocker, new Point(3, 2));
+        RangedAttackAction action = new RangedAttackAction(position, _target);
+        Assert.IsType<SuccessfulActionResult>(action.Validate(_shooter, world));
+
+        EventBag events = new EventBag();
+        action.Perform(_shooter, world, events);
+
+        RangedProjectileEvent flight = Assert.IsType<RangedProjectileEvent>(events.Events[0]);
+        Assert.Equal(new[] { new Point(3, 2) }, flight.Path);
+        Assert.Same(blocker, Assert.IsType<RangedAttackEvent>(events.Events[1]).Target);
+        Assert.Equal(80, blocker.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(100, _target.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Empty(_shooter.GetItems().OfType<TestAmmo>());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Shot_AtAnEmptyTileOrWallSpendsAmmoAndShowsItsFlight(bool wall)
+    {
+        World world = CreateWorld(new Point(5, 2), wall: wall);
+        Point aim = new Point(3, 2);
+        RangedAttackAction action = new RangedAttackAction(aim);
+        Assert.IsType<SuccessfulActionResult>(action.Validate(_shooter, world));
+
+        EventBag events = new EventBag();
+        action.Perform(_shooter, world, events);
+
+        RangedProjectileEvent flight = Assert.Single(events.Events.OfType<RangedProjectileEvent>());
+        Assert.Equal(new[] { aim }, flight.Path);
+        Assert.False(flight.ReachesTarget);
+        Assert.Equal(wall, flight.HitsObstacle);
+        Assert.Empty(events.Events.OfType<RangedAttackEvent>());
+        Assert.Empty(_shooter.GetItems().OfType<TestAmmo>());
     }
 
     [Fact]
@@ -71,7 +116,8 @@ public class RangedAttackActionTests
         EventBag events = new EventBag();
         action.Perform(_shooter, world, events);
 
-        AttackResult result = Assert.IsType<RangedAttackEvent>(events.Events.First()).AttackResult;
+        Assert.IsType<RangedProjectileEvent>(events.Events[0]);
+        AttackResult result = Assert.IsType<RangedAttackEvent>(events.Events[1]).AttackResult;
         Assert.Equal(type, result.Type);
         Assert.Equal(damage, result.DamageDealt);
         Assert.Equal(type == AttackResultType.Hit, result.IsCritical);

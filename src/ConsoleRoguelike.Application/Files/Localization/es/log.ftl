@@ -197,3 +197,13 @@ log-rest-outside-tent = { $character } debe estar dentro de la tienda.
 
 log-buff-applied = Obtienes { $buff }.
 log-buff-expired = { $buff } ha terminado.
+
+log-combat-time-switch = Comenzó el combate. El tiempo pasa por turnos.
+log-ability-unavailable = Esa habilidad no está disponible ahora.
+log-ice-bolt-hit = El proyectil de hielo alcanza a { $target } e inflige { $damage } de daño.
+log-ice-bolt-impact = El proyectil de hielo impacta contra el suelo o un obstáculo.
+
+log-ice-bolt-miss = El proyectil de hielo no inflige daño a { $target }.
+
+log-projectile-obstacle = Tu disparo impacta contra un obstáculo.
+log-projectile-ground = Tu disparo cae al suelo.

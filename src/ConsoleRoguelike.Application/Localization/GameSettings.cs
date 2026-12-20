@@ -4,7 +4,7 @@ using Newtonsoft.Json;
 namespace ConsoleRoguelike.Application.Localization;
 
 /// <summary>
-/// What the player chose for every game, kept in a JSON file (without a file, only in memory). For now, only the language.
+/// What the player chose for every game, kept in a JSON file (without a file, only in memory). Language and per-character ability shortcuts.
 /// A file that can't be read or written never stops the game: the default settings are used, or the choice lasts until the game closes.
 /// </summary>
 public class GameSettings
@@ -13,6 +13,16 @@ public class GameSettings
 
     private readonly string _path;
     private readonly Logger _logger;
+
+    private Dictionary<Guid, string[]> _abilityBindings = new();
+    public string[] GetAbilityBindings(Guid hero) => _abilityBindings.TryGetValue(hero, out string[] bindings)
+        ? bindings.ToArray() : new string[9];
+
+    public void SetAbilityBindings(Guid hero, string[] bindings)
+    {
+        _abilityBindings[hero] = bindings.ToArray();
+        Save();
+    }
 
     public string Language { get; private set; } = DefaultLanguage;
 
@@ -28,7 +38,10 @@ public class GameSettings
     {
         try
         {
-            string language = JsonConvert.DeserializeObject<Dictionary<string, string>>(File.ReadAllText(_path))?.GetValueOrDefault(nameof(Language));
+            var values = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(_path));
+            string language = values.Value<string>(nameof(Language));
+            _abilityBindings = values["AbilityBindings"]?.ToObject<Dictionary<Guid, string[]>>() ?? new();
+            _abilityBindings = _abilityBindings.Where(x => x.Value?.Length == 9).ToDictionary(x => x.Key, x => x.Value);
             if (GameTexts.Instance.Languages.Contains(language))
                 Language = language;
             else
@@ -54,7 +67,7 @@ public class GameSettings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(_path)));
-            File.WriteAllText(_path, JsonConvert.SerializeObject(new Dictionary<string, string> { { nameof(Language), Language } }, Formatting.Indented));
+            File.WriteAllText(_path, JsonConvert.SerializeObject(new { Language, AbilityBindings = _abilityBindings }, Formatting.Indented));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {

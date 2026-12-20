@@ -67,6 +67,29 @@ public class TargetingStatesTests
     }
 
     [Fact]
+    public void Attack_RangedPreviewMarksInterveningCharacterAndCancelsCleanly()
+    {
+        Point position = new Point(8, 5);
+        Citizen blocker = new Citizen(Guid.NewGuid(), "Blocker");
+        _builder.WithInhabitant(blocker, new Point(7, 5));
+        RootScreen root = CreateRoot(position);
+        EventBag events = new EventBag();
+        PlayerCharacter hero = root.Session.Hero;
+        hero.EquipItem(new LongBow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), BodyPart.MainHand, events);
+        hero.AddItem(new Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+
+        AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
+        state.OnTileMouseOver(position);
+        var map = root.MainScreen.MapScreen;
+        ScreenSurface overlay = map.ContainedScreen.Children.OfType<ScreenSurface>().ElementAt(3);
+        Assert.Equal(250, overlay.Surface[map.WorldToScreenPosition(new Point(6, 5))].Glyph);
+        Assert.Equal(88, overlay.Surface[map.WorldToScreenPosition(new Point(7, 5))].Glyph);
+        Assert.Contains("Blocker", ScreenText.All(root.MainScreen.InhabitantInfoScreen));
+        GameScreens.Press(root, Keys.Escape);
+        Assert.Equal(0, overlay.Surface[map.WorldToScreenPosition(new Point(7, 5))].Glyph);
+    }
+
+    [Fact]
     public void Attack_MeleePredictionRefreshesWithAStationaryMouse()
     {
         Point position = new Point(6, 5);

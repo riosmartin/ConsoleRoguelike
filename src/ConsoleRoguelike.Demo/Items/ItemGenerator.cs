@@ -54,11 +54,11 @@ public class ItemGenerator
 
     public ShortSword GenerateShortSword()
     {
-        return new ShortSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)), Material.Wood);
+        return new ShortSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)), Material.Bronze);
     }
 
     public LongSword GenerateLongSword()
     {
-        return new LongSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)), Material.Wood);
+        return new LongSword(Guid.NewGuid(), new ItemCondition(_rng.Next(25, 101)), new ItemQuality(_rng.Next(25, 101)), Material.Bronze);
     }
 }

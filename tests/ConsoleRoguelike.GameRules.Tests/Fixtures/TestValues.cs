@@ -18,6 +18,8 @@ public static class TestValues
             return new Headstone(Guid.NewGuid(), new TestPlayer());
         if (type == typeof(Item))
             return TestItems.Create();
+        if (type == typeof(List<Point>))
+            return new List<Point> { new Point(3, 4) };
         if (type == typeof(List<Item>))
             return new List<Item> { TestItems.Create() };
         if (type == typeof(PassiveAbility))

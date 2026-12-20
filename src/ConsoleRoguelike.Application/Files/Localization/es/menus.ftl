@@ -140,3 +140,7 @@ menu-save-back = [Esc] Volver
 menu-saving = Guardando...
 menu-saved = Guardada como '{ $save }'
 menu-save-impossible = Esta partida no se puede guardar
+
+menu-keyboard-settings = Configuración del teclado
+
+menu-keyboard-settings-shortcut = [K] Configuración del teclado

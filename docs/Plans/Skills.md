@@ -32,6 +32,7 @@ Skills use base levels (0–100) for permanent progression and recipe requiremen
 |---|---:|---|---:|---|
 | Red Magic | 1 | Spark | 0 | Magical damage |
 | Red Magic | 10 | Red Mana Reserve | passive | +5 max red mana |
+| Red Magic | 10 | Ice Bolt | 0 | Magic projectile, 6-tile range, 3 red mana, 30 base damage scaled by Intelligence and Red Magic |
 | Red Magic | 15 | Arcane Affinity | passive | +2 effective Blue Magic |
 | Blue Magic | 1 | Mystic Augment | 60 | Improve potion or wand quality |
 | Blue Magic | 2 | Blue Mana Reserve | passive | +2 max blue mana |

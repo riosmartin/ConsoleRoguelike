@@ -157,6 +157,11 @@ public class AttackBehavior : AIBehavior
             return null;
 
         RangedAttackAction action = new RangedAttackAction(target);
-        return action.Validate(performer, world) is SuccessfulActionResult ? action : null;
+        if (action.Validate(performer, world) is not SuccessfulActionResult)
+            return null;
+
+        Point origin = world.CurrentMap.GetInhabitantPosition(performer);
+        ProjectilePath path = ProjectilePath.Trace(world, origin, target);
+        return path.Blocker == target && path.ImpactTarget == world.CurrentMap.GetInhabitantAt(target) ? action : null;
     }
 }

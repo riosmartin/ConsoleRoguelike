@@ -1,6 +1,8 @@
 using SadConsole.Input;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Worlds;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Shared;
 
 namespace ConsoleRoguelike.Application.Screens.Main.States;
 
@@ -31,6 +33,17 @@ public abstract class MainScreenState
         map.ContainedScreen.Children.Add(cursor);
         cursor.Start();
         return cursor;
+    }
+
+    protected ProjectilePath DrawProjectilePreview(Point target, int range)
+    {
+        Point origin = _world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero);
+        ProjectilePath path = ProjectilePath.Trace(_world, origin, target, knownOnly: true);
+        List<Point> reachableCells = path.Cells.TakeWhile(cell => origin.Distance(cell) <= range).ToList();
+        Point? blocker = path.Blocker == target && path.ImpactTarget?.CanBeAttacked() == true ? null : path.Blocker;
+        bool uncertain = path.Uncertain || origin.Distance(target) > range || !_world.CanSee(_rootScreen.Session.Hero, target);
+        _mainScreen.MapScreen.DrawProjectilePath(reachableCells, blocker, uncertain);
+        return path;
     }
 
     protected void StopTargetCursor(AnimatedScreenObject cursor)

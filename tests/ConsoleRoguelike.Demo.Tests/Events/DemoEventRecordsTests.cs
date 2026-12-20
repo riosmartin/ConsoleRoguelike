@@ -42,6 +42,8 @@ public class DemoEventRecordsTests
             return new List<Item> { new Apple(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)) };
         if (type == typeof(List<PlayerCharacter>))
             return new List<PlayerCharacter> { TestCharacters.CreateHero() };
+        if (type == typeof(List<Point>))
+            return new List<Point> { new Point(3, 4) };
         if (type == typeof(Point))
             return new Point(3, 4);
         if (type == typeof(int))
@@ -55,7 +57,7 @@ public class DemoEventRecordsTests
     [Fact]
     public void EveryDemoEventIsCovered()
     {
-        Assert.Equal(17, EventTypes().Count<object[]>());
+        Assert.Equal(18, EventTypes().Count<object[]>());
     }
 
     [Theory]
@@ -88,7 +90,8 @@ public class DemoEventRecordsTests
 
         for (int i = 0; i < parameters.Length; i++)
         {
-            if (parameters[i].ParameterType.IsValueType)
+            if (parameters[i].ParameterType.IsValueType ||
+                eventType.Name == "IceBoltAbilityEvent" && parameters[i].Name is "target" or "attackResult")
                 continue;
 
             object[] arguments = parameters.Select(x => CreateValue(x.ParameterType)).ToArray();

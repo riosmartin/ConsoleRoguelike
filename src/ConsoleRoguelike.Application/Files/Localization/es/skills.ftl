@@ -291,3 +291,7 @@ ability-AdrenalineRushAbility = Subidón de adrenalina
 ability-EfficientPotionsAbility = Pociones eficientes
     .description = Las pociones que bebés son un 25% más efectivas.
     .cast = +25% eficacia de pociones
+
+ability-IceBoltAbility = Proyectil de hielo
+    .description = Lanza un proyectil de hielo que se detiene ante el primer obstáculo o personaje.
+    .cast = Inflige { $scaledDamage } de daño mágico.

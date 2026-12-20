@@ -19,7 +19,7 @@ public class TextLimitsTests
     //A text with other values needs them here.
     private static readonly (string, object)[] Arguments =
     {
-        ("ammo", "Virote"), ("range", 10), ("hit", "99.9"), ("crit", "99.9"), ("expectedDamage", "999.9"),
+        ("slot", 9), ("key", "Page Down"), ("ammo", "Virote"), ("range", 10), ("hit", "99.9"), ("crit", "99.9"), ("expectedDamage", "999.9"),
         ("tool", "Pico de hierro"), ("condition", 99), ("min", 30),
         ("hours", 24), ("time", "23:59"), ("day", 999), ("percent", 100),
         ("ability", "Chispa"), ("buff", "Descarga de adrenalina"), ("address", "255.255.255.255"), ("announcement", "x"), ("attacker", Name), ("available", 99), ("bodyPart", Name), ("bodyParts", "Legs"), ("capacity", 8), ("chance", "100%"),

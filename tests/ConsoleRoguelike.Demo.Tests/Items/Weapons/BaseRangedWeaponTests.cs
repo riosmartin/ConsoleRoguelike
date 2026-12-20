@@ -89,6 +89,30 @@ public class BaseRangedWeaponTests
     }
 
     [Fact]
+    public void Crossbow_ConsumesOnlyABoltAndUsesTheProjectileTrajectory()
+    {
+        Hero shooter = TestCharacters.CreateHero();
+        Citizen blocker = TestCharacters.CreateCitizen("Blocker");
+        Citizen target = TestCharacters.CreateCitizen("Target");
+        Point destination = new Point(5, 1);
+        World world = new TestWorldBuilder().WithInhabitant(shooter, new Point(1, 1))
+            .WithInhabitant(blocker, new Point(3, 1)).WithInhabitant(target, destination).Build();
+        EventBag events = new EventBag();
+        shooter.EquipItem(new LightCrossbow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), BodyPart.MainHand, events);
+        shooter.AddItem(new ConsoleRoguelike.Demo.Items.Instances.Ammunition.Bolt(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+        shooter.AddItem(new ConsoleRoguelike.Demo.Items.Instances.Ammunition.Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
+        RangedAttackAction shot = new RangedAttackAction(destination, target);
+        Assert.IsType<SuccessfulActionResult>(shot.Validate(shooter, world));
+
+        shot.Perform(shooter, world, events);
+
+        Assert.Empty(shooter.GetItems().OfType<ConsoleRoguelike.Demo.Items.Instances.Ammunition.Bolt>());
+        Assert.Single(shooter.GetItems().OfType<ConsoleRoguelike.Demo.Items.Instances.Ammunition.Arrow>());
+        Assert.Equal(new[] { new Point(2, 1), new Point(3, 1) }, Assert.Single(events.Events.OfType<RangedProjectileEvent>()).Path);
+        Assert.Same(blocker, Assert.Single(events.Events.OfType<RangedAttackEvent>()).Target);
+    }
+
+    [Fact]
     public void Crossbow_DamageAndRangeAreNotSwapped()
     {
         HandCrossbow crossbow = new HandCrossbow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron);
@@ -99,7 +123,7 @@ public class BaseRangedWeaponTests
     }
 
     [Theory]
-    [InlineData(Material.Wood, 0, 0, 25)]
+    [InlineData(Material.Bronze, 0, 0, 38)]
     [InlineData(Material.Iron, 0, 0, 51)]
     [InlineData(Material.Steel, 0, 0, 76)]
     [InlineData(Material.Iron, 100, 100, 102)]

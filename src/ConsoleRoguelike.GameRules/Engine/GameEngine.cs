@@ -51,7 +51,13 @@ public class GameEngine
     {
         TimeSystem timeSystem = TimeSystems.Get(World.TimeMode);
         bool discovered = timeSystem.UsesClock && DiscoverInitially(eventBag);
-        return timeSystem.Tick(World, _turnProcessor, eventBag) || discovered;
+        bool played = timeSystem.Tick(World, _turnProcessor, eventBag);
+        if (timeSystem.UsesClock && eventBag.PlayerAttacked)
+        {
+            eventBag.PlayerAttacked = false;
+            SetTimeMode(TimeMode.TurnBased, null, eventBag);
+        }
+        return played || discovered;
     }
 
     private bool DiscoverInitially(EventBag eventBag)
@@ -78,7 +84,10 @@ public class GameEngine
         TimeSystem timeSystem = TimeSystems.Get(timeMode);
         World.SetTimeMode(timeMode);
         timeSystem.Enter(World);
-        eventBag.AddEvent(new TimeModeChangedEvent(timeMode, changedBy));
+        if (changedBy is null)
+            eventBag.AddEvent(new CombatTimeModeChangedEvent());
+        else
+            eventBag.AddEvent(new TimeModeChangedEvent(timeMode, changedBy));
         timeSystem.Next(World, _turnProcessor, eventBag);
         return true;
     }

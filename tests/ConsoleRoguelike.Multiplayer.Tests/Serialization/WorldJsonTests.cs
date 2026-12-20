@@ -25,6 +25,28 @@ public class WorldJsonTests
         _output = output;
     }
 
+    [Theory]
+    [InlineData("Wood")]
+    [InlineData(0)]
+    public void LegacyWoodEquipment_LoadsAsBronze(object legacyMaterial)
+    {
+        World world = TestGames.CreateWorld(new List<string> { "Ana" });
+        HandAxe axe = new HandAxe(Guid.NewGuid(), new ItemCondition(81), new ItemQuality(52), Material.Bronze);
+        world.Players[0].AddItem(axe);
+        WorldState state = world.CaptureState();
+        EntityState item = state.Entities.Single(x => x.Id == axe.Id);
+        item.Values["material"] = legacyMaterial;
+        item.Values["baseValue"] = 100;
+
+        World restored = World.RestoreState(_serializer.DeserializeWorld(_serializer.SerializeWorld(state)), world.Properties);
+        HandAxe loaded = Assert.Single(restored.Players[0].GetItems().OfType<HandAxe>());
+        Assert.Equal(Material.Bronze, loaded.Material);
+        Assert.Equal(axe.Id, loaded.Id);
+        Assert.Equal(81, loaded.Condition.CurrentValue);
+        Assert.Equal(52, loaded.Quality.CurrentValue);
+        Assert.Equal(150, loaded.BaseValue);
+    }
+
     [Fact]
     public void GeneratedWorld_ThroughJson_IsRestoredAsItWas()
     {

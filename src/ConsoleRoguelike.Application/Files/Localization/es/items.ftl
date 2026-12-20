@@ -581,9 +581,6 @@ item-category-Recipe = Receta
 
 ## Materiales. El nombre del objeto es el de uno hecho con ese material.
 
-material-Wood = Madera
-    .item-name = { $itemName } de madera
-
 material-Iron = Hierro
     .item-name = { $itemName } de hierro
 

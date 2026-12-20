@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Multiplayer.Server;
 using SadConsole.Input;
+using ConsoleRoguelike.Application.Screens.Main;
 
 namespace ConsoleRoguelike.Application.Screens.Menus;
 
@@ -67,11 +68,11 @@ public class JoinRequestsScreen : MarginContainer
         if (first is null)
             return false;
 
-        if (keyboard.IsKeyPressed(Keys.F1))
+        if (keyboard.IsKeyPressed(GameplayKeyBindings.AcceptJoin.Key))
             _joinRequests.Accept(first);
-        else if (keyboard.IsKeyPressed(Keys.F2))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.RejectJoin.Key))
             _joinRequests.Reject(first);
-        else if (keyboard.IsKeyPressed(Keys.F3))
+        else if (keyboard.IsKeyPressed(GameplayKeyBindings.BanJoin.Key))
             _joinRequests.Ban(first);
         else
             return false;

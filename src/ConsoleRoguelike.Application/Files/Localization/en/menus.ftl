@@ -140,3 +140,7 @@ menu-save-back = [Esc] Back
 menu-saving = Saving...
 menu-saved = Saved as '{ $save }'
 menu-save-impossible = This game can't be saved
+
+menu-keyboard-settings = Keyboard settings
+
+menu-keyboard-settings-shortcut = [K] Keyboard settings

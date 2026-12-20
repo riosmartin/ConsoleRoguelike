@@ -10,6 +10,7 @@ public class TileTargetAbilityState : MainScreenState
 {
     private AnimatedScreenObject _animation;
     private readonly TileTargetAbility _ability;
+    public TileTargetAbility Ability => _ability;
     public TileTargetAbilityState(MainScreen mainScreen, 
                                   World world, 
                                   RootScreen rootScreen,
@@ -26,10 +27,22 @@ public class TileTargetAbilityState : MainScreenState
     public override void OnStateDeactivated()
     {
         StopTargetCursor(_animation);
+        _mainScreen.MapScreen.ClearProjectilePath();
     }
 
     public override void OnTileMouseOver(Point tilePosition)
     {
+        if (_world.CurrentMap.IsOutOfBounds(tilePosition))
+        {
+            _mainScreen.MapScreen.ClearProjectilePath();
+            _animation.IsVisible = false;
+            return;
+        }
+        _animation.IsVisible = true;
+        if (_ability is ProjectileAbility && _world.CurrentMap.InhabitantExists(_rootScreen.Session.Hero))
+            DrawProjectilePreview(tilePosition, _ability.Range);
+        else
+            _mainScreen.MapScreen.ClearProjectilePath();
         TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
         if (inhabitant is not null)
             _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
@@ -55,6 +68,8 @@ public class TileTargetAbilityState : MainScreenState
 
     public override void OnTileClicked(Point tilePosition)
     {
+        if (_ability is ProjectileAbility && (_world.CurrentMap.IsOutOfBounds(tilePosition) || !_world.CanSee(_rootScreen.Session.Hero, tilePosition) || _ability.ValidateCasting(_rootScreen.Session.Hero, tilePosition, _world) is not ConsoleRoguelike.GameRules.Characters.Actions.Results.SuccessfulActionResult))
+            return;
         if (RefuseIfTargetMoved(tilePosition))
             return;
 

@@ -44,7 +44,8 @@ public class CastTileTargetAbilityAction : CharacterAction
         if (result is not SuccessfulActionResult)
             return result;
 
-        if (!world.IsIntendedTarget(performer, TargetTile, IntendedTarget))
+        if ((Ability is not ProjectileAbility || IntendedTarget is not null) &&
+            !world.IsIntendedTarget(performer, TargetTile, IntendedTarget))
             return new InvalidTargetResult();
 
         return result;

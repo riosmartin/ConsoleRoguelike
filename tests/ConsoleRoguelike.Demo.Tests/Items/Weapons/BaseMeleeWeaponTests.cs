@@ -54,7 +54,7 @@ public class BaseMeleeWeaponTests
     [Fact]
     public void Staff_CanOnlyBeWieldedInTheMainHand()
     {
-        Quarterstaff staff = new Quarterstaff(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Wood);
+        Quarterstaff staff = new Quarterstaff(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Bronze);
 
         Assert.Equal(new[] { BodyPart.MainHand }, staff.BodyParts);
     }
@@ -81,7 +81,7 @@ public class BaseMeleeWeaponTests
     }
 
     [Theory]
-    [InlineData(Material.Wood, 0, 0, 20)]
+    [InlineData(Material.Bronze, 0, 0, 30)]
     [InlineData(Material.Iron, 0, 0, 41)]
     [InlineData(Material.Steel, 0, 0, 61)]
     [InlineData(Material.Iron, 100, 100, 82)]

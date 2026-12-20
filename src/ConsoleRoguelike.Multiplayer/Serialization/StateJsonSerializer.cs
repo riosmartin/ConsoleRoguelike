@@ -34,7 +34,18 @@ public class StateJsonSerializer
 
     public WorldState DeserializeWorld(string json)
     {
-        return Deserialize<WorldState>(_worldSerializer, json);
+        WorldState world = Deserialize<WorldState>(_worldSerializer, json);
+        // Older worlds stored Wood as the material name or enum value zero.
+        foreach (EntityState entity in world.Entities)
+        {
+            if (!entity.Values.TryGetValue("material", out object material) ||
+                (material?.ToString() != "Wood" && material?.ToString() != "0"))
+                continue;
+            entity.Values["material"] = "Bronze";
+            if (entity.Values.TryGetValue("baseValue", out object value))
+                entity.Values["baseValue"] = (int)Math.Round(Convert.ToInt32(value) * 1.5);
+        }
+        return world;
     }
 
     public byte[] SerializeWorldCompressed(WorldState state)

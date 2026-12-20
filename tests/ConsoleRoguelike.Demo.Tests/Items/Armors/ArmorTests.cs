@@ -25,7 +25,7 @@ public class ArmorTests
     }
 
     [Theory]
-    [InlineData(Material.Wood, 125)]
+    [InlineData(Material.Bronze, 188)]
     [InlineData(Material.Iron, 250)]
     [InlineData(Material.Steel, 375)]
     public void HeavyArmor_BaseValueScalesWithTheMaterial(Material material, int expected)
@@ -34,7 +34,7 @@ public class ArmorTests
     }
 
     [Theory]
-    [InlineData(Material.Wood, 0, 0, 20)]
+    [InlineData(Material.Bronze, 0, 0, 30)]
     [InlineData(Material.Iron, 0, 0, 40)]
     [InlineData(Material.Steel, 0, 0, 60)]
     [InlineData(Material.Iron, 100, 100, 80)]

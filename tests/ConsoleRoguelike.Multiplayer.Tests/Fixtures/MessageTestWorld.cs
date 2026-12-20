@@ -89,6 +89,8 @@ public class MessageTestWorld
             return Guid.NewGuid();
         if (type.IsEnum)
             return Enum.GetValues(type).GetValue(1);
+        if (type == typeof(List<Point>))
+            return new List<Point> { new Point(3, 4) };
         if (type == typeof(List<Item>))
             return HeroItems.Take(2).ToList();
         if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>) && type.GetGenericArguments()[0].IsEnum)
