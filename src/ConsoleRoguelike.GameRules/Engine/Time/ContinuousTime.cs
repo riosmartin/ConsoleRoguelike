@@ -73,7 +73,8 @@ public class ContinuousTime : TimeSystem
         foreach (PlayerCharacter player in world.GetLivingPlayers().Where(x => x.HasTimeAdvancingAction))
         {
             processor.StartTurn(player, world, eventBag);
-            processor.ExecuteAction(player, player.GetAction(world), world, eventBag);
+            if (player.TurnState == TurnState.PlayingTurn)
+                processor.ExecuteAction(player, player.GetAction(world), world, eventBag);
             if (eventBag.Rested)
                 return true;
         }
@@ -85,7 +86,7 @@ public class ContinuousTime : TimeSystem
             Character currentCharacter = world.CurrentCharacter();
             processor.StartTurn(currentCharacter, world, eventBag);
 
-            CharacterAction action = currentCharacter.GetAction(world);
+            CharacterAction action = currentCharacter.TurnState == TurnState.PlayingTurn ? currentCharacter.GetAction(world) : null;
             if (action is not null)
             {
                 //Taken before acting, as travelling makes the queue again.

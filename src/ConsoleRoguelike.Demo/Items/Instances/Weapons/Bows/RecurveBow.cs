@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Items;
 
@@ -15,9 +18,10 @@ public class RecurveBow : BaseBow
                                                   material,
                                                   0.8f,
                                                   34,
-                                                  40,
-                                                  7)
+                                                  43,
+                                                7)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 12, CriticalChance: 8, CriticalDamage: 15, Penetration: 22, Bleed: 20, Hamstring: 22);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 4 * material.GetMaterialMultiplier()));
     }
 }

@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Items;
+using ConsoleRoguelike.Application.Presentation.Identities.Items;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
@@ -21,7 +21,8 @@ public class CommonItemPropertiesWriter : ElementDetailsWriter<Item>
         ColoredString title = StringParsing.Parse($"{categoryIdentity.GetSymbolString()} {itemName} {categoryIdentity.GetSymbolString()}");
         if (title.Length > ListDetailsWriterUtils.DefaultLabelWidth)
             title = StringParsing.Parse($"{categoryIdentity.GetSymbolString()} {itemName}");
-        ListDetailsWriterUtils.CreateDefaultColoredLabel(title, new Point(1, row++), HorizontalAlignment.Center, controls);
+        foreach (ColoredString line in title.SplitElegantly(ListDetailsWriterUtils.DefaultLabelWidth))
+            ListDetailsWriterUtils.CreateDefaultColoredLabel(line, new Point(1, row++), HorizontalAlignment.Center, controls);
         ListDetailsWriterUtils.CreateDefaultColoredLabel(StringParsing.Parse(StringParsing.SetColor(Color.AnsiWhite, $"[{categoryIdentity.Name}]")), new Point(1, row++), HorizontalAlignment.Center, controls);
         row++;
 

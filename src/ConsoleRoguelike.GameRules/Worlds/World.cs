@@ -327,7 +327,10 @@ public partial class World
         order.AddRange(Players.Where(x => x != requester));
         order.AddRange(_turnQueue.Characters.Where(x => x is not PlayerCharacter));
         _turnQueue.SetCharacters(order);
-        AdvanceRounds(checked(hours * WorldClock.RoundsPerHour), eventBag, sleeping: true);
+        int restRounds = checked(hours * WorldClock.RoundsPerHour);
+        foreach (BaseCharacter player in GetLivingPlayers().OfType<BaseCharacter>())
+            player.RegenerateMana(restRounds, eventBag);
+        AdvanceRounds(restRounds, eventBag, sleeping: true);
         if (TimeMode != TimeMode.TurnBased)
         {
             SetTimeMode(TimeMode.TurnBased);

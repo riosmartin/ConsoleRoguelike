@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Items;
 
@@ -15,9 +18,9 @@ public class CompoundBow : BaseBow
                                                    material,
                                                    2.2f,
                                                    96,
-                                                   72,
-                                                   10)
+                                                   52,
+                                                10)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: -5, CriticalChance: 2, Penetration: 15, Bleed: 10, Hamstring: 8);
     }
 }

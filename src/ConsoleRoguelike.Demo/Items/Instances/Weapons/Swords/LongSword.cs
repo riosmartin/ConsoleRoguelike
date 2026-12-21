@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -18,9 +21,11 @@ public class LongSword : BaseSword
                                                  1.6f,
                                                  94,
                                                  _bodyParts,
-                                                 41)
+                                                 38)
     {
-
+        Profile = new WeaponCombatProfile(CriticalChance: 2, Penetration: 16, Bleed: 12);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 2 * material.GetMaterialMultiplier()));
+        AddCharacterMutator(new StatMutator(CharacterStat.Parry, 12 * material.GetMaterialMultiplier()));
     }
 
 }

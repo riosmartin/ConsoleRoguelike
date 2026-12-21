@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Combat;
@@ -9,6 +9,7 @@ namespace ConsoleRoguelike.Demo.Items.Armors;
 
 public abstract class BaseHeavyArmor : BaseEquipment, MadeOfMaterial, Armor
 {
+    protected override bool HasNewIntrinsicModifiers => true;
     private readonly int _basePhysicalResistance;
     public Material Material { get; private set; }
 
@@ -19,8 +20,8 @@ public abstract class BaseHeavyArmor : BaseEquipment, MadeOfMaterial, Armor
                           int baseValue,
                           BodyPart[] bodyParts,
                           Material material,
-                          int basePhysicalResistance) : base(id, 
-                                                             ItemCategory.ArmorHeavy,
+                          int basePhysicalResistance, ItemCategory category = ItemCategory.ArmorHeavy) : base(id, 
+                                                             category,
                                                              condition, 
                                                              quality, 
                                                              weight, 

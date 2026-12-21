@@ -48,6 +48,19 @@ public class StateRestore : StateResolver
         {
             ((Restorable)_entities[entityState.Id]).RestoreState(new StateReader(entityState.Id, entityState.Values, this));
         }
+        UpgradeLegacyEquipment();
+    }
+
+    private void UpgradeLegacyEquipment()
+    {
+        var wearers = new Dictionary<Guid, Characters.Character>();
+        foreach (var character in _entities.Values.OfType<Characters.Humanoid>())
+            foreach (var part in Enum.GetValues<Characters.Bodies.BodyPart>())
+                if (character.GetEquipment(part) is Characters.Equipments.BaseEquipment equipment)
+                    wearers[equipment.Id] = character;
+        var events = new Events.EventBag();
+        foreach (var equipment in _entities.Values.OfType<Characters.Equipments.BaseEquipment>())
+            equipment.FinishLegacyUpgrade(wearers.GetValueOrDefault(equipment.Id), events);
     }
 
     /// <summary>

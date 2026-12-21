@@ -19,6 +19,11 @@ public class CharacterBuffChangedEventPresenter : EventPresenter<CharacterBuffCh
             "EvasionBuff" => "ui-buff-evasion",
             "CloakOfShadowsBuff" => "ui-buff-cloak",
             "AdrenalineRushBuff" => "ui-buff-adrenaline",
+            "BleedingBuff" => "ui-buff-bleeding",
+            "StunBuff" => "ui-buff-stun",
+            "StaggerBuff" => "ui-buff-stagger",
+            "HamstringBuff" => "ui-buff-hamstring",
+            "ParryBuff" => "ui-buff-parry",
             _ => null,
         };
         if (key is null)

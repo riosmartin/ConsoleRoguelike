@@ -42,6 +42,8 @@ public static class TestValues
             return new Point(3, 4);
         if (type == typeof(string))
             return "message";
+        if (type == typeof(Guid))
+            return Guid.NewGuid();
         if (type == typeof(int))
             return 7;
         if (type == typeof(bool))

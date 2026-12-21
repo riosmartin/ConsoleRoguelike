@@ -295,3 +295,15 @@ ability-EfficientPotionsAbility = Pociones eficientes
 ability-IceBoltAbility = Proyectil de hielo
     .description = Lanza un proyectil de hielo que se detiene ante el primer obstáculo o personaje.
     .cast = Inflige { $scaledDamage } de daño mágico.
+
+
+skill-MediumArmor = Armadura media
+    .description = Entrenamiento de armadura
+    .leveling-benefits = +0,25 resistencia física y +0,1 esquiva
+    .trained-by = Recibir ataques con esta armadura
+
+skill-Robes = Túnicas
+    .description = Entrenamiento de armadura
+    .leveling-benefits = +0,5 regeneración de maná
+        +0,2 resistencia mágica y fantasmal
+    .trained-by = Recibir ataques con esta armadura

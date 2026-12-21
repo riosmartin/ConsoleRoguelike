@@ -39,5 +39,17 @@ public enum CharacterStat
     GatheringPower,
     Resilience,
     DodgeMultiplier,
-    CarryingCapacity
+    CarryingCapacity,
+    ArmorPenetration,
+    Spellpower,
+    ManaRegeneration,
+    RedManaRegeneration,
+    BlueManaRegeneration,
+    GreenManaRegeneration,
+    BlackManaRegeneration,
+    Parry,
+    CriticalProtection,
+    StunResistance,
+    StaggerResistance,
+    HamstringResistance
 }

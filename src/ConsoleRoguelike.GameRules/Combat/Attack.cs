@@ -9,7 +9,8 @@ public class Attack
     public Character Attacker { get; }
     public AttackType AttackType { get; }
     public DamageType DamageType { get; }
-    public int Damage { get; }
+    public float Damage { get; }
+    public WeaponCombatProfile Profile { get; init; } = new();
     public int HitChance { get; internal set; }
     public int CritChance { get; internal set; }
     public float BackstabMultiplier { get; set; } = 1;
@@ -17,7 +18,7 @@ public class Attack
     public CharacterSkill? TrainingSkill { get; internal set; }
     public bool IsDualWielded { get; internal set; }
 
-    public Attack(Character attacker, AttackType attackType, DamageType damageType, int damage, int hitChance, int critChance, List<OnHitEffect> onHitEffects)
+    public Attack(Character attacker, AttackType attackType, DamageType damageType, float damage, int hitChance, int critChance, List<OnHitEffect> onHitEffects)
     {
         Attacker = attacker ?? throw new ArgumentNullException(nameof(attacker));
         AttackType = attackType;

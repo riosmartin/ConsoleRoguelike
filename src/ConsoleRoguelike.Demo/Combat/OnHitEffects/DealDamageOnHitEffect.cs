@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
@@ -10,9 +10,9 @@ namespace ConsoleRoguelike.Demo.Combat.OnHitEffects;
 public class DealDamageOnHitEffect : OnHitEffect
 {
     public DamageType DamageType { get; }
-    public int Damage { get; }
+    public float Damage { get; }
 
-    public DealDamageOnHitEffect(DamageType damageType, int damage)
+    public DealDamageOnHitEffect(DamageType damageType, float damage)
     {
         DamageType = damageType;
         Damage = damage;

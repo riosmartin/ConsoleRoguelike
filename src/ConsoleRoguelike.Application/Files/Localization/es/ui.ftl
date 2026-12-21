@@ -349,3 +349,27 @@ key-action-join-ban = Bloquear solicitud
     .description = Bloquea la dirección del jugador que solicita unirse.
 
 ui-projectile-blocked = Proyectil bloqueado
+
+
+ui-buff-bleeding = Sangrado
+ui-buff-stun = Aturdido
+ui-buff-stagger = Desequilibrado
+ui-buff-hamstring = Inmovilizado
+ui-buff-parry = Parada
+
+
+ui-weapon-accuracy = Precisión { $value }%
+ui-weapon-critical-chance = Prob. de crítico { $value }%
+ui-weapon-critical-damage = Daño crítico { $value }%
+ui-weapon-penetration = Penetración { $value }%
+ui-weapon-bleed = Prob. de sangrado { $value }%
+ui-weapon-stun = Prob. de aturdir { $value }%
+ui-weapon-stagger = Prob. de desequilibrar { $value }%
+ui-weapon-hamstring = Prob. de inmovilizar { $value }%
+ui-crossbow-loaded = Cargada
+ui-crossbow-unloaded = Descargada (dispará para recargar)
+ui-shield-block = Bloqueo { $chance }% / absorción { $absorption }%
+ui-attack-preview-defense = Par. { $parry }% Bloq. { $block }%
+
+ui-shield-ranged = Bloqueo a distancia { $value }%
+ui-attack-preview-critical-damage = Daño crítico: { $damage }

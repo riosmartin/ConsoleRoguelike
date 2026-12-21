@@ -23,4 +23,6 @@ public enum CharacterSkill
     Smithing,
     Cooking,
     Survival,
+    MediumArmor,
+    Robes,
 }

@@ -36,10 +36,10 @@ public class BaseJewelryTests
     }
 
     [Theory]
-    [InlineData(Material.Bronze, 0, 0, 11)]
-    [InlineData(Material.Iron, 0, 0, 15)]
-    [InlineData(Material.Steel, 0, 0, 22)]
-    [InlineData(Material.Iron, 100, 100, 30)]
+    [InlineData(Material.Bronze, 0, 0, 6)]
+    [InlineData(Material.Iron, 0, 0, 8)]
+    [InlineData(Material.Steel, 0, 0, 12)]
+    [InlineData(Material.Iron, 100, 100, 16)]
     public void GetResistance_ResistsExactlyOneMagicResistanceScaledByMaterialConditionAndQuality(Material material, int condition, int quality, int expected)
     {
         Ring ring = CreateRing(material, condition, quality);
@@ -75,7 +75,7 @@ public class BaseJewelryTests
 
         ring.SetResistance(resistance);
 
-        Assert.Equal(15, ring.GetResistance(resistance));
+        Assert.Equal(8, ring.GetResistance(resistance));
         Assert.Equal(0, ring.GetResistance(other));
     }
 }

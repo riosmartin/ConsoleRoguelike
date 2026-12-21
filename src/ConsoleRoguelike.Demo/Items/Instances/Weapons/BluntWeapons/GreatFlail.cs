@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -20,8 +23,9 @@ public class GreatFlail : BaseBluntWeapon
                                                   4.2f,
                                                   271,
                                                   _bodyParts,
-                                                  113)
+                                                  94)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: -10, CriticalDamage: 5, Penetration: 40, Stun: 5, Stagger: 10);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, -3 * material.GetMaterialMultiplier()));
     }
 }

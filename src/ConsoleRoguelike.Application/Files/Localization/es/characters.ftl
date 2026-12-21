@@ -191,3 +191,17 @@ stat-Digestion = Digestión
 stat-GatheringPower = Poder de recolección
 stat-Resilience = Resiliencia
 stat-DodgeMultiplier = Multiplicador de evasión
+
+
+stat-ArmorPenetration = Penetración de armadura
+stat-Spellpower = Poder mágico
+stat-ManaRegeneration = Regeneración de maná
+stat-RedManaRegeneration = Regeneración de maná rojo
+stat-BlueManaRegeneration = Regeneración de maná azul
+stat-GreenManaRegeneration = Regeneración de maná verde
+stat-BlackManaRegeneration = Regeneración de maná negro
+stat-Parry = Parada
+stat-CriticalProtection = Protección contra críticos
+stat-StunResistance = Resistencia al aturdimiento
+stat-StaggerResistance = Resistencia al desequilibrio
+stat-HamstringResistance = Resistencia a la inmovilización

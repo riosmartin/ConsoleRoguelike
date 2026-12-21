@@ -34,10 +34,10 @@ public class ArmorTests
     }
 
     [Theory]
-    [InlineData(Material.Bronze, 0, 0, 30)]
-    [InlineData(Material.Iron, 0, 0, 40)]
-    [InlineData(Material.Steel, 0, 0, 60)]
-    [InlineData(Material.Iron, 100, 100, 80)]
+    [InlineData(Material.Bronze, 0, 0, 22)]
+    [InlineData(Material.Iron, 0, 0, 30)]
+    [InlineData(Material.Steel, 0, 0, 45)]
+    [InlineData(Material.Iron, 100, 100, 60)]
     public void HeavyArmor_PhysicalResistanceScalesWithMaterialConditionAndQuality(Material material, int condition, int quality, int expected)
     {
         Assert.Equal(expected, CreatePlatemail(material, condition, quality).GetResistance(Resistance.Physical));
@@ -183,7 +183,7 @@ public class ArmorTests
         wearer.EquipItem(CreatePlatemail(Material.Steel), BodyPart.Chest, new EventBag());
         wearer.EquipItem(new Gauntlets(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Steel), BodyPart.Hands, new EventBag());
 
-        Assert.Equal(60 + 15, wearer.GetResistance(Resistance.Physical));
+        Assert.Equal(45 + 12, wearer.GetResistance(Resistance.Physical));
     }
 
     [Fact]
@@ -206,7 +206,7 @@ public class ArmorTests
 
         AttackResult result = wearer.ReceiveAttack(new Attack(TestCharacters.CreateCitizen(), AttackType.Melee, DamageType.Physical, 36, 100, 0, null), world, new EventBag());
 
-        Assert.Equal(20, result.DamageDealt);
-        Assert.Equal(80, wearer.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(22, result.DamageDealt);
+        Assert.Equal(78, wearer.GetResourceCurrentValue(CharacterResource.Hp));
     }
 }

@@ -121,7 +121,7 @@ public class InventoryScreenTests
         List<string> lines = ScreenText.Lines(_screen);
         Assert.Contains(lines, x => x.Contains("2 Arrows"));
         Assert.Contains("[Ranged]", lines);
-        Assert.Contains("Damage: 51", lines);
+        Assert.Contains("Damage: 46", lines);
         Assert.Contains("Range: 8", lines);
         Assert.Contains("Ammo: Arrow (2 available)", lines);
     }

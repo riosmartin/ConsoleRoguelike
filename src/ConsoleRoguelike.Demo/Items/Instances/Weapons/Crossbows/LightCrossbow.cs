@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Items;
 
@@ -15,9 +18,10 @@ public class LightCrossbow : BaseCrossbow
                                                      material,
                                                      2.1f,
                                                      91,
-                                                     34,
-                                                     8)
+                                                     74,
+                                                8)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 12, CriticalChance: 8, CriticalDamage: 20, Penetration: 38, Bleed: 35);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 3 * material.GetMaterialMultiplier()));
     }
 }

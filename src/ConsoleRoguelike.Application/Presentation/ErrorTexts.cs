@@ -36,6 +36,7 @@ public static class ErrorTexts
             ItemContainerNotFoundResult or ItemNotFoundResult => "log-action-item-not-found",
             NoItemEquippedResult => "log-action-nothing-equipped",
             NoRangedWeaponResult => "log-action-no-ranged-weapon",
+            ReloadRequiredResult => "log-crossbow-reload-required",
             NotEnoughAmmoResult => "log-action-not-enough-ammo",
             NotEnoughConditionResult => "log-action-not-enough-condition",
             NotEnoughResourcesResult => "log-action-not-enough-resources",

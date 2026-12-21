@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
@@ -13,6 +13,10 @@ namespace ConsoleRoguelike.Demo.Items.Weapons;
 
 public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMaterial
 {
+    protected override bool HasNewIntrinsicModifiers => true;
+    public WeaponCombatProfile Profile { get; protected set; } = new();
+    public WeaponCombatProfile ScaledProfile => Profile.Scale(Material.GetMaterialMultiplier());
+
     private const float CombatSkillHitFactor = 1f;
     private const float CombatSkillCritFactor = 0.25f;
     public CharacterSkill CombatSkill { get; }
@@ -50,7 +54,7 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
 
     public int GetCritChance(Humanoid attacker)
     {
-        return Math.Clamp((int)(attacker.GetStat(CharacterStat.RangedCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor), 0, 100);
+        return Math.Clamp((int)(ScaledProfile.CriticalChance + attacker.GetStat(CharacterStat.RangedCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor), 0, 100);
     }
 
     public void AddOnHitEffect(OnHitEffect onHitEffect, EventBag eventBag)
@@ -65,12 +69,12 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
 
     public Attack GetRangedAttack(Humanoid attacker, Attackable defender, int distance)
     {
-        return new Attack(attacker, AttackType.Ranged, DamageType.Physical, GetRangedDamage(attacker), GetHitChance(attacker, distance), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects));
+        return new Attack(attacker, AttackType.Ranged, DamageType.Physical, GetRangedDamage(attacker), GetHitChance(attacker, distance), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects)) { Profile = ScaledProfile };
     }
 
     public int GetHitChance(Humanoid attacker, int distance)
     {
-        float hitChance = 75 + attacker.GetStat(CharacterStat.RangedHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor;
+        float hitChance = 75 + ScaledProfile.Accuracy + attacker.GetStat(CharacterStat.RangedHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor;
         return Math.Clamp((int)(hitChance - 5 * Math.Max(0, distance - 1)), 5, 100);
     }
 
@@ -106,11 +110,25 @@ public abstract class BaseRangedWeapon : BaseEquipment, RangedWeapon, MadeOfMate
         writer.Write("onHitEffects", OnHitEffects);
     }
 
+    // Old saves stored the original constructor damage rather than the alteration delta.
+    private int LegacyBaseDamage(int fallback) => GetType().Name switch
+    {
+        "ShortBow" => 31, "RecurveBow" => 40, "LongBow" => 51, "CrabBow" => 61, "CompoundBow" => 72,
+        "HandCrossbow" => 24, "LightCrossbow" => 34, "LeverCrossbow" => 43, "WindlassCrossbow" => 59, "Arbalest" => 69,
+        _ => fallback
+    };
+
     public override void RestoreState(StateReader reader)
     {
         base.RestoreState(reader);
         if (reader.Has("baseRangedDamage"))
-            _baseRangedDamage = reader.Read<int>("baseRangedDamage");
+        {
+            int savedDamage = reader.Read<int>("baseRangedDamage");
+            if (reader.Has("equipmentProfileVersion"))
+                _baseRangedDamage = savedDamage;
+            else
+                _baseRangedDamage += savedDamage - LegacyBaseDamage(savedDamage);
+        }
         if (reader.Has("baseRange"))
             _baseRange = reader.Read<int>("baseRange");
         OnHitEffects.Clear();

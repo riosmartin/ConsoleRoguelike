@@ -86,11 +86,12 @@ public class DemoEnchantmentsTests
     {
         LongSword sword = CreateSword();
 
+        var intrinsic = sword.CharacterMutators.ToList();
         sword.SetEnchantment(new GildedEnchantment());
 
         Assert.Equal(94 + 141, sword.BaseValue);
         Assert.Empty(sword.OnHitEffects);
-        Assert.Empty(sword.CharacterMutators);
+        Assert.Equal(intrinsic, sword.CharacterMutators);
     }
 
     [Fact]
@@ -101,7 +102,7 @@ public class DemoEnchantmentsTests
         platemail.SetEnchantment(new WardingEnchantment());
 
         Assert.Equal(250 + 82, platemail.BaseValue);
-        Assert.Collection(platemail.CharacterMutators,
+        Assert.Collection(platemail.CharacterMutators.Skip(3),
                           x => AssertStatMutator(x, CharacterStat.MagicalResistance, 10),
                           x => AssertStatMutator(x, CharacterStat.PhantasmalResistance, 10));
     }
@@ -114,7 +115,7 @@ public class DemoEnchantmentsTests
         vest.SetEnchantment(new ArchmageEnchantment());
 
         Assert.Equal(200, vest.BaseValue);
-        Assert.Collection(vest.CharacterMutators,
+        Assert.Collection(vest.CharacterMutators.Skip(3),
                           x => AssertStatMutator(x, CharacterStat.RedSpellpower, 15),
                           x => AssertStatMutator(x, CharacterStat.GreenSpellpower, 15),
                           x => AssertStatMutator(x, CharacterStat.BlackSpellpower, 15),
@@ -131,7 +132,7 @@ public class DemoEnchantmentsTests
         sword.SetEnchantment(new ScoutingEnchantment());
 
         Assert.Equal(94 + 23, sword.BaseValue);
-        AssertStatMutator(Assert.Single(sword.CharacterMutators), CharacterStat.VisionRange, 1);
+        AssertStatMutator(sword.CharacterMutators.Last(), CharacterStat.VisionRange, 1);
 
         wearer.EquipItem(sword, BodyPart.MainHand, new EventBag());
         Assert.Equal(visionRange + 1, wearer.VisionRange);

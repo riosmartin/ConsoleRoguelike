@@ -28,6 +28,9 @@ public class RangedAttackAction : CharacterAction
         if (shooter.GetEquipment(BodyPart.MainHand) is not RangedWeapon weapon)
             return new NoRangedWeaponResult();
 
+        if (weapon is ReloadableWeapon { IsLoaded: false })
+            return new ReloadRequiredResult();
+
         Point origin = world.CurrentMap.GetInhabitantPosition(performer);
         if (Target == origin || world.CurrentMap.IsOutOfBounds(Target) ||
             IntendedTarget is not null && !world.IsIntendedTarget(performer, Target, IntendedTarget))
@@ -53,6 +56,8 @@ public class RangedAttackAction : CharacterAction
         ProjectilePath path = ProjectilePath.Trace(world, origin, Target);
         TileInhabitant target = path.ImpactTarget;
         shooter.RemoveItem(FindAmmo(shooter, weapon));
+        if (weapon is ReloadableWeapon reloadable)
+            reloadable.Unload();
 
         if (target?.CanBeAttacked() != true)
         {

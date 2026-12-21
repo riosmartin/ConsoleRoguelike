@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.GameRules.Combat;
+namespace ConsoleRoguelike.GameRules.Combat;
 
 public enum AttackResultType
 {
@@ -7,5 +7,6 @@ public enum AttackResultType
     Blocked,
     Negated,
     Ignored,
-    Missed
+    Missed,
+    Parried
 }

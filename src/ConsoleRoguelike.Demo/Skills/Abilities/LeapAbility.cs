@@ -21,6 +21,8 @@ public class LeapAbility : TileTargetAbility, CharacterAbility
 
     public ActionResult ValidateCasting(Character caster, Point tilePosition, World world)
     {
+        if (caster.GetBuff<ConsoleRoguelike.GameRules.Characters.Buffs.HamstringBuff>() is { Deferred: false })
+            return new InvalidTargetResult();
         if (world.CurrentMap.GetInhabitantPosition(caster).Distance(tilePosition) > Range)
             return new OutOfRangeResult();
         if (!MobilityAbilityRules.CanLand(world, tilePosition) || !CanCross(world, world.CurrentMap.GetInhabitantPosition(caster), tilePosition))

@@ -96,7 +96,7 @@ public class AttackBehavior : AIBehavior
         Point targetPosition = world.CurrentMap.GetInhabitantPosition(_target);
 
         bool aware = world.IsAwareOf(performer, _target);
-        RangedAttackAction rangedAttack = aware ? GetRangedAttack(performer, targetPosition, world) : null;
+        CharacterAction rangedAttack = aware ? GetRangedAttack(performer, targetPosition, world) : null;
         if (rangedAttack is not null)
         {
             _blockedActions = 0;
@@ -151,11 +151,16 @@ public class AttackBehavior : AIBehavior
             || (_canMove && world.CurrentMap.FindPath(performerPosition, targetPosition, PathMargin, _avoidsTransitions).Any());
     }
 
-    private static RangedAttackAction GetRangedAttack(Character performer, Point target, World world)
+    private static CharacterAction GetRangedAttack(Character performer, Point target, World world)
     {
         if (performer is not Humanoid humanoid || humanoid.GetEquipment(BodyPart.MainHand) is not RangedWeapon)
             return null;
 
+        if (humanoid.GetEquipment(BodyPart.MainHand) is ReloadableWeapon { IsLoaded: false })
+        {
+            ReloadAction reload = new();
+            return reload.Validate(performer, world) is SuccessfulActionResult ? reload : null;
+        }
         RangedAttackAction action = new RangedAttackAction(target);
         if (action.Validate(performer, world) is not SuccessfulActionResult)
             return null;

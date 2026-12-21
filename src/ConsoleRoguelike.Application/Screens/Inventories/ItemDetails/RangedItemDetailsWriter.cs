@@ -24,6 +24,9 @@ public class RangedItemDetailsWriter : ElementDetailsWriter<Item>
         ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-ammo", ("ammo", ammoName), ("count", ammoCount)), new Point(1, row++), Color.AnsiWhite, controls);
         ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-ranged-hit", ("hit", weapon.GetHitChance(context.Hero, 1))), new Point(1, row++), Color.AnsiWhite, controls);
         ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-crit", ("crit", weapon.GetCritChance(context.Hero))), new Point(1, row++), Color.AnsiWhite, controls);
+        WeaponProfileDetails.Write(weapon.ScaledProfile, ref row, controls);
+        if (weapon is ReloadableWeapon reloadable)
+            ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get(reloadable.IsLoaded ? "ui-crossbow-loaded" : "ui-crossbow-unloaded"), new Point(1, row++), Color.AnsiWhite, controls);
         row++;
 
         if (weapon.OnHitEffects.Any())

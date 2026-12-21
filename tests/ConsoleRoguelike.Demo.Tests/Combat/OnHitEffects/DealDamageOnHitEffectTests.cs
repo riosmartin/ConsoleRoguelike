@@ -61,11 +61,12 @@ public class DealDamageOnHitEffectTests
         sword.AddOnHitEffect(new DealDamageOnHitEffect(DamageType.True, 5));
         _owner.EquipItem(sword, BodyPart.MainHand, _eventBag);
         _owner.AlterStat(CharacterStat.MeleeHit, 100, _eventBag);
+        _owner.AlterStat(CharacterStat.MeleeCrit, -100, _eventBag);
         MeleeAttackAction action = new MeleeAttackAction(new Point(2, 1));
 
         _owner.PerformAction(action, _world, _eventBag);
 
-        Assert.Equal(100 - 41 - 5, _target.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(100 - 38 - 5, _target.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Contains(_eventBag.Events, x => x is DealDamageOnHitEffectEvent);
     }
 

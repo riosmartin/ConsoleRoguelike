@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -20,8 +23,8 @@ public class Labrys : BaseAxe
                                               3.5f,
                                               219,
                                               _bodyParts,
-                                              100)
+                                              86)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: -8, CriticalChance: 2, Penetration: 28, Bleed: 12, Stagger: 10);
     }
 }

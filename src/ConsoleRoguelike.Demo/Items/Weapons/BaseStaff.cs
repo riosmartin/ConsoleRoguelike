@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Items;
@@ -16,7 +16,7 @@ public abstract class BaseStaff : BaseMeleeWeapon
                      float weight,
                      int baseValue,
                      int meleeDamage) : base(id, 
-                                             ItemCategory.WeaponBlunt, 
+                                             ItemCategory.WeaponStaff, 
                                              condition, 
                                              quality, 
                                              material,

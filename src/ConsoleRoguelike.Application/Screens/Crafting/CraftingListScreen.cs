@@ -47,6 +47,8 @@ public class CraftingListScreen : ListScreen<RecipeCategoryWithRecipes, RecipeEn
         else
         {
             _collapsedCategories.Clear();
+            foreach (RecipeCategoryWithRecipes category in categories.Where(x => x.Children.Count > 10))
+                _collapsedCategories.Add(category.Category);
         }
 
         SetData(categories, x => !_collapsedCategories.Contains(x.Category));

@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -19,8 +22,9 @@ public class Tomahawk : BaseAxe
                                                 0.9f,
                                                 50, 
                                                 _bodyParts,
-                                                28)
+                                                30)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 15, CriticalChance: 8, CriticalDamage: 15, Penetration: 32, Bleed: 25, Stagger: 18);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 6 * material.GetMaterialMultiplier()));
     }
 }

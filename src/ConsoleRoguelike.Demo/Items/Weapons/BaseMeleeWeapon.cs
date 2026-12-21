@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
@@ -13,6 +13,10 @@ namespace ConsoleRoguelike.Demo.Items.Weapons;
 
 public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMaterial
 {
+    protected override bool HasNewIntrinsicModifiers => true;
+    public WeaponCombatProfile Profile { get; protected set; } = new();
+    public WeaponCombatProfile ScaledProfile => Profile.Scale(Material.GetMaterialMultiplier());
+
     private const float CombatSkillHitFactor = 1f;
     private const float CombatSkillCritFactor = 0.25f;
     public CharacterSkill CombatSkill { get; }
@@ -42,12 +46,12 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
 
     public int GetHitChance(Humanoid attacker)
     {
-        return Math.Clamp((int)(75 + attacker.GetStat(CharacterStat.MeleeHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor), 5, 100);
+        return Math.Clamp((int)(75 + ScaledProfile.Accuracy + attacker.GetStat(CharacterStat.MeleeHit) + attacker.GetSkill(CombatSkill) * CombatSkillHitFactor), 5, 100);
     }
 
     public int GetCritChance(Humanoid attacker)
     {
-        return Math.Clamp((int)(attacker.GetStat(CharacterStat.MeleeCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor), 0, 100);
+        return Math.Clamp((int)(ScaledProfile.CriticalChance + attacker.GetStat(CharacterStat.MeleeCrit) + attacker.GetSkill(CombatSkill) * CombatSkillCritFactor), 0, 100);
     }
 
     public int GetMeleeDamage(Humanoid attacker)
@@ -57,7 +61,7 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
 
     public Attack GetMeleeAttack(Humanoid attacker, Attackable defender)
     {
-        return new Attack(attacker, AttackType.Melee, DamageType.Physical, GetMeleeDamage(attacker), GetHitChance(attacker), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects));
+        return new Attack(attacker, AttackType.Melee, DamageType.Physical, GetMeleeDamage(attacker), GetHitChance(attacker), GetCritChance(attacker), new List<OnHitEffect>(OnHitEffects)) { Profile = ScaledProfile };
     }
     
     public void AlterMeleeDamage(int delta, EventBag eventBag)
@@ -82,12 +86,15 @@ public abstract class BaseMeleeWeapon : BaseEquipment, MeleeWeapon, MadeOfMateri
     {
         base.CaptureState(writer);
         writer.Write("material", Material);
+        writer.Write("baseMeleeDamage", _baseMeleeDamage);
         writer.Write("onHitEffects", OnHitEffects);
     }
 
     public override void RestoreState(StateReader reader)
     {
         base.RestoreState(reader);
+        if (reader.Has("baseMeleeDamage"))
+            _baseMeleeDamage = reader.Read<int>("baseMeleeDamage");
         OnHitEffects.Clear();
         OnHitEffects.AddRange(reader.Read<List<OnHitEffect>>("onHitEffects"));
     }

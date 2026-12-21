@@ -10,5 +10,13 @@
   "Hardleather": {
     "NameKey": "fabric-Hardleather",
     "ItemNameTemplateKey": "fabric-Hardleather.item-name"
+  },
+  "ElegantLeather": {
+    "NameKey": "fabric-ElegantLeather",
+    "ItemNameTemplateKey": "fabric-ElegantLeather.item-name"
+  },
+  "MagicLeather": {
+    "NameKey": "fabric-MagicLeather",
+    "ItemNameTemplateKey": "fabric-MagicLeather.item-name"
   }
 }

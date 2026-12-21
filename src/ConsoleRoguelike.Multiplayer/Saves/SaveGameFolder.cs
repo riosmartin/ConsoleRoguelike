@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.States;
+using ConsoleRoguelike.GameRules.States;
 using ConsoleRoguelike.Multiplayer.Messages;
 using ConsoleRoguelike.Multiplayer.Serialization;
 using Newtonsoft.Json;
@@ -184,7 +184,7 @@ public class SaveGameFolder
             throw new SaveGameException(SaveGameError.NotReadable, $"The save couldn't be read: {exception.Message}", exception);
         }
 
-        if (save.Info.ProtocolVersion != GameProtocol.Version)
+        if (save.Info.ProtocolVersion != GameProtocol.Version && save.Info.ProtocolVersion != 10)
             throw new SaveGameException(SaveGameError.AnotherVersion, "This save is from another version of the game");
         return save;
     }

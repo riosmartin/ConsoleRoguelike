@@ -453,10 +453,19 @@ public class InhabitantInfoScreen : MarginContainer
                 ConsoleRoguelike.GameRules.Characters.Buffs.StealthBuff => "ui-buff-stealth",
                 ConsoleRoguelike.GameRules.Characters.Buffs.EvasionBuff => "ui-buff-evasion",
                 ConsoleRoguelike.GameRules.Characters.Buffs.CloakOfShadowsBuff => "ui-buff-cloak",
+                ConsoleRoguelike.GameRules.Characters.Buffs.BleedingBuff => "ui-buff-bleeding",
+                ConsoleRoguelike.GameRules.Characters.Buffs.StunBuff => "ui-buff-stun",
+                ConsoleRoguelike.GameRules.Characters.Buffs.StaggerBuff => "ui-buff-stagger",
+                ConsoleRoguelike.GameRules.Characters.Buffs.HamstringBuff => "ui-buff-hamstring",
+                ConsoleRoguelike.GameRules.Characters.Buffs.ParryBuff => "ui-buff-parry",
                 _ => "ui-buff-adrenaline"
             };
             string text = GameTexts.Instance.Get(key);
             if (buff.ExpiresAtRound.HasValue) text += $" ({Math.Max(0, buff.ExpiresAtRound.Value - _world.CurrentRound)})";
+            if (buff is ConsoleRoguelike.GameRules.Characters.Buffs.TurnBuff turnBuff)
+                text += $" ({turnBuff.TurnsRemaining})";
+            if (buff is ConsoleRoguelike.GameRules.Characters.Buffs.BleedingBuff bleeding)
+                text += $" x{bleeding.Stacks}";
             Label label = _buffLabels[buffIndex++];
             SetText(label, text);
             ShowLabel(label, y++);
@@ -483,6 +492,10 @@ public class InhabitantInfoScreen : MarginContainer
                 string crit = GameTexts.Instance.FormatDecimal(prediction.CritChance, "0.#");
                 rows.Add(GameTexts.Instance.Get("ui-attack-preview-chances", ("hit", hit), ("crit", crit)));
                 rows.Add(GameTexts.Instance.Get("ui-attack-preview-damage", ("expectedDamage", prediction.ExpectedDamage)));
+                if (prediction.CritChance > 0)
+                    rows.Add(GameTexts.Instance.Get("ui-attack-preview-critical-damage", ("damage", prediction.CriticalDamage)));
+                if (prediction.ParryChance > 0 || prediction.BlockChance > 0)
+                    rows.Add(GameTexts.Instance.Get("ui-attack-preview-defense", ("parry", GameTexts.Instance.FormatDecimal(prediction.ParryChance, "0.#")), ("block", GameTexts.Instance.FormatDecimal(prediction.BlockChance, "0.#"))));
             }
         }
 

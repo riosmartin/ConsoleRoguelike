@@ -10,5 +10,13 @@
   "Steel": {
     "NameKey": "material-Steel",
     "ItemNameTemplateKey": "material-Steel.item-name"
+  },
+  "Hardsteel": {
+    "NameKey": "material-Hardsteel",
+    "ItemNameTemplateKey": "material-Hardsteel.item-name"
+  },
+  "Volcanite": {
+    "NameKey": "material-Volcanite",
+    "ItemNameTemplateKey": "material-Volcanite.item-name"
   }
 }

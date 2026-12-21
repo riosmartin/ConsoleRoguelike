@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -19,8 +22,8 @@ public class WarHammer : BaseBluntWeapon
                                                  1.6f,
                                                  95,
                                                  _bodyParts,
-                                                 51)
+                                                 45)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: -5, CriticalChance: 2, CriticalDamage: 10, Penetration: 46, Stun: 6, Stagger: 10);
     }
 }

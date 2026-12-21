@@ -1,4 +1,4 @@
-namespace ConsoleRoguelike.GameRules.Tests.Characters;
+﻿namespace ConsoleRoguelike.GameRules.Tests.Characters;
 
 public class BaseHumanoidTests
 {
@@ -204,7 +204,7 @@ public class BaseHumanoidTests
 
         List<Attack> attacks = _humanoid.GetMeleeAttacks(new TestCreature());
 
-        Assert.Equal(new[] { 10, 4 }, attacks.Select(x => x.Damage));
+        Assert.Equal(new[] { 10f, 4f }, attacks.Select(x => x.Damage));
     }
 
     [Fact]
@@ -386,3 +386,4 @@ public class BaseHumanoidTests
         Assert.Empty(_humanoid.GetSlotsInTheWay(new TestEquipment(BodyPart.OffHand), BodyPart.OffHand));
     }
 }
+

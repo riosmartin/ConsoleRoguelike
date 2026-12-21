@@ -1,4 +1,4 @@
-namespace ConsoleRoguelike.GameRules.Tests.Characters;
+﻿namespace ConsoleRoguelike.GameRules.Tests.Characters;
 
 public class BaseCharacterTests
 {
@@ -41,8 +41,9 @@ public class BaseCharacterTests
 
         Assert.All(Enum.GetValues<CharacterAttribute>(), x => Assert.Equal(0, character.GetAttribute(x)));
         Assert.All(Enum.GetValues<CharacterSkill>(), x => Assert.Equal(0, character.GetSkill(x)));
-        Assert.All(Enum.GetValues<CharacterStat>().Where(x => x != CharacterStat.VisionRange && x != CharacterStat.BackstabPower), x => Assert.Equal(0, character.GetStat(x)));
+        Assert.All(Enum.GetValues<CharacterStat>().Where(x => x != CharacterStat.VisionRange && x != CharacterStat.BackstabPower && x is not (CharacterStat.RedManaRegeneration or CharacterStat.BlueManaRegeneration or CharacterStat.GreenManaRegeneration or CharacterStat.BlackManaRegeneration)), x => Assert.Equal(0, character.GetStat(x)));
         Assert.Equal(6, character.GetStat(CharacterStat.VisionRange));
+        Assert.All(new[] { CharacterStat.RedManaRegeneration, CharacterStat.BlueManaRegeneration, CharacterStat.GreenManaRegeneration, CharacterStat.BlackManaRegeneration }, stat => Assert.Equal(100, character.GetStat(stat)));
     }
 
     [Theory]
@@ -397,7 +398,7 @@ public class BaseCharacterTests
     [InlineData(80, 20)]
     public void ReceiveHealing_ReportsMinimumOfAmountAndMaxHpMinusAmount(int amount, int expected)
     {
-        // Behaviour confirmed as intended (docs/Architecture.md §9.2, #2).
+        // Behaviour confirmed as intended (docs/Architecture.md Â§9.2, #2).
         TestCreature character = new TestCreature(maxHp: 100);
         World world = new TestWorldBuilder().WithInhabitant(character, new Point(1, 1)).Build();
 
@@ -586,3 +587,4 @@ public class BaseCharacterTests
         Assert.Equal(food, character.GetResourceCurrentValue(CharacterResource.Food));
     }
 }
+

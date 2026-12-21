@@ -143,5 +143,32 @@
     "NameKey": "item-category-Ammunition",
     "Symbol": 282,
     "SymbolColor": [ 175, 155, 115 ]
+  },
+  "WeaponStaff": {
+    "NameKey": "item-category-WeaponStaff",
+    "Symbol": 265,
+    "SymbolColor": [
+      123,
+      123,
+      123
+    ]
+  },
+  "ArmorMedium": {
+    "NameKey": "item-category-ArmorMedium",
+    "Symbol": 284,
+    "SymbolColor": [
+      123,
+      123,
+      123
+    ]
+  },
+  "ArmorRobe": {
+    "NameKey": "item-category-ArmorRobe",
+    "Symbol": 283,
+    "SymbolColor": [
+      123,
+      123,
+      123
+    ]
   }
 }

@@ -1,13 +1,13 @@
-﻿using ConsoleRoguelike.GameRules.Events;
+using ConsoleRoguelike.GameRules.Events;
 
 namespace ConsoleRoguelike.GameRules.Characters.Mutators;
 
 public class StatMutator : CharacterMutator
 {
     public CharacterStat Stat { get; private set; }
-    public int Value { get; private set; }
+    public float Value { get; private set; }
 
-    public StatMutator(CharacterStat stat, int value)
+    public StatMutator(CharacterStat stat, float value)
     {
         if (value == 0)
             throw new ArgumentException($"Mutator value must be nonzero");

@@ -12,7 +12,7 @@ public static class GameProtocol
     /// Changes whenever the game's messages or the state of its worlds change, so different versions don't play together and saves
     /// of another version aren't loaded.
     /// </summary>
-    public const int Version = 10;
+    public const int Version = 11;
 
     public static MessageTypes CreateMessageTypes()
     {

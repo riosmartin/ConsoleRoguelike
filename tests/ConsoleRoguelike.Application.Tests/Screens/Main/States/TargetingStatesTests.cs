@@ -54,8 +54,8 @@ public class TargetingStatesTests
         AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
         state.OnTileMouseOver(position);
         List<string> lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
-        Assert.Contains("Hit 52% Crit 5.2%", lines);
-        Assert.Contains("Exp. damage: 34", lines);
+        Assert.Contains("Hit 58.4% Crit 8.8%", lines);
+        Assert.Contains("Exp. damage: 33", lines);
         Assert.Single(hero.GetItems().OfType<Arrow>());
         Assert.Equal(100, _citizen.GetResourceCurrentValue(CharacterResource.Hp));
 

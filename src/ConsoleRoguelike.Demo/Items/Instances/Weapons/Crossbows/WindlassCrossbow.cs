@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Items;
 
@@ -15,9 +18,9 @@ public class WindlassCrossbow : BaseCrossbow
                                                         material,
                                                         4.5f,
                                                         204,
-                                                        59,
-                                                        9)
+                                                        90,
+                                                9)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 3, CriticalChance: 3, CriticalDamage: 5, Penetration: 32, Bleed: 25);
     }
 }

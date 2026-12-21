@@ -40,7 +40,7 @@ public class CraftingContentTests
         IEnumerable<Type> registered = new WorldGenerator().CreateWorldProperties().CraftingRecipes.GetAllRecipes().Select(x => x.GetType());
 
         Assert.Empty(GetRecipeTypes().Except(registered));
-        Assert.Equal(27, GetRecipeTypes().Count());
+        Assert.Equal(63, GetRecipeTypes().Count());
     }
 
     [Theory]
@@ -73,9 +73,9 @@ public class CraftingContentTests
 
     [Theory]
     [MemberData(nameof(RecipeTypes))]
-    public void EveryRecipe_CanBeUnlockedWithThePointsOfTheCreation(Type recipeType)
+    public void EveryRecipe_CanBeUnlockedWithinSkillLevelLimits(Type recipeType)
     {
-        Assert.InRange(Create(recipeType).UnlockedBy.Sum(x => x.RequiredAmount), 0, 25);
+        Assert.InRange(Create(recipeType).UnlockedBy.Sum(x => x.RequiredAmount), 0, 100);
     }
 
     [Theory]
