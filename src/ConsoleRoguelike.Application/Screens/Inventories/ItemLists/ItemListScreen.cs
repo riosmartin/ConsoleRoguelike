@@ -47,7 +47,7 @@ public abstract class ItemListScreen : ListScreen<ItemStack, Item>
             stacks.Add(stack);
         }
 
-        SetData(stacks, stack => expanded.Contains(stack.BaseItemType));
+        SetData(stacks, stack => expanded.Contains(stack.BaseItemType), notifySelectionCleared: !keepView);
         for (int index = 0; index < _rows.Count; index++)
         {
             if (_rows[index] is ChildRow<Item> child && selected.Contains(child.GetElement().Id))

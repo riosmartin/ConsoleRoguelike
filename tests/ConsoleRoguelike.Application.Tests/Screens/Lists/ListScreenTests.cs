@@ -203,6 +203,28 @@ public class ListScreenTests
     }
 
     [Fact]
+    public void Scrollbar_FollowsTheVisibleRowsAndDisappearsWhenTheyFit()
+    {
+        ListScreen<TestListParent, string> list = Create(8, true,
+            new TestListParent("Items", Enumerable.Range(0, 11).Select(i => $"Item{i}").ToArray()));
+        int x = list.Width - 2;
+        Assert.Equal(Color.Black, list.Surface[x, 3].Foreground);
+
+        ListSurfaces.ToggleRow(list, 0);
+        Assert.Equal(219, list.Surface[x, 3].Glyph);
+        Assert.Equal(176, list.Surface[x, 7].Glyph);
+
+        list.SelectVisibleRow(11);
+        Assert.Equal(176, list.Surface[x, 3].Glyph);
+        Assert.Equal(219, list.Surface[x, 7].Glyph);
+
+        list.SelectVisibleRow(0);
+        ListSurfaces.ToggleRow(list, 0);
+        Assert.Equal(Color.Black, list.Surface[x, 3].Foreground);
+        Assert.Equal(Color.Black, list.Surface[x, 7].Foreground);
+    }
+
+    [Fact]
     public void SelectRowAndUnselectRow_ChangeTheRowSelection()
     {
         ListScreen<TestListParent, string> list = Create(10, true, new TestListParent("Swords", "Long"));

@@ -8,7 +8,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 
 public class TileTargetAbilityState : MainScreenState
 {
-    private AnimatedScreenObject _animation;
+    private ScreenSurface _cursor;
     private readonly TileTargetAbility _ability;
     public TileTargetAbility Ability => _ability;
     public TileTargetAbilityState(MainScreen mainScreen, 
@@ -21,12 +21,13 @@ public class TileTargetAbilityState : MainScreenState
 
     public override void OnStateActivated()
     {
-        _animation = StartTargetCursor();
+        _cursor = StartTargetCursor();
+        OnTileMouseOver(_mainScreen.MapScreen.HoveredPosition ?? _world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero));
     }
 
     public override void OnStateDeactivated()
     {
-        StopTargetCursor(_animation);
+        StopTargetCursor(_cursor);
         _mainScreen.MapScreen.ClearProjectilePath();
     }
 
@@ -35,20 +36,27 @@ public class TileTargetAbilityState : MainScreenState
         if (_world.CurrentMap.IsOutOfBounds(tilePosition))
         {
             _mainScreen.MapScreen.ClearProjectilePath();
-            _animation.IsVisible = false;
+            _cursor.IsVisible = false;
             return;
         }
-        _animation.IsVisible = true;
+        _cursor.IsVisible = true;
         if (_ability is ProjectileAbility && _world.CurrentMap.InhabitantExists(_rootScreen.Session.Hero))
             DrawProjectilePreview(tilePosition, _ability.Range);
         else
             _mainScreen.MapScreen.ClearProjectilePath();
         TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
+        SetTargetValidity(_cursor, IsValidTargetAction(new CastTileTargetAbilityAction(_ability, tilePosition, inhabitant)));
         if (inhabitant is not null)
             _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
         else
             _mainScreen.InhabitantInfoScreen.SetInhabitant(_rootScreen.Session.Hero);
-        _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        _cursor.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+    }
+
+    public override void OnWorldUpdated()
+    {
+        if (_mainScreen.MapScreen.HoveredPosition is Point hoveredPosition)
+            OnTileMouseOver(hoveredPosition);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)

@@ -1,4 +1,5 @@
 using ConsoleRoguelike.Application.Screens.Main;
+using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 
 namespace ConsoleRoguelike.Application.Tests.Screens.Main;
@@ -58,5 +59,28 @@ public class LogScreenTests
 
         Assert.Equal(" - red text", Row(2));
         Assert.Equal(new Color(255, 0, 0), _log.Surface[3, 2].Foreground);
+    }
+
+    [Fact]
+    public void Scrollbar_FollowsLogHistoryAndSurvivesTitleChanges()
+    {
+        MarginContainer frame = new MarginContainer("LOG", _log);
+        int x = frame.Width - 2;
+        _log.PrintMessage("one");
+        Assert.Equal(Color.Black, frame.Surface[x, 1].Foreground);
+
+        for (int i = 0; i < 5; i++)
+            _log.PrintMessage($"message {i}");
+        Assert.Equal(176, frame.Surface[x, 1].Glyph);
+        Assert.Equal(219, frame.Surface[x, 3].Glyph);
+
+        _log.Scroll(-10);
+        Assert.Equal(219, frame.Surface[x, 1].Glyph);
+        Assert.Equal(176, frame.Surface[x, 3].Glyph);
+        frame.SetTitle("LOG - Ability");
+        Assert.Equal(219, frame.Surface[x, 1].Glyph);
+
+        _log.Scroll(10);
+        Assert.Equal(219, frame.Surface[x, 3].Glyph);
     }
 }

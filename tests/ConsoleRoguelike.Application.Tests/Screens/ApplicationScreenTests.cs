@@ -408,6 +408,21 @@ public class ApplicationScreenTests : IAsyncLifetime
 
         Assert.Empty(host.Game.JoinRequests.Bans.Addresses);
         Assert.Contains("Nobody is banned", ScreenText.All(host.LobbyScreen));
+
+        for (int i = 1; i <= 30; i++)
+            host.Game.JoinRequests.Bans.Ban($"192.168.1.{i}");
+        host.LobbyScreen.Refresh();
+        int x = host.LobbyScreen.Width - 2;
+        int[] track = Enumerable.Range(1, host.LobbyScreen.Height - 2)
+            .Where(y => host.LobbyScreen.Surface[x, y].Glyph is 176 or 219).ToArray();
+        Assert.NotEmpty(track);
+        Assert.Equal(219, host.LobbyScreen.Surface[x, track.First()].Glyph);
+        Assert.Equal(176, host.LobbyScreen.Surface[x, track.Last()].Glyph);
+
+        for (int i = 0; i < 30; i++)
+            Press(host, Keys.Down);
+        Assert.Equal(176, host.LobbyScreen.Surface[x, track.First()].Glyph);
+        Assert.Equal(219, host.LobbyScreen.Surface[x, track.Last()].Glyph);
     }
 
     [Fact]

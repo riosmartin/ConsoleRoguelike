@@ -56,13 +56,14 @@ public class LoadGameScreen : BaseMenuScreen
     private void Draw()
     {
         _listSurface.Clear();
+        int first = Math.Clamp(_selected - ShownSaves + 1, 0, Math.Max(_saves.Count - ShownSaves, 0));
+        SetScrollbar(first, ShownSaves, _saves.Count, ContainedScreen.Position.Y + _listSurface.Position.Y);
         if (_saves.Count == 0)
         {
             _listSurface.Print(0, 0, GameTexts.Instance.Get("menu-load-no-saves"), Color.Gray);
             return;
         }
 
-        int first = Math.Clamp(_selected - ShownSaves + 1, 0, Math.Max(_saves.Count - ShownSaves, 0));
         for (int i = 0; i < Math.Min(ShownSaves, _saves.Count - first); i++)
         {
             SaveGameInfo save = _saves[first + i];

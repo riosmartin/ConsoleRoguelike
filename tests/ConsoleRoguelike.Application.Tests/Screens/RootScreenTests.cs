@@ -585,6 +585,7 @@ public class RootScreenTests
         Assert.IsType<DefaultState>(root.MainScreen.State);
         root.MainScreen.OnTileClicked(new Point(7, 5));
         Assert.Empty(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.DoesNotContain(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<ScreenSurface>(), surface => surface.Width == 1 && surface.Height == 1);
         Assert.Same(root.MainScreen, root.ActiveScreen);
     }
 
@@ -610,6 +611,7 @@ public class RootScreenTests
 
         Assert.IsType<DefaultState>(root.MainScreen.State);
         Assert.Empty(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.DoesNotContain(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<ScreenSurface>(), surface => surface.Width == 1 && surface.Height == 1);
         Assert.DoesNotContain("Rickard", ScreenText.All(root.MainScreen.InhabitantInfoScreen));
     }
 

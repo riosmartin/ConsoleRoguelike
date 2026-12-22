@@ -70,14 +70,15 @@ public class JoinScreen : BaseMenuScreen
     {
         _gamesSurface.Clear();
         _gamesSurface.Print(0, 0, GameTexts.Instance.Get("menu-join-lan-games"), Color.White);
+        int selected = Math.Max(_games.FindIndex(x => _selected == Key(x)), 0);
+        int first = Math.Clamp(selected - ShownGames + 1, 0, Math.Max(_games.Count - ShownGames, 0));
+        SetScrollbar(first, ShownGames, _games.Count, ContainedScreen.Position.Y + _gamesSurface.Position.Y + 2);
         if (_games.Count == 0)
         {
             _gamesSurface.Print(0, 2, GameTexts.Instance.Get("menu-join-searching"), Color.Gray);
             return;
         }
 
-        int selected = Math.Max(_games.FindIndex(x => _selected == Key(x)), 0);
-        int first = Math.Clamp(selected - ShownGames + 1, 0, Math.Max(_games.Count - ShownGames, 0));
         for (int i = 0; i < Math.Min(ShownGames, _games.Count - first); i++)
         {
             DiscoveredGame game = _games[first + i];

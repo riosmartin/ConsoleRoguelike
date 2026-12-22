@@ -12,15 +12,18 @@ public class TileIdentity
     [JsonConverter(typeof(ColorJsonConverter))]
     public Color Color { get; private set; }
     public char Symbol { get; private set; }
-    public bool IsAnimated => _frames is not null && _frames.Length > 0;
+    [JsonConverter(typeof(ColorListJsonConverter))]
+    public List<Color> FrameColors { get; private set; }
+    public bool IsAnimated => _frames is { Length: > 0 } || FrameColors is { Count: > 0 };
 
     /// <param name="frames">The symbols it changes between while it is in sight. An explored tile keeps its <see cref="Symbol"/>.</param>
-    public TileIdentity(string nameKey, Color color, char symbol, char[] frames = null)
+    public TileIdentity(string nameKey, Color color, char symbol, char[] frames = null, List<Color> frameColors = null)
     {
         _nameKey = nameKey ?? throw new ArgumentNullException(nameof(nameKey));
         Color = color;
         Symbol = symbol;
         _frames = frames;
+        FrameColors = frameColors;
     }
 
     public ColoredGlyph GetGlyph()
@@ -33,7 +36,9 @@ public class TileIdentity
     /// </summary>
     public ColoredGlyph GetGlyph(int frame)
     {
-        return IsAnimated ? new ColoredGlyph(Color, Color.Transparent, _frames[frame % _frames.Length]) : GetGlyph();
+        Color color = FrameColors is { Count: > 0 } ? FrameColors[frame % FrameColors.Count] : Color;
+        char symbol = _frames is { Length: > 0 } ? _frames[frame % _frames.Length] : Symbol;
+        return new ColoredGlyph(color, Color.Transparent, symbol);
     }
 
     public ColoredGlyph GetExploredGlyph()

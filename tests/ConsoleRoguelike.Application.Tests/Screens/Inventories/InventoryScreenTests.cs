@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
@@ -83,6 +84,36 @@ public class InventoryScreenTests
 
         MouseInput.Scroll(_root, contents, new Point(4, 1), 120);
         Assert.Equal(initial, FirstRow());
+    }
+
+    [Fact]
+    public void MouseWheel_ScrollsLongDetailsAndKeepsPositionWhenSelectionRefreshes()
+    {
+        Item crossbow = DemoItemFactory.Create(typeof(HandCrossbow));
+        for (int i = 0; i < 20; i++)
+            ((Equipment)crossbow).AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 1));
+        _world.Players[0].AddItem(crossbow);
+        _root.OpenInventory();
+        SelectRowOf(crossbow);
+        var details = _screen.ContainedScreen.Children.OfType<ListDetailsScreen<ItemStack, Item>>().Single();
+        ScreenSurface contents = details.ContainedScreen;
+        Assert.True(contents.Height > contents.ViewHeight);
+        int maximum = contents.Height - contents.ViewHeight;
+
+        MouseInput.Scroll(_root, contents, new Point(4, 1), -120);
+        Assert.Equal(1, contents.ViewPosition.Y);
+        _screen.RefreshItems();
+        Assert.Equal(1, contents.ViewPosition.Y);
+
+        for (int i = 0; i <= maximum; i++)
+            MouseInput.Scroll(_root, contents, new Point(4, 1), -120);
+        Assert.Equal(maximum, contents.ViewPosition.Y);
+        MouseInput.Scroll(_root, contents, new Point(4, 1), 120);
+        Assert.Equal(maximum - 1, contents.ViewPosition.Y);
+
+        SelectRowOf(_firstApple);
+        Assert.Equal(0, contents.ViewPosition.Y);
+        Assert.Equal(contents.ViewHeight, contents.Height);
     }
 
     [Fact]

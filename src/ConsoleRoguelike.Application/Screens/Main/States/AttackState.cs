@@ -16,7 +16,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 /// </summary>
 public class AttackState : MainScreenState
 {
-    private AnimatedScreenObject _animation;
+    private ScreenSurface _cursor;
     public AttackState(MainScreen mainScreen, 
                          World world, 
                          RootScreen rootScreen) : base(mainScreen, world, rootScreen)
@@ -26,14 +26,15 @@ public class AttackState : MainScreenState
 
     public override void OnStateActivated()
     {
-        _animation = StartTargetCursor();
+        _cursor = StartTargetCursor();
+        SetTargetValidity(_cursor, false);
         if (_mainScreen.MapScreen.HoveredPosition is Point hoveredPosition)
             OnTileMouseOver(hoveredPosition);
     }
 
     public override void OnStateDeactivated()
     {
-        StopTargetCursor(_animation);
+        StopTargetCursor(_cursor);
         _mainScreen.InhabitantInfoScreen.ClearAttackPreview();
         _mainScreen.MapScreen.ClearProjectilePath();
     }
@@ -42,15 +43,16 @@ public class AttackState : MainScreenState
     {
         if (_world.CurrentMap.IsOutOfBounds(tilePosition))
         {
-            _animation.IsVisible = false;
+            _cursor.IsVisible = false;
             _mainScreen.MapScreen.ClearProjectilePath();
             _mainScreen.InhabitantInfoScreen.SetInhabitant(null);
             return;
         }
 
         TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
-        _animation.IsVisible = true;
-        _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        _cursor.IsVisible = true;
+        _cursor.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        SetTargetValidity(_cursor, false);
 
         PlayerCharacter hero = _rootScreen.Session.Hero;
         if (!_world.CurrentMap.InhabitantExists(hero))
@@ -73,6 +75,8 @@ public class AttackState : MainScreenState
                 _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant, attackError: ErrorTexts.Get(result));
                 return;
             }
+
+            SetTargetValidity(_cursor, true);
 
             if (path.ImpactTarget?.CanBeAttacked() != true)
             {
@@ -98,6 +102,7 @@ public class AttackState : MainScreenState
                 _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant, attackError: ErrorTexts.Get(result));
                 return;
             }
+            SetTargetValidity(_cursor, true);
         }
 
         int distance = (int)Math.Ceiling(_world.CurrentMap.GetInhabitantPosition(hero).Distance(tilePosition));

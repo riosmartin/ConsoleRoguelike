@@ -8,7 +8,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 
 public class StealingState : MainScreenState
 {
-    private AnimatedScreenObject _animation;
+    private ScreenSurface _cursor;
     public StealingState(MainScreen mainScreen, 
                          World world, 
                          RootScreen rootScreen) : base(mainScreen, world, rootScreen)
@@ -18,19 +18,35 @@ public class StealingState : MainScreenState
 
     public override void OnStateActivated()
     {
-        _animation = StartTargetCursor();
+        _cursor = StartTargetCursor();
+        OnTileMouseOver(_mainScreen.MapScreen.HoveredPosition ?? _world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero));
     }
 
     public override void OnStateDeactivated()
     {
-        StopTargetCursor(_animation);
+        StopTargetCursor(_cursor);
     }
 
     public override void OnTileMouseOver(Point tilePosition)
     {
         TileInhabitant inhabitant = _world.GetKnownInhabitantAt(tilePosition);
         _mainScreen.InhabitantInfoScreen.SetInhabitant(inhabitant);
-        _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        _cursor.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        _cursor.IsVisible = !_world.CurrentMap.IsOutOfBounds(tilePosition);
+        SetTargetValidity(_cursor, CanStealFrom(tilePosition, inhabitant));
+    }
+
+    public override void OnWorldUpdated()
+    {
+        if (_mainScreen.MapScreen.HoveredPosition is Point hoveredPosition)
+            OnTileMouseOver(hoveredPosition);
+    }
+
+    private bool CanStealFrom(Point tilePosition, TileInhabitant inhabitant)
+    {
+        var hero = _rootScreen.Session.Hero;
+        return inhabitant is Stealable && _world.CurrentMap.InhabitantExists(hero) &&
+            _world.CurrentMap.GetInhabitantPosition(hero).Distance(tilePosition) <= 1;
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)
@@ -61,7 +77,7 @@ public class StealingState : MainScreenState
             return;
         }
 
-        if (_world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero).Distance(tilePosition) > 1)
+        if (!CanStealFrom(tilePosition, target))
         {
             _mainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get("log-too-far-to-steal"));
             return;

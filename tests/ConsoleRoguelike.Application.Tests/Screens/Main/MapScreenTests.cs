@@ -245,7 +245,7 @@ public class MapScreenTests
         GameScreens.Press(root, firstShift);
 
         LookAtState state = Assert.IsType<LookAtState>(root.MainScreen.State);
-        AnimatedScreenObject cursor = Assert.Single(map.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        ScreenSurface cursor = Assert.Single(map.ContainedScreen.Children.OfType<ScreenSurface>(), surface => surface.Width == 1 && surface.Height == 1);
         Assert.Equal(citizenOnScreen, cursor.Position);
         Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.EndsWith("Bob"));
         Assert.Contains("Stone Floor", ScreenText.Lines(root.MainScreen.InhabitantInfoScreen));
@@ -756,6 +756,40 @@ public class MapScreenTests
         map.UpdateView();
 
         Assert.Equal(302, GlyphAt(map, water));
+    }
+
+    [Fact]
+    public void Update_VisibleHearth_FlickersAndExploredHearthStaysStill()
+    {
+        Point hearth = new Point(7, 5);
+        World world = new TestWorldBuilder().WithTile(hearth, Tile.Hearth).Build();
+        MapScreen map = CreateUnanimated(world);
+        Color ColorAtHearth() => TileSurface(map).Surface[map.WorldToScreenPosition(hearth)].Foreground;
+        Color initialColor = ColorAtHearth();
+        Assert.Equal(275, GlyphAt(map, hearth));
+
+        map.Update(TimeSpan.FromMilliseconds(400));
+        Assert.NotEqual(initialColor, ColorAtHearth());
+        Assert.Equal(304, GlyphAt(map, hearth));
+        Color animatedColor = ColorAtHearth();
+        map.UpdateView();
+        Assert.Equal(animatedColor, ColorAtHearth());
+        Assert.Equal(304, GlyphAt(map, hearth));
+
+        map.Update(TimeSpan.FromMilliseconds(400));
+        Assert.Equal(305, GlyphAt(map, hearth));
+        map.Update(TimeSpan.FromMilliseconds(400));
+        Assert.Equal(306, GlyphAt(map, hearth));
+        map.Update(TimeSpan.FromMilliseconds(400));
+        Assert.Equal(275, GlyphAt(map, hearth));
+        Assert.Equal(initialColor, ColorAtHearth());
+
+        world.CurrentMap.SetVisibleTiles(new HashSet<Point> { new Point(5, 5) });
+        map.UpdateView();
+        Color exploredColor = ColorAtHearth();
+        map.Update(TimeSpan.FromMilliseconds(400));
+        Assert.Equal(exploredColor, ColorAtHearth());
+        Assert.Equal(275, GlyphAt(map, hearth));
     }
 
     [Fact]

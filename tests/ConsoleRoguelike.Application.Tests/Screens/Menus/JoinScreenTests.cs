@@ -108,6 +108,23 @@ public class JoinScreenTests
     }
 
     [Fact]
+    public void Scrollbar_FollowsTheSelectedGameAndDisappearsWhenTheListShrinks()
+    {
+        _screen.SetLanGames(Enumerable.Range(1, 16).Select(i => Game($"Game {i}", $"192.168.1.{i}", 47700)).ToList());
+        int x = _screen.Width - 2;
+        Assert.Equal(219, _screen.Surface[x, 4].Glyph);
+        Assert.Equal(176, _screen.Surface[x, 11].Glyph);
+
+        for (int i = 0; i < 16; i++)
+            _screen.ProcessKeyboard(KeyboardInput.Press(Keys.Down));
+        Assert.Equal(176, _screen.Surface[x, 4].Glyph);
+        Assert.Equal(219, _screen.Surface[x, 11].Glyph);
+
+        _screen.SetLanGames(new List<DiscoveredGame>());
+        Assert.Equal(Color.Black, _screen.Surface[x, 11].Foreground);
+    }
+
+    [Fact]
     public void Join_UsesTheFields()
     {
         List<(string Name, string Address, int Port)> joins = new List<(string, string, int)>();

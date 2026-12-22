@@ -9,7 +9,7 @@ namespace ConsoleRoguelike.Application.Tests.Presentation.Identities;
 /// </summary>
 public class CraftingIdentitiesTests
 {
-    private const int FontGlyphCount = 16 * 19;
+    private const int FontGlyphCount = 16 * 20;
 
     private static readonly GameIdentities Identities = GameIdentities.Instance;
 

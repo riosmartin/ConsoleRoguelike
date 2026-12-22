@@ -78,6 +78,7 @@ public class LogScreen : ControlsConsole
         {
             string indicator = _following ? (_top > 0 ? "PgUp" : null) : _unread > 0 ? $"+{Math.Min(_unread, 9999)}" : "PgDn";
             frame.SetClock(indicator?.PadRight(5));
+            frame.SetScrollbar(_top, Height, lines.Count);
         }
     }
 }

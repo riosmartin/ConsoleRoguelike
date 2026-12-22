@@ -127,9 +127,9 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     }
 
     /// <summary>
-    /// Fills the list again. Nothing stays selected, and whoever follows the selection is told.
+    /// Fills the list again. Nothing stays selected. Callers restoring the selection can defer its notification.
     /// </summary>
-    public void SetData(List<ParentType> data, Predicate<ParentType> shouldExpand = null)
+    public void SetData(List<ParentType> data, Predicate<ParentType> shouldExpand = null, bool notifySelectionCleared = true)
     {
         bool hadSelection = SelectedRowIndex >= 0;
         Clear();
@@ -145,7 +145,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         }
         _topVisibleRow = Math.Clamp(_topVisibleRow, 0, Math.Max(0, _rows.Count - _visibleRowCount));
         RedrawScreen();
-        if (hadSelection)
+        if (hadSelection && notifySelectionCleared)
             UpdateSelectedRows();
     }
 
@@ -466,6 +466,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         RedrawRows();
         if (_footer is not null)
             RedrawFooter();
+        SetScrollbar(_topVisibleRow, _visibleRowCount, _rows.Count, ContainedScreen.Position.Y + _contents.Position.Y);
     }
 
     private void RedrawRows()

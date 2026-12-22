@@ -203,14 +203,16 @@ public class LobbyScreen : BaseMenuScreen
 
         _bansSurface.Clear();
         _bansSurface.Print(0, 0, GameTexts.Instance.Get("menu-lobby-bans"), Color.White);
+        int visibleRows = _bansSurface.Height - 4;
+        int first = Math.Clamp(_selectedBan - visibleRows + 1, 0, Math.Max(bans.Count - visibleRows, 0));
+        SetScrollbar(first, visibleRows, bans.Count, ContainedScreen.Position.Y + _bansSurface.Position.Y + 2);
         if (bans.Count == 0)
         {
             _bansSurface.Print(0, 2, GameTexts.Instance.Get("menu-lobby-no-bans"), Color.Gray);
             return;
         }
 
-        int shown = Math.Min(bans.Count, _bansSurface.Height - 4);
-        int first = Math.Clamp(_selectedBan - shown + 1, 0, bans.Count - shown);
+        int shown = Math.Min(bans.Count, visibleRows);
         for (int i = 0; i < shown; i++)
         {
             int index = first + i;

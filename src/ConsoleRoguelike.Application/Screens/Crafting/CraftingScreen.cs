@@ -55,7 +55,8 @@ public class CraftingScreen : MarginContainer, TopLevelScreen
         };
 
         CraftingNullDetailsWriter nullWriter = new CraftingNullDetailsWriter(_craftingListScreen, optionsWriter);
-        _craftingDetailsScreen = new ListDetailsScreen<RecipeCategoryWithRecipes, RecipeEntry>(49, 41, parentWriters, recipeWriters, null, nullWriter, _hero, world);
+        _craftingDetailsScreen = new ListDetailsScreen<RecipeCategoryWithRecipes, RecipeEntry>(49, 41, parentWriters, recipeWriters, null, nullWriter, _hero, world,
+            parentKey: category => category.Category, childKey: entry => entry.Recipe.GetType());
         _craftingDetailsScreen.Position = new Point(_craftingListScreen.Width + 1, 0);
 
         _craftingListScreen.OnSelectedRowsUpdated += OnSelectionUpdated;

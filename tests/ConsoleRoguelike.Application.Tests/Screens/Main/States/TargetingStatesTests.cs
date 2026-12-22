@@ -38,6 +38,56 @@ public class TargetingStatesTests
         return state;
     }
 
+    private static Color CursorColor(RootScreen root)
+    {
+        return Assert.Single(TargetCursors(root)).Surface[0].Foreground;
+    }
+
+    private static IEnumerable<ScreenSurface> TargetCursors(RootScreen root) =>
+        root.MainScreen.MapScreen.ContainedScreen.Children.OfType<ScreenSurface>().Where(surface => surface.Width == 1 && surface.Height == 1);
+
+    [Fact]
+    public void TargetCursor_ChangesColorForEachTargetingAction()
+    {
+        Point target = new Point(6, 5);
+        Point empty = new Point(5, 6);
+        RootScreen root = CreateRoot(target);
+        var hero = root.Session.Hero;
+        EventBag events = new EventBag();
+        hero.AlterBonusSkill(CharacterSkill.RedMagic, 1, events);
+        hero.AlterResourceMaxValue(CharacterResource.RedMana, 5, events);
+        hero.AlterResourceCurrentValue(CharacterResource.RedMana, 5, events);
+        SparkWand wand = (SparkWand)DemoItemFactory.Create(typeof(SparkWand));
+        hero.AddItem(wand);
+
+        LookAtState look = Enter(root, new LookAtState(root.MainScreen, root.World, root));
+        look.OnTileMouseOver(empty);
+        Assert.Equal(Color.White, CursorColor(root));
+
+        MainScreenState[] states =
+        {
+            new AttackState(root.MainScreen, root.World, root),
+            new StealingState(root.MainScreen, root.World, root),
+            new TileTargetAbilityState(root.MainScreen, root.World, root, new SparkAbility()),
+            new TileTargetItemState(root.MainScreen, root.World, root, wand),
+        };
+        foreach (MainScreenState state in states)
+        {
+            Enter(root, state);
+            state.OnTileMouseOver(target);
+            Assert.Equal(Color.White, CursorColor(root));
+            ScreenSurface cursor = Assert.Single(TargetCursors(root));
+            cursor.IsDirty = false;
+            state.OnTileMouseOver(empty);
+            Assert.Equal(Color.Red, CursorColor(root));
+            Assert.True(cursor.IsDirty);
+            cursor.IsDirty = false;
+            state.OnTileMouseOver(target);
+            Assert.Equal(Color.White, CursorColor(root));
+            Assert.True(cursor.IsDirty);
+        }
+    }
+
     [Fact]
     public void Attack_RangedPreviewUsesDodgeResistanceAndCrit_AndSubmitsMainHandShot()
     {
@@ -53,6 +103,7 @@ public class TargetingStatesTests
 
         AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
         state.OnTileMouseOver(position);
+        Assert.Equal(Color.White, CursorColor(root));
         List<string> lines = ScreenText.Lines(root.MainScreen.InhabitantInfoScreen);
         Assert.Contains("Hit 58.4% Crit 8.8%", lines);
         Assert.Contains("Exp. damage: 33", lines);
@@ -113,6 +164,7 @@ public class TargetingStatesTests
         root.Session.Hero.EquipItem(new LongBow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), BodyPart.MainHand, new EventBag());
         AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
         state.OnTileMouseOver(position);
+        Assert.Equal(Color.Red, CursorColor(root));
         Assert.Contains(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.Contains("ammunition"));
         state.OnTileMouseOver(Point.None);
         Assert.DoesNotContain(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.Contains("ammunition"));
@@ -140,9 +192,9 @@ public class TargetingStatesTests
     {
         RootScreen root = CreateRoot(new Point(8, 8));
         GameScreens.Press(root, targetingKey);
-        AnimatedScreenObject cursor = Assert.Single(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
-        Assert.Equal(9, cursor.Frames[0][0].Glyph);
-        Assert.Equal(Color.Transparent, cursor.Frames[0][0].Background);
+        ScreenSurface cursor = Assert.Single(TargetCursors(root));
+        Assert.Equal(9, cursor.Surface[0].Glyph);
+        Assert.Equal(Color.Transparent, cursor.Surface[0].Background);
 
         GameScreens.Press(root, Keys.Escape);
 
@@ -164,6 +216,7 @@ public class TargetingStatesTests
         GameScreens.Press(root, Keys.H);
         GatherState state = Assert.IsType<GatherState>(root.MainScreen.State);
         state.OnTileMouseOver(position);
+        Assert.Equal(Color.White, CursorColor(root));
         string preview = ScreenText.All(root.MainScreen.InhabitantInfoScreen);
         Assert.Contains("Tree", preview);
         Assert.Contains("Wood Log", preview);
@@ -189,6 +242,7 @@ public class TargetingStatesTests
         GameScreens.Press(root, Keys.H);
         GatherState state = Assert.IsType<GatherState>(root.MainScreen.State);
         state.OnTileMouseOver(position);
+        Assert.Equal(Color.Red, CursorColor(root));
         Assert.Contains("You need a pickaxe", ScreenText.All(root.MainScreen.InhabitantInfoScreen));
         state.OnTileClicked(position);
         Assert.Contains("You need a pickaxe", GameScreens.LogText(root));
@@ -383,7 +437,10 @@ public class TargetingStatesTests
     {
         RootScreen root = CreateRoot(new Point(x, y));
 
-        Enter(root, new AttackState(root.MainScreen, root.World, root)).OnTileClicked(new Point(x, y));
+        AttackState state = Enter(root, new AttackState(root.MainScreen, root.World, root));
+        state.OnTileMouseOver(new Point(x, y));
+        Assert.Equal(Color.Red, CursorColor(root));
+        state.OnTileClicked(new Point(x, y));
 
         Assert.Contains("You are too far away to attack that", GameScreens.LogText(root));
         Assert.Null(root.Session.Hero.GetAction(root.World));
@@ -541,7 +598,7 @@ public class TargetingStatesTests
         root.MainScreen.UpdateUI();
 
         Assert.IsType<DefaultState>(root.MainScreen.State);
-        Assert.Empty(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.Empty(TargetCursors(root));
     }
 
     [Fact]
@@ -572,7 +629,7 @@ public class TargetingStatesTests
 
         Assert.Same(root.MainScreen, root.ActiveScreen);
         Assert.IsType<DefaultState>(root.MainScreen.State);
-        Assert.Empty(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<AnimatedScreenObject>());
+        Assert.Empty(TargetCursors(root));
         Assert.Null(root.Session.Hero.GetAction(root.World));
     }
 
