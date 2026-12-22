@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.GameRules.Characters.Skills;
 using ConsoleRoguelike.GameRules.Combat.OnHitEffects;
 using ConsoleRoguelike.GameRules.Events;
@@ -7,6 +7,7 @@ namespace ConsoleRoguelike.GameRules.Combat;
 
 public interface RangedWeapon
 {
+    public WeaponCombatProfile ScaledProfile => new();
     public CharacterSkill CombatSkill { get; }
     public Type AmmoType { get; }
     public List<OnHitEffect> OnHitEffects { get; }

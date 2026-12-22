@@ -203,6 +203,51 @@ public class ListScreenTests
     }
 
     [Fact]
+    public void Scrollbar_FollowsTheVisibleRowsAndDisappearsWhenTheyFit()
+    {
+        ListScreen<TestListParent, string> list = Create(8, true,
+            new TestListParent("Items", Enumerable.Range(0, 11).Select(i => $"Item{i}").ToArray()));
+        int x = list.Width - 2;
+        Assert.Equal(Color.Black, list.Surface[x, 3].Foreground);
+
+        ListSurfaces.ToggleRow(list, 0);
+        Assert.Equal(219, list.Surface[x, 3].Glyph);
+        Assert.Equal(176, list.Surface[x, 7].Glyph);
+
+        list.SelectVisibleRow(11);
+        Assert.Equal(176, list.Surface[x, 3].Glyph);
+        Assert.Equal(219, list.Surface[x, 7].Glyph);
+
+        list.SelectVisibleRow(0);
+        ListSurfaces.ToggleRow(list, 0);
+        Assert.Equal(Color.Black, list.Surface[x, 3].Foreground);
+        Assert.Equal(Color.Black, list.Surface[x, 7].Foreground);
+    }
+
+    [Fact]
+    public void Scrollbar_DragsTheListWithoutChangingTheSelection()
+    {
+        TestListParent[] data = Enumerable.Range(0, 30).Select(i => new TestListParent($"Item{i}", "a")).ToArray();
+        ListScreen<TestListParent, string> list = Create(8, true, data);
+        list.SelectVisibleRow(0);
+        int x = list.Width - 2;
+
+        MouseInput.Drag(list, list, new Point(x, 3), new Point(x - 4, list.Height), () => Assert.Equal("Item25", Rows(list)[0]));
+        Assert.Equal("Item25", Rows(list)[0]);
+        Assert.Equal(0, list.SelectedRowIndex);
+        MouseInput.Drag(list, list, new Point(x, 7), new Point(x, 3));
+        Assert.Equal("Item0", Rows(list)[0]);
+
+        MouseInput.Drag(list, list, new Point(x, 7), new Point(x, 7));
+        Assert.Equal("Item25", Rows(list)[0]);
+        Assert.Equal(0, list.SelectedRowIndex);
+
+        // A press on the header must not start dragging when the pointer crosses the scrollbar.
+        MouseInput.Drag(list, list, new Point(x, 1), new Point(x, 3));
+        Assert.Equal("Item25", Rows(list)[0]);
+    }
+
+    [Fact]
     public void SelectRowAndUnselectRow_ChangeTheRowSelection()
     {
         ListScreen<TestListParent, string> list = Create(10, true, new TestListParent("Swords", "Long"));

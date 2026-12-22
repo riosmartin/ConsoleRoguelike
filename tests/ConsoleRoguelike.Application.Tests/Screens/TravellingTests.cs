@@ -190,6 +190,7 @@ public class TravellingTests
         Assert.Same(expected, root.ActiveScreen);
         Assert.IsType<DefaultState>(root.MainScreen.State);
         Assert.DoesNotContain(root.MainScreen.MapScreen.ContainedScreen.Children, x => x is AnimatedScreenObject);
+        Assert.DoesNotContain(root.MainScreen.MapScreen.ContainedScreen.Children.OfType<ScreenSurface>(), surface => surface.Width == 1 && surface.Height == 1);
         Assert.DoesNotContain(ScreenText.Lines(root.MainScreen.InhabitantInfoScreen), x => x.Contains("Rickard"));
         Assert.Contains("Bo took the party to another area", GameScreens.LogText(root));
 

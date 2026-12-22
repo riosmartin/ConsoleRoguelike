@@ -1,6 +1,7 @@
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Inventories;
 using ConsoleRoguelike.Application.Screens.Inventories.ItemLists;
+using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
 using ConsoleRoguelike.Demo.Combat.OnHitEffects;
 using ConsoleRoguelike.Demo.Items.Instances.Armor.Light;
@@ -86,6 +87,37 @@ public class InventoryScreenTests
     }
 
     [Fact]
+    public void MouseWheel_ScrollsLongDetailsAndKeepsPositionWhenSelectionRefreshes()
+    {
+        Item crossbow = DemoItemFactory.Create(typeof(HandCrossbow));
+        for (int i = 0; i < 20; i++)
+            ((Equipment)crossbow).AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 1));
+        _world.Players[0].AddItem(crossbow);
+        _root.OpenInventory();
+        SelectRowOf(crossbow);
+        var details = _screen.ContainedScreen.Children.OfType<ListDetailsScreen<ItemStack, Item>>().Single();
+        ScreenSurface contents = details.ContainedScreen;
+        Assert.True(contents.Height > contents.ViewHeight);
+        int maximum = contents.Height - contents.ViewHeight;
+
+        MouseInput.Scroll(_root, contents, new Point(4, 1), -120);
+        Assert.Equal(1, contents.ViewPosition.Y);
+        _screen.RefreshItems();
+        Assert.Equal(1, contents.ViewPosition.Y);
+
+        int scrollbarX = details.Width - 2;
+        int thumbY = Enumerable.Range(1, contents.ViewHeight).First(y => details.Surface[scrollbarX, y].Glyph == 219);
+        MouseInput.Drag(_root, details, new Point(scrollbarX, thumbY), new Point(scrollbarX, details.Height - 2));
+        Assert.Equal(maximum, contents.ViewPosition.Y);
+        MouseInput.Scroll(_root, contents, new Point(4, 1), 120);
+        Assert.Equal(maximum - 1, contents.ViewPosition.Y);
+
+        SelectRowOf(_firstApple);
+        Assert.Equal(0, contents.ViewPosition.Y);
+        Assert.Equal(contents.ViewHeight, contents.Height);
+    }
+
+    [Fact]
     public void NoSelection_ShowsTheEmptyDetails()
     {
         Select();
@@ -121,7 +153,7 @@ public class InventoryScreenTests
         List<string> lines = ScreenText.Lines(_screen);
         Assert.Contains(lines, x => x.Contains("2 Arrows"));
         Assert.Contains("[Ranged]", lines);
-        Assert.Contains("Damage: 51", lines);
+        Assert.Contains("Damage: 46", lines);
         Assert.Contains("Range: 8", lines);
         Assert.Contains("Ammo: Arrow (2 available)", lines);
     }

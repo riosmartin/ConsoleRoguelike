@@ -28,8 +28,8 @@ namespace ConsoleRoguelike.Application.Tests.Presentation.Identities;
 /// </summary>
 public class GameIdentitiesTests
 {
-    // DefaultFont.png is 145x327 px with 8x16 glyphs and 1 px padding: 16 columns x 19 rows.
-    private const int FontGlyphCount = 16 * 19;
+    // DefaultFont.png is 145x341 px with 8x16 glyphs and 1 px padding: 16 columns x 20 rows.
+    private const int FontGlyphCount = 16 * 20;
 
     private static readonly GameIdentities Identities = GameIdentities.Instance;
 
@@ -90,10 +90,15 @@ public class GameIdentitiesTests
     }
 
     [Fact]
-    public void OnlyWaterIsAnimated_BetweenItsThreeWaves()
+    public void WaterAndHearthAreAnimated()
     {
-        Assert.Equal(new[] { Tile.Water }, Enum.GetValues<Tile>().Where(x => Identities.TileIdentityProvider.Get(x).IsAnimated));
+        Assert.Equal(new[] { Tile.Water, Tile.Hearth }, Enum.GetValues<Tile>().Where(x => Identities.TileIdentityProvider.Get(x).IsAnimated));
         Assert.Equal(new[] { 290, 302, 303, 290 }, Enumerable.Range(0, 4).Select(x => Identities.TileIdentityProvider.Get(Tile.Water).GetGlyph(x).Glyph));
+        TileIdentity hearth = Identities.TileIdentityProvider.Get(Tile.Hearth);
+        Assert.Equal(new[] { new Color(255, 120, 30), new Color(255, 185, 65), new Color(240, 85, 20), new Color(255, 145, 35), new Color(255, 120, 30) },
+            Enumerable.Range(0, 5).Select(x => hearth.GetGlyph(x).Foreground));
+        Assert.Equal(new[] { 275, 304, 305, 306, 275 }, Enumerable.Range(0, 5).Select(x => hearth.GetGlyph(x).Glyph));
+        Assert.All(Enumerable.Range(0, 4), x => Assert.InRange(hearth.GetGlyph(x).Glyph, 0, FontGlyphCount - 1));
     }
 
     [Theory]

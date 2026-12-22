@@ -30,6 +30,8 @@ public class ShadowstepAbility : TileTargetAbility, CharacterAbility
 
     public ActionResult ValidateCasting(Character caster, Point tilePosition, World world)
     {
+        if (caster.GetBuff<ConsoleRoguelike.GameRules.Characters.Buffs.HamstringBuff>() is { Deferred: false })
+            return new InvalidTargetResult();
         if (world.CurrentMap.GetInhabitantPosition(caster).Distance(tilePosition) > Range)
             return new OutOfRangeResult();
         if (world.CurrentMap.GetInhabitantAt(tilePosition) is not Character target || target == caster ||

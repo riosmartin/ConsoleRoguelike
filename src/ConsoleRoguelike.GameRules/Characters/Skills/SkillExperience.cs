@@ -48,7 +48,7 @@ public static class SkillExperience
         if (target is not Character defender || defender.Id == attack.Attacker.Id || result.Type == AttackResultType.Ignored)
             return;
 
-        int xp = result.Type == AttackResultType.Hit ? DirectXp : FailedXp(DirectXp);
+        int xp = result.Type == AttackResultType.Hit || result.DamageDealt > 0 ? DirectXp : FailedXp(DirectXp);
         if (attack.TrainingSkill is { } skill)
             Award(attack.Attacker, skill, xp, eventBag);
         if (attack.IsDualWielded)
@@ -67,12 +67,14 @@ public static class SkillExperience
 
         }
 
+        int xp = result.Type is AttackResultType.Hit or AttackResultType.Blocked or AttackResultType.Parried ? ArmorPieceXp : FailedXp(ArmorPieceXp);
+        List<Item> armor = Enum.GetValues<BodyPart>().Select(player.GetEquipment).Where(x => x is not null).ToList();
+        if (attack.DamageType is DamageType.Physical or DamageType.Magical or DamageType.Phantasmal)
+            Award(player, CharacterSkill.Robes, xp * armor.Count(x => x.Category == ItemCategory.ArmorRobe), eventBag);
         if (attack.DamageType != DamageType.Physical)
             return;
-
-        int xp = result.Type == AttackResultType.Hit ? ArmorPieceXp : FailedXp(ArmorPieceXp);
-        List<Item> armor = Enum.GetValues<BodyPart>().Select(player.GetEquipment).Where(x => x is not null).ToList();
         Award(player, CharacterSkill.LightArmor, xp * armor.Count(x => x.Category == ItemCategory.ArmorLight), eventBag);
         Award(player, CharacterSkill.HeavyArmor, xp * armor.Count(x => x.Category == ItemCategory.ArmorHeavy), eventBag);
+        Award(player, CharacterSkill.MediumArmor, xp * armor.Count(x => x.Category == ItemCategory.ArmorMedium), eventBag);
     }
 }

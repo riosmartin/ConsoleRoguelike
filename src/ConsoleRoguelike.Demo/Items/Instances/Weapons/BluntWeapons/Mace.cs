@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -19,8 +22,9 @@ public class Mace : BaseBluntWeapon
                                             1.2f,
                                             69,
                                             _bodyParts,
-                                            38)
+                                            36)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 12, CriticalChance: 6, CriticalDamage: 10, Penetration: 50, Stun: 10, Stagger: 30);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 3 * material.GetMaterialMultiplier()));
     }
 }

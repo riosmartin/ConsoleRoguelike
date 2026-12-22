@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -19,8 +22,8 @@ public class Hatchet : BaseAxe
                                                1.5f,
                                                88,
                                                _bodyParts,
-                                               40)
+                                               39)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 4, CriticalChance: 3, CriticalDamage: 5, Penetration: 34, Bleed: 20, Stagger: 12);
     }
 }

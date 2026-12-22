@@ -27,8 +27,8 @@ public class BaseMeleeWeaponTests
         { new BattleAxe(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), ItemCategory.WeaponAxe, CharacterSkill.Axes },
         { new Mace(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), ItemCategory.WeaponBlunt, CharacterSkill.BluntWeapons },
         { new Stiletto(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), ItemCategory.WeaponDagger, CharacterSkill.Daggers },
-        // Staves are blunt weapons (confirmed as intended, docs/Architecture.md §9.2 #18).
-        { new Quarterstaff(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), ItemCategory.WeaponBlunt, CharacterSkill.BluntWeapons },
+        // Staves train blunt weapons but have their own equipment category.
+        { new GreenStaff(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron), ItemCategory.WeaponStaff, CharacterSkill.BluntWeapons },
     };
 
     [Theory]
@@ -54,7 +54,7 @@ public class BaseMeleeWeaponTests
     [Fact]
     public void Staff_CanOnlyBeWieldedInTheMainHand()
     {
-        Quarterstaff staff = new Quarterstaff(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Bronze);
+        GreenStaff staff = new GreenStaff(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Bronze);
 
         Assert.Equal(new[] { BodyPart.MainHand }, staff.BodyParts);
     }
@@ -77,14 +77,14 @@ public class BaseMeleeWeaponTests
     [Fact]
     public void GetCritChance_AddsMeleeCritAndAQuarterOfTheCombatSkill()
     {
-        Assert.Equal(10, CreateLongSword().GetCritChance(CreateAttacker(meleeCrit: 5, swordsSkill: 20)));
+        Assert.Equal(12, CreateLongSword().GetCritChance(CreateAttacker(meleeCrit: 5, swordsSkill: 20)));
     }
 
     [Theory]
-    [InlineData(Material.Bronze, 0, 0, 30)]
-    [InlineData(Material.Iron, 0, 0, 41)]
-    [InlineData(Material.Steel, 0, 0, 61)]
-    [InlineData(Material.Iron, 100, 100, 82)]
+    [InlineData(Material.Bronze, 0, 0, 28)]
+    [InlineData(Material.Iron, 0, 0, 38)]
+    [InlineData(Material.Steel, 0, 0, 57)]
+    [InlineData(Material.Iron, 100, 100, 76)]
     public void GetMeleeDamage_AdjustsBaseDamageByConditionQualityAndMaterial(Material material, int condition, int quality, int expected)
     {
         Assert.Equal(expected, CreateLongSword(material, condition, quality).GetMeleeDamage(CreateAttacker()));
@@ -103,9 +103,9 @@ public class BaseMeleeWeaponTests
         Assert.Same(attacker, attack.Attacker);
         Assert.Equal(AttackType.Melee, attack.AttackType);
         Assert.Equal(DamageType.Physical, attack.DamageType);
-        Assert.Equal(41, attack.Damage);
+        Assert.Equal(38, attack.Damage);
         Assert.Equal(100, attack.HitChance);
-        Assert.Equal(10, attack.CritChance);
+        Assert.Equal(12, attack.CritChance);
         Assert.Equal(new OnHitEffect[] { onHitEffect }, attack.OnHitEffects);
     }
 
@@ -128,7 +128,7 @@ public class BaseMeleeWeaponTests
 
         sword.AlterMeleeDamage(9, _eventBag);
 
-        Assert.Equal(50, sword.GetMeleeDamage(CreateAttacker()));
+        Assert.Equal(47, sword.GetMeleeDamage(CreateAttacker()));
     }
 
     [Fact]
@@ -154,6 +154,6 @@ public class BaseMeleeWeaponTests
         List<Attack> attacks = attacker.GetMeleeAttacks(TestCharacters.CreateCitizen());
 
         Attack attack = Assert.Single(attacks);
-        Assert.Equal(41, attack.Damage);
+        Assert.Equal(38, attack.Damage);
     }
 }

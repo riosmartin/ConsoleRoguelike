@@ -49,6 +49,8 @@ public abstract partial class BaseCharacter : Character, Restorable
         {CharacterSkill.GreenMagic, new GreenMagicSkillLevelingHandler()},
         {CharacterSkill.HeavyArmor, new HeavyArmorSkillLevelingHandler()},
         {CharacterSkill.LightArmor, new LightArmorSkillLevelingHandler()},
+        {CharacterSkill.MediumArmor, new MediumArmorSkillLevelingHandler()},
+        {CharacterSkill.Robes, new RobesSkillLevelingHandler()},
         {CharacterSkill.Perception, new PerceptionSkillLevelingHandler()},
         {CharacterSkill.Trading, new TradingSkillLevelingHandler()},
         {CharacterSkill.RedMagic, new RedMagicSkillLevelingHandler()},
@@ -186,6 +188,7 @@ public abstract partial class BaseCharacter : Character, Restorable
         writer.Write("activePassives", _activePassives.OrderBy(x => x, StringComparer.Ordinal).ToList());
         writer.Write("abilityReadyRounds", _abilityReadyRounds);
         writer.Write("stats", _stats);
+        writer.Write("manaProgress", _manaProgress);
         writer.Write("buffs", _buffs.Values.ToList());
         writer.Write("factions", _factions.OrderBy(x => x).ToList());
         writer.Write("enemyFactions", _enemyFactions.OrderBy(x => x).ToList());
@@ -209,6 +212,16 @@ public abstract partial class BaseCharacter : Character, Restorable
         _activePassives.UnionWith(reader.Read<List<string>>("activePassives"));
         CopyInto(reader.Read<Dictionary<string, int>>("abilityReadyRounds"), _abilityReadyRounds);
         CopyInto(reader.Read<Dictionary<CharacterStat, float>>("stats"), _stats);
+        foreach (CharacterStat stat in Enum.GetValues<CharacterStat>())
+            _stats.TryAdd(stat, 0);
+        foreach (CharacterSkill skill in Enum.GetValues<CharacterSkill>())
+        {
+            _baseSkills.TryAdd(skill, new ResourceF(0, 100));
+            _bonusSkills.TryAdd(skill, 0);
+        }
+        _manaProgress.Clear();
+        if (reader.Has("manaProgress"))
+            CopyInto(reader.Read<Dictionary<CharacterResource, double>>("manaProgress"), _manaProgress);
 
         _buffs.Clear();
         foreach (Buff buff in reader.Read<List<Buff>>("buffs"))
@@ -439,7 +452,12 @@ public abstract partial class BaseCharacter : Character, Restorable
 
     public float GetStat(CharacterStat stat)
     {
-        return _stats[stat];
+        return stat switch
+        {
+            CharacterStat.RedSpellpower or CharacterStat.BlueSpellpower or CharacterStat.GreenSpellpower or CharacterStat.BlackSpellpower => _stats[stat] + _stats[CharacterStat.Spellpower],
+            CharacterStat.RedManaRegeneration or CharacterStat.BlueManaRegeneration or CharacterStat.GreenManaRegeneration or CharacterStat.BlackManaRegeneration => Math.Max(0, 100 + _stats[stat] + _stats[CharacterStat.ManaRegeneration]),
+            _ => _stats[stat]
+        };
     }
 
     public void AlterStat(CharacterStat stat, float delta, EventBag eventBag)
@@ -471,8 +489,12 @@ public abstract partial class BaseCharacter : Character, Restorable
             eventBag.PlayerAttacked = true;
 
         AttackResult attackResult = AttackResolution.Resolve(attack, this);
-        if (attackResult.Type == AttackResultType.Hit)
+        if (attackResult.Type is AttackResultType.Hit or AttackResultType.Blocked)
             AlterResourceCurrentValue(CharacterResource.Hp, -attackResult.DamageDealt, eventBag);
+        if (attackResult.Type == AttackResultType.Parried)
+            ReplaceBuff(new ParryBuff(1, TurnState != TurnState.WaitingForTurn), eventBag);
+        if (attackResult.Type == AttackResultType.Hit && attackResult.DamageDealt > 0 && CanBeAttacked())
+            ApplyWeaponEffects(attack, eventBag);
 
         SkillExperience.AwardDefense(this, attack, attackResult, eventBag);
 
@@ -552,6 +574,12 @@ public abstract partial class BaseCharacter : Character, Restorable
     {
         //Trigger start of turn buffs & effects
         TurnState = TurnState.PlayingTurn;
+        if (GetBuff<StunBuff>() is { Deferred: false })
+        {
+            if (this is PlayerCharacter player)
+                player.SetNextAction(null);
+            Pass(world, eventBag);
+        }
     }
 
     public void Pass(World world, EventBag eventBag)
@@ -563,7 +591,7 @@ public abstract partial class BaseCharacter : Character, Restorable
 
     public virtual void EndTurn(World world, EventBag eventBag)
     {
-        //Trigger end of turn buffs & effects
+        EndCombatEffects(world, eventBag);
         TurnState = TurnState.WaitingForTurn;
     }
 

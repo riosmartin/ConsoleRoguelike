@@ -341,3 +341,27 @@ key-action-join-ban = Ban requester
     .description = When a player asks to join, ban their address.
 
 ui-projectile-blocked = Projectile blocked
+
+
+ui-buff-bleeding = Bleeding
+ui-buff-stun = Stunned
+ui-buff-stagger = Staggered
+ui-buff-hamstring = Hamstrung
+ui-buff-parry = Parry
+
+
+ui-weapon-accuracy = Accuracy { $value }%
+ui-weapon-critical-chance = Critical chance { $value }%
+ui-weapon-critical-damage = Critical damage { $value }%
+ui-weapon-penetration = Penetration { $value }%
+ui-weapon-bleed = Bleed chance { $value }%
+ui-weapon-stun = Stun chance { $value }%
+ui-weapon-stagger = Stagger chance { $value }%
+ui-weapon-hamstring = Hamstring chance { $value }%
+ui-crossbow-loaded = Loaded
+ui-crossbow-unloaded = Unloaded (fire to reload)
+ui-shield-block = Block { $chance }% / absorb { $absorption }%
+ui-attack-preview-defense = Par. { $parry }% Block { $block }%
+
+ui-shield-ranged = Ranged block { $value }%
+ui-attack-preview-critical-damage = Crit. damage: { $damage }

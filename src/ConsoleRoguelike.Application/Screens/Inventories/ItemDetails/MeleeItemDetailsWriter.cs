@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Application.Presentation.Identities.Combat;
+using ConsoleRoguelike.Application.Presentation.Identities.Combat;
 using ConsoleRoguelike.Application.Screens.Lists.Details;
 using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.Application.Utils;
@@ -21,6 +21,7 @@ public class MeleeItemDetailsWriter : ElementDetailsWriter<Item>
         ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(new Dictionary<CharacterResource, int>(), true);
         ListDetailsWriterUtils.CreateDefaultColoredLabel(costMessage, new Point(1, row++), HorizontalAlignment.Center, controls);
         ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-damage", ("damage", meleeWeapon.GetMeleeDamage(context.Hero))), new Point(1, row++), Color.AnsiWhite, controls);
+        WeaponProfileDetails.Write(meleeWeapon.ScaledProfile, ref row, controls);
         row++;
 
         if (meleeWeapon.OnHitEffects.Any())

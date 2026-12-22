@@ -295,3 +295,15 @@ ability-EfficientPotionsAbility = Efficient Potions
 ability-IceBoltAbility = Ice Bolt
     .description = Launch a bolt of ice that stops at the first obstacle or character.
     .cast = Deals { $scaledDamage } Magical damage.
+
+
+skill-MediumArmor = Medium Armor
+    .description = Armor training
+    .leveling-benefits = +0.25 physical resistance and +0.1 dodge
+    .trained-by = Receiving attacks while wearing the armor
+
+skill-Robes = Robes
+    .description = Armor training
+    .leveling-benefits = +0.5 mana regeneration
+        +0.2 magical and phantasmal resistance
+    .trained-by = Receiving attacks while wearing the armor

@@ -31,6 +31,10 @@ public class GeneralTraderBlueprint : BaseTraderBlueprint
     private static readonly List<BlueprintExecutor> _stock = new List<BlueprintExecutor>
     {
         new BlueprintExecutor(CreateStockBlueprint(typeof(ClothRoll)), 100, 5, 5),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(LeatherRoll)), 100, 2, 4),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(HardleatherRoll)), 75, 1, 3),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(ElegantLeatherRoll)), 25, 1, 2),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(MagicLeatherRoll)), 5, 1, 1),
         new BlueprintExecutor(CreateStockBlueprint(typeof(Hemp)), 100, 10, 10),
         new BlueprintExecutor(CreateStockBlueprint(typeof(ConsoleRoguelike.Demo.Items.Instances.Recipes.TentRecipeItem)), 100, 1, 1),
         new BlueprintExecutor(ToolStock(typeof(Pickaxe), new Dictionary<Material, int> { { Material.Iron, 1 } }), 100),
@@ -47,6 +51,8 @@ public class GeneralTraderBlueprint : BaseTraderBlueprint
         new BlueprintExecutor(CreateStockBlueprint(typeof(BronzeIngot)), 100, 4, 6),
         new BlueprintExecutor(CreateStockBlueprint(typeof(IronIngot)), 100, 4, 6),
         new BlueprintExecutor(CreateStockBlueprint(typeof(SteelIngot)), 100, 2, 4),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(HardsteelIngot)), 25, 1, 2),
+        new BlueprintExecutor(CreateStockBlueprint(typeof(VolcaniteIngot)), 5, 1, 1),
         new BlueprintExecutor(CreateStockBlueprint(typeof(Torch)), 100, 4, 6),
     };
 

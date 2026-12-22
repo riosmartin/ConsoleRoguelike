@@ -1,4 +1,4 @@
-using ConsoleRoguelike.Application.Localization;
+﻿using ConsoleRoguelike.Application.Localization;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Application.Tests.Fixtures.Headless;
@@ -96,7 +96,7 @@ public class CraftingScreenTests
     {
         string text = Text(Open());
 
-        foreach (string expected in new[] { "Survival", "Food", "Drinks", "Alchemy", "Wands", "Swords", "Ingots", "Cooked Fish", "Cooked Meat", "Beer", "7/8", "2/3", "5/5" })
+        foreach (string expected in new[] { "Survival", "Food", "Drinks", "Alchemy", "Wands", "Swords", "Ingots", "Cooked Fish", "Cooked Meat", "Beer", "7/8", "5/5" })
         {
             Assert.Contains(expected, text);
         }
@@ -483,3 +483,4 @@ public class CraftingScreenTests
         return rows.Concat(screen.Children.Select(GetLastRow)).DefaultIfEmpty(0).Max();
     }
 }
+

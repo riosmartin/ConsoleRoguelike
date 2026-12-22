@@ -73,6 +73,8 @@ public class WalkAction : CharacterAction
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (performer.GetBuff<Buffs.StaggerBuff>() is { Deferred: false } || performer.GetBuff<Buffs.HamstringBuff>() is { Deferred: false })
+            return new InvalidMovementResult(world.CurrentMap.GetInhabitantPosition(performer) + Direction);
         Point characterPosition = world.CurrentMap.GetInhabitantPosition(performer);
         Point destination = characterPosition + Direction;
 

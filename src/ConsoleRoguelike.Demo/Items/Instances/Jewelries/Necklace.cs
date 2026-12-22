@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.Demo.Items.Jewelries;
+using ConsoleRoguelike.Demo.Items.Jewelries;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -18,9 +20,9 @@ public class Necklace : BaseJewelry
                                               new BodyPart[] { BodyPart.Neck }, 
                                               material,
                                               ItemCategory.Necklace,
-                                              25)
+                                              22)
     {
-
+        AddCharacterMutator(new StatMutator(CharacterStat.CriticalProtection, 10 * material.GetMaterialMultiplier()));
     }
 }
 

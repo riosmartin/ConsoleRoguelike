@@ -207,3 +207,15 @@ log-ice-bolt-miss = El proyectil de hielo no inflige daño a { $target }.
 
 log-projectile-obstacle = Tu disparo impacta contra un obstáculo.
 log-projectile-ground = Tu disparo cae al suelo.
+
+
+log-attack-parried-by-target = { $target } paró tu ataque.
+log-attack-parried-by-hero = Paraste el ataque de { $attacker }.
+log-attack-blocked-by-target = { $target } bloqueó tu ataque y recibió { $damage } de daño ({ $absorbed } absorbido).
+log-attack-blocked-by-hero = Bloqueaste el ataque de { $attacker } y recibiste { $damage } de daño ({ $absorbed } absorbido).
+
+
+log-crossbow-reloaded = Recargaste tu ballesta.
+log-crossbow-reload-required = Primero recargá tu ballesta.
+log-bleeding-on-hero = Sufrís { $damage } de daño por sangrado.
+log-bleeding-on-target = { $target } sufre { $damage } de daño por sangrado.

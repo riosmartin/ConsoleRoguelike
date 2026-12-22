@@ -1,4 +1,4 @@
-using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
+﻿using ConsoleRoguelike.Demo.Items.Instances.Ammunition;
 using ConsoleRoguelike.Demo.Items.Instances.Weapons.Bows;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Actions.Results;
@@ -44,6 +44,7 @@ public class GameServerRangedAttackTests : IAsyncDisposable
             hero.EquipItem(bow, BodyPart.MainHand, events);
             hero.AlterStat(CharacterStat.RangedHit, 100, events);
             hero.AlterStat(CharacterStat.RangedCrit, 100, events);
+            world.Players[1].AlterStat(CharacterStat.BleedingResistance, 100, events);
             hero.AddItem(new Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
             hero.AddItem(new Arrow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0)));
         }), timeMode: mode);
@@ -62,11 +63,11 @@ public class GameServerRangedAttackTests : IAsyncDisposable
         Assert.Equal(flight.Path, Assert.Single(_game.Events[ana].OfType<RangedProjectileEvent>()).Path);
         Assert.True(flight.ReachesTarget);
         Assert.True(shot.AttackResult.IsCritical);
-        Assert.Equal(34, shot.AttackResult.DamageDealt);
+        Assert.Equal(48, shot.AttackResult.DamageDealt);
         Assert.Equal(TimeMode.TurnBased, ana.World.TimeMode);
         mode = TimeMode.TurnBased;
         Assert.Single(bo.World.Players[0].GetItems().OfType<Arrow>());
-        Assert.Equal(66, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(52, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Equal(16, SkillExperience.CurrentXp(ana.Hero.GetBaseSkill(CharacterSkill.Bows)));
         Assert.Equal(16, SkillExperience.CurrentXp(bo.World.Players[0].GetBaseSkill(CharacterSkill.Bows)));
         Assert.Equal(0, SkillExperience.CurrentXp(bo.Hero.GetBaseSkill(CharacterSkill.Athletics)));
@@ -81,6 +82,11 @@ public class GameServerRangedAttackTests : IAsyncDisposable
         loaded.UpdatePlayerDiscoveries(new EventBag());
         Assert.Equal(perception, loaded.Players[0].GetBaseSkill(CharacterSkill.Perception));
 
+        if (bo.Hero.GetBuff<ConsoleRoguelike.GameRules.Characters.Buffs.HamstringBuff>() != null)
+        {
+            await ActAsync(mode, bo, new PassAction(), clients);
+            await ActAsync(mode, ana, new PassAction(), clients);
+        }
         await ActAsync(mode, bo, new WalkAction(new Point(0, 1)), clients);
         await ActAsync(mode, ana, first, clients);
         Assert.IsType<InvalidTargetResult>(Assert.Single(rejections));
@@ -91,7 +97,7 @@ public class GameServerRangedAttackTests : IAsyncDisposable
         RangedAttackAction second = new RangedAttackAction(moved, ana.World.Players[1]);
         await ActAsync(mode, ana, second, clients);
         Assert.Empty(bo.World.Players[0].GetItems().OfType<Arrow>());
-        Assert.Equal(32, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
+        Assert.Equal(4, bo.Hero.GetResourceCurrentValue(CharacterResource.Hp));
         Assert.Equal(32, SkillExperience.CurrentXp(ana.Hero.GetBaseSkill(CharacterSkill.Bows)));
         if (mode is TimeMode.TurnBased)
             await ActAsync(mode, bo, new PassAction(), clients);
@@ -101,3 +107,4 @@ public class GameServerRangedAttackTests : IAsyncDisposable
         await _game.AssertInSyncAsync(clients);
     }
 }
+

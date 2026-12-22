@@ -23,6 +23,8 @@ public class CastSelfTargetAbilityAction : CharacterAction
 
     public ActionResult Validate(Character performer, World world)
     {
+        if (performer.GetBuff<Buffs.StaggerBuff>() is { Deferred: false })
+            return new InvalidTargetResult();
         if (Ability is CharacterAbility characterAbility && !performer.HasEnoughSkill(characterAbility) && !(Ability is StealthToggleAbility && performer.HasBuff(typeof(Buffs.StealthBuff))))
             return new NotEnoughSkillResult();
         if (Ability is CharacterAbility skillAbility && performer.GetAbilityCooldown(skillAbility, world.CurrentRound) > 0)

@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.Demo.Items.Armors;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.Demo.Items.Armors;
 using ConsoleRoguelike.Demo.Items.Fabrics;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -12,6 +14,8 @@ public class Coif : BaseLightArmor
                 ItemQuality quality, 
                 Fabric fabric) : base(id, condition, quality, 0.5f, 50, new BodyPart[] { BodyPart.Head }, fabric, 6)
     {
-
+        AddCharacterMutator(new StatMutator(CharacterStat.StealthDetection, 6 * fabric.GetFabricMultiplier()));
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 5 * fabric.GetFabricMultiplier()));
+        AddCharacterMutator(new StatMutator(CharacterStat.MagicalResistance, 4 * fabric.GetFabricMultiplier()));
     }
 }

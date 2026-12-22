@@ -7,7 +7,7 @@ public class TwoHandedWeaponsTests
         "Claymore", "GreatSword", "GreatHammer", "GreatFlail", "Labrys", "LochaberAxe",
         "ShortBow", "LongBow", "RecurveBow", "CompoundBow", "CrabBow",
         "Arbalest", "LeverCrossbow", "LightCrossbow", "WindlassCrossbow",
-        "Quarterstaff", "GnarledStaff", "GreatStaff",
+        "RedStaff", "BlueStaff", "GreenStaff", "BlackStaff", "PrismaticStaff",
     };
 
     private static List<Equipment> AllEquipment()

@@ -125,3 +125,17 @@ stat-Digestion = Digestion
 stat-GatheringPower = Gathering power
 stat-Resilience = Resilience
 stat-DodgeMultiplier = Dodge multiplier
+
+
+stat-ArmorPenetration = Armor penetration
+stat-Spellpower = Spellpower
+stat-ManaRegeneration = Mana regeneration
+stat-RedManaRegeneration = Red mana regeneration
+stat-BlueManaRegeneration = Blue mana regeneration
+stat-GreenManaRegeneration = Green mana regeneration
+stat-BlackManaRegeneration = Black mana regeneration
+stat-Parry = Parry
+stat-CriticalProtection = Critical protection
+stat-StunResistance = Stun resistance
+stat-StaggerResistance = Stagger resistance
+stat-HamstringResistance = Hamstring resistance

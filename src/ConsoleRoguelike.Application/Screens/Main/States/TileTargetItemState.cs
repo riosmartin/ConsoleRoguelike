@@ -7,7 +7,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 
 public class TileTargetItemState : MainScreenState
 {
-    private AnimatedScreenObject _animation;
+    private ScreenSurface _cursor;
     private readonly UsableOnTileItem _item;
     public TileTargetItemState(MainScreen mainScreen, 
                                World world, 
@@ -19,17 +19,23 @@ public class TileTargetItemState : MainScreenState
 
     public override void OnStateActivated()
     {
-        _animation = StartTargetCursor();
+        _cursor = StartTargetCursor();
+        OnTileMouseOver(_mainScreen.MapScreen.HoveredPosition ?? _world.CurrentMap.GetInhabitantPosition(_rootScreen.Session.Hero));
     }
 
     public override void OnStateDeactivated()
     {
-        StopTargetCursor(_animation);
+        StopTargetCursor(_cursor);
     }
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        _cursor.IsVisible = !_world.CurrentMap.IsOutOfBounds(tilePosition);
+        if (!_cursor.IsVisible)
+            return;
+
+        _cursor.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        SetTargetValidity(_cursor, IsValidTargetAction(new UseItemOnTileAction(_item, tilePosition, _world.GetKnownInhabitantAt(tilePosition))));
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)
@@ -51,6 +57,8 @@ public class TileTargetItemState : MainScreenState
     {
         if (!_rootScreen.Session.Hero.HasItem((Item)_item))
             _mainScreen.SetState(new DefaultState(_mainScreen, _world, _rootScreen));
+        else if (_mainScreen.MapScreen.HoveredPosition is Point hoveredPosition)
+            OnTileMouseOver(hoveredPosition);
     }
 
     public override void OnTileClicked(Point tilePosition)

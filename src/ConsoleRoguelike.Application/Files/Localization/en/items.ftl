@@ -299,25 +299,7 @@ item-WindlassCrossbow = { $count ->
     [one] Windlass Crossbow
    *[other] Windlass Crossbows
 }
-    .description = This crossbow has a slower, more deliberate process to reload which provides an immense power and armor-piercing capabilities
-
-item-Quarterstaff = { $count ->
-    [one] Quarterstaff
-   *[other] Quarterstaves
-}
-    .description = A long, smooth shaft of hardwood around seven feet in length
-
-item-GnarledStaff = { $count ->
-    [one] Gnarled Staff
-   *[other] Gnarled Staves
-}
-    .description = Twisted, weathered, and brimming with character, the gnarled staff looks more like a branch torn from an ancient tree than a crafted weapon
-
-item-GreatStaff = { $count ->
-    [one] Great Staff
-   *[other] Great Staves
-}
-    .description = The great staff is a massive, imposing implement - longer, thicker, and heavier than a standard staff, forged for power and presence
+    .description = This crossbow has a slower, more deliberate process to reload which provides immense power and armor-piercing capabilities
 
 item-Vest = { $count ->
     [one] Vest
@@ -788,3 +770,355 @@ item-Hemp = { $count ->
     .description = Plant fibers used to make rope.
 
 recipe-HempRope = Rope (hemp)
+
+item-OpenFacedHelmet = { $count ->
+    [one] Open-Faced Helmet
+   *[other] Open-Faced Helmets
+}
+    .description = Open-Faced Helmet
+
+item-GreatHelm = { $count ->
+    [one] Great Helm
+   *[other] Great Helms
+}
+    .description = Great Helm
+
+item-NasalHelm = { $count ->
+    [one] Nasal Helm
+   *[other] Nasal Helms
+}
+    .description = Nasal Helm
+
+item-Spangenhelm = { $count ->
+    [one] Spangenhelm
+   *[other] Spangenhelms
+}
+    .description = Spangenhelm
+
+item-ChainCoif = { $count ->
+    [one] Chain Coif
+   *[other] Chain Coifs
+}
+    .description = Chain Coif
+
+item-Hood = { $count ->
+    [one] Hood
+   *[other] Hoods
+}
+    .description = Hood
+
+item-PaddedCap = { $count ->
+    [one] Padded Cap
+   *[other] Padded Caps
+}
+    .description = Padded Cap
+
+item-RitualHeadband = { $count ->
+    [one] Ritual Headband
+   *[other] Ritual Headbands
+}
+    .description = Ritual Headband
+
+item-MysticHood = { $count ->
+    [one] Mystic Hood
+   *[other] Mystic Hoods
+}
+    .description = Mystic Hood
+
+item-RitualCowl = { $count ->
+    [one] Ritual Cowl
+   *[other] Ritual Cowls
+}
+    .description = Ritual Cowl
+
+item-Breastplate = { $count ->
+    [one] Breastplate
+   *[other] Breastplates
+}
+    .description = Breastplate
+
+item-FullPlate = { $count ->
+    [one] Full Plate
+   *[other] Full Plates
+}
+    .description = Full Plate
+
+item-ScaleShirt = { $count ->
+    [one] Scale Shirt
+   *[other] Scale Shirts
+}
+    .description = Scale Shirt
+
+item-Chainmail = { $count ->
+    [one] Chainmail
+   *[other] Chainmails
+}
+    .description = Chainmail
+
+item-Brigandine = { $count ->
+    [one] Brigandine
+   *[other] Brigandines
+}
+    .description = Brigandine
+
+item-Jacket = { $count ->
+    [one] Jacket
+   *[other] Jackets
+}
+    .description = Jacket
+
+item-Gambeson = { $count ->
+    [one] Gambeson
+   *[other] Gambesons
+}
+    .description = Gambeson
+
+item-ChannelersRobe = { $count ->
+    [one] Channeler's Robe
+   *[other] Channeler's Robes
+}
+    .description = Channeler's Robe
+
+item-WardweaversRobe = { $count ->
+    [one] Wardweaver's Robe
+   *[other] Wardweaver's Robes
+}
+    .description = Wardweaver's Robe
+
+item-RitualRobe = { $count ->
+    [one] Ritual Robe
+   *[other] Ritual Robes
+}
+    .description = Ritual Robe
+
+item-MittenGauntlets = Mitten Gauntlets
+    .gender = plural
+    .description = Mitten Gauntlets
+
+item-PlateGauntlets = Plate Gauntlets
+    .gender = plural
+    .description = Plate Gauntlets
+
+item-MailGloves = Mail Gloves
+    .gender = plural
+    .description = Mail Gloves
+
+item-ScaleGloves = Scale Gloves
+    .gender = plural
+    .description = Scale Gloves
+
+item-RivetedGloves = Riveted Gloves
+    .gender = plural
+    .description = Riveted Gloves
+
+item-FingerlessGloves = Fingerless Gloves
+    .gender = plural
+    .description = Fingerless Gloves
+
+item-ReinforcedGloves = Reinforced Gloves
+    .gender = plural
+    .description = Reinforced Gloves
+
+item-SilkenWraps = Silken Wraps
+    .gender = plural
+    .description = Silken Wraps
+
+item-ChannelingGloves = Channeling Gloves
+    .gender = plural
+    .description = Channeling Gloves
+
+item-RitualGloves = Ritual Gloves
+    .gender = plural
+    .description = Ritual Gloves
+
+item-Poleyns = Poleyns
+    .gender = plural
+    .description = Poleyns
+
+item-PlateLegguards = Plate Legguards
+    .gender = plural
+    .description = Plate Legguards
+
+item-MailLeggings = Mail Leggings
+    .gender = plural
+    .description = Mail Leggings
+
+item-ScaleLeggings = Scale Leggings
+    .gender = plural
+    .description = Scale Leggings
+
+item-SplintedLeggings = Splinted Leggings
+    .gender = plural
+    .description = Splinted Leggings
+
+item-Breeches = Breeches
+    .gender = plural
+    .description = Breeches
+
+item-PaddedLeggings = Padded Leggings
+    .gender = plural
+    .description = Padded Leggings
+
+item-MysticTrousers = Mystic Trousers
+    .gender = plural
+    .description = Mystic Trousers
+
+item-ChannelingSkirt = { $count ->
+    [one] Channeling Skirt
+   *[other] Channeling Skirts
+}
+    .description = Channeling Skirt
+
+item-RitualLegwraps = Ritual Legwraps
+    .gender = plural
+    .description = Ritual Legwraps
+
+item-Sabatons = Sabatons
+    .gender = plural
+    .description = Sabatons
+
+item-PlateBoots = Plate Boots
+    .gender = plural
+    .description = Plate Boots
+
+item-MailBoots = Mail Boots
+    .gender = plural
+    .description = Mail Boots
+
+item-ScaleBoots = Scale Boots
+    .gender = plural
+    .description = Scale Boots
+
+item-SplintedBoots = Splinted Boots
+    .gender = plural
+    .description = Splinted Boots
+
+item-SoftShoes = Soft Shoes
+    .gender = plural
+    .description = Soft Shoes
+
+item-ReinforcedBoots = Reinforced Boots
+    .gender = plural
+    .description = Reinforced Boots
+
+item-MysticSlippers = Mystic Slippers
+    .gender = plural
+    .description = Mystic Slippers
+
+item-ChannelingBoots = Channeling Boots
+    .gender = plural
+    .description = Channeling Boots
+
+item-RitualShoes = Ritual Shoes
+    .gender = plural
+    .description = Ritual Shoes
+
+item-RedStaff = { $count ->
+    [one] Red Staff
+   *[other] Red Staves
+}
+    .description = Red Staff
+
+item-BlueStaff = { $count ->
+    [one] Blue Staff
+   *[other] Blue Staves
+}
+    .description = Blue Staff
+
+item-GreenStaff = { $count ->
+    [one] Green Staff
+   *[other] Green Staves
+}
+    .description = Green Staff
+
+item-BlackStaff = { $count ->
+    [one] Black Staff
+   *[other] Black Staves
+}
+    .description = Black Staff
+
+item-PrismaticStaff = { $count ->
+    [one] Prismatic Staff
+   *[other] Prismatic Staves
+}
+    .description = Prismatic Staff
+
+item-Buckler = { $count ->
+    [one] Buckler
+   *[other] Bucklers
+}
+    .description = Buckler
+
+item-RoundShield = { $count ->
+    [one] Round Shield
+   *[other] Round Shields
+}
+    .description = Round Shield
+
+item-KiteShield = { $count ->
+    [one] Kite Shield
+   *[other] Kite Shields
+}
+    .description = Kite Shield
+
+item-TowerShield = { $count ->
+    [one] Tower Shield
+   *[other] Tower Shields
+}
+    .description = Tower Shield
+
+item-HardsteelIngot = { $count ->
+    [one] Hardsteel Ingot
+   *[other] Hardsteel Ingots
+}
+    .description = Hardsteel Ingot
+
+item-VolcaniteIngot = { $count ->
+    [one] Volcanite Ingot
+   *[other] Volcanite Ingots
+}
+    .description = Volcanite Ingot
+
+item-LeatherRoll = { $count ->
+    [one] Leather Roll
+   *[other] Leather Rolls
+}
+    .description = Leather Roll
+
+item-HardleatherRoll = { $count ->
+    [one] Hardleather Roll
+   *[other] Hardleather Rolls
+}
+    .description = Hardleather Roll
+
+item-ElegantLeatherRoll = { $count ->
+    [one] Elegant Leather Roll
+   *[other] Elegant Leather Rolls
+}
+    .description = Elegant Leather Roll
+
+item-MagicLeatherRoll = { $count ->
+    [one] Magic Leather Roll
+   *[other] Magic Leather Rolls
+}
+    .description = Magic Leather Roll
+
+item-category-WeaponStaff = Staves
+
+item-category-ArmorMedium = Armor - Medium
+
+item-category-ArmorRobe = Armor - Robes
+
+material-Hardsteel = Hardsteel
+    .item-name = Hardsteel { $itemName }
+
+material-Volcanite = Volcanite
+    .item-name = Volcanite { $itemName }
+
+fabric-ElegantLeather = Elegant leather
+    .item-name = Elegant leather { $itemName }
+
+fabric-MagicLeather = Magic leather
+    .item-name = Magic leather { $itemName }
+
+ingredient-group-BaseFabricRoll = Any fabric roll

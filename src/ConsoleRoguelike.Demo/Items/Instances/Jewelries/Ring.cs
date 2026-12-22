@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.Demo.Items.Jewelries;
+using ConsoleRoguelike.Demo.Items.Jewelries;
 using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -18,7 +18,7 @@ public class Ring : BaseJewelry
                                           new BodyPart[] { BodyPart.LeftFinger, BodyPart.RightFinger}, 
                                           material, 
                                           ItemCategory.Ring,
-                                          15)
+                                          8)
     {
 
     }

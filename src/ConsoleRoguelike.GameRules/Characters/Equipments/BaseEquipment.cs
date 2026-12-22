@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Events;
 using ConsoleRoguelike.GameRules.Items;
@@ -8,6 +8,8 @@ namespace ConsoleRoguelike.GameRules.Characters.Equipments;
 
 public abstract class BaseEquipment : BaseItem, Equipment
 {
+    protected virtual bool HasNewIntrinsicModifiers => false;
+    internal List<CharacterMutator> LegacyMutators { get; private set; }
     public IList<CharacterMutator> CharacterMutators { get; private set; }
     public BodyPart[] BodyParts { get; }
     public virtual bool IsTwoHanded => false;
@@ -28,12 +30,37 @@ public abstract class BaseEquipment : BaseItem, Equipment
     {
         base.CaptureState(writer);
         writer.Write("characterMutators", CharacterMutators);
+        writer.Write("equipmentProfileVersion", 1);
     }
 
     public override void RestoreState(StateReader reader)
     {
         base.RestoreState(reader);
-        CharacterMutators = reader.Read<List<CharacterMutator>>("characterMutators");
+        List<CharacterMutator> restored = reader.Read<List<CharacterMutator>>("characterMutators");
+        if (!reader.Has("equipmentProfileVersion"))
+        {
+            LegacyMutators = restored.ToList();
+            CharacterMutators = HasNewIntrinsicModifiers ? CharacterMutators.Concat(restored).ToList() : restored;
+        }
+        else
+        {
+            LegacyMutators = null;
+            CharacterMutators = restored;
+        }
+    }
+
+    internal void FinishLegacyUpgrade(Character wearer, EventBag events)
+    {
+        if (LegacyMutators == null)
+            return;
+        Enchantment?.UpgradeLegacyEffects(this);
+        if (wearer != null)
+        {
+            foreach (CharacterMutator mutator in LegacyMutators)
+                mutator.Unmutate(wearer, events);
+            OnEquipped(wearer, events);
+        }
+        LegacyMutators = null;
     }
 
     public void AddCharacterMutator(CharacterMutator mutator)

@@ -51,7 +51,7 @@ internal class AttackPresentation
 
         //A spark expands into a starburst and then fades, entirely within the target's tile.
         int[] glyphs = { 250, '*', 15, '*', 250 };
-        bool missed = result.Type is AttackResultType.Missed or AttackResultType.Dodged;
+        bool missed = result.Type is AttackResultType.Missed or AttackResultType.Dodged or AttackResultType.Parried || result.Type == AttackResultType.Blocked && result.DamageDealt == 0;
         Color[] colors = missed
             ? new[] { Color.Gray, Color.LightGray, Color.LightGray, Color.Gray, Color.DarkGray }
             : new[] { Color.OrangeRed, Color.Red, Color.OrangeRed, Color.Red, Color.DarkRed };
@@ -78,9 +78,9 @@ internal class AttackPresentation
             return;
 
         if (attacker == _rootScreen.Session.Hero)
-            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get(GetHeroMessage(result, isRanged), ("target", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(target)), ("damage", result.DamageDealt)));
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get(GetHeroMessage(result, isRanged), ("target", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(target)), ("damage", result.DamageDealt), ("absorbed", result.DamageAbsorbed)));
         else if (target == _rootScreen.Session.Hero)
-            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get(GetTargetMessage(result, isRanged), ("attacker", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(attacker)), ("damage", result.DamageDealt)));
+            _rootScreen.MainScreen.LogScreen.PrintMessage(GameTexts.Instance.Get(GetTargetMessage(result, isRanged), ("attacker", GameIdentities.Instance.TileInhabitantIdentityProvider.GetLocalizedFullName(attacker)), ("damage", result.DamageDealt), ("absorbed", result.DamageAbsorbed)));
     }
 
     private static string GetHeroMessage(AttackResult result, bool isRanged)
@@ -89,6 +89,8 @@ internal class AttackPresentation
         {
             AttackResultType.Missed => "log-attack-missed-by-hero",
             AttackResultType.Dodged => "log-attack-dodged-by-target",
+            AttackResultType.Parried => "log-attack-parried-by-target",
+            AttackResultType.Blocked => "log-attack-blocked-by-target",
             _ when result.IsCritical => "log-attack-critical-by-hero",
             _ when isRanged => "log-shot-by-hero",
             _ => "log-attack-by-hero"
@@ -101,6 +103,8 @@ internal class AttackPresentation
         {
             AttackResultType.Missed => "log-attack-missed-on-hero",
             AttackResultType.Dodged => "log-attack-dodged-by-hero",
+            AttackResultType.Parried => "log-attack-parried-by-hero",
+            AttackResultType.Blocked => "log-attack-blocked-by-hero",
             _ when result.IsCritical => "log-attack-critical-on-hero",
             _ when isRanged => "log-shot-on-hero",
             _ => "log-attack-on-hero"

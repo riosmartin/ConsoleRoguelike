@@ -52,7 +52,7 @@ public class AbilityDetailsWriter : ElementDetailsWriter<SkillUnlock>
             if (activeAbility is TileTargetAbility tileAbility)
                 ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-item-range", ("range", tileAbility.Range)), new Point(1, row++), Color.AnsiWhite, controls);
             ColoredString costMessage = ListDetailsWriterUtils.CreateResourceCostString(activeAbility.AbilityCosts, activeAbility.ConsumesTurn);
-            screenSurface.Print(screenSurface.Width / 2 - costMessage.Length / 2, row++, costMessage);
+            ListDetailsWriterUtils.CreateDefaultColoredLabel(costMessage, new Point(1, row++), HorizontalAlignment.Center, controls);
         }
 
         row++;

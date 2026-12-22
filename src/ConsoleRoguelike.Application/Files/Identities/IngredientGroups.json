@@ -5,6 +5,9 @@
   "Vegetable": {
     "NameKey": "ingredient-group-Vegetable"
   },
+  "BaseFabricRoll": {
+    "NameKey": "ingredient-group-BaseFabricRoll"
+  },
   "BaseMetalIngot": {
     "NameKey": "ingredient-group-BaseMetalIngot"
   }

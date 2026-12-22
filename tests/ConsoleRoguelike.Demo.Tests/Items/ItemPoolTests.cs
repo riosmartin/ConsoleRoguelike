@@ -37,7 +37,7 @@ public class ItemPoolTests
         List<Type> types = DemoItems.ConcreteTypes().ToList();
 
         Assert.All(ItemPool.Weapons.GetTypes(types), x => Assert.True(x.IsAssignableTo(typeof(MeleeWeapon)) || x.IsAssignableTo(typeof(RangedWeapon))));
-        Assert.All(ItemPool.Armors.GetTypes(types), x => Assert.True(x.IsAssignableTo(typeof(BaseLightArmor)) || x.IsAssignableTo(typeof(BaseHeavyArmor))));
+        Assert.All(ItemPool.Armors.GetTypes(types), x => Assert.True(x.IsAssignableTo(typeof(BaseLightArmor)) || x.IsAssignableTo(typeof(BaseHeavyArmor)) || x.IsAssignableTo(typeof(BaseShield))));
         Assert.DoesNotContain(typeof(InertWand), ItemPool.Wands.GetTypes(types));
         Assert.DoesNotContain(typeof(RottenMatter), ItemPool.FoodIngredients.GetTypes(types));
         Assert.DoesNotContain(typeof(Beer), ItemPool.BasicFood.GetTypes(types));

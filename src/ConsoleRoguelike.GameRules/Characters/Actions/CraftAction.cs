@@ -87,6 +87,9 @@ public class CraftAction : CharacterAction
         {
             ItemCategory.ArmorLight => CharacterSkill.LightArmor,
             ItemCategory.ArmorHeavy => CharacterSkill.HeavyArmor,
+            ItemCategory.ArmorMedium => CharacterSkill.MediumArmor,
+            ItemCategory.ArmorRobe => CharacterSkill.Robes,
+            ItemCategory.WeaponStaff => CharacterSkill.BluntWeapons,
             ItemCategory.ScrollRed => CharacterSkill.RedMagic,
             ItemCategory.ScrollBlue => CharacterSkill.BlueMagic,
             ItemCategory.ScrollGreen => CharacterSkill.GreenMagic,

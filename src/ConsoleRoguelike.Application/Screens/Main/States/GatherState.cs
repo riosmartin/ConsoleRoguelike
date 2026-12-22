@@ -11,7 +11,7 @@ namespace ConsoleRoguelike.Application.Screens.Main.States;
 
 public class GatherState : MainScreenState
 {
-    private AnimatedScreenObject _animation;
+    private ScreenSurface _cursor;
 
     public GatherState(MainScreen mainScreen, World world, RootScreen rootScreen) : base(mainScreen, world, rootScreen)
     {
@@ -19,7 +19,8 @@ public class GatherState : MainScreenState
 
     public override void OnStateActivated()
     {
-        _animation = StartTargetCursor();
+        _cursor = StartTargetCursor();
+        SetTargetValidity(_cursor, false);
         if (_mainScreen.MapScreen.HoveredPosition is Point hoveredPosition)
             OnTileMouseOver(hoveredPosition);
         else
@@ -28,7 +29,7 @@ public class GatherState : MainScreenState
 
     public override void OnStateDeactivated()
     {
-        StopTargetCursor(_animation);
+        StopTargetCursor(_cursor);
     }
 
     public override bool ProcessKeyboard(Keyboard keyboard)
@@ -55,7 +56,9 @@ public class GatherState : MainScreenState
 
     public override void OnTileMouseOver(Point tilePosition)
     {
-        _animation.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        _cursor.Position = _mainScreen.MapScreen.WorldToScreenPosition(tilePosition);
+        _cursor.IsVisible = !_world.CurrentMap.IsOutOfBounds(tilePosition);
+        SetTargetValidity(_cursor, false);
         if (_world.GetKnownInhabitantAt(tilePosition) is not ResourceNode node)
         {
             _mainScreen.InhabitantInfoScreen.SetInhabitant(null, gatheringPreview: new[] { GameTexts.Instance.Get("log-nothing-to-gather") });
@@ -71,6 +74,7 @@ public class GatherState : MainScreenState
         };
 
         ActionResult result = new GatherAction(tilePosition, node.Id, tool?.Id ?? Guid.Empty).Validate(hero, _world);
+        SetTargetValidity(_cursor, result is SuccessfulActionResult);
         if (tool is not null)
         {
             string name = StringParsing.Parse(GameIdentities.Instance.ItemIdentityProvider.Get(tool).GetFullName(tool)).String;

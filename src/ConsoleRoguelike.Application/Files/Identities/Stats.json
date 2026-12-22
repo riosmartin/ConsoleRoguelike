@@ -102,5 +102,41 @@
   "Digestion": { "NameKey": "stat-Digestion" },
   "GatheringPower": { "NameKey": "stat-GatheringPower" },
   "Resilience": { "NameKey": "stat-Resilience" },
-  "DodgeMultiplier": { "NameKey": "stat-DodgeMultiplier" }
+  "DodgeMultiplier": { "NameKey": "stat-DodgeMultiplier" },
+  "ArmorPenetration": {
+    "NameKey": "stat-ArmorPenetration"
+  },
+  "Spellpower": {
+    "NameKey": "stat-Spellpower"
+  },
+  "ManaRegeneration": {
+    "NameKey": "stat-ManaRegeneration"
+  },
+  "RedManaRegeneration": {
+    "NameKey": "stat-RedManaRegeneration"
+  },
+  "BlueManaRegeneration": {
+    "NameKey": "stat-BlueManaRegeneration"
+  },
+  "GreenManaRegeneration": {
+    "NameKey": "stat-GreenManaRegeneration"
+  },
+  "BlackManaRegeneration": {
+    "NameKey": "stat-BlackManaRegeneration"
+  },
+  "Parry": {
+    "NameKey": "stat-Parry"
+  },
+  "CriticalProtection": {
+    "NameKey": "stat-CriticalProtection"
+  },
+  "StunResistance": {
+    "NameKey": "stat-StunResistance"
+  },
+  "StaggerResistance": {
+    "NameKey": "stat-StaggerResistance"
+  },
+  "HamstringResistance": {
+    "NameKey": "stat-HamstringResistance"
+  }
 }

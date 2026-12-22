@@ -348,27 +348,6 @@ item-WindlassCrossbow = { $count ->
     .gender = feminine
     .description = Esta ballesta se recarga de forma más lenta y pausada, a cambio de una potencia inmensa y una gran capacidad de perforar armaduras
 
-item-Quarterstaff = { $count ->
-    [one] Bastón de combate
-   *[other] Bastones de combate
-}
-    .gender = masculine
-    .description = Una vara larga y lisa de madera dura, de unos dos metros de largo
-
-item-GnarledStaff = { $count ->
-    [one] Bastón nudoso
-   *[other] Bastones nudosos
-}
-    .gender = masculine
-    .description = Retorcido, gastado y lleno de carácter, el bastón nudoso parece más una rama arrancada de un árbol antiguo que un arma fabricada
-
-item-GreatStaff = { $count ->
-    [one] Gran bastón
-   *[other] Grandes bastones
-}
-    .gender = masculine
-    .description = El gran bastón es enorme e imponente: más largo, grueso y pesado que un bastón común, forjado para dar poder y presencia
-
 item-Vest = { $count ->
     [one] Chaleco
    *[other] Chalecos
@@ -918,3 +897,391 @@ item-Hemp = { $count ->
     .description = Fibras vegetales para fabricar cuerdas.
 
 recipe-HempRope = Cuerda (cáñamo)
+
+item-OpenFacedHelmet = { $count ->
+    [one] Yelmo abierto
+   *[other] Yelmos abiertos
+}
+    .gender = masculine
+    .description = Yelmo abierto
+
+item-GreatHelm = { $count ->
+    [one] Gran yelmo
+   *[other] Grandes yelmos
+}
+    .gender = masculine
+    .description = Gran yelmo
+
+item-NasalHelm = { $count ->
+    [one] Yelmo nasal
+   *[other] Yelmos nasales
+}
+    .gender = masculine
+    .description = Yelmo nasal
+
+item-Spangenhelm = { $count ->
+    [one] Yelmo segmentado
+   *[other] Yelmos segmentados
+}
+    .gender = masculine
+    .description = Yelmo segmentado
+
+item-ChainCoif = { $count ->
+    [one] Cofia de malla
+   *[other] Cofias de malla
+}
+    .gender = feminine
+    .description = Cofia de malla
+
+item-Hood = { $count ->
+    [one] Capucha
+   *[other] Capuchas
+}
+    .gender = feminine
+    .description = Capucha
+
+item-PaddedCap = { $count ->
+    [one] Gorro acolchado
+   *[other] Gorros acolchados
+}
+    .gender = masculine
+    .description = Gorro acolchado
+
+item-RitualHeadband = { $count ->
+    [one] Cinta ritual
+   *[other] Cintas rituales
+}
+    .gender = feminine
+    .description = Cinta ritual
+
+item-MysticHood = { $count ->
+    [one] Capucha mística
+   *[other] Capuchas místicas
+}
+    .gender = feminine
+    .description = Capucha mística
+
+item-RitualCowl = { $count ->
+    [one] Capucha ritual
+   *[other] Capuchas rituales
+}
+    .gender = feminine
+    .description = Capucha ritual
+
+item-Breastplate = { $count ->
+    [one] Peto
+   *[other] Petos
+}
+    .gender = masculine
+    .description = Peto
+
+item-FullPlate = { $count ->
+    [one] Armadura de placas completa
+   *[other] Armaduras de placas completas
+}
+    .gender = feminine
+    .description = Armadura de placas completa
+
+item-ScaleShirt = { $count ->
+    [one] Camisa de escamas
+   *[other] Camisas de escamas
+}
+    .gender = feminine
+    .description = Camisa de escamas
+
+item-Chainmail = { $count ->
+    [one] Cota de malla
+   *[other] Cotas de malla
+}
+    .gender = feminine
+    .description = Cota de malla
+
+item-Brigandine = { $count ->
+    [one] Brigantina
+   *[other] Brigantinas
+}
+    .gender = feminine
+    .description = Brigantina
+
+item-Jacket = { $count ->
+    [one] Chaqueta
+   *[other] Chaquetas
+}
+    .gender = feminine
+    .description = Chaqueta
+
+item-Gambeson = { $count ->
+    [one] Gambesón
+   *[other] Gambesones
+}
+    .gender = masculine
+    .description = Gambesón
+
+item-ChannelersRobe = { $count ->
+    [one] Túnica de canalización
+   *[other] Túnicas de canalización
+}
+    .gender = feminine
+    .description = Túnica de canalización
+
+item-WardweaversRobe = { $count ->
+    [one] Túnica de protección
+   *[other] Túnicas de protección
+}
+    .gender = feminine
+    .description = Túnica de protección
+
+item-RitualRobe = { $count ->
+    [one] Túnica ritual
+   *[other] Túnicas rituales
+}
+    .gender = feminine
+    .description = Túnica ritual
+
+item-MittenGauntlets = Guanteletes de manopla
+    .gender = masculine-plural
+    .description = Guanteletes de manopla
+
+item-PlateGauntlets = Guanteletes de placas
+    .gender = masculine-plural
+    .description = Guanteletes de placas
+
+item-MailGloves = Guantes de malla
+    .gender = masculine-plural
+    .description = Guantes de malla
+
+item-ScaleGloves = Guantes de escamas
+    .gender = masculine-plural
+    .description = Guantes de escamas
+
+item-RivetedGloves = Guantes remachados
+    .gender = masculine-plural
+    .description = Guantes remachados
+
+item-FingerlessGloves = Guantes sin dedos
+    .gender = masculine-plural
+    .description = Guantes sin dedos
+
+item-ReinforcedGloves = Guantes reforzados
+    .gender = masculine-plural
+    .description = Guantes reforzados
+
+item-SilkenWraps = Vendas de seda
+    .gender = feminine-plural
+    .description = Vendas de seda
+
+item-ChannelingGloves = Guantes de canalización
+    .gender = masculine-plural
+    .description = Guantes de canalización
+
+item-RitualGloves = Guantes rituales
+    .gender = masculine-plural
+    .description = Guantes rituales
+
+item-Poleyns = Rodilleras de placas
+    .gender = feminine-plural
+    .description = Rodilleras de placas
+
+item-PlateLegguards = Grebas de placas
+    .gender = feminine-plural
+    .description = Grebas de placas
+
+item-MailLeggings = Calzas de malla
+    .gender = feminine-plural
+    .description = Calzas de malla
+
+item-ScaleLeggings = Calzas de escamas
+    .gender = feminine-plural
+    .description = Calzas de escamas
+
+item-SplintedLeggings = Calzas laminadas
+    .gender = feminine-plural
+    .description = Calzas laminadas
+
+item-Breeches = Calzones
+    .gender = masculine-plural
+    .description = Calzones
+
+item-PaddedLeggings = Calzas acolchadas
+    .gender = feminine-plural
+    .description = Calzas acolchadas
+
+item-MysticTrousers = Pantalones místicos
+    .gender = masculine-plural
+    .description = Pantalones místicos
+
+item-ChannelingSkirt = { $count ->
+    [one] Falda de canalización
+   *[other] Faldas de canalización
+}
+    .gender = feminine
+    .description = Falda de canalización
+
+item-RitualLegwraps = Vendas rituales
+    .gender = feminine-plural
+    .description = Vendas rituales
+
+item-Sabatons = Escarpes
+    .gender = masculine-plural
+    .description = Escarpes
+
+item-PlateBoots = Botas de placas
+    .gender = feminine-plural
+    .description = Botas de placas
+
+item-MailBoots = Botas de malla
+    .gender = feminine-plural
+    .description = Botas de malla
+
+item-ScaleBoots = Botas de escamas
+    .gender = feminine-plural
+    .description = Botas de escamas
+
+item-SplintedBoots = Botas laminadas
+    .gender = feminine-plural
+    .description = Botas laminadas
+
+item-SoftShoes = Zapatos blandos
+    .gender = masculine-plural
+    .description = Zapatos blandos
+
+item-ReinforcedBoots = Botas reforzadas
+    .gender = feminine-plural
+    .description = Botas reforzadas
+
+item-MysticSlippers = Zapatillas místicas
+    .gender = feminine-plural
+    .description = Zapatillas místicas
+
+item-ChannelingBoots = Botas de canalización
+    .gender = feminine-plural
+    .description = Botas de canalización
+
+item-RitualShoes = Zapatos rituales
+    .gender = masculine-plural
+    .description = Zapatos rituales
+
+item-RedStaff = { $count ->
+    [one] Bastón rojo
+   *[other] Bastóns rojo
+}
+    .gender = masculine
+    .description = Bastón rojo
+
+item-BlueStaff = { $count ->
+    [one] Bastón azul
+   *[other] Bastóns azul
+}
+    .gender = masculine
+    .description = Bastón azul
+
+item-GreenStaff = { $count ->
+    [one] Bastón verde
+   *[other] Bastóns verde
+}
+    .gender = masculine
+    .description = Bastón verde
+
+item-BlackStaff = { $count ->
+    [one] Bastón negro
+   *[other] Bastóns negro
+}
+    .gender = masculine
+    .description = Bastón negro
+
+item-PrismaticStaff = { $count ->
+    [one] Bastón prismático
+   *[other] Bastóns prismático
+}
+    .gender = masculine
+    .description = Bastón prismático
+
+item-Buckler = { $count ->
+    [one] Broquel
+   *[other] Broquels
+}
+    .gender = masculine
+    .description = Broquel
+
+item-RoundShield = { $count ->
+    [one] Escudo redondo
+   *[other] Escudos redondo
+}
+    .gender = masculine
+    .description = Escudo redondo
+
+item-KiteShield = { $count ->
+    [one] Escudo de cometa
+   *[other] Escudos de cometa
+}
+    .gender = masculine
+    .description = Escudo de cometa
+
+item-TowerShield = { $count ->
+    [one] Escudo de torre
+   *[other] Escudos de torre
+}
+    .gender = masculine
+    .description = Escudo de torre
+
+item-HardsteelIngot = { $count ->
+    [one] Lingote de acero duro
+   *[other] Lingotes de acero duro
+}
+    .gender = masculine
+    .description = Lingote de acero duro
+
+item-VolcaniteIngot = { $count ->
+    [one] Lingote de volcanita
+   *[other] Lingotes de volcanita
+}
+    .gender = masculine
+    .description = Lingote de volcanita
+
+item-LeatherRoll = { $count ->
+    [one] Rollo de cuero
+   *[other] Rollos de cuero
+}
+    .gender = masculine
+    .description = Rollo de cuero
+
+item-HardleatherRoll = { $count ->
+    [one] Rollo de cuero duro
+   *[other] Rollos de cuero duro
+}
+    .gender = masculine
+    .description = Rollo de cuero duro
+
+item-ElegantLeatherRoll = { $count ->
+    [one] Rollo de cuero elegante
+   *[other] Rollos de cuero elegante
+}
+    .gender = masculine
+    .description = Rollo de cuero elegante
+
+item-MagicLeatherRoll = { $count ->
+    [one] Rollo de cuero mágico
+   *[other] Rollos de cuero mágico
+}
+    .gender = masculine
+    .description = Rollo de cuero mágico
+
+item-category-WeaponStaff = Bastones
+
+item-category-ArmorMedium = Armadura - Media
+
+item-category-ArmorRobe = Armadura - Túnicas
+
+material-Hardsteel = Acero duro
+    .item-name = { $itemName } de acero duro
+
+material-Volcanite = Volcanita
+    .item-name = { $itemName } de volcanita
+
+fabric-ElegantLeather = Cuero elegante
+    .item-name = { $itemName } de cuero elegante
+
+fabric-MagicLeather = Cuero mágico
+    .item-name = { $itemName } de cuero mágico
+
+ingredient-group-BaseFabricRoll = Cualquier rollo de tela

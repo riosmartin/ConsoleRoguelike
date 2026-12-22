@@ -8,6 +8,7 @@ Most entities have an associated "identity" which works as their presentation da
 - Never perform git operations that change the repository, like committing, staging, stashing, resetting, restoring or switching branches. Only use git for checking files if needed (status, diff, log...). The user handles the repository work.
 - When listing any elements (Like questions) preface them with a number so I can reference that number for answering them.
 - The game is meant to be played with friends, so don't worry about behavior under modified clients: don't add validations or tests for actions that only a modified client could send, and don't report them as problems. What can happen with unmodified clients still matters, like out of date screens or other players acting in between.
+- When drafting a plan, don't worry about running tests.
 
 ## Testing modes
 

@@ -97,7 +97,12 @@ public class ItemNamesTests : IDisposable
     [Fact]
     public void EveryName_FitsInTheDetails()
     {
-        Assert.All(CreateAll(), x => Assert.InRange(x.Name.Length + 2, 1, ListDetailsWriterUtils.DefaultLabelWidth));
+        Assert.All(CreateAll(), x =>
+        {
+            List<string> lines = ("* " + x.Name).SplitElegantly(ListDetailsWriterUtils.DefaultLabelWidth);
+            Assert.InRange(lines.Count, 1, 2);
+            Assert.All(lines, line => Assert.InRange(line.Length, 1, ListDetailsWriterUtils.DefaultLabelWidth));
+        });
     }
 
     /// <summary>

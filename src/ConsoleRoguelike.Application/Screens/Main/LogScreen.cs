@@ -1,5 +1,5 @@
 using ConsoleRoguelike.Application.Utils;
-using SadConsole.Quick;
+using ConsoleRoguelike.Application.Screens.Utils;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Main;
@@ -16,13 +16,11 @@ public class LogScreen : ControlsConsole
     {
         UseMouse = true;
         FocusOnMouseClick = false;
-        this.WithMouse((_, state) =>
+        ScrollViewport.RegisterMouseWheel(delta =>
         {
-            if (!state.IsOnScreenObject || state.Mouse.ScrollWheelValueChange == 0)
-                return false;
-            Scroll(state.Mouse.ScrollWheelValueChange < 0 ? -1 : 1);
+            Scroll(delta);
             return true;
-        });
+        }, this);
     }
 
     public void PrintMessage(string message)
@@ -57,8 +55,14 @@ public class LogScreen : ControlsConsole
 
     public void Scroll(int lines)
     {
-        int bottom = Math.Max(0, _messages.Sum(x => x.Count) - Height);
-        _top = (int)Math.Clamp((long)_top + lines, 0, bottom);
+        ScrollTo((long)_top + lines);
+    }
+
+    private void ScrollTo(long row)
+    {
+        int totalRows = _messages.Sum(x => x.Count);
+        int bottom = ScrollViewport.MaximumTop(Height, totalRows);
+        _top = ScrollViewport.ClampTop(row, Height, totalRows);
         _following = _top == bottom;
         if (_following)
             _unread = 0;
@@ -69,7 +73,7 @@ public class LogScreen : ControlsConsole
     {
         this.Clear();
         List<ColoredString> lines = _messages.SelectMany(x => x).ToList();
-        int bottom = Math.Max(0, lines.Count - Height);
+        int bottom = ScrollViewport.MaximumTop(Height, lines.Count);
         _top = _following ? bottom : Math.Min(_top, bottom);
         int y = _following ? Math.Max(0, Height - lines.Count) : 0;
         foreach (ColoredString line in lines.Skip(_top).Take(Height))
@@ -78,6 +82,7 @@ public class LogScreen : ControlsConsole
         {
             string indicator = _following ? (_top > 0 ? "PgUp" : null) : _unread > 0 ? $"+{Math.Min(_unread, 9999)}" : "PgDn";
             frame.SetClock(indicator?.PadRight(5));
+            frame.SetScrollbar(_top, Height, lines.Count, row => ScrollTo(row));
         }
     }
 }

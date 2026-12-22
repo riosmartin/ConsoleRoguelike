@@ -84,7 +84,7 @@ public static class StarterCharacters
             return 1;
         if (type == typeof(Arrow) || type == typeof(Bolt))
             return 20;
-        if (typeof(BaseLightArmor).IsAssignableFrom(type) || typeof(BaseHeavyArmor).IsAssignableFrom(type) || typeof(BaseJewelry).IsAssignableFrom(type) ||
+        if (typeof(BaseLightArmor).IsAssignableFrom(type) || typeof(BaseHeavyArmor).IsAssignableFrom(type) || typeof(BaseShield).IsAssignableFrom(type) || typeof(BaseJewelry).IsAssignableFrom(type) ||
             typeof(BaseMeleeWeapon).IsAssignableFrom(type) || typeof(BaseRangedWeapon).IsAssignableFrom(type))
             return 1;
         if (typeof(BasePotion).IsAssignableFrom(type) || typeof(BaseMagicWand).IsAssignableFrom(type) || type == typeof(InertWand))

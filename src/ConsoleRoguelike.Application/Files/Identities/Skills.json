@@ -187,5 +187,39 @@
     "BrightColor": [ 210, 210, 210 ],
     "DarkColor": [ 105, 105, 105 ],
     "Symbol": 275
+  },
+  "MediumArmor": {
+    "NameKey": "skill-MediumArmor",
+    "DescriptionKey": "skill-MediumArmor.description",
+    "LevelingBenefitsKey": "skill-MediumArmor.leveling-benefits",
+    "TrainedByKey": "skill-MediumArmor.trained-by",
+    "BrightColor": [
+      210,
+      210,
+      210
+    ],
+    "DarkColor": [
+      105,
+      105,
+      105
+    ],
+    "Symbol": 284
+  },
+  "Robes": {
+    "NameKey": "skill-Robes",
+    "DescriptionKey": "skill-Robes.description",
+    "LevelingBenefitsKey": "skill-Robes.leveling-benefits",
+    "TrainedByKey": "skill-Robes.trained-by",
+    "BrightColor": [
+      210,
+      210,
+      210
+    ],
+    "DarkColor": [
+      105,
+      105,
+      105
+    ],
+    "Symbol": 283
   }
 }

@@ -460,3 +460,25 @@ Titles in capitals in English are in capitals in Spanish too.
 | 372 | Mineral vein | **Veta de (mineral)** | Veta de hierro |
 | 373 | Fishing spot | **Pesca** | Pesca chica, pesca grande |
 | 374 | General Store | **Almacén** | Almacén de Bob |
+
+
+## Equipment identities and combat progression terms
+
+| # | English | Spanish |
+|---|---|---|
+| 1 | Medium Armor | Armadura media |
+| 2 | Robes | Túnicas |
+| 3 | Spellpower | Poder mágico |
+| 4 | Mana regeneration | Regeneración de maná |
+| 5 | Armor penetration | Penetración de armadura |
+| 6 | Parry | Parada |
+| 7 | Critical protection | Protección contra críticos |
+| 8 | Bleeding | Sangrado |
+| 9 | Stun | Aturdimiento |
+| 10 | Stagger | Desequilibrio |
+| 11 | Hamstring | Inmovilización |
+| 12 | Hardsteel | Acero duro |
+| 13 | Volcanite | Volcanita |
+| 14 | Elegant Leather | Cuero elegante |
+| 15 | Magic Leather | Cuero mágico |
+| 16 | Prismatic Staff | Bastón prismático |

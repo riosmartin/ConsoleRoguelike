@@ -39,7 +39,7 @@ public abstract class ItemListScreen : ListScreen<ItemStack, Item>
         //Copied, because a pile gives its own list, which would never differ from itself.
         _items = new List<Item>(items);
         List<ItemStack> stacks = new();
-        foreach (IGrouping<Type, Item> group in items.GroupBy(item => item.GetType()))
+        foreach (var group in items.GroupBy(item => (item.GetType(), (item as ConsoleRoguelike.GameRules.Combat.ReloadableWeapon)?.IsLoaded)))
         {
             ItemStack stack = new ItemStack(group.First());
             foreach (Item item in group.Skip(1))
@@ -47,7 +47,7 @@ public abstract class ItemListScreen : ListScreen<ItemStack, Item>
             stacks.Add(stack);
         }
 
-        SetData(stacks, stack => expanded.Contains(stack.BaseItemType));
+        SetData(stacks, stack => expanded.Contains(stack.BaseItemType), notifySelectionCleared: !keepView);
         for (int index = 0; index < _rows.Count; index++)
         {
             if (_rows[index] is ChildRow<Item> child && selected.Contains(child.GetElement().Id))

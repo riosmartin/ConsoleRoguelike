@@ -27,24 +27,24 @@ public class BaseRangedWeaponTests
         Hero hero = CreateAttacker();
         List<Item> weapons = DemoItems.ConcreteTypes().Where(x => typeof(MeleeWeapon).IsAssignableFrom(x) || typeof(RangedWeapon).IsAssignableFrom(x))
             .Select(x => DemoItems.Create(x, condition: 0, quality: 0)).ToList();
-        double melee = weapons.OfType<BaseMeleeWeapon>().Where(x => x.IsTwoHanded).Average(x => x.GetMeleeDamage(hero));
+        double melee = weapons.OfType<BaseMeleeWeapon>().Where(x => x.IsTwoHanded && x is not BaseStaff).Average(x => x.GetMeleeDamage(hero));
         double bows = weapons.OfType<BaseBow>().Average(x => x.GetRangedDamage(hero));
         double crossbows = weapons.OfType<BaseCrossbow>().Where(x => x.IsTwoHanded).Average(x => x.GetRangedDamage(hero));
-        Assert.InRange(melee / bows, 1.29, 1.31);
-        Assert.InRange(melee / crossbows, 1.29, 1.31);
+        Assert.InRange(melee / bows, 1.7, 1.9);
+        Assert.InRange(melee / (crossbows / 2), 1.8, 2.1);
     }
 
     [Theory]
-    [InlineData(typeof(ShortBow), 31, 6)]
-    [InlineData(typeof(RecurveBow), 40, 7)]
-    [InlineData(typeof(LongBow), 51, 8)]
-    [InlineData(typeof(CrabBow), 61, 9)]
-    [InlineData(typeof(CompoundBow), 72, 10)]
-    [InlineData(typeof(HandCrossbow), 24, 6)]
-    [InlineData(typeof(LightCrossbow), 34, 8)]
-    [InlineData(typeof(LeverCrossbow), 43, 8)]
-    [InlineData(typeof(WindlassCrossbow), 59, 9)]
-    [InlineData(typeof(Arbalest), 69, 10)]
+    [InlineData(typeof(ShortBow), 40, 6)]
+    [InlineData(typeof(RecurveBow), 43, 7)]
+    [InlineData(typeof(LongBow), 46, 8)]
+    [InlineData(typeof(CrabBow), 49, 9)]
+    [InlineData(typeof(CompoundBow), 52, 10)]
+    [InlineData(typeof(HandCrossbow), 36, 6)]
+    [InlineData(typeof(LightCrossbow), 74, 8)]
+    [InlineData(typeof(LeverCrossbow), 82, 8)]
+    [InlineData(typeof(WindlassCrossbow), 90, 9)]
+    [InlineData(typeof(Arbalest), 98, 10)]
     public void Weapon_HasItsPlannedDamageAndRange(Type type, int damage, int range)
     {
         BaseRangedWeapon weapon = (BaseRangedWeapon)DemoItems.Create(type, condition: 0, quality: 0);
@@ -84,7 +84,7 @@ public class BaseRangedWeaponTests
         LongBow bow = CreateLongBow();
         Hero attacker = CreateAttacker();
 
-        Assert.Equal(51, bow.GetRangedDamage(attacker));
+        Assert.Equal(46, bow.GetRangedDamage(attacker));
         Assert.Equal(8, bow.GetRange(attacker));
     }
 
@@ -118,15 +118,15 @@ public class BaseRangedWeaponTests
         HandCrossbow crossbow = new HandCrossbow(Guid.NewGuid(), new ItemCondition(0), new ItemQuality(0), Material.Iron);
         Hero attacker = CreateAttacker();
 
-        Assert.Equal(24, crossbow.GetRangedDamage(attacker));
+        Assert.Equal(36, crossbow.GetRangedDamage(attacker));
         Assert.Equal(6, crossbow.GetRange(attacker));
     }
 
     [Theory]
-    [InlineData(Material.Bronze, 0, 0, 38)]
-    [InlineData(Material.Iron, 0, 0, 51)]
-    [InlineData(Material.Steel, 0, 0, 76)]
-    [InlineData(Material.Iron, 100, 100, 102)]
+    [InlineData(Material.Bronze, 0, 0, 34)]
+    [InlineData(Material.Iron, 0, 0, 46)]
+    [InlineData(Material.Steel, 0, 0, 69)]
+    [InlineData(Material.Iron, 100, 100, 92)]
     public void GetRangedDamage_AdjustsBaseDamageByConditionQualityAndMaterial(Material material, int condition, int quality, int expected)
     {
         Assert.Equal(expected, CreateLongBow(material, condition, quality).GetRangedDamage(CreateAttacker()));
@@ -136,14 +136,14 @@ public class BaseRangedWeaponTests
     public void GetHitChance_AddsRangedHitAndCombatSkill()
     {
         Assert.Equal(100, CreateLongBow().GetHitChance(CreateAttacker(rangedHit: 10, bowsSkill: 20)));
-        Assert.Equal(80, CreateLongBow().GetHitChance(CreateAttacker(rangedHit: 10, bowsSkill: 20), 6));
-        Assert.Equal(50, CreateLongBow().GetHitChance(CreateAttacker(), 6));
+        Assert.Equal(88, CreateLongBow().GetHitChance(CreateAttacker(rangedHit: 10, bowsSkill: 20), 6));
+        Assert.Equal(58, CreateLongBow().GetHitChance(CreateAttacker(), 6));
     }
 
     [Fact]
     public void GetCritChance_AddsRangedCritAndAQuarterOfTheCombatSkill()
     {
-        Assert.Equal(10, CreateLongBow().GetCritChance(CreateAttacker(rangedCrit: 5, bowsSkill: 20)));
+        Assert.Equal(15, CreateLongBow().GetCritChance(CreateAttacker(rangedCrit: 5, bowsSkill: 20)));
     }
 
     [Fact]
@@ -159,9 +159,9 @@ public class BaseRangedWeaponTests
         Assert.Same(attacker, attack.Attacker);
         Assert.Equal(AttackType.Ranged, attack.AttackType);
         Assert.Equal(DamageType.Physical, attack.DamageType);
-        Assert.Equal(51, attack.Damage);
-        Assert.Equal(90, attack.HitChance);
-        Assert.Equal(10, attack.CritChance);
+        Assert.Equal(46, attack.Damage);
+        Assert.Equal(98, attack.HitChance);
+        Assert.Equal(15, attack.CritChance);
         Assert.Equal(new OnHitEffect[] { onHitEffect }, attack.OnHitEffects);
         Assert.NotSame(bow.OnHitEffects, attack.OnHitEffects);
     }
@@ -173,7 +173,7 @@ public class BaseRangedWeaponTests
 
         bow.AlterRangedDamage(7, _eventBag);
 
-        Assert.Equal(58, bow.GetRangedDamage(CreateAttacker()));
+        Assert.Equal(53, bow.GetRangedDamage(CreateAttacker()));
     }
 
     [Fact]

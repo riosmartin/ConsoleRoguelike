@@ -233,7 +233,9 @@
   "Hearth": {
     "NameKey": "tile-Hearth",
     "Color": [ 255, 120, 30 ],
-    "Symbol": 275
+    "Symbol": 275,
+    "Frames": [ 275, 304, 305, 306 ],
+    "FrameColors": [ [ 255, 120, 30 ], [ 255, 185, 65 ], [ 240, 85, 20 ], [ 255, 145, 35 ] ]
   },
   "Cauldron": {
     "NameKey": "tile-Cauldron",

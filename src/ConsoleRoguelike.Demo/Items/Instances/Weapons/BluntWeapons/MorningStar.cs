@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Items;
@@ -19,8 +22,9 @@ public class MorningStar : BaseBluntWeapon
                                                    1.3f,
                                                    77,
                                                    _bodyParts,
-                                                   43)
+                                                   39)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 8, CriticalChance: 5, CriticalDamage: 10, Penetration: 45, Stun: 15, Stagger: 20);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 2 * material.GetMaterialMultiplier()));
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace ConsoleRoguelike.GameRules.Items;
+namespace ConsoleRoguelike.GameRules.Items;
 
 public enum ItemCategory
 {
@@ -30,5 +30,8 @@ public enum ItemCategory
     Misc,
     ScrollBlank,
     Recipe,
-    Ammunition
+    Ammunition,
+    WeaponStaff,
+    ArmorMedium,
+    ArmorRobe
 }

@@ -1,4 +1,6 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
 using ConsoleRoguelike.GameRules.Characters.Bodies;
 using ConsoleRoguelike.GameRules.Characters.Equipments;
 using ConsoleRoguelike.GameRules.Combat;
@@ -10,6 +12,7 @@ namespace ConsoleRoguelike.Demo.Items.Jewelries;
 
 public abstract class BaseJewelry : BaseEquipment, MadeOfMaterial, Armor
 {
+    protected override bool HasNewIntrinsicModifiers => true;
     private readonly int _baseResistance;
     private Resistance _resistance;
     public Material Material { get; private set; }
@@ -33,6 +36,7 @@ public abstract class BaseJewelry : BaseEquipment, MadeOfMaterial, Armor
         Material = material;
         _resistance = Rng.Bool() ? Resistance.Magical : Resistance.Phantasmal;
         _baseResistance = baseResistance;
+        AddRingAttunement();
         AlterBaseValue((int)(BaseValue * (Material.GetMaterialMultiplier() - 1f)));
     }
 
@@ -41,7 +45,23 @@ public abstract class BaseJewelry : BaseEquipment, MadeOfMaterial, Armor
     /// </summary>
     public void SetResistance(Resistance resistance)
     {
+        if (Category == ItemCategory.Ring)
+        {
+            // The two intrinsic attunement modifiers precede any enchantment modifiers.
+            CharacterMutators.RemoveAt(0);
+            CharacterMutators.RemoveAt(0);
+        }
         _resistance = resistance;
+        AddRingAttunement();
+    }
+
+    private void AddRingAttunement()
+    {
+        if (Category != ItemCategory.Ring)
+            return;
+        float power = 6 * Material.GetMaterialMultiplier();
+        CharacterMutators.Insert(0, new StatMutator(_resistance == Resistance.Magical ? CharacterStat.RedSpellpower : CharacterStat.BlackSpellpower, power));
+        CharacterMutators.Insert(1, new StatMutator(_resistance == Resistance.Magical ? CharacterStat.BlueSpellpower : CharacterStat.GreenSpellpower, power));
     }
 
     public int GetResistance(Resistance resistance)
@@ -63,6 +83,8 @@ public abstract class BaseJewelry : BaseEquipment, MadeOfMaterial, Armor
 
     public override void RestoreState(StateReader reader)
     {
+        if (!reader.Has("equipmentProfileVersion"))
+            SetResistance(reader.Read<Resistance>("resistance"));
         base.RestoreState(reader);
         _resistance = reader.Read<Resistance>("resistance");
     }

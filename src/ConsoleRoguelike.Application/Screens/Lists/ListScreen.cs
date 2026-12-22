@@ -1,7 +1,7 @@
 using ConsoleRoguelike.Application.Shared;
 using ConsoleRoguelike.Application.Utils;
+using ConsoleRoguelike.Application.Screens.Utils;
 using SadConsole.Input;
-using SadConsole.Quick;
 
 namespace ConsoleRoguelike.Application.Screens.Lists;
 
@@ -67,16 +67,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         _selectorSurface.MouseButtonClicked += OnSelectorMouseClicked;
         _contents.MouseButtonClicked += OnContentsMouseClicked;
 
-        RegisterMouseWheelHandlers();
-    }
-
-    private void RegisterMouseWheelHandlers()
-    {
-        // SadConsole sends mouse input to the surface under the pointer, including the list's child surfaces.
-        this.WithMouse(ScrollFromMouse);
-        ContainedScreen.WithMouse(ScrollFromMouse);
-        _contents.WithMouse(ScrollFromMouse);
-        _selectorSurface.WithMouse(ScrollFromMouse);
+        ScrollViewport.RegisterMouseWheel(delta => ScrollTo(_topVisibleRow + delta), this, ContainedScreen, _contents, _selectorSurface);
     }
 
     private void ToggleCollapseRow(int index)
@@ -127,9 +118,9 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     }
 
     /// <summary>
-    /// Fills the list again. Nothing stays selected, and whoever follows the selection is told.
+    /// Fills the list again. Nothing stays selected. Callers restoring the selection can defer its notification.
     /// </summary>
-    public void SetData(List<ParentType> data, Predicate<ParentType> shouldExpand = null)
+    public void SetData(List<ParentType> data, Predicate<ParentType> shouldExpand = null, bool notifySelectionCleared = true)
     {
         bool hadSelection = SelectedRowIndex >= 0;
         Clear();
@@ -143,9 +134,9 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
                     ExpandRow(index);
             }
         }
-        _topVisibleRow = Math.Clamp(_topVisibleRow, 0, Math.Max(0, _rows.Count - _visibleRowCount));
+        _topVisibleRow = ScrollViewport.ClampTop(_topVisibleRow, _visibleRowCount, _rows.Count);
         RedrawScreen();
-        if (hadSelection)
+        if (hadSelection && notifySelectionCleared)
             UpdateSelectedRows();
     }
 
@@ -202,7 +193,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
             UnselectRow(selected);
         if (!_rows[index].IsSelected)
             SelectRow(index);
-        _topVisibleRow = Math.Clamp(_topVisibleRow, Math.Max(0, index - _visibleRowCount + 1), index);
+        _topVisibleRow = ScrollViewport.KeepRowVisible(_topVisibleRow, index, _visibleRowCount);
         RefreshSelection();
     }
 
@@ -231,20 +222,6 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
     {
         RedrawScreen();
         UpdateSelectedRows();
-    }
-
-    private bool ScrollFromMouse(IScreenObject _, MouseScreenObjectState state)
-    {
-        if (!state.IsOnScreenObject || state.Mouse.ScrollWheelValueChange == 0)
-            return false;
-
-        int previous = _topVisibleRow;
-        // SadConsole reports the previous wheel value minus the current one.
-        if (state.Mouse.ScrollWheelValueChange < 0)
-            ScrollUp();
-        else
-            ScrollDown();
-        return _topVisibleRow != previous;
     }
 
     private void CreateRows(List<ParentType> data)
@@ -309,20 +286,23 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
 
     public void ScrollUp()
     {
-        if (_topVisibleRow > 0)
-        {
-            _topVisibleRow--;
-            RedrawScreen();
-        }
+        ScrollTo(_topVisibleRow - 1);
     }
 
     public void ScrollDown()
     {
-        if (_topVisibleRow + _visibleRowCount < _rows.Count)
-        {
-            _topVisibleRow++;
-            RedrawScreen();
-        }
+        ScrollTo(_topVisibleRow + 1);
+    }
+
+    private bool ScrollTo(int row)
+    {
+        int top = ScrollViewport.ClampTop(row, _visibleRowCount, _rows.Count);
+        if (_topVisibleRow == top)
+            return false;
+
+        _topVisibleRow = top;
+        RedrawScreen();
+        return true;
     }
 
     private void OnRowManuallySelected(int rowIndex, bool multiSelect)
@@ -466,6 +446,7 @@ public class ListScreen<ParentType, ChildType> : MarginContainer where ParentTyp
         RedrawRows();
         if (_footer is not null)
             RedrawFooter();
+        SetScrollbar(_topVisibleRow, _visibleRowCount, _rows.Count, row => ScrollTo(row), ContainedScreen.Position.Y + _contents.Position.Y);
     }
 
     private void RedrawRows()

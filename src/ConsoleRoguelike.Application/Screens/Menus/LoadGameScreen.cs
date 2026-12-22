@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Multiplayer.Saves;
+using ConsoleRoguelike.Application.Screens.Utils;
 using SadConsole.Input;
 using SadConsole.UI.Controls;
 
@@ -22,6 +23,7 @@ public class LoadGameScreen : BaseMenuScreen
     private readonly ScreenSurface _listSurface;
     private List<SaveGameInfo> _saves = new List<SaveGameInfo>();
     private int _selected;
+    private int _firstVisible;
 
     public TextBox PortField { get; }
     public IReadOnlyList<SaveGameInfo> Saves => _saves;
@@ -49,6 +51,7 @@ public class LoadGameScreen : BaseMenuScreen
     {
         _saves = saves ?? throw new ArgumentNullException(nameof(saves));
         _selected = 0;
+        _firstVisible = 0;
         SetStatus(string.Empty, Color.White);
         Draw();
     }
@@ -56,13 +59,14 @@ public class LoadGameScreen : BaseMenuScreen
     private void Draw()
     {
         _listSurface.Clear();
+        int first = _firstVisible = ScrollViewport.ClampTop(_firstVisible, ShownSaves, _saves.Count);
+        SetScrollbar(first, ShownSaves, _saves.Count, ScrollTo, ContainedScreen.Position.Y + _listSurface.Position.Y);
         if (_saves.Count == 0)
         {
             _listSurface.Print(0, 0, GameTexts.Instance.Get("menu-load-no-saves"), Color.Gray);
             return;
         }
 
-        int first = Math.Clamp(_selected - ShownSaves + 1, 0, Math.Max(_saves.Count - ShownSaves, 0));
         for (int i = 0; i < Math.Min(ShownSaves, _saves.Count - first); i++)
         {
             SaveGameInfo save = _saves[first + i];
@@ -83,6 +87,18 @@ public class LoadGameScreen : BaseMenuScreen
     private static string Fit(string text, int width)
     {
         return text.Length <= width ? text : text.Substring(0, Math.Max(width - 3, 0)) + "...";
+    }
+
+    private void ScrollTo(int row)
+    {
+        _firstVisible = row;
+        Draw();
+    }
+
+    private void MoveSelection(int delta)
+    {
+        _selected = Math.Clamp(_selected + delta, 0, _saves.Count - 1);
+        _firstVisible = ScrollViewport.KeepRowVisible(_firstVisible, _selected, ShownSaves);
     }
 
     private void Load()
@@ -113,9 +129,9 @@ public class LoadGameScreen : BaseMenuScreen
         else if (keyboard.IsKeyPressed(Keys.Escape))
             Back();
         else if (keyboard.IsKeyPressed(Keys.Up) && _saves.Count > 0)
-            _selected = Math.Max(_selected - 1, 0);
+            MoveSelection(-1);
         else if (keyboard.IsKeyPressed(Keys.Down) && _saves.Count > 0)
-            _selected = Math.Min(_selected + 1, _saves.Count - 1);
+            MoveSelection(1);
         else
             return ProcessTextFields(keyboard);
 

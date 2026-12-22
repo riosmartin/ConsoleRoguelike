@@ -16,6 +16,7 @@ public class DealDamageOnHitEffectDescriptor : Descriptor
         DealDamageOnHitEffect effect = (DealDamageOnHitEffect)element;
         DamageTypeIdentity damageTypeIdentity = GameIdentities.Instance.DamageTypeIdentityProvider.Get(effect.DamageType);
 
-        return new (string, object)[] { ("damage", effect.Damage), ("damageType", damageTypeIdentity.Name) };
+        return new (string, object)[] { ("damage", GameTexts.Instance.FormatDecimal(effect.Damage, "0.##")), ("damageType", damageTypeIdentity.Name) };
     }
 }
+

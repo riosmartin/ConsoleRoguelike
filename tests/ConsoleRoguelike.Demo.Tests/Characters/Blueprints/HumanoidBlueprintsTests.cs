@@ -84,7 +84,7 @@ public class HumanoidBlueprintsTests
             Guard guard = Assert.IsType<Guard>(new GuardBlueprint().Create(Guid.NewGuid(), "Guard", _world));
 
             LongSword sword = Assert.IsType<LongSword>(guard.GetEquipment(BodyPart.MainHand));
-            Assert.InRange(sword.GetMeleeDamage(guard), 60, 80);
+            Assert.InRange(sword.GetMeleeDamage(guard), 55, 76);
             Assert.IsType<Platemail>(guard.GetEquipment(BodyPart.Chest));
             Assert.All(guard.GetItems().OfType<MadeOfMaterial>(), x => Assert.Equal(Material.Iron, x.Material));
             Assert.All(guard.GetItems().OfType<BaseHeavyArmor>(), x => Assert.Same(x, guard.GetEquipment(x.BodyParts[0])));

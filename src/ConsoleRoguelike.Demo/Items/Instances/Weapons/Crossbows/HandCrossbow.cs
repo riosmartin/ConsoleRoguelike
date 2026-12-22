@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Items;
 
@@ -16,9 +19,10 @@ public class HandCrossbow : BaseCrossbow
                                                     quality,
                                                     material,                                                    1f,
                                                     43,
-                                                    24,
-                                                    6)
+                                                    36,
+                                                6)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 16, CriticalChance: 10, CriticalDamage: 20, Penetration: 35, Bleed: 40);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 5 * material.GetMaterialMultiplier()));
     }
 }

@@ -131,6 +131,28 @@ public class SaveAndLoadScreensTests
     }
 
     [Fact]
+    public void LoadGameScreen_ScrollbarFollowsTheSelectedSave()
+    {
+        LoadGameScreen screen = new LoadGameScreen();
+        screen.SetSaves(Enumerable.Range(0, 40).Select(i => Alone with { Name = $"Save {i}" }).ToList());
+        int x = screen.Width - 2;
+        Assert.Equal(219, screen.Surface[x, 2].Glyph);
+        Assert.Equal(176, screen.Surface[x, 21].Glyph);
+
+        MouseInput.Drag(screen, screen, new Point(x, 2), new Point(x, 21));
+        Assert.Contains("Save 39", ScreenText.All(screen));
+        Assert.Equal("Save 0", screen.SelectedSave.Name);
+
+        for (int i = 0; i < 40; i++)
+            screen.ProcessKeyboard(KeyboardInput.Press(Keys.Down));
+        Assert.Equal(176, screen.Surface[x, 2].Glyph);
+        Assert.Equal(219, screen.Surface[x, 21].Glyph);
+
+        screen.SetSaves(new List<SaveGameInfo> { Alone });
+        Assert.Equal(Color.Black, screen.Surface[x, 21].Foreground);
+    }
+
+    [Fact]
     public void LoadGameScreen_WithoutSavesOrAPort_SaysWhy()
     {
         LoadGameScreen screen = new LoadGameScreen();

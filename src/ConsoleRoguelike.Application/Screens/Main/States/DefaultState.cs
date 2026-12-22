@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Application.Commands;
+using ConsoleRoguelike.Application.Commands;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Bodies;
+using ConsoleRoguelike.GameRules.Combat;
 using SadConsole.Input;
 using ConsoleRoguelike.GameRules.Worlds;
 
@@ -68,7 +71,11 @@ public class DefaultState : MainScreenState
         }
         else if (keyboard.IsKeyPressed(GameplayKeyBindings.Attack.Key))
         {
-            _mainScreen.SetState(new AttackState(_mainScreen, _world, _rootScreen));
+            if (_rootScreen.Session.Hero.GetEquipment(BodyPart.MainHand) is ReloadableWeapon { IsLoaded: false })
+                _rootScreen.Session.SubmitAction(new ReloadAction());
+            else
+                _mainScreen.SetState(new AttackState(_mainScreen, _world, _rootScreen));
+            return true;
         }
         else if (keyboard.IsKeyPressed(GameplayKeyBindings.Gather.Key))
         {

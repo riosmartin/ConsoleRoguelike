@@ -27,6 +27,8 @@ public abstract class BaseTraderBlueprint : HumanoidBlueprint
         {Material.Bronze, 600 },
         {Material.Iron, 375 },
         {Material.Steel, 25 },
+        {Material.Hardsteel, 5 },
+        {Material.Volcanite, 1 },
     };
 
     public static readonly Dictionary<Fabric, int> FabricTable = new Dictionary<Fabric, int>()
@@ -34,6 +36,8 @@ public abstract class BaseTraderBlueprint : HumanoidBlueprint
         {Fabric.Cloth, 600 },
         {Fabric.Leather, 375 },
         {Fabric.Hardleather, 25 },
+        {Fabric.ElegantLeather, 5 },
+        {Fabric.MagicLeather, 1 },
     };
 
     private static readonly Dictionary<ItemRarity, int> _enchantmentTable = new Dictionary<ItemRarity, int>()

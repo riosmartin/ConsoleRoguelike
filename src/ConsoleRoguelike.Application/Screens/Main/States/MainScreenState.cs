@@ -3,6 +3,8 @@ using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.GameRules.Worlds;
 using ConsoleRoguelike.GameRules.Combat;
 using ConsoleRoguelike.Shared;
+using ConsoleRoguelike.GameRules.Characters.Actions;
+using ConsoleRoguelike.GameRules.Characters.Actions.Results;
 
 namespace ConsoleRoguelike.Application.Screens.Main.States;
 
@@ -19,20 +21,34 @@ public abstract class MainScreenState
         _rootScreen = rootScreen ?? throw new ArgumentNullException(nameof(rootScreen));
     }
 
-    protected AnimatedScreenObject StartTargetCursor()
+    protected ScreenSurface StartTargetCursor()
     {
         MapScreen map = _mainScreen.MapScreen;
-        ColoredGlyph glyph = new ColoredGlyph(Color.Red, Color.Transparent, 9);
-        CellSurface surface = new CellSurface(1, 1, new ColoredGlyphBase[] { glyph });
-        AnimatedScreenObject cursor = new AnimatedScreenObject("Target cursor", new ICellSurface[] { surface });
-        cursor.Repeat = true;
+        ColoredGlyph glyph = new ColoredGlyph(Color.White, Color.Transparent, 9);
+        ScreenSurface cursor = new ScreenSurface(1, 1, new ColoredGlyphBase[] { glyph });
         cursor.UseMouse = false;
         cursor.Position = map.WorldToScreenPosition(map.GetInhabitantPosition(_rootScreen.Session.Hero));
-        cursor.AnimationDuration = TimeSpan.FromSeconds(1);
         cursor.FontSize *= new Point(map.CameraZoom, map.CameraZoom);
         map.ContainedScreen.Children.Add(cursor);
-        cursor.Start();
         return cursor;
+    }
+
+    protected void SetTargetValidity(ScreenSurface cursor, bool isValid)
+    {
+        Color color = isValid ? Color.White : Color.Red;
+        if (cursor.Surface[0].Foreground == color)
+            return;
+
+        cursor.SetForeground(0, 0, color);
+        cursor.IsDirty = true;
+    }
+
+    protected bool IsValidTargetAction(CharacterAction action)
+    {
+        var hero = _rootScreen.Session.Hero;
+        return _world.CurrentMap.InhabitantExists(hero) &&
+            hero.HasEnoughResources(action.GetActionCosts(hero)) &&
+            action.Validate(hero, _world) is SuccessfulActionResult;
     }
 
     protected ProjectilePath DrawProjectilePreview(Point target, int range)
@@ -46,7 +62,7 @@ public abstract class MainScreenState
         return path;
     }
 
-    protected void StopTargetCursor(AnimatedScreenObject cursor)
+    protected void StopTargetCursor(ScreenSurface cursor)
     {
         _mainScreen.MapScreen.ContainedScreen.Children.Remove(cursor);
         cursor.Dispose();

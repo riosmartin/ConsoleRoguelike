@@ -1,5 +1,6 @@
 ﻿using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Networking.Discovery;
+using ConsoleRoguelike.Application.Screens.Utils;
 using SadConsole.Input;
 using SadConsole.UI.Controls;
 
@@ -23,6 +24,7 @@ public class JoinScreen : BaseMenuScreen
     private readonly ScreenSurface _gamesSurface;
     private List<DiscoveredGame> _games = new List<DiscoveredGame>();
     private (string Address, int Port)? _selected;
+    private int _firstVisible;
 
     public TextBox NameField { get; }
     public TextBox AddressField { get; }
@@ -70,14 +72,14 @@ public class JoinScreen : BaseMenuScreen
     {
         _gamesSurface.Clear();
         _gamesSurface.Print(0, 0, GameTexts.Instance.Get("menu-join-lan-games"), Color.White);
+        int first = _firstVisible = ScrollViewport.ClampTop(_firstVisible, ShownGames, _games.Count);
+        SetScrollbar(first, ShownGames, _games.Count, ScrollTo, ContainedScreen.Position.Y + _gamesSurface.Position.Y + 2);
         if (_games.Count == 0)
         {
             _gamesSurface.Print(0, 2, GameTexts.Instance.Get("menu-join-searching"), Color.Gray);
             return;
         }
 
-        int selected = Math.Max(_games.FindIndex(x => _selected == Key(x)), 0);
-        int first = Math.Clamp(selected - ShownGames + 1, 0, Math.Max(_games.Count - ShownGames, 0));
         for (int i = 0; i < Math.Min(ShownGames, _games.Count - first); i++)
         {
             DiscoveredGame game = _games[first + i];
@@ -112,6 +114,12 @@ public class JoinScreen : BaseMenuScreen
         return text.Length <= width ? text : text.Substring(0, Math.Max(width - 3, 0)) + "...";
     }
 
+    private void ScrollTo(int row)
+    {
+        _firstVisible = row;
+        DrawGames();
+    }
+
     //Choosing a game writes its address and port in the fields, which are what joining uses.
     private void Choose(int offset)
     {
@@ -121,6 +129,7 @@ public class JoinScreen : BaseMenuScreen
 
         DiscoveredGame game = _games[index];
         _selected = Key(game);
+        _firstVisible = ScrollViewport.KeepRowVisible(_firstVisible, index, ShownGames);
         AddressField.Text = game.Address.ToString();
         AddressField.CaretPosition = AddressField.Text.Length;
         PortField.Text = game.Announcement.TcpPort.ToString();

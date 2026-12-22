@@ -1,6 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Presentation.Identities.Players;
 using ConsoleRoguelike.Application.Sessions;
 using ConsoleRoguelike.Multiplayer.Messages;
+using ConsoleRoguelike.Application.Screens.Utils;
 using SadConsole.Input;
 using SadConsole.UI.Controls;
 using System.Net;
@@ -31,6 +32,7 @@ public class LobbyScreen : BaseMenuScreen
     private readonly ButtonBox _characterButton;
     private readonly ButtonBox _versionsButton;
     private int _selectedBan;
+    private int _firstVisibleBan;
 
     public JoinRequestsScreen JoinRequestsScreen { get; }
     public bool IsReady { get; private set; }
@@ -203,14 +205,16 @@ public class LobbyScreen : BaseMenuScreen
 
         _bansSurface.Clear();
         _bansSurface.Print(0, 0, GameTexts.Instance.Get("menu-lobby-bans"), Color.White);
+        int visibleRows = _bansSurface.Height - 4;
+        int first = _firstVisibleBan = ScrollViewport.ClampTop(_firstVisibleBan, visibleRows, bans.Count);
+        SetScrollbar(first, visibleRows, bans.Count, ScrollBansTo, ContainedScreen.Position.Y + _bansSurface.Position.Y + 2);
         if (bans.Count == 0)
         {
             _bansSurface.Print(0, 2, GameTexts.Instance.Get("menu-lobby-no-bans"), Color.Gray);
             return;
         }
 
-        int shown = Math.Min(bans.Count, _bansSurface.Height - 4);
-        int first = Math.Clamp(_selectedBan - shown + 1, 0, bans.Count - shown);
+        int shown = Math.Min(bans.Count, visibleRows);
         for (int i = 0; i < shown; i++)
         {
             int index = first + i;
@@ -218,6 +222,12 @@ public class LobbyScreen : BaseMenuScreen
             _bansSurface.Print(0, i + 2, $"{(selected ? '>' : ' ')} {bans[index]}", selected ? Color.White : Color.Gray);
         }
         _bansSurface.Print(0, _bansSurface.Height - 1, GameTexts.Instance.Get("menu-lobby-bans-keys"), Color.Yellow);
+    }
+
+    private void ScrollBansTo(int row)
+    {
+        _firstVisibleBan = row;
+        DrawBans();
     }
 
     public string SelectedBan
@@ -300,9 +310,15 @@ public class LobbyScreen : BaseMenuScreen
         else if (keyboard.IsKeyPressed(Keys.F4))
             ToggleVersionCheck();
         else if (keyboard.IsKeyPressed(Keys.Up))
+        {
             _selectedBan--;
+            KeepSelectedBanVisible();
+        }
         else if (keyboard.IsKeyPressed(Keys.Down))
+        {
             _selectedBan++;
+            KeepSelectedBanVisible();
+        }
         else if (keyboard.IsKeyPressed(Keys.Delete) && SelectedBan is not null)
             _game.JoinRequests.Bans.Unban(SelectedBan);
         else
@@ -310,5 +326,12 @@ public class LobbyScreen : BaseMenuScreen
 
         Refresh();
         return true;
+    }
+
+    private void KeepSelectedBanVisible()
+    {
+        _selectedBan = Math.Clamp(_selectedBan, 0, Math.Max(_game.JoinRequests.Bans.Addresses.Count - 1, 0));
+        int visibleRows = _bansSurface.Height - 4;
+        _firstVisibleBan = ScrollViewport.KeepRowVisible(_firstVisibleBan, _selectedBan, visibleRows);
     }
 }

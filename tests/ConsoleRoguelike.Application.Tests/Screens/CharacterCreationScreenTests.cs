@@ -1,4 +1,4 @@
-using ConsoleRoguelike.Application.Screens.Creation;
+﻿using ConsoleRoguelike.Application.Screens.Creation;
 using ConsoleRoguelike.Application.Screens;
 using ConsoleRoguelike.Application.Screens.Skills;
 using ConsoleRoguelike.Application.Screens.Trading;
@@ -220,7 +220,9 @@ public class CharacterCreationScreenTests
             .Single(x => x.Title == "BUY STARTER EQUIPMENT");
         IScreenSurface contents = ListSurfaces.Contents(list);
         int applesLeft = draft.InStock.Count(x => x.Item is ConsoleRoguelike.Demo.Items.Instances.Food.Apple) - 1;
-        int applesRow = Enumerable.Range(0, contents.Surface.Height)
+        for (int i = 0; i < draft.InStock.Count() && !Enumerable.Range(0, contents.Surface.Height - 2).Any(row => contents.Surface.GetString(0, row, contents.Surface.Width).Contains("Apples")); i++)
+            Press(Keys.S);
+        int applesRow = Enumerable.Range(0, contents.Surface.Height - 2)
             .Single(row => contents.Surface.GetString(0, row, contents.Surface.Width).Contains("Apples"));
         ListSurfaces.ClickRow(list, applesRow);
         Press(Keys.Space);
@@ -233,3 +235,4 @@ public class CharacterCreationScreenTests
         Assert.Equal(Color.White.R, contents.Surface.GetBackground(2, applesRow + 1).R);
     }
 }
+

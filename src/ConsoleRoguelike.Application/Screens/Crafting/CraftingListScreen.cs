@@ -47,9 +47,11 @@ public class CraftingListScreen : ListScreen<RecipeCategoryWithRecipes, RecipeEn
         else
         {
             _collapsedCategories.Clear();
+            foreach (RecipeCategoryWithRecipes category in categories.Where(x => x.Children.Count > 10))
+                _collapsedCategories.Add(category.Category);
         }
 
-        SetData(categories, x => !_collapsedCategories.Contains(x.Category));
+        SetData(categories, x => !_collapsedCategories.Contains(x.Category), notifySelectionCleared: !keepView);
 
         //What left the list doesn't give its selection to another, so the next [F] can't craft something else.
         for (int index = 0; index < _rows.Count; index++)

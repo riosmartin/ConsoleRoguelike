@@ -1,4 +1,4 @@
-﻿using ConsoleRoguelike.GameRules.States;
+using ConsoleRoguelike.GameRules.States;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System.IO.Compression;
@@ -35,6 +35,21 @@ public class StateJsonSerializer
     public WorldState DeserializeWorld(string json)
     {
         WorldState world = Deserialize<WorldState>(_worldSerializer, json);
+        // The old staffs are now color focuses. Keep their ids, materials and enchantments.
+        for (int i = 0; i < world.Entities.Count; i++)
+        {
+            EntityState entity = world.Entities[i];
+            string name = entity.Type.Split('.').Last();
+            string replacement = name switch
+            {
+                "Quarterstaff" => "GreenStaff",
+                "GnarledStaff" => "BlueStaff",
+                "GreatStaff" => "RedStaff",
+                _ => null
+            };
+            if (replacement != null)
+                world.Entities[i] = entity with { Type = entity.Type[..^name.Length] + replacement };
+        }
         // Older worlds stored Wood as the material name or enum value zero.
         foreach (EntityState entity in world.Entities)
         {

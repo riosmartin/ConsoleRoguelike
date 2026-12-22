@@ -299,18 +299,6 @@
     "NameKey": "item-WindlassCrossbow",
     "DescriptionKey": "item-WindlassCrossbow.description"
   },
-  "Quarterstaff": {
-    "NameKey": "item-Quarterstaff",
-    "DescriptionKey": "item-Quarterstaff.description"
-  },
-  "GnarledStaff": {
-    "NameKey": "item-GnarledStaff",
-    "DescriptionKey": "item-GnarledStaff.description"
-  },
-  "GreatStaff": {
-    "NameKey": "item-GreatStaff",
-    "DescriptionKey": "item-GreatStaff.description"
-  },
   "Vest": {
     "NameKey": "item-Vest",
     "DescriptionKey": "item-Vest.description"
@@ -579,5 +567,265 @@
   "Rope": { "NameKey": "item-Rope", "DescriptionKey": "item-Rope.description" },
   "Tent": { "NameKey": "item-Tent", "DescriptionKey": "item-Tent.description", "UseOnTileDescriptor": { "Type": "GenericDescriptor", "TemplateKey": "item-Tent.use" } },
   "LightHealingPotion": { "NameKey": "item-LightHealingPotion", "DescriptionKey": "item-LightHealingPotion.description", "UseOnSelfDescriptor": { "Type": "HealingPotionDescriptor", "TemplateKey": "item-LightHealingPotion.use" } },
-  "TentRecipeItem": { "NameKey": "item-TentRecipeItem", "DescriptionKey": "item-recipe.description", "UseOnSelfDescriptor": { "Type": "RecipeItemDescriptor", "TemplateKey": "item-recipe.use" } }
+  "TentRecipeItem": { "NameKey": "item-TentRecipeItem", "DescriptionKey": "item-recipe.description", "UseOnSelfDescriptor": { "Type": "RecipeItemDescriptor", "TemplateKey": "item-recipe.use" } },
+  "OpenFacedHelmet": {
+    "NameKey": "item-OpenFacedHelmet",
+    "DescriptionKey": "item-OpenFacedHelmet.description"
+  },
+  "GreatHelm": {
+    "NameKey": "item-GreatHelm",
+    "DescriptionKey": "item-GreatHelm.description"
+  },
+  "NasalHelm": {
+    "NameKey": "item-NasalHelm",
+    "DescriptionKey": "item-NasalHelm.description"
+  },
+  "Spangenhelm": {
+    "NameKey": "item-Spangenhelm",
+    "DescriptionKey": "item-Spangenhelm.description"
+  },
+  "ChainCoif": {
+    "NameKey": "item-ChainCoif",
+    "DescriptionKey": "item-ChainCoif.description"
+  },
+  "Hood": {
+    "NameKey": "item-Hood",
+    "DescriptionKey": "item-Hood.description"
+  },
+  "PaddedCap": {
+    "NameKey": "item-PaddedCap",
+    "DescriptionKey": "item-PaddedCap.description"
+  },
+  "RitualHeadband": {
+    "NameKey": "item-RitualHeadband",
+    "DescriptionKey": "item-RitualHeadband.description"
+  },
+  "MysticHood": {
+    "NameKey": "item-MysticHood",
+    "DescriptionKey": "item-MysticHood.description"
+  },
+  "RitualCowl": {
+    "NameKey": "item-RitualCowl",
+    "DescriptionKey": "item-RitualCowl.description"
+  },
+  "Breastplate": {
+    "NameKey": "item-Breastplate",
+    "DescriptionKey": "item-Breastplate.description"
+  },
+  "FullPlate": {
+    "NameKey": "item-FullPlate",
+    "DescriptionKey": "item-FullPlate.description"
+  },
+  "ScaleShirt": {
+    "NameKey": "item-ScaleShirt",
+    "DescriptionKey": "item-ScaleShirt.description"
+  },
+  "Chainmail": {
+    "NameKey": "item-Chainmail",
+    "DescriptionKey": "item-Chainmail.description"
+  },
+  "Brigandine": {
+    "NameKey": "item-Brigandine",
+    "DescriptionKey": "item-Brigandine.description"
+  },
+  "Jacket": {
+    "NameKey": "item-Jacket",
+    "DescriptionKey": "item-Jacket.description"
+  },
+  "Gambeson": {
+    "NameKey": "item-Gambeson",
+    "DescriptionKey": "item-Gambeson.description"
+  },
+  "ChannelersRobe": {
+    "NameKey": "item-ChannelersRobe",
+    "DescriptionKey": "item-ChannelersRobe.description"
+  },
+  "WardweaversRobe": {
+    "NameKey": "item-WardweaversRobe",
+    "DescriptionKey": "item-WardweaversRobe.description"
+  },
+  "RitualRobe": {
+    "NameKey": "item-RitualRobe",
+    "DescriptionKey": "item-RitualRobe.description"
+  },
+  "MittenGauntlets": {
+    "NameKey": "item-MittenGauntlets",
+    "DescriptionKey": "item-MittenGauntlets.description"
+  },
+  "PlateGauntlets": {
+    "NameKey": "item-PlateGauntlets",
+    "DescriptionKey": "item-PlateGauntlets.description"
+  },
+  "MailGloves": {
+    "NameKey": "item-MailGloves",
+    "DescriptionKey": "item-MailGloves.description"
+  },
+  "ScaleGloves": {
+    "NameKey": "item-ScaleGloves",
+    "DescriptionKey": "item-ScaleGloves.description"
+  },
+  "RivetedGloves": {
+    "NameKey": "item-RivetedGloves",
+    "DescriptionKey": "item-RivetedGloves.description"
+  },
+  "FingerlessGloves": {
+    "NameKey": "item-FingerlessGloves",
+    "DescriptionKey": "item-FingerlessGloves.description"
+  },
+  "ReinforcedGloves": {
+    "NameKey": "item-ReinforcedGloves",
+    "DescriptionKey": "item-ReinforcedGloves.description"
+  },
+  "SilkenWraps": {
+    "NameKey": "item-SilkenWraps",
+    "DescriptionKey": "item-SilkenWraps.description"
+  },
+  "ChannelingGloves": {
+    "NameKey": "item-ChannelingGloves",
+    "DescriptionKey": "item-ChannelingGloves.description"
+  },
+  "RitualGloves": {
+    "NameKey": "item-RitualGloves",
+    "DescriptionKey": "item-RitualGloves.description"
+  },
+  "Poleyns": {
+    "NameKey": "item-Poleyns",
+    "DescriptionKey": "item-Poleyns.description"
+  },
+  "PlateLegguards": {
+    "NameKey": "item-PlateLegguards",
+    "DescriptionKey": "item-PlateLegguards.description"
+  },
+  "MailLeggings": {
+    "NameKey": "item-MailLeggings",
+    "DescriptionKey": "item-MailLeggings.description"
+  },
+  "ScaleLeggings": {
+    "NameKey": "item-ScaleLeggings",
+    "DescriptionKey": "item-ScaleLeggings.description"
+  },
+  "SplintedLeggings": {
+    "NameKey": "item-SplintedLeggings",
+    "DescriptionKey": "item-SplintedLeggings.description"
+  },
+  "Breeches": {
+    "NameKey": "item-Breeches",
+    "DescriptionKey": "item-Breeches.description"
+  },
+  "PaddedLeggings": {
+    "NameKey": "item-PaddedLeggings",
+    "DescriptionKey": "item-PaddedLeggings.description"
+  },
+  "MysticTrousers": {
+    "NameKey": "item-MysticTrousers",
+    "DescriptionKey": "item-MysticTrousers.description"
+  },
+  "ChannelingSkirt": {
+    "NameKey": "item-ChannelingSkirt",
+    "DescriptionKey": "item-ChannelingSkirt.description"
+  },
+  "RitualLegwraps": {
+    "NameKey": "item-RitualLegwraps",
+    "DescriptionKey": "item-RitualLegwraps.description"
+  },
+  "Sabatons": {
+    "NameKey": "item-Sabatons",
+    "DescriptionKey": "item-Sabatons.description"
+  },
+  "PlateBoots": {
+    "NameKey": "item-PlateBoots",
+    "DescriptionKey": "item-PlateBoots.description"
+  },
+  "MailBoots": {
+    "NameKey": "item-MailBoots",
+    "DescriptionKey": "item-MailBoots.description"
+  },
+  "ScaleBoots": {
+    "NameKey": "item-ScaleBoots",
+    "DescriptionKey": "item-ScaleBoots.description"
+  },
+  "SplintedBoots": {
+    "NameKey": "item-SplintedBoots",
+    "DescriptionKey": "item-SplintedBoots.description"
+  },
+  "SoftShoes": {
+    "NameKey": "item-SoftShoes",
+    "DescriptionKey": "item-SoftShoes.description"
+  },
+  "ReinforcedBoots": {
+    "NameKey": "item-ReinforcedBoots",
+    "DescriptionKey": "item-ReinforcedBoots.description"
+  },
+  "MysticSlippers": {
+    "NameKey": "item-MysticSlippers",
+    "DescriptionKey": "item-MysticSlippers.description"
+  },
+  "ChannelingBoots": {
+    "NameKey": "item-ChannelingBoots",
+    "DescriptionKey": "item-ChannelingBoots.description"
+  },
+  "RitualShoes": {
+    "NameKey": "item-RitualShoes",
+    "DescriptionKey": "item-RitualShoes.description"
+  },
+  "RedStaff": {
+    "NameKey": "item-RedStaff",
+    "DescriptionKey": "item-RedStaff.description"
+  },
+  "BlueStaff": {
+    "NameKey": "item-BlueStaff",
+    "DescriptionKey": "item-BlueStaff.description"
+  },
+  "GreenStaff": {
+    "NameKey": "item-GreenStaff",
+    "DescriptionKey": "item-GreenStaff.description"
+  },
+  "BlackStaff": {
+    "NameKey": "item-BlackStaff",
+    "DescriptionKey": "item-BlackStaff.description"
+  },
+  "PrismaticStaff": {
+    "NameKey": "item-PrismaticStaff",
+    "DescriptionKey": "item-PrismaticStaff.description"
+  },
+  "Buckler": {
+    "NameKey": "item-Buckler",
+    "DescriptionKey": "item-Buckler.description"
+  },
+  "RoundShield": {
+    "NameKey": "item-RoundShield",
+    "DescriptionKey": "item-RoundShield.description"
+  },
+  "KiteShield": {
+    "NameKey": "item-KiteShield",
+    "DescriptionKey": "item-KiteShield.description"
+  },
+  "TowerShield": {
+    "NameKey": "item-TowerShield",
+    "DescriptionKey": "item-TowerShield.description"
+  },
+  "HardsteelIngot": {
+    "NameKey": "item-HardsteelIngot",
+    "DescriptionKey": "item-HardsteelIngot.description"
+  },
+  "VolcaniteIngot": {
+    "NameKey": "item-VolcaniteIngot",
+    "DescriptionKey": "item-VolcaniteIngot.description"
+  },
+  "LeatherRoll": {
+    "NameKey": "item-LeatherRoll",
+    "DescriptionKey": "item-LeatherRoll.description"
+  },
+  "HardleatherRoll": {
+    "NameKey": "item-HardleatherRoll",
+    "DescriptionKey": "item-HardleatherRoll.description"
+  },
+  "ElegantLeatherRoll": {
+    "NameKey": "item-ElegantLeatherRoll",
+    "DescriptionKey": "item-ElegantLeatherRoll.description"
+  },
+  "MagicLeatherRoll": {
+    "NameKey": "item-MagicLeatherRoll",
+    "DescriptionKey": "item-MagicLeatherRoll.description"
+  }
 }

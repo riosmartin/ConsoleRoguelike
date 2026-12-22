@@ -171,3 +171,15 @@ log-ice-bolt-miss = Ice Bolt deals no damage to { $target }.
 
 log-projectile-obstacle = Your shot hits an obstacle.
 log-projectile-ground = Your shot lands on the ground.
+
+
+log-attack-parried-by-target = { $target } parried your attack.
+log-attack-parried-by-hero = You parried { $attacker }'s attack.
+log-attack-blocked-by-target = { $target } blocked your attack and took { $damage } damage ({ $absorbed } absorbed).
+log-attack-blocked-by-hero = You blocked { $attacker }'s attack and took { $damage } damage ({ $absorbed } absorbed).
+
+
+log-crossbow-reloaded = You reloaded your crossbow.
+log-crossbow-reload-required = Reload your crossbow first.
+log-bleeding-on-hero = You bleed for { $damage } damage.
+log-bleeding-on-target = { $target } bleeds for { $damage } damage.

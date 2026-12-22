@@ -112,6 +112,6 @@ public class CapturedValuesTests
         string hash = StateHash.Compute(SyncScope.Capture(world, null, null), world.CaptureProgress(), serializer);
 
         //The canonical state includes passive and cooldown state, and the map's world-time metadata and natural population membership.
-        Assert.Equal("B4C6E9D2727810AB", hash);
+        Assert.Equal("57F07AF3CA86900C", hash);
     }
 }

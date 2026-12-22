@@ -1,5 +1,7 @@
 ﻿using ConsoleRoguelike.Application.Screens.Utils;
 using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.Application.Shared;
+using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
 using SadConsole.UI;
 
@@ -13,7 +15,14 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
     private readonly NullDetailsWriter _nullDetailsWriter;
     private readonly ControlHost _controls;
     private readonly DetailsWriterContext _context;
+    private readonly Func<ParentType, object> _parentKey;
+    private readonly Func<ChildType, object> _childKey;
+    private enum SelectionKind { None, Parent, Child, Multiple }
+
+    private SelectionKind _selectionKind;
+    private object[] _selection = Array.Empty<object>();
     private int _currentRow;
+    private int _topRow;
 
     public ListDetailsScreen(int width,
                              int height,
@@ -22,63 +31,114 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
                              List<MultiSelectionDetailsWriter<ParentType, ChildType>> multiSelectionWriters,
                              NullDetailsWriter nullDetailsWriter,
                              PlayerCharacter hero,
-                             World world) : base(GameTexts.Instance.Get("ui-details-title"), new ScreenSurface(width, height))
+                             World world,
+                             Func<ParentType, object> parentKey = null,
+                             Func<ChildType, object> childKey = null) : base(GameTexts.Instance.Get("ui-details-title"), new ScreenSurface(width, height))
     {
         _context = new DetailsWriterContext(hero, world);
         _parentDetailsWriters = parentDetailsWriters;
         _childDetailsWriters = childDetailsWriters;
         _multiSelectionWriters = multiSelectionWriters;
         _nullDetailsWriter = nullDetailsWriter;
+        _parentKey = parentKey;
+        _childKey = childKey ?? (child => child is Entity entity ? entity.Id : child);
 
         _controls = new();
         ContainedScreen.SadComponents.Add(_controls);
 
-        ContainedScreen.UseMouse = false;
-        UseMouse = false;
+        FocusOnMouseClick = false;
+        ContainedScreen.FocusOnMouseClick = false;
+        UseMouse = true;
+        ContainedScreen.UseMouse = true;
+        ScrollViewport.RegisterMouseWheel(delta =>
+        {
+            ScrollTo(_topRow + delta);
+            return true;
+        }, this, ContainedScreen);
     }
 
 
-    private void ClearDetails()
+    private void ClearDetails(SelectionKind kind, object[] selection)
     {
+        if (_selectionKind != kind || !_selection.SequenceEqual(selection))
+            _topRow = 0;
+        _selectionKind = kind;
+        _selection = selection;
         _controls.Clear();
         ContainedScreen.Clear();
         _currentRow = 1;
     }
 
+    private IEnumerable<object> ParentKeys(ParentType parent)
+    {
+        if (_parentKey is not null)
+            return new[] { _parentKey(parent) };
+        if (parent is Parent<ChildType> group && group.Children.Count > 0)
+            return group.Children.Select(_childKey);
+        return new object[] { parent };
+    }
+
+    private void FinishDetails()
+    {
+        int contentHeight = Math.Max(_currentRow, _controls.Select(control => control.Position.Y + control.Height).DefaultIfEmpty(0).Max());
+        int height = ContainedScreen.ViewHeight;
+        int width = ContainedScreen.ViewWidth;
+        int bufferHeight = Math.Max(height, contentHeight);
+        if (ContainedScreen.Height != bufferHeight)
+            ContainedScreen.Resize(width, height, width, bufferHeight, false);
+        ScrollTo(_topRow);
+    }
+
+    private void ScrollTo(int row)
+    {
+        int height = ContainedScreen.ViewHeight;
+        int totalHeight = ContainedScreen.Height;
+        _topRow = ScrollViewport.ClampTop(row, height, totalHeight);
+        ContainedScreen.ViewPosition = new Point(0, _topRow);
+        ContainedScreen.IsDirty = true;
+        _controls.ForceRedrawAllControls();
+
+        SetScrollbar(_topRow, height, totalHeight, ScrollTo);
+    }
+
     public void PrintNullSelection()
     {
-        ClearDetails();
+        ClearDetails(SelectionKind.None, Array.Empty<object>());
         if (_nullDetailsWriter is not null)
             _nullDetailsWriter?.Write(ref _currentRow, _controls);
         else
             ListDetailsWriterUtils.CreateDefaultLabel(GameTexts.Instance.Get("ui-details-nothing"), new Point(1, 1), Color.AnsiWhite, _controls);
+        FinishDetails();
     }
 
     public void PrintMultiselection(List<ParentType> parents, List<ChildType> children)
     {
-        ClearDetails();
+        ClearDetails(SelectionKind.Multiple, parents.SelectMany(ParentKeys).Concat(children.Select(_childKey)).ToArray());
         foreach (MultiSelectionDetailsWriter<ParentType, ChildType> writer in _multiSelectionWriters)
         {
             writer.Write(parents, children, ref _currentRow, _controls, ContainedScreen);
         }
+        FinishDetails();
     }
 
     public void PrintChild(ChildType child)
     {
-        ClearDetails();
+        ClearDetails(SelectionKind.Child, new[] { _childKey(child) });
         foreach (ElementDetailsWriter<ChildType> writer in _childDetailsWriters)
         {
             writer.Write(child, _context, ref _currentRow, _controls, ContainedScreen);
         }
+        FinishDetails();
     }
 
     public void PrintParent(ParentType parent)
     {
-        ClearDetails();
+        ClearDetails(SelectionKind.Parent, ParentKeys(parent).ToArray());
         foreach (ElementDetailsWriter<ParentType> writer in _parentDetailsWriters)
         {
             writer.Write(parent, _context, ref _currentRow, _controls, ContainedScreen);
         }
+        FinishDetails();
     }
 
 }

@@ -70,5 +70,149 @@
   "BoltRecipe": { "NameKey": "item-Bolt", "DescriptionKey": "item-Bolt.description" },
   "HempRopeRecipe": { "NameKey": "recipe-HempRope", "DescriptionKey": "item-Rope.description" },
   "RopeRecipe": { "NameKey": "item-Rope", "DescriptionKey": "item-Rope.description" },
-  "TentRecipe": { "NameKey": "item-Tent", "DescriptionKey": "item-Tent.description" }
+  "TentRecipe": { "NameKey": "item-Tent", "DescriptionKey": "item-Tent.description" },
+  "HardsteelIngotRecipe": {
+    "NameKey": "item-HardsteelIngot",
+    "DescriptionKey": "item-HardsteelIngot.description"
+  },
+  "VolcaniteIngotRecipe": {
+    "NameKey": "item-VolcaniteIngot",
+    "DescriptionKey": "item-VolcaniteIngot.description"
+  },
+  "LeatherRollRecipe": {
+    "NameKey": "item-LeatherRoll",
+    "DescriptionKey": "item-LeatherRoll.description"
+  },
+  "HardleatherRollRecipe": {
+    "NameKey": "item-HardleatherRoll",
+    "DescriptionKey": "item-HardleatherRoll.description"
+  },
+  "ElegantLeatherRollRecipe": {
+    "NameKey": "item-ElegantLeatherRoll",
+    "DescriptionKey": "item-ElegantLeatherRoll.description"
+  },
+  "MagicLeatherRollRecipe": {
+    "NameKey": "item-MagicLeatherRoll",
+    "DescriptionKey": "item-MagicLeatherRoll.description"
+  },
+  "HoodRecipe": {
+    "NameKey": "item-Hood",
+    "DescriptionKey": "item-Hood.description"
+  },
+  "CoifRecipe": {
+    "NameKey": "item-Coif",
+    "DescriptionKey": "item-Coif.description"
+  },
+  "PaddedCapRecipe": {
+    "NameKey": "item-PaddedCap",
+    "DescriptionKey": "item-PaddedCap.description"
+  },
+  "RitualHeadbandRecipe": {
+    "NameKey": "item-RitualHeadband",
+    "DescriptionKey": "item-RitualHeadband.description"
+  },
+  "MysticHoodRecipe": {
+    "NameKey": "item-MysticHood",
+    "DescriptionKey": "item-MysticHood.description"
+  },
+  "RitualCowlRecipe": {
+    "NameKey": "item-RitualCowl",
+    "DescriptionKey": "item-RitualCowl.description"
+  },
+  "JacketRecipe": {
+    "NameKey": "item-Jacket",
+    "DescriptionKey": "item-Jacket.description"
+  },
+  "VestRecipe": {
+    "NameKey": "item-Vest",
+    "DescriptionKey": "item-Vest.description"
+  },
+  "GambesonRecipe": {
+    "NameKey": "item-Gambeson",
+    "DescriptionKey": "item-Gambeson.description"
+  },
+  "ChannelersRobeRecipe": {
+    "NameKey": "item-ChannelersRobe",
+    "DescriptionKey": "item-ChannelersRobe.description"
+  },
+  "WardweaversRobeRecipe": {
+    "NameKey": "item-WardweaversRobe",
+    "DescriptionKey": "item-WardweaversRobe.description"
+  },
+  "RitualRobeRecipe": {
+    "NameKey": "item-RitualRobe",
+    "DescriptionKey": "item-RitualRobe.description"
+  },
+  "FingerlessGlovesRecipe": {
+    "NameKey": "item-FingerlessGloves",
+    "DescriptionKey": "item-FingerlessGloves.description"
+  },
+  "GlovesRecipe": {
+    "NameKey": "item-Gloves",
+    "DescriptionKey": "item-Gloves.description"
+  },
+  "ReinforcedGlovesRecipe": {
+    "NameKey": "item-ReinforcedGloves",
+    "DescriptionKey": "item-ReinforcedGloves.description"
+  },
+  "SilkenWrapsRecipe": {
+    "NameKey": "item-SilkenWraps",
+    "DescriptionKey": "item-SilkenWraps.description"
+  },
+  "ChannelingGlovesRecipe": {
+    "NameKey": "item-ChannelingGloves",
+    "DescriptionKey": "item-ChannelingGloves.description"
+  },
+  "RitualGlovesRecipe": {
+    "NameKey": "item-RitualGloves",
+    "DescriptionKey": "item-RitualGloves.description"
+  },
+  "BreechesRecipe": {
+    "NameKey": "item-Breeches",
+    "DescriptionKey": "item-Breeches.description"
+  },
+  "PantsRecipe": {
+    "NameKey": "item-Pants",
+    "DescriptionKey": "item-Pants.description"
+  },
+  "PaddedLeggingsRecipe": {
+    "NameKey": "item-PaddedLeggings",
+    "DescriptionKey": "item-PaddedLeggings.description"
+  },
+  "MysticTrousersRecipe": {
+    "NameKey": "item-MysticTrousers",
+    "DescriptionKey": "item-MysticTrousers.description"
+  },
+  "ChannelingSkirtRecipe": {
+    "NameKey": "item-ChannelingSkirt",
+    "DescriptionKey": "item-ChannelingSkirt.description"
+  },
+  "RitualLegwrapsRecipe": {
+    "NameKey": "item-RitualLegwraps",
+    "DescriptionKey": "item-RitualLegwraps.description"
+  },
+  "SoftShoesRecipe": {
+    "NameKey": "item-SoftShoes",
+    "DescriptionKey": "item-SoftShoes.description"
+  },
+  "BootsRecipe": {
+    "NameKey": "item-Boots",
+    "DescriptionKey": "item-Boots.description"
+  },
+  "ReinforcedBootsRecipe": {
+    "NameKey": "item-ReinforcedBoots",
+    "DescriptionKey": "item-ReinforcedBoots.description"
+  },
+  "MysticSlippersRecipe": {
+    "NameKey": "item-MysticSlippers",
+    "DescriptionKey": "item-MysticSlippers.description"
+  },
+  "ChannelingBootsRecipe": {
+    "NameKey": "item-ChannelingBoots",
+    "DescriptionKey": "item-ChannelingBoots.description"
+  },
+  "RitualShoesRecipe": {
+    "NameKey": "item-RitualShoes",
+    "DescriptionKey": "item-RitualShoes.description"
+  }
 }

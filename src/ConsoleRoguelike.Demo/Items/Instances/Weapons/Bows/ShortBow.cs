@@ -1,4 +1,7 @@
-﻿using ConsoleRoguelike.Demo.Items.Materials;
+using ConsoleRoguelike.GameRules.Characters;
+using ConsoleRoguelike.GameRules.Characters.Mutators;
+using ConsoleRoguelike.GameRules.Combat;
+using ConsoleRoguelike.Demo.Items.Materials;
 using ConsoleRoguelike.Demo.Items.Weapons;
 using ConsoleRoguelike.GameRules.Items;
 
@@ -15,9 +18,10 @@ public class ShortBow : BaseBow
                                                 material,
                                                 0.5f,
                                                 22,
-                                                31,
+                                                40,
                                                 6)
     {
-
+        Profile = new WeaponCombatProfile(Accuracy: 18, CriticalChance: 10, CriticalDamage: 15, Penetration: 20, Bleed: 22, Hamstring: 30);
+        AddCharacterMutator(new StatMutator(CharacterStat.Dodge, 6 * material.GetMaterialMultiplier()));
     }
 }
