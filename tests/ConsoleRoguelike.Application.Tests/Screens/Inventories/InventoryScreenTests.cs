@@ -105,8 +105,9 @@ public class InventoryScreenTests
         _screen.RefreshItems();
         Assert.Equal(1, contents.ViewPosition.Y);
 
-        for (int i = 0; i <= maximum; i++)
-            MouseInput.Scroll(_root, contents, new Point(4, 1), -120);
+        int scrollbarX = details.Width - 2;
+        int thumbY = Enumerable.Range(1, contents.ViewHeight).First(y => details.Surface[scrollbarX, y].Glyph == 219);
+        MouseInput.Drag(_root, details, new Point(scrollbarX, thumbY), new Point(scrollbarX, details.Height - 2));
         Assert.Equal(maximum, contents.ViewPosition.Y);
         MouseInput.Scroll(_root, contents, new Point(4, 1), 120);
         Assert.Equal(maximum - 1, contents.ViewPosition.Y);

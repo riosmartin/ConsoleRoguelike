@@ -83,4 +83,22 @@ public class LogScreenTests
         _log.Scroll(10);
         Assert.Equal(219, frame.Surface[x, 3].Glyph);
     }
+
+    [Fact]
+    public void Scrollbar_DraggingHistoryAndReturningToTheBottomResumesFollowing()
+    {
+        MarginContainer frame = new MarginContainer("LOG", _log);
+        for (int i = 0; i < 10; i++)
+            _log.PrintMessage($"Message {i}");
+        int x = frame.Width - 2;
+        MouseInput.Drag(frame, frame, new Point(x, 3), new Point(x, 1));
+        Assert.Equal(" - Message 0", Row(0));
+
+        _log.PrintMessage("New message");
+        Assert.Equal(" - Message 0", Row(0));
+        MouseInput.Drag(frame, frame, new Point(x, 1), new Point(x, 3));
+        Assert.Equal(" - New message", Row(2));
+        _log.PrintMessage("Newest message");
+        Assert.Equal(" - Newest message", Row(2));
+    }
 }

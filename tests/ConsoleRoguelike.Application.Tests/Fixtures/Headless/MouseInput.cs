@@ -35,6 +35,38 @@ public static class MouseInput
         }
     }
 
+    public static void Drag(IScreenObject screen, IScreenSurface surface, Point start, Point end, Action whileHeld = null)
+    {
+        HeadlessGameHost host = HeadlessGameHost.Start();
+        IScreenObject previous = host.Screen;
+        Point size = surface.FontSize;
+        Mouse mouse = new Mouse();
+        try
+        {
+            host.Screen = screen;
+            void Move(Point cell, bool pressed)
+            {
+                host.MouseState.ScreenPosition = surface.AbsoluteArea.Position + new Point(cell.X * size.X + size.X / 2, cell.Y * size.Y + size.Y / 2);
+                host.MouseState.IsLeftButtonDown = pressed;
+                mouse.Update(Frame);
+                mouse.Process();
+            }
+
+            Move(start, false);
+            Move(start, true);
+            Move(end, true);
+            whileHeld?.Invoke();
+            Move(end, false);
+            Move(start, false);
+        }
+        finally
+        {
+            host.Screen = previous;
+            host.MouseState.IsLeftButtonDown = false;
+            host.MouseState.ScreenPosition = Point.Zero;
+        }
+    }
+
     /// <summary>
     /// Left-clicks the given cell of <paramref name="surface"/>.
     /// </summary>

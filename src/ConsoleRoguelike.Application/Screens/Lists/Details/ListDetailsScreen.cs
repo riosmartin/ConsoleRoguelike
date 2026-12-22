@@ -3,8 +3,6 @@ using ConsoleRoguelike.GameRules.Characters;
 using ConsoleRoguelike.Application.Shared;
 using ConsoleRoguelike.GameRules.Shared;
 using ConsoleRoguelike.GameRules.Worlds;
-using SadConsole.Input;
-using SadConsole.Quick;
 using SadConsole.UI;
 
 namespace ConsoleRoguelike.Application.Screens.Lists.Details;
@@ -52,8 +50,11 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
         ContainedScreen.FocusOnMouseClick = false;
         UseMouse = true;
         ContainedScreen.UseMouse = true;
-        this.WithMouse(ScrollFromMouse);
-        ContainedScreen.WithMouse(ScrollFromMouse);
+        ScrollViewport.RegisterMouseWheel(delta =>
+        {
+            ScrollTo(_topRow + delta);
+            return true;
+        }, this, ContainedScreen);
     }
 
 
@@ -88,27 +89,16 @@ public class ListDetailsScreen<ParentType, ChildType> : MarginContainer
         ScrollTo(_topRow);
     }
 
-    private bool ScrollFromMouse(IScreenObject _, MouseScreenObjectState state)
-    {
-        if (!state.IsOnScreenObject || state.Mouse.ScrollWheelValueChange == 0)
-            return false;
-
-        // SadConsole reports the previous wheel value minus the current one.
-        ScrollTo(_topRow + Math.Sign(state.Mouse.ScrollWheelValueChange));
-        return true;
-    }
-
     private void ScrollTo(int row)
     {
         int height = ContainedScreen.ViewHeight;
         int totalHeight = ContainedScreen.Height;
-        int maximum = totalHeight - height;
-        _topRow = Math.Clamp(row, 0, maximum);
+        _topRow = ScrollViewport.ClampTop(row, height, totalHeight);
         ContainedScreen.ViewPosition = new Point(0, _topRow);
         ContainedScreen.IsDirty = true;
         _controls.ForceRedrawAllControls();
 
-        SetScrollbar(_topRow, height, totalHeight);
+        SetScrollbar(_topRow, height, totalHeight, ScrollTo);
     }
 
     public void PrintNullSelection()

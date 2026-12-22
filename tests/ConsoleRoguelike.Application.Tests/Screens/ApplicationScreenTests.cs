@@ -419,6 +419,13 @@ public class ApplicationScreenTests : IAsyncLifetime
         Assert.Equal(219, host.LobbyScreen.Surface[x, track.First()].Glyph);
         Assert.Equal(176, host.LobbyScreen.Surface[x, track.Last()].Glyph);
 
+        string firstBan = host.LobbyScreen.SelectedBan;
+        MouseInput.Drag(host, host.LobbyScreen, new Point(x, track.First()), new Point(x, track.Last()));
+        Assert.Equal(219, host.LobbyScreen.Surface[x, track.Last()].Glyph);
+        Assert.Equal(firstBan, host.LobbyScreen.SelectedBan);
+        host.LobbyScreen.Refresh();
+        Assert.Equal(219, host.LobbyScreen.Surface[x, track.Last()].Glyph);
+
         for (int i = 0; i < 30; i++)
             Press(host, Keys.Down);
         Assert.Equal(176, host.LobbyScreen.Surface[x, track.First()].Glyph);

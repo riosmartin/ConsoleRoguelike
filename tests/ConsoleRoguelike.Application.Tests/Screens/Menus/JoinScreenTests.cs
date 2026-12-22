@@ -115,6 +115,12 @@ public class JoinScreenTests
         Assert.Equal(219, _screen.Surface[x, 4].Glyph);
         Assert.Equal(176, _screen.Surface[x, 11].Glyph);
 
+        _screen.ProcessKeyboard(KeyboardInput.Press(Keys.Down));
+        MouseInput.Drag(_screen, _screen, new Point(x, 4), new Point(x, 11));
+        Assert.Contains("Game 16", ScreenText.All(_screen));
+        Assert.Equal("Game 1", _screen.SelectedGame.Announcement.Name);
+        Assert.Equal("192.168.1.1", _screen.AddressField.Text);
+
         for (int i = 0; i < 16; i++)
             _screen.ProcessKeyboard(KeyboardInput.Press(Keys.Down));
         Assert.Equal(176, _screen.Surface[x, 4].Glyph);
